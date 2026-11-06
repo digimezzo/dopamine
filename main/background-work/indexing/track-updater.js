@@ -30,7 +30,7 @@ class TrackUpdater {
                         this.trackVerifier.doesTrackNeedIndexing(track) ||
                         this.trackVerifier.isTrackOutOfDate(track)
                     ) {
-                        const filledTrack = this.trackFiller.addFileMetadataToTrack(track, false);
+                        const filledTrack = await this.trackFiller.addFileMetadataToTrack(track, false);
                         this.trackRepository.updateTrack(filledTrack);
                         numberOfUpdatedTracks++;
 
@@ -73,7 +73,7 @@ class TrackUpdater {
         }
     }
 
-    reindexReplayGainForExistingTracks() {
+    async reindexReplayGainForExistingTracks() {
         const timer = new Timer();
         timer.start();
 
@@ -86,7 +86,7 @@ class TrackUpdater {
             for (let i = 0; i < tracks.length; i++) {
                 const track = tracks[i];
                 try {
-                    const filledTrack = this.trackFiller.addReplayGainMetadataToTrack(track);
+                    const filledTrack = await this.trackFiller.addReplayGainMetadataToTrack(track);
                     this.trackRepository.updateTrack(filledTrack);
                     numberOfUpdatedTracks++;
 
