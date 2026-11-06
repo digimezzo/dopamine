@@ -1,8 +1,8 @@
-const { TagLibFileMetadata } = require('./tag-lib-file-metadata');
+const { readMetadata } = require('../../metadata/music-metadata-adapter');
 
 class FileMetadataFactory {
-    create(path, includePicture = true) {
-        return new TagLibFileMetadata(path, includePicture);
+    async create(path, includePicture = true, includeDuration = true) {
+        return readMetadata(path, { skipCovers: !includePicture, duration: includeDuration });
     }
 }
 

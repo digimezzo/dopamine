@@ -44,7 +44,7 @@ class FileMetadataImplementation implements IFileMetadata {
     public replayGainTrackPeak!: number;
     public replayGainAlbumGain!: number;
     public replayGainAlbumPeak!: number;
-    public save(): void {}
+    public async save(): Promise<void> {}
     public async loadAsync(): Promise<void> {}
 }
 
@@ -99,8 +99,12 @@ describe('AlbumArtworkAdder', () => {
                 .setup((x) => x.getLastModifiedTrackForAlbumKeyAsync('', 'missing'))
                 .returns(() => new Track('/missing.mp3'));
             trackRepositoryMock.setup((x) => x.getLastModifiedTrackForAlbumKeyAsync('', 'failed')).returns(() => new Track('/failed.mp3'));
-            fileMetadataFactoryMock.setup((x) => x.createAsync('/missing.mp3')).returns(() => Promise.resolve(metadata));
-            fileMetadataFactoryMock.setup((x) => x.createAsync('/failed.mp3')).returns(() => Promise.reject(new Error('read failed')));
+            fileMetadataFactoryMock
+                .setup((x) => x.createAsync('/missing.mp3', { duration: false }))
+                .returns(() => Promise.resolve(metadata));
+            fileMetadataFactoryMock
+                .setup((x) => x.createAsync('/failed.mp3', { duration: false }))
+                .returns(() => Promise.reject(new Error('read failed')));
             albumArtworkGetterMock
                 .setup((x) => x.getAlbumArtworkAsync(metadata, false, It.isAny()))
                 .returns(() => Promise.resolve(undefined));
@@ -210,7 +214,7 @@ describe('AlbumArtworkAdder', () => {
             await albumArtworkAdder.addAlbumArtworkForTracksThatNeedAlbumArtworkIndexingAsync();
 
             // Assert
-            fileMetadataFactoryMock.verify((x) => x.createAsync(It.isAny()), Times.never());
+            fileMetadataFactoryMock.verify((x) => x.createAsync(It.isAny(), It.isAny()), Times.never());
         });
 
         it('should create a read-only file metadata if there is a last modified track for the given album key', async () => {
@@ -227,7 +231,7 @@ describe('AlbumArtworkAdder', () => {
             await albumArtworkAdder.addAlbumArtworkForTracksThatNeedAlbumArtworkIndexingAsync();
 
             // Assert
-            fileMetadataFactoryMock.verify((x) => x.createAsync('/home/user/Music/track1.mp3'), Times.exactly(1));
+            fileMetadataFactoryMock.verify((x) => x.createAsync('/home/user/Music/track1.mp3', { duration: false }), Times.exactly(1));
         });
 
         it('should get album artwork if a read-only file metadata was created', async () => {
@@ -241,7 +245,7 @@ describe('AlbumArtworkAdder', () => {
             trackRepositoryMock.setup((x) => x.getAlbumDataThatNeedsIndexing('')).returns(() => [albumData1]);
             trackRepositoryMock.setup((x) => x.getLastModifiedTrackForAlbumKeyAsync('', 'AlbumKey1')).returns(() => track1);
             fileMetadataFactoryMock
-                .setup((x) => x.createAsync('/home/user/Music/track1.mp3'))
+                .setup((x) => x.createAsync('/home/user/Music/track1.mp3', { duration: false }))
                 .returns(() => Promise.resolve(fileMetadataStub));
 
             // Act
@@ -262,7 +266,7 @@ describe('AlbumArtworkAdder', () => {
             trackRepositoryMock.setup((x) => x.getAlbumDataThatNeedsIndexing('')).returns(() => [albumData1]);
             trackRepositoryMock.setup((x) => x.getLastModifiedTrackForAlbumKeyAsync('', 'AlbumKey1')).returns(() => track1);
             fileMetadataFactoryMock
-                .setup((x) => x.createAsync('/home/user/Music/track1.mp3'))
+                .setup((x) => x.createAsync('/home/user/Music/track1.mp3', { duration: false }))
                 .returns(() => Promise.resolve(fileMetadataStub));
             albumArtworkGetterMock
                 .setup((x) => x.getAlbumArtworkAsync(fileMetadataStub, false, It.isAny()))
@@ -288,7 +292,7 @@ describe('AlbumArtworkAdder', () => {
             trackRepositoryMock.setup((x) => x.getAlbumDataThatNeedsIndexing('')).returns(() => [albumData1]);
             trackRepositoryMock.setup((x) => x.getLastModifiedTrackForAlbumKeyAsync('', 'AlbumKey1')).returns(() => track1);
             fileMetadataFactoryMock
-                .setup((x) => x.createAsync('/home/user/Music/track1.mp3'))
+                .setup((x) => x.createAsync('/home/user/Music/track1.mp3', { duration: false }))
                 .returns(() => Promise.resolve(fileMetadataStub));
             albumArtworkGetterMock
                 .setup((x) => x.getAlbumArtworkAsync(fileMetadataStub, false, It.isAny()))
@@ -314,7 +318,7 @@ describe('AlbumArtworkAdder', () => {
             trackRepositoryMock.setup((x) => x.getAlbumDataThatNeedsIndexing('')).returns(() => [albumData1]);
             trackRepositoryMock.setup((x) => x.getLastModifiedTrackForAlbumKeyAsync('', 'AlbumKey1')).returns(() => track1);
             fileMetadataFactoryMock
-                .setup((x) => x.createAsync('/home/user/Music/track1.mp3'))
+                .setup((x) => x.createAsync('/home/user/Music/track1.mp3', { duration: false }))
                 .returns(() => Promise.resolve(fileMetadataStub));
             albumArtworkGetterMock
                 .setup((x) => x.getAlbumArtworkAsync(fileMetadataStub, false, It.isAny()))
@@ -343,7 +347,7 @@ describe('AlbumArtworkAdder', () => {
             trackRepositoryMock.setup((x) => x.getAlbumDataThatNeedsIndexing('')).returns(() => [albumData1]);
             trackRepositoryMock.setup((x) => x.getLastModifiedTrackForAlbumKeyAsync('', 'AlbumKey1')).returns(() => track1);
             fileMetadataFactoryMock
-                .setup((x) => x.createAsync('/home/user/Music/track1.mp3'))
+                .setup((x) => x.createAsync('/home/user/Music/track1.mp3', { duration: false }))
                 .returns(() => Promise.resolve(fileMetadataStub));
             albumArtworkGetterMock
                 .setup((x) => x.getAlbumArtworkAsync(fileMetadataStub, false, It.isAny()))
@@ -371,7 +375,7 @@ describe('AlbumArtworkAdder', () => {
             trackRepositoryMock.setup((x) => x.getAlbumDataThatNeedsIndexing('')).returns(() => [albumData1]);
             trackRepositoryMock.setup((x) => x.getLastModifiedTrackForAlbumKeyAsync('', 'AlbumKey1')).returns(() => track1);
             fileMetadataFactoryMock
-                .setup((x) => x.createAsync('/home/user/Music/track1.mp3'))
+                .setup((x) => x.createAsync('/home/user/Music/track1.mp3', { duration: false }))
                 .returns(() => Promise.resolve(fileMetadataStub));
             albumArtworkGetterMock
                 .setup((x) => x.getAlbumArtworkAsync(fileMetadataStub, false, It.isAny()))
@@ -400,7 +404,7 @@ describe('AlbumArtworkAdder', () => {
             trackRepositoryMock.setup((x) => x.getAlbumDataThatNeedsIndexing('')).returns(() => [albumData1]);
             trackRepositoryMock.setup((x) => x.getLastModifiedTrackForAlbumKeyAsync('', 'AlbumKey1')).returns(() => track1);
             fileMetadataFactoryMock
-                .setup((x) => x.createAsync('/home/user/Music/track1.mp3'))
+                .setup((x) => x.createAsync('/home/user/Music/track1.mp3', { duration: false }))
                 .returns(() => Promise.resolve(fileMetadataStub));
             albumArtworkGetterMock
                 .setup((x) => x.getAlbumArtworkAsync(fileMetadataStub, false, It.isAny()))
