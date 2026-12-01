@@ -239,6 +239,7 @@ import { NavigationServiceBase } from './services/navigation/navigation.service.
 import { ApplicationServiceBase } from './services/application/application.service.base';
 import { AZLyricsApi } from './common/api/lyrics/a-z-lyrics.api';
 import { ChartLyricsApi } from './common/api/lyrics/chart-lyrics.api';
+import { LrcLibApi } from './common/api/lyrics/lrclib.api';
 import { ArtistsFilterPipe } from './ui/pipes/artists-filter.pipe';
 import { TrackRepositoryBase } from './data/repositories/track-repository.base';
 import { FolderRepositoryBase } from './data/repositories/folder-repository.base';
@@ -557,6 +558,7 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         DocumentProxy,
         GitHubApi,
         FanartApi,
+        LrcLibApi,
         ChartLyricsApi,
         AZLyricsApi,
         MusicBrainzApi,
