@@ -106,19 +106,22 @@ export class LastfmApi {
             parameters.set('lang', languageCode);
         }
 
-        const jsonResponse: any = await this.performGetRequestAsync(method, parameters, false);
+        const jsonResponse: any = await this.performGetRequestAsync(method, parameters, true);
         const lastfmAlbum: LastfmAlbum = new LastfmAlbum();
 
-        if (this.isJsonResponseValid(jsonResponse)) {
+        if (this.isJsonResponseValid(jsonResponse) && jsonResponse.album != undefined) {
             // http://www.last.fm/api/show/album.getInfo
             lastfmAlbum.artist = jsonResponse.album.artist;
             lastfmAlbum.name = jsonResponse.album.name;
             lastfmAlbum.url = jsonResponse.album.url;
-            lastfmAlbum.imageSmall = this.getArtistImageOfSpecifiedSize(jsonResponse.album.image, 'small');
-            lastfmAlbum.imageMedium = this.getArtistImageOfSpecifiedSize(jsonResponse.album.image, 'medium');
-            lastfmAlbum.imageLarge = this.getArtistImageOfSpecifiedSize(jsonResponse.album.image, 'large');
-            lastfmAlbum.imageExtraLarge = this.getArtistImageOfSpecifiedSize(jsonResponse.album.image, 'extralarge');
-            lastfmAlbum.imageMega = this.getArtistImageOfSpecifiedSize(jsonResponse.album.image, 'mega');
+
+            if (Array.isArray(jsonResponse.album.image)) {
+                lastfmAlbum.imageSmall = this.getArtistImageOfSpecifiedSize(jsonResponse.album.image, 'small');
+                lastfmAlbum.imageMedium = this.getArtistImageOfSpecifiedSize(jsonResponse.album.image, 'medium');
+                lastfmAlbum.imageLarge = this.getArtistImageOfSpecifiedSize(jsonResponse.album.image, 'large');
+                lastfmAlbum.imageExtraLarge = this.getArtistImageOfSpecifiedSize(jsonResponse.album.image, 'extralarge');
+                lastfmAlbum.imageMega = this.getArtistImageOfSpecifiedSize(jsonResponse.album.image, 'mega');
+            }
         }
 
         return lastfmAlbum;
@@ -255,11 +258,11 @@ export class LastfmApi {
         const searchParams: URLSearchParams = new URLSearchParams();
         parameters.forEach((value: string, key: string) => {
             searchParams.append(key, value);
-            searchParams.append('format', 'json');
         });
+        searchParams.append('format', 'json');
 
         const url: string = `${await this.getMethodUrl(method, isSecure)}&${searchParams.toString()}`;
-        const response: Response = await fetch(url, { method: 'GET' });
+        const response: Response = await fetch(url, { method: 'GET', timeout: 4000 });
 
         if (response.ok) {
             const jsonResponse: any = await response.json();
