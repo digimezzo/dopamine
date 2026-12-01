@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { IOutputData } from 'angular-split';
+import { SplitGutterInteractionEvent } from 'angular-split';
 import { Subscription } from 'rxjs';
 import { Constants } from '../../../../common/application/constants';
 import { Logger } from '../../../../common/logger';
@@ -21,6 +21,7 @@ import { SettingsBase } from '../../../../common/settings/settings.base';
     host: { style: 'display: block; width: 100%;' },
     templateUrl: './collection-playlists.component.html',
     styleUrls: ['./collection-playlists.component.scss'],
+    standalone: false
 })
 export class CollectionPlaylistsComponent implements OnInit, OnDestroy {
     private subscription: Subscription = new Subscription();
@@ -86,7 +87,7 @@ export class CollectionPlaylistsComponent implements OnInit, OnDestroy {
         await this.fillListsAsync();
     }
 
-    public splitDragEnd(event: IOutputData): void {
+    public splitDragEnd(event: SplitGutterInteractionEvent): void {
         this.settings.playlistsLeftPaneWidthPercent = <number>event.sizes[0];
         this.settings.playlistsRightPaneWidthPercent = <number>event.sizes[2];
     }
