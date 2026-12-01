@@ -50,7 +50,16 @@ export class OnlineArtistArtworkGetter {
             }
 
             // fallback to MusicBrainz API
-            const musicBrainzId: string = await this.musicBrainzApi.getMusicBrainzIdAsync(artistName);
+            let musicBrainzId: string = '';
+            try {
+                musicBrainzId = await this.musicBrainzApi.getMusicBrainzIdAsync(artistName);
+            } catch (error: unknown) {
+                this.logger.warn(
+                    `Could not get MusicBrainz ID for '${artistName}': ${String(error)}`,
+                    'OnlineArtistArtworkGetter',
+                    'getAllOnlineArtworkUrlsAsync',
+                );
+            }
             artistImageUrls = await this.getAllImageUrlsByMusicBrainzIdAsync(artistName, musicBrainzId);
             if (!ArrayUtils.isNullOrEmpty(artistImageUrls)) {
                 return artistImageUrls;
@@ -86,13 +95,12 @@ export class OnlineArtistArtworkGetter {
             try {
                 return await this.fanartApi.getAllArtistThumbnailsAsync(musicBrainzId);
             } catch (error: unknown) {
-                this.logger.error(
-                    error,
-                    `Could not get artist image URL for '${artistName}'`,
+                this.logger.warn(
+                    `Could not get artist image URL from Fanart for '${artistName}': ${String(error)}`,
                     'OnlineArtistArtworkGetter',
                     'getAllImageUrlsByMusicBrainzIdAsync',
                 );
-                throw error;
+                return [];
             }
         }
 

@@ -22,7 +22,7 @@ export class MusicBrainzApi {
 
     public async getMusicBrainzIdAsync(artistName: string): Promise<string> {
         artistName = this.normalize(artistName);
-        const url: string = `http://musicbrainz.org/ws/2/artist/?fmt=json&query=artist:${encodeURIComponent(artistName)}`;
+        const url: string = `https://musicbrainz.org/ws/2/artist/?fmt=json&query=artist:${encodeURIComponent(artistName)}`;
         const jsonResponse: any = await this.httpClient.get<any>(url).toPromise();
 
         if (this.isJsonResponseValid(jsonResponse)) {
