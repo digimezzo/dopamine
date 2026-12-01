@@ -28,7 +28,7 @@
     "main": "main.js",
     "private": true,
     "scripts": {
-        "postinstall": "electron-builder install-app-deps && node patches/patch-discord-rpc.js",
+        "postinstall": "electron-builder install-app-deps",
         "ng": "ng",
         "start": "npm-run-all -p ng:serve electron:serve",
         "build": "npm run electron:serve-tsc && ng build",
@@ -103,7 +103,6 @@
         "angular-split": "14.1.0",
         "better-sqlite3": "12.5.0",
         "cheerio": "1.0.0-rc.12",
-        "discord-rpc": "4.0.1",
         "electron-log": "4.4.8",
         "fast-sort": "^3.4.1",
         "fast-xml-parser": "4.3.2",
