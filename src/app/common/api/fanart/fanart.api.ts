@@ -20,12 +20,16 @@ export class FanartApi {
 
     public async getArtistThumbnailAsync(musicBrainzId: string): Promise<string> {
         const thumbnailUrls: string[] = await this.getAllArtistThumbnailsAsync(musicBrainzId);
-        return thumbnailUrls[0];
+        return thumbnailUrls[0] ?? '';
     }
 
     public async getAllArtistThumbnailsAsync(musicBrainzId: string): Promise<string[]> {
-        const url: string = `http://webservice.fanart.tv/v3/music/${musicBrainzId}?api_key=${SensitiveInformation.fanartApiKey}`;
+        if (musicBrainzId == undefined || musicBrainzId.trim().length === 0) {
+            return [];
+        }
+
+        const url: string = `https://webservice.fanart.tv/v3/music/${musicBrainzId}?api_key=${SensitiveInformation.fanartApiKey}`;
         const response: FanartResponse = await this.httpClient.get<any>(url).toPromise();
-        return response.artistthumb?.map((value): string => value.url) ?? [];
+        return response?.artistthumb?.map((value): string => value.url) ?? [];
     }
 }
