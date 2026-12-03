@@ -9,6 +9,7 @@ import { ControlsVisibilityDirective, ControlTooltipDirective } from './controls
 @Component({
     selector: 'app-test-controls',
     template: '<button matTooltip="Pause">Pause</button>',
+    standalone: false,
 })
 class TestControlsComponent {}
 
@@ -17,6 +18,7 @@ class TestControlsComponent {}
         <app-test-controls [appControlsHidden]="hidden"></app-test-controls>
         <button matTooltip="Unrelated" [matTooltipDisabled]="true">Unrelated</button>
     `,
+    standalone: false,
 })
 class TestHostComponent {
     public hidden: boolean = false;

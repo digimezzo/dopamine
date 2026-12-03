@@ -24,4 +24,7 @@ module.exports = {
         ],
     },
     setupFiles: ['<rootDir>/jest.setup.js'],
+    transformIgnorePatterns: [
+    'node_modules/(?!(.*\\.mjs$|uuid/))',
+  ],
 };

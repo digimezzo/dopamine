@@ -1,4 +1,4 @@
-import { IOutputData } from 'angular-split';
+import { SplitGutterInteractionEvent } from 'angular-split';
 import { Observable, Subject } from 'rxjs';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { AlbumOrder } from '../album-order';
@@ -207,7 +207,7 @@ describe('CollectionAlbumsComponent', () => {
             const component: CollectionAlbumsComponent = createComponent();
 
             // Act
-            component.splitDragEnd({ sizes: [60, 40] } as IOutputData);
+            component.splitDragEnd({ sizes: [60, 40] } as SplitGutterInteractionEvent);
 
             // Assert
             expect(settingsStub.albumsRightPaneWidthPercent).toEqual(40);

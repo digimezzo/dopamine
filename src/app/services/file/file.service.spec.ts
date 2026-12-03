@@ -240,7 +240,7 @@ describe('FileService', () => {
             createService();
 
             // Act
-            argumentsReceivedMock.next(undefined);
+            argumentsReceivedMock.next([]);
             await flushPromises();
 
             // Assert
