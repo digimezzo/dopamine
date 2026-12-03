@@ -44,7 +44,7 @@
         "version": "conventional-changelog -i CHANGELOG.md -s -r 0 && git add CHANGELOG.md",
         "rebuild-sqlite": "./node_modules/.bin/electron-rebuild -f -o better-sqlite3",
         "test:main": "jest -w 1 --verbose --noStackTrace --testPathIgnorePatterns /node_modules/ image-processor\\.spec",
-        "test:esm": "NODE_OPTIONS=--experimental-vm-modules jest -w 1 --verbose --noStackTrace image-processor\\.spec",
+        "test:esm": "node --experimental-vm-modules node_modules/jest/bin/jest.js -w 1 --verbose --noStackTrace image-processor\\.spec",
         "test": "npm run test:main && npm run test:esm",
         "test-block": "npx jest -w 1 --verbose -t",
         "test-file": "npx jest -w 1 --verbose -i",
