@@ -464,7 +464,7 @@ public loadBackup(): RatingBackup {
 - **Tests**: `src/app/services/rating-backup/rating-backup.service.spec.ts`
 - **Integration**: `src/app/services/metadata/metadata.service.ts`
 - **Feature Docs**: `src/app/services/rating-backup/RATING_BACKUP_FEATURE.md`
-- **Implementation**: `/RATING_BACKUP_IMPLEMENTATION.md`
+- **Implementation**: [Rating backup implementation](../../../../docs/RATING_BACKUP_IMPLEMENTATION.md)
 
 ## Troubleshooting
 
