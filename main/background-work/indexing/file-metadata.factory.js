@@ -1,8 +1,8 @@
 const { TagLibFileMetadata } = require('./tag-lib-file-metadata');
 
 class FileMetadataFactory {
-    create(path) {
-        return new TagLibFileMetadata(path);
+    create(path, includePicture = true) {
+        return new TagLibFileMetadata(path, includePicture);
     }
 }
 

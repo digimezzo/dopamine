@@ -17,10 +17,21 @@ async function performTaskAsync() {
         } else if (workerProxy.task() === 'always') {
             await indexer.indexCollectionAlwaysAsync();
         } else if (workerProxy.task() === 'replaygain') {
-            indexer.reindexReplayGainForExistingTracks();
+            await indexer.reindexReplayGainForExistingTracks();
         }
     } catch (e) {
         logger.error(e, 'Unexpected error', 'IndexingWorker', 'performTaskAsync');
+    } finally {
+        const trackFiller = Ioc.get('ParallelTrackFiller');
+        const timing = trackFiller.getTimingSummary();
+        if (timing) {
+            logger.info(
+                `Metadata workers: completed=${timing.completed}, perWorker=${timing.workerCounts.join(',')}, peakConcurrent=${timing.peakConcurrent}, totalWorkerTime=${timing.totalMilliseconds} ms, wallSpan=${timing.spanMilliseconds} ms`,
+                'IndexingWorker',
+                'performTaskAsync',
+            );
+        }
+        await trackFiller.close();
     }
 }
 

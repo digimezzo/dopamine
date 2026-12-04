@@ -9,6 +9,7 @@ const { RemovedTrackRepositoryMock } = require('../mocks/removed-track-repositor
 const { TrackFillerMock } = require('../mocks/track-filler-mock');
 const { TrackAdder } = require('./track-adder');
 const { RemovedTrack } = require('../data/entities/removed-track');
+const { FolderTrack } = require('../data/entities/folder-track');
 
 describe('TrackAdder', () => {
     let removedTrackRepositoryMock;
@@ -18,6 +19,7 @@ describe('TrackAdder', () => {
     let trackFillerMock;
     let workerProxyMock;
     let loggerMock;
+    let writerMock;
 
     beforeEach(() => {
         removedTrackRepositoryMock = new RemovedTrackRepositoryMock();
@@ -27,21 +29,67 @@ describe('TrackAdder', () => {
         trackFillerMock = new TrackFillerMock();
         workerProxyMock = new WorkerProxyMock();
         loggerMock = new LoggerMock();
+        writerMock = {
+            writeBatch: jest.fn((entries) =>
+                entries.map((entry) => {
+                    try {
+                        trackRepositoryMock.addTrack(entry.track);
+                        const track = trackRepositoryMock.getTrackByPath(entry.track.path);
+                        folderTrackRepositoryMock.addFolderTrack(new FolderTrack(entry.folderId, track.trackId));
+                        return { entry };
+                    } catch (error) {
+                        return { entry, error };
+                    }
+                }),
+            ),
+            close: jest.fn(),
+        };
     });
 
     function createSut() {
         return new TrackAdder(
             removedTrackRepositoryMock,
-            folderTrackRepositoryMock,
             trackRepositoryMock,
             indexablePathFetcherMock,
             trackFillerMock,
             workerProxyMock,
             loggerMock,
+            { open: () => writerMock },
         );
     }
 
     describe('addTracksThatAreNotInTheDatabase', () => {
+        it('commits completed tracks in bounded batches and flushes the remainder', async () => {
+            const paths = Array.from({ length: 205 }, (_, i) => new IndexablePath(`/music/${i}.mp3`, 1, 1));
+            indexablePathFetcherMock.getIndexablePathsForAllFoldersAsyncReturnValue = paths;
+            trackRepositoryMock.getTrackByPathReturnValues = Object.fromEntries(paths.map((entry, i) => [entry.path, { trackId: i + 1 }]));
+
+            await createSut().addTracksThatAreNotInTheDatabaseAsync();
+
+            expect(writerMock.writeBatch.mock.calls.map(([entries]) => entries.length)).toEqual([100, 100, 5]);
+            expect(folderTrackRepositoryMock.addFolderTrackCalls).toHaveLength(205);
+            expect(writerMock.close).toHaveBeenCalledTimes(1);
+            expect(workerProxyMock.postMessageCalls).toContainEqual(
+                expect.objectContaining({ type: 'addingTracks', numberOfAddedTracks: 205, percentageOfAddedTracks: 100 }),
+            );
+        });
+
+        it('logs a batch failure and closes the writer without reporting uncommitted tracks', async () => {
+            const path = new IndexablePath('/music/track.mp3', 1, 1);
+            indexablePathFetcherMock.getIndexablePathsForAllFoldersAsyncReturnValue = [path];
+            const error = new Error('transaction failed');
+            writerMock.writeBatch.mockImplementation(() => {
+                throw error;
+            });
+            loggerMock.error = jest.fn();
+
+            await createSut().addTracksThatAreNotInTheDatabaseAsync();
+
+            expect(writerMock.close).toHaveBeenCalledTimes(1);
+            expect(loggerMock.error).toHaveBeenCalledWith(error, expect.any(String), 'TrackAdder', expect.any(String));
+            expect(workerProxyMock.postMessageCalls).toHaveLength(0);
+        });
+
         it('should add tracks that are not in the database', async () => {
             // Arrange
             const track1 = new Track('/home/user/Music/Track 1.mp3');

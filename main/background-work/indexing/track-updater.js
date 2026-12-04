@@ -1,6 +1,7 @@
 const { UpdatingTracksMessage } = require('./messages/updating-tracks-message');
 const { Timer } = require('../common/scheduling/timer');
 const { MathUtils } = require('../common/utils/math-utils');
+const { mapInOrder } = require('./map-in-order');
 
 class TrackUpdater {
     constructor(trackRepository, trackVerifier, trackFiller, workerProxy, logger) {
@@ -22,15 +23,24 @@ class TrackUpdater {
 
             const loggedPercentages = new Set();
 
-            for (let i = 0; i < tracks.length; i++) {
+            const filledTracks = mapInOrder(tracks, this.trackFiller.concurrency, async (track) => {
+                if (
+                    forceUpdateExistingTracks ||
+                    this.trackVerifier.doesTrackNeedIndexing(track) ||
+                    this.trackVerifier.isTrackOutOfDate(track)
+                ) {
+                    return { shouldUpdate: true, track: await this.trackFiller.addFileMetadataToTrack(track, false) };
+                }
+                return { shouldUpdate: false };
+            });
+
+            for await (const { item: track, index: i, value, error } of filledTracks) {
                 try {
-                    if (
-                        forceUpdateExistingTracks ||
-                        this.trackVerifier.doesTrackNeedIndexing(tracks[i]) ||
-                        this.trackVerifier.isTrackOutOfDate(tracks[i])
-                    ) {
-                        const filledTrack = await this.trackFiller.addFileMetadataToTrack(tracks[i], false);
-                        this.trackRepository.updateTrack(filledTrack);
+                    if (error) {
+                        throw error;
+                    }
+                    if (value.shouldUpdate) {
+                        this.trackRepository.updateTrack(value.track);
                         numberOfUpdatedTracks++;
 
                         const percentageOfProcessedTracks = MathUtils.calculatePercentage(i + 1, tracks.length);
@@ -51,7 +61,7 @@ class TrackUpdater {
                 } catch (e) {
                     this.logger.error(
                         e,
-                        `A problem occurred while updating track with path='${tracks[i].path}'`,
+                        `A problem occurred while updating track with path='${track.path}'`,
                         'TrackUpdater',
                         'updateTracksThatAreOutOfDateAsync',
                     );
@@ -72,7 +82,7 @@ class TrackUpdater {
         }
     }
 
-    reindexReplayGainForExistingTracks() {
+    async reindexReplayGainForExistingTracks() {
         const timer = new Timer();
         timer.start();
 
@@ -82,9 +92,15 @@ class TrackUpdater {
 
             const loggedPercentages = new Set();
 
-            for (let i = 0; i < tracks.length; i++) {
+            const filledTracks = mapInOrder(tracks, this.trackFiller.concurrency, (track) =>
+                this.trackFiller.addReplayGainMetadataToTrack(track),
+            );
+
+            for await (const { item: track, index: i, value: filledTrack, error } of filledTracks) {
                 try {
-                    const filledTrack = this.trackFiller.addReplayGainMetadataToTrack(tracks[i]);
+                    if (error) {
+                        throw error;
+                    }
                     this.trackRepository.updateTrack(filledTrack);
                     numberOfUpdatedTracks++;
 
@@ -104,7 +120,7 @@ class TrackUpdater {
                 } catch (e) {
                     this.logger.error(
                         e,
-                        `A problem occurred while reindexing ReplayGain for track with path='${tracks[i].path}'`,
+                        `A problem occurred while reindexing ReplayGain for track with path='${track.path}'`,
                         'TrackUpdater',
                         'reindexReplayGainForExistingTracks',
                     );
