@@ -218,22 +218,21 @@ export class FileAccess implements FileAccessBase {
     }
 
     public async readLinesAsync(filePath: string): Promise<string[]> {
-        const lines: string[] = [];
+    const lines: string[] = [];
+    const input = fs.createReadStream(filePath, { encoding: 'utf8' });
+    const readlineInterface = readline.createInterface({ input, crlfDelay: Infinity });
 
-        const readlineInterface: readline.Interface = readline.createInterface({
-            input: fs.createReadStream(filePath),
-            output: process.stdout,
-            terminal: false,
-        });
-
-        readlineInterface.on('line', (line) => {
+    try {
+        for await (const line of readlineInterface) {
             lines.push(line);
-        });
-
-        await events.once(readlineInterface, 'close');
-
-        return lines;
+        }
+    } finally {
+        readlineInterface.close();
+        input.destroy();
     }
+
+    return lines;
+}
 
     public async appendTextToFileAsync(filePath: string, text: string): Promise<void> {
         await fs.outputFile(filePath, `${text}${os.EOL}`, { flag: 'a' });
