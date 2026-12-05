@@ -12,7 +12,7 @@ import { AudioVisualizer } from '../../../services/playback/audio-visualizer';
 import { AudioVisualizerServiceBase } from '../../../services/audio-visualizer/audio-visualizer.service.base';
 import { DocumentProxy } from '../../../common/io/document-proxy';
 import { Subscription } from 'rxjs';
-import { OnlineAlbumArtworkIndexer } from '../../../services/indexing/online-album-artwork-indexer';
+import { IndexingService } from '../../../services/indexing/indexing.service';
 
 @Component({
     selector: 'app-highlights',
@@ -53,7 +53,7 @@ export class HighlightsComponent extends AnimatedPage implements OnInit, AfterVi
         private documentProxy: DocumentProxy,
         private settings: SettingsBase,
         private albumService: AlbumServiceBase,
-        private onlineAlbumArtworkIndexer: OnlineAlbumArtworkIndexer,
+        private indexingService: IndexingService,
     ) {
         super();
     }
@@ -78,7 +78,7 @@ export class HighlightsComponent extends AnimatedPage implements OnInit, AfterVi
             }),
         );
         this.subscription.add(
-            this.onlineAlbumArtworkIndexer.artworkChanged$.subscribe(({ albumKey, artworkId }) => {
+            this.indexingService.albumArtworkChanged$.subscribe(({ albumKey, artworkId }) => {
                 for (const album of this.mostPlayedAlbums) {
                     if (album.albumKey === albumKey) album.artworkId = artworkId;
                 }

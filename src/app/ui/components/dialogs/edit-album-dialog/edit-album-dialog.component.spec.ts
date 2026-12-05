@@ -16,7 +16,6 @@ import { Logger } from '../../../../common/logger';
 import { AlbumModel } from '../../../../services/album/album-model';
 import { AlbumData } from '../../../../data/entities/album-data';
 import { TranslatorServiceBase } from '../../../../services/translator/translator.service.base';
-import { OnlineAlbumArtworkIndexer } from '../../../../services/indexing/online-album-artwork-indexer';
 
 describe('EditAlbumDialogComponent', () => {
     let dialogRefMock: IMock<MatDialogRef<EditAlbumDialogComponent>>;
@@ -73,18 +72,16 @@ describe('EditAlbumDialogComponent', () => {
             fileMetadataFactoryMock.object,
             settingsMock.object,
             loggerMock.object,
-            Mock.ofType<OnlineAlbumArtworkIndexer>().object,
         );
 
         // Assert
         expect(component).toBeDefined();
     });
 
-    it('invalidates an in-flight online lookup before removing artwork', () => {
+    it('removes artwork when the change is confirmed', () => {
         const closed = new Subject<boolean>();
         dialogRefMock.reset();
         dialogRefMock.setup((x) => x.afterClosed()).returns(() => closed);
-        const onlineIndexer = Mock.ofType<OnlineAlbumArtworkIndexer>();
         const component = new EditAlbumDialogComponent(
             [createAlbumModel()],
             dialogRefMock.object,
@@ -99,12 +96,10 @@ describe('EditAlbumDialogComponent', () => {
             fileMetadataFactoryMock.object,
             settingsMock.object,
             loggerMock.object,
-            onlineIndexer.object,
         );
 
         component.onRemove();
         closed.next(true);
-        onlineIndexer.verify((x) => x.invalidateAlbum('testKey'), Times.once());
         albumArtworkRepositoryMock.verify((x) => x.deleteAlbumArtworkByAlbumKey('testKey'), Times.once());
     });
 });

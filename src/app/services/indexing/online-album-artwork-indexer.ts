@@ -18,7 +18,6 @@ export class OnlineAlbumArtworkIndexer {
     private generation = 0;
     private collecting = false;
     private pending: { albumKey: string; albumKeyIndex: string; metadata: IFileMetadata }[] = [];
-    private invalidatedAlbums = new Set<string>();
     private active: Promise<void> = Promise.resolve();
     private artworkChanged = new Subject<AlbumArtworkChange>();
     public readonly artworkChanged$: Observable<AlbumArtworkChange> = this.artworkChanged.asObservable();
@@ -39,16 +38,11 @@ export class OnlineAlbumArtworkIndexer {
         this.generation++;
         this.collecting = false;
         this.pending = [];
-        this.invalidatedAlbums.clear();
     }
 
     public beginOfflinePass(): void {
         this.cancel();
         this.collecting = true;
-    }
-
-    public invalidateAlbum(albumKey: string): void {
-        this.invalidatedAlbums.add(albumKey);
     }
 
     public enqueue(albumKey: string, albumKeyIndex: string, metadata: IFileMetadata): void {
@@ -91,11 +85,11 @@ export class OnlineAlbumArtworkIndexer {
     ): Promise<void> {
         for (const candidate of pending) {
             if (generation !== this.generation || !this.settings.downloadMissingAlbumCovers) return;
-            if (this.invalidatedAlbums.has(candidate.albumKey) || candidate.albumKeyIndex !== this.settings.albumKeyIndex) continue;
+            if (candidate.albumKeyIndex !== this.settings.albumKeyIndex) continue;
 
             try {
                 const image = await this.artworkGetter.getOnlineArtworkAsync(candidate.metadata, () => generation !== this.generation);
-                if (!image || generation !== this.generation || this.invalidatedAlbums.has(candidate.albumKey)) continue;
+                if (!image || generation !== this.generation) continue;
 
                 const cacheId = await this.cache.addArtworkDataToCacheAsync(image);
                 if (!cacheId) continue;
@@ -103,8 +97,7 @@ export class OnlineAlbumArtworkIndexer {
                 if (
                     generation !== this.generation ||
                     !this.settings.downloadMissingAlbumCovers ||
-                    candidate.albumKeyIndex !== this.settings.albumKeyIndex ||
-                    this.invalidatedAlbums.has(candidate.albumKey)
+                    candidate.albumKeyIndex !== this.settings.albumKeyIndex
                 ) {
                     await this.cache.removeArtworkDataFromCacheAsync(cacheId.id);
                     continue;

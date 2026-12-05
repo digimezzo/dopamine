@@ -71,22 +71,6 @@ describe('OnlineAlbumArtworkIndexer', () => {
         expect(events).toEqual([{ albumKey: 'first', artworkId: cacheId.id }]);
     });
 
-    it.each(['cancel', 'manual edit'])('does not save a result invalidated by %s while a lookup is running', async (reason) => {
-        let complete!: (image: Buffer | undefined) => void;
-        getter.setup((x) => x.getOnlineArtworkAsync(metadata, It.isAny())).returns(() => new Promise((resolve) => (complete = resolve)));
-        indexer.enqueue('album', '', metadata);
-        indexer.start();
-        await jest.advanceTimersByTimeAsync(0);
-        if (reason === 'cancel') indexer.cancel();
-        else indexer.invalidateAlbum('album');
-        complete(Buffer.from([1]));
-        await jest.advanceTimersByTimeAsync(0);
-
-        cache.verify((x) => x.addArtworkDataToCacheAsync(It.isAny()), Times.never());
-        repository.verify((x) => x.addAlbumArtworkIfMissing(It.isAny(), It.isAny()), Times.never());
-        expect(events).toEqual([]);
-    });
-
     it('lets the active lookup finish and stops the remaining albums on cancellation', async () => {
         let complete!: (image: Buffer | undefined) => void;
         const nextMetadata = Mock.ofType<IFileMetadata>().object;
