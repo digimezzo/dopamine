@@ -14,8 +14,10 @@ export class OnlineAlbumArtworkGetter {
         private logger: Logger,
     ) {}
 
-    public async getOnlineArtworkAsync(fileMetadata: IFileMetadata | undefined, signal?: AbortSignal): Promise<Buffer | undefined> {
-        signal?.throwIfAborted();
+    public async getOnlineArtworkAsync(
+        fileMetadata: IFileMetadata | undefined,
+        isCancelled: () => boolean = () => false,
+    ): Promise<Buffer | undefined> {
         if (fileMetadata == undefined) {
             return undefined;
         }
@@ -46,14 +48,12 @@ export class OnlineAlbumArtworkGetter {
         }
 
         for (const artist of artists) {
-            signal?.throwIfAborted();
+            if (isCancelled()) return undefined;
             let lastfmAlbum: LastfmAlbum | undefined;
 
             try {
-                lastfmAlbum = await this.lastfmApi.getAlbumInfoAsync(artist, title, false, 'EN', signal);
-                signal?.throwIfAborted();
+                lastfmAlbum = await this.lastfmApi.getAlbumInfoAsync(artist, title, false, 'EN');
             } catch (e: unknown) {
-                if (signal?.aborted === true) throw e;
                 this.logger.error(
                     e,
                     `Could not get album info for artist='${artist}' and title='${title}'`,
@@ -62,13 +62,13 @@ export class OnlineAlbumArtworkGetter {
                 );
             }
 
+            if (isCancelled()) return undefined;
             if (lastfmAlbum != undefined) {
                 if (!StringUtils.isNullOrWhiteSpace(lastfmAlbum.largestImage())) {
                     let artworkData: Buffer;
 
                     try {
-                        artworkData = await this.imageProcessor.convertOnlineImageToBufferAsync(lastfmAlbum.largestImage(), signal);
-                        signal?.throwIfAborted();
+                        artworkData = await this.imageProcessor.convertOnlineImageToBufferAsync(lastfmAlbum.largestImage());
 
                         this.logger.info(
                             `Downloaded online artwork for artist='${artist}' and title='${title}'`,
@@ -78,7 +78,6 @@ export class OnlineAlbumArtworkGetter {
 
                         return artworkData;
                     } catch (e: unknown) {
-                        if (signal?.aborted === true) throw e;
                         this.logger.error(
                             e,
                             `Could not convert file '${lastfmAlbum.largestImage()}' to data`,

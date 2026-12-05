@@ -87,28 +87,20 @@ describe('OnlineAlbumArtworkIndexer', () => {
         expect(events).toEqual([]);
     });
 
-    it('aborts the active lookup and stops the remaining albums on cancellation', async () => {
-        let activeSignal: AbortSignal | undefined;
+    it('lets the active lookup finish and stops the remaining albums on cancellation', async () => {
+        let complete!: (image: Buffer | undefined) => void;
         const nextMetadata = Mock.ofType<IFileMetadata>().object;
-        getter
-            .setup((x) => x.getOnlineArtworkAsync(metadata, It.isAny()))
-            .returns(
-                (_metadata: IFileMetadata | undefined, signal?: AbortSignal) =>
-                    new Promise((_resolve, reject) => {
-                        activeSignal = signal;
-                        signal!.addEventListener('abort', () => reject(signal!.reason));
-                    }),
-            );
+        getter.setup((x) => x.getOnlineArtworkAsync(metadata, It.isAny())).returns(() => new Promise((resolve) => (complete = resolve)));
         indexer.enqueue('first', '', metadata);
         indexer.enqueue('second', '', nextMetadata);
         indexer.start();
         await jest.advanceTimersByTimeAsync(0);
-        expect(activeSignal?.aborted).toBe(false);
         indexer.cancel();
-        expect(activeSignal?.aborted).toBe(true);
+        complete(Buffer.from([1]));
         await jest.advanceTimersByTimeAsync(0);
 
         getter.verify((x) => x.getOnlineArtworkAsync(nextMetadata, It.isAny()), Times.never());
+        cache.verify((x) => x.addArtworkDataToCacheAsync(It.isAny()), Times.never());
         repository.verify((x) => x.addAlbumArtworkIfMissing(It.isAny(), It.isAny()), Times.never());
         expect(events).toEqual([]);
     });

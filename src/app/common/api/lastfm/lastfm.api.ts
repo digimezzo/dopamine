@@ -93,13 +93,7 @@ export class LastfmApi {
         return lastfmArtist;
     }
 
-    public async getAlbumInfoAsync(
-        artist: string,
-        album: string,
-        autoCorrect: boolean,
-        languageCode: string,
-        signal?: AbortSignal,
-    ): Promise<LastfmAlbum> {
+    public async getAlbumInfoAsync(artist: string, album: string, autoCorrect: boolean, languageCode: string): Promise<LastfmAlbum> {
         const method: string = 'album.getInfo';
         const parameters: Map<string, string> = new Map<string, string>([
             ['artist', artist],
@@ -112,7 +106,7 @@ export class LastfmApi {
             parameters.set('lang', languageCode);
         }
 
-        const jsonResponse: any = await this.performGetRequestAsync(method, parameters, true, signal);
+        const jsonResponse: any = await this.performGetRequestAsync(method, parameters, true);
         const lastfmAlbum: LastfmAlbum = new LastfmAlbum();
 
         if (this.isJsonResponseValid(jsonResponse) && jsonResponse.album != undefined) {
@@ -260,7 +254,7 @@ export class LastfmApi {
         return `${isSecure ? 'https' : 'http'}://ws.audioscrobbler.com/2.0/?method=${method}`;
     }
 
-    private async performGetRequestAsync(method: string, parameters: Map<string, string>, isSecure: boolean, signal?: AbortSignal): Promise<any> {
+    private async performGetRequestAsync(method: string, parameters: Map<string, string>, isSecure: boolean): Promise<any> {
         const searchParams: URLSearchParams = new URLSearchParams();
         parameters.forEach((value: string, key: string) => {
             searchParams.append(key, value);
@@ -268,7 +262,7 @@ export class LastfmApi {
         searchParams.append('format', 'json');
 
         const url: string = `${await this.getMethodUrl(method, isSecure)}&${searchParams.toString()}`;
-        const response: Response = await fetch(url, { method: 'GET', timeout: 4000, signal });
+        const response: Response = await fetch(url, { method: 'GET', timeout: 4000 });
 
         if (response.ok) {
             const jsonResponse: any = await response.json();

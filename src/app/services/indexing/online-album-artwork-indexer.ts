@@ -16,7 +16,6 @@ export interface AlbumArtworkChange {
 @Injectable({ providedIn: 'root' })
 export class OnlineAlbumArtworkIndexer {
     private generation = 0;
-    private abortController = new AbortController();
     private collecting = false;
     private pending: { albumKey: string; albumKeyIndex: string; metadata: IFileMetadata }[] = [];
     private invalidatedAlbums = new Set<string>();
@@ -37,8 +36,6 @@ export class OnlineAlbumArtworkIndexer {
     ) {}
 
     public cancel(): void {
-        this.abortController.abort();
-        this.abortController = new AbortController();
         this.generation++;
         this.collecting = false;
         this.pending = [];
@@ -64,7 +61,6 @@ export class OnlineAlbumArtworkIndexer {
         if (generation !== this.generation) return;
         this.collecting = false;
         const pending = this.pending;
-        const signal = this.abortController.signal;
         this.pending = [];
         if (pending.length === 0) return;
 
@@ -77,7 +73,7 @@ export class OnlineAlbumArtworkIndexer {
                             if (generation !== this.generation) return;
                             const started = performance.now();
                             try {
-                                await this.processAsync(pending, generation, signal);
+                                await this.processAsync(pending, generation);
                             } finally {
                                 this.logger.info(
                                     `Online album artwork lookup: candidates=${pending.length}, time=${Math.round(performance.now() - started)} ms, cancelled=${generation !== this.generation || !this.settings.downloadMissingAlbumCovers}.`,
@@ -99,14 +95,13 @@ export class OnlineAlbumArtworkIndexer {
     private async processAsync(
         pending: { albumKey: string; albumKeyIndex: string; metadata: IFileMetadata }[],
         generation: number,
-        signal: AbortSignal,
     ): Promise<void> {
         for (const candidate of pending) {
             if (generation !== this.generation || !this.settings.downloadMissingAlbumCovers) return;
             if (this.invalidatedAlbums.has(candidate.albumKey) || candidate.albumKeyIndex !== this.settings.albumKeyIndex) continue;
 
             try {
-                const image = await this.artworkGetter.getOnlineArtworkAsync(candidate.metadata, signal);
+                const image = await this.artworkGetter.getOnlineArtworkAsync(candidate.metadata, () => generation !== this.generation);
                 if (!image || generation !== this.generation || this.invalidatedAlbums.has(candidate.albumKey)) continue;
 
                 const cacheId = await this.cache.addArtworkDataToCacheAsync(image);
@@ -136,7 +131,6 @@ export class OnlineAlbumArtworkIndexer {
                 }
                 this.zone.run(() => this.artworkChanged.next({ albumKey: candidate.albumKey, artworkId: cacheId.id }));
             } catch (error: unknown) {
-                if (signal.aborted) return;
                 this.logger.error(
                     error,
                     `Could not add online album artwork for albumKey=${candidate.albumKey}`,

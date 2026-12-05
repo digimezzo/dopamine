@@ -46,9 +46,9 @@ export class ImageProcessor {
         return await this.fileAccess.getFileContentAsBufferAsync(imagePath);
     }
 
-    public async convertOnlineImageToBufferAsync(imageUrl: string, signal?: AbortSignal): Promise<Buffer> {
+    public async convertOnlineImageToBufferAsync(imageUrl: string): Promise<Buffer> {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-call
-        const response: Response = (await fetch(imageUrl, { signal })) as Response;
+        const response: Response = (await fetch(imageUrl)) as Response;
         const imageArrayBuffer: ArrayBuffer = await response.arrayBuffer();
         return Buffer.from(imageArrayBuffer);
     }
