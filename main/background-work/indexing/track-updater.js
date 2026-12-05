@@ -23,13 +23,14 @@ class TrackUpdater {
             const loggedPercentages = new Set();
 
             for (let i = 0; i < tracks.length; i++) {
+                const track = tracks[i];
                 try {
                     if (
                         forceUpdateExistingTracks ||
-                        this.trackVerifier.doesTrackNeedIndexing(tracks[i]) ||
-                        this.trackVerifier.isTrackOutOfDate(tracks[i])
+                        this.trackVerifier.doesTrackNeedIndexing(track) ||
+                        this.trackVerifier.isTrackOutOfDate(track)
                     ) {
-                        const filledTrack = await this.trackFiller.addFileMetadataToTrack(tracks[i], false);
+                        const filledTrack = this.trackFiller.addFileMetadataToTrack(track, false);
                         this.trackRepository.updateTrack(filledTrack);
                         numberOfUpdatedTracks++;
 
@@ -51,7 +52,7 @@ class TrackUpdater {
                 } catch (e) {
                     this.logger.error(
                         e,
-                        `A problem occurred while updating track with path='${tracks[i].path}'`,
+                        `A problem occurred while updating track with path='${track.path}'`,
                         'TrackUpdater',
                         'updateTracksThatAreOutOfDateAsync',
                     );
@@ -83,8 +84,9 @@ class TrackUpdater {
             const loggedPercentages = new Set();
 
             for (let i = 0; i < tracks.length; i++) {
+                const track = tracks[i];
                 try {
-                    const filledTrack = this.trackFiller.addReplayGainMetadataToTrack(tracks[i]);
+                    const filledTrack = this.trackFiller.addReplayGainMetadataToTrack(track);
                     this.trackRepository.updateTrack(filledTrack);
                     numberOfUpdatedTracks++;
 
@@ -104,7 +106,7 @@ class TrackUpdater {
                 } catch (e) {
                     this.logger.error(
                         e,
-                        `A problem occurred while reindexing ReplayGain for track with path='${tracks[i].path}'`,
+                        `A problem occurred while reindexing ReplayGain for track with path='${track.path}'`,
                         'TrackUpdater',
                         'reindexReplayGainForExistingTracks',
                     );

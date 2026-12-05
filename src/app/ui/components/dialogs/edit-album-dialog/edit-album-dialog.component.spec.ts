@@ -1,4 +1,5 @@
-import { IMock, Mock } from 'typemoq';
+import { IMock, Mock, Times } from 'typemoq';
+import { Subject } from 'rxjs';
 import { EditAlbumDialogComponent } from './edit-album-dialog.component';
 import { MatDialogRef } from '@angular/material/dialog';
 import { AlbumArtworkCacheServiceBase } from '../../../../services/album-artwork-cache/album-artwork-cache.service.base';

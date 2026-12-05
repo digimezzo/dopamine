@@ -19,6 +19,28 @@ export class AlbumArtworkRepository implements AlbumArtworkRepositoryBase {
         statement.run(albumArtwork.albumKey, albumArtwork.artworkId, albumArtwork.isManuallySet);
     }
 
+    public addAlbumArtworkIfMissing(albumArtwork: AlbumArtwork, albumKeyIndex: string): boolean {
+        const database: any = this.databaseFactory.create();
+        const statement = database.prepare(
+            `INSERT INTO AlbumArtwork (AlbumKey, ArtworkID, IsManuallySet)
+             SELECT ?, ?, ?
+             WHERE EXISTS (SELECT 1 FROM Track WHERE AlbumKey${albumKeyIndex} = ?)
+             AND NOT EXISTS (SELECT 1 FROM AlbumArtwork WHERE AlbumKey = ?);`,
+        );
+        const clearFlag = database.prepare(`UPDATE Track SET NeedsAlbumArtworkIndexing = 0 WHERE AlbumKey${albumKeyIndex} = ?`);
+        return database.transaction(() => {
+            const inserted = statement.run(
+                albumArtwork.albumKey,
+                albumArtwork.artworkId,
+                albumArtwork.isManuallySet,
+                albumArtwork.albumKey,
+                albumArtwork.albumKey,
+            ).changes === 1;
+            if (inserted) clearFlag.run(albumArtwork.albumKey);
+            return inserted;
+        })();
+    }
+
     public getAllAlbumArtwork(): AlbumArtwork[] | undefined {
         const database: any = this.databaseFactory.create();
 

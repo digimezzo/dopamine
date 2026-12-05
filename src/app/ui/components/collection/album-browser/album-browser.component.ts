@@ -24,6 +24,7 @@ import { DialogServiceBase } from '../../../../services/dialog/dialog.service.ba
 import { ScrollPositionService } from '../../../../services/scroll-position/scroll-position.service';
 import { SearchServiceBase } from '../../../../services/search/search.service.base';
 import { BaseVirtualScrollBrowser } from '../base-virtual-scroll-browser';
+import { IndexingService } from '../../../../services/indexing/indexing.service';
 
 @Component({
     selector: 'app-album-browser',
@@ -53,6 +54,7 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
         private logger: Logger,
         scrollPositionService: ScrollPositionService,
         searchService: SearchServiceBase,
+        private indexingService: IndexingService,
     ) {
         super(scrollPositionService, searchService);
 
@@ -142,6 +144,11 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
     public ngOnInit(): void {
         this.useCompactYearView = this.settings.useCompactYearView;
         this.albumCoverSize = this.settings.albumCoverSize;
+        this.indexingService.albumArtworkChanged$.pipe(takeUntil(this.destroy$)).subscribe(({ albumKey, artworkId }) => {
+            for (const album of this.albums) {
+                if (album.albumKey === albumKey) album.artworkId = artworkId;
+            }
+        });
     }
 
     public ngAfterViewInit(): void {

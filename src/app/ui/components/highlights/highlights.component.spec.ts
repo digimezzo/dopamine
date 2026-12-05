@@ -11,6 +11,8 @@ import { DocumentProxy } from '../../../common/io/document-proxy';
 import { SettingsBase } from '../../../common/settings/settings.base';
 import { AlbumModel } from '../../../services/album/album-model';
 import { PlaybackStarted } from '../../../services/playback/playback-started';
+import { AlbumArtworkChange } from '../../../services/indexing/online-album-artwork-indexer';
+import { IndexingService } from '../../../services/indexing/indexing.service';
 
 describe('HighlightsComponent', () => {
     let appearanceServiceMock: IMock<AppearanceServiceBase>;
@@ -21,6 +23,8 @@ describe('HighlightsComponent', () => {
     let audioVisualizerServiceMock: IMock<AudioVisualizerServiceBase>;
     let documentProxyMock: IMock<DocumentProxy>;
     let settingsMock: IMock<SettingsBase>;
+    let indexingServiceMock: IMock<IndexingService>;
+    let artworkChanged: Subject<AlbumArtworkChange>;
 
     let playbackServicePlaybackStartedMock: Subject<PlaybackStarted>;
     let playbackServicePlaybackStarted$: Observable<PlaybackStarted>;
@@ -37,6 +41,7 @@ describe('HighlightsComponent', () => {
             documentProxyMock.object,
             settingsMock.object,
             albumServiceMock.object,
+            indexingServiceMock.object,
         );
     }
 
@@ -49,6 +54,9 @@ describe('HighlightsComponent', () => {
         audioVisualizerServiceMock = Mock.ofType<AudioVisualizerServiceBase>();
         documentProxyMock = Mock.ofType<DocumentProxy>();
         settingsMock = Mock.ofType<SettingsBase>();
+        indexingServiceMock = Mock.ofType<IndexingService>();
+        artworkChanged = new Subject<AlbumArtworkChange>();
+        indexingServiceMock.setup((x) => x.albumArtworkChanged$).returns(() => artworkChanged.asObservable());
 
         playbackServicePlaybackStartedMock = new Subject();
         playbackServicePlaybackStarted$ = playbackServicePlaybackStartedMock.asObservable();
@@ -117,6 +125,23 @@ describe('HighlightsComponent', () => {
     });
 
     describe('ngOnInit', () => {
+        it('updates the matching album when indexed artwork changes', () => {
+            const albums = [
+                { albumKey: 'album1', artworkId: undefined } as AlbumModel,
+                { albumKey: 'album2', artworkId: undefined } as AlbumModel,
+            ];
+            albumServiceMock.reset();
+            albumServiceMock.setup((x) => x.getMostPlayedAlbums(12)).returns(() => albums);
+            const component = createComponent();
+            component.ngOnInit();
+
+            artworkChanged.next({ albumKey: 'album1', artworkId: 'cover' });
+
+            expect(albums[0].artworkId).toBe('cover');
+            expect(albums[1].artworkId).toBeUndefined();
+            component.ngOnDestroy();
+        });
+
         it('should load most played albums', () => {
             // Arrange
             const mockAlbums: AlbumModel[] = [

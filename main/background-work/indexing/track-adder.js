@@ -1,18 +1,18 @@
 const { Timer } = require('../common/scheduling/timer');
 const { Track } = require('../data/entities/track');
-const { FolderTrack } = require('../data/entities/folder-track');
 const { AddingTracksMessage } = require('./messages/adding-tracks-message');
 const { MathUtils } = require('../common/utils/math-utils');
+const { performance } = require('perf_hooks');
 
 class TrackAdder {
-    constructor(removedTrackRepository, folderTrackRepository, trackRepository, indexablePathFetcher, trackFiller, workerProxy, logger) {
+    constructor(removedTrackRepository, trackRepository, indexablePathFetcher, trackFiller, workerProxy, logger, trackImportWriter) {
         this.removedTrackRepository = removedTrackRepository;
-        this.folderTrackRepository = folderTrackRepository;
         this.trackRepository = trackRepository;
         this.indexablePathFetcher = indexablePathFetcher;
         this.trackFiller = trackFiller;
         this.workerProxy = workerProxy;
         this.logger = logger;
+        this.trackImportWriter = trackImportWriter;
     }
 
     async addTracksThatAreNotInTheDatabaseAsync() {
@@ -20,53 +20,100 @@ class TrackAdder {
         timer.start();
 
         try {
+            const discoveryStarted = performance.now();
             const indexablePaths = await this.#getIndexablePathsAsync(this.workerProxy.skipRemovedFilesDuringRefresh());
+            const discoveryMilliseconds = performance.now() - discoveryStarted;
 
             let numberOfAddedTracks = 0;
+            let databaseMilliseconds = 0;
 
             const loggedPercentages = new Set();
 
-            for (let i = 0; i < indexablePaths.length; i++) {
+            if (indexablePaths.length > 0) {
+                const databaseStarted = performance.now();
+                let writer;
                 try {
-                    const newTrack = new Track(indexablePaths[i].path);
-                    this.trackFiller.addFileMetadataToTrack(newTrack, false);
+                    writer = this.trackImportWriter.open();
+                } finally {
+                    databaseMilliseconds += performance.now() - databaseStarted;
+                }
 
-                    this.trackRepository.addTrack(newTrack);
-                    const addedTrack = this.trackRepository.getTrackByPath(newTrack.path);
+                try {
+                    const pending = [];
+                    const flush = () => {
+                        const entries = pending.splice(0);
+                        const started = performance.now();
+                        let results;
+                        try {
+                            results = writer.writeBatch(entries);
+                        } finally {
+                            databaseMilliseconds += performance.now() - started;
+                        }
 
-                    this.folderTrackRepository.addFolderTrack(new FolderTrack(indexablePaths[i].folderId, addedTrack.trackId));
+                        for (const { entry, error } of results) {
+                            if (error) {
+                                this.logger.error(
+                                    error,
+                                    `A problem occurred while adding track with path='${entry.track.path}'`,
+                                    'TrackAdder',
+                                    'addTracksThatAreNotInTheDatabaseAsync',
+                                );
+                                continue;
+                            }
 
-                    numberOfAddedTracks++;
+                            numberOfAddedTracks++;
+                            const percentageOfAddedTracks = Math.round((numberOfAddedTracks / indexablePaths.length) * 100);
+                            const percentageOfProcessedTracks = MathUtils.calculatePercentage(entry.index + 1, indexablePaths.length);
 
-                    const percentageOfAddedTracks = Math.round((numberOfAddedTracks / indexablePaths.length) * 100);
-                    const percentageOfProcessedTracks = MathUtils.calculatePercentage(i + 1, indexablePaths.length);
+                            if (
+                                (percentageOfProcessedTracks % 20 === 0 || percentageOfProcessedTracks === 100) &&
+                                !loggedPercentages.has(percentageOfProcessedTracks)
+                            ) {
+                                this.logger.info(
+                                    `Processed ${entry.index + 1} tracks`,
+                                    'TrackAdder',
+                                    'addTracksThatAreNotInTheDatabaseAsync',
+                                );
+                                loggedPercentages.add(percentageOfProcessedTracks);
+                            }
 
-                    if (
-                        (percentageOfProcessedTracks % 20 === 0 || percentageOfProcessedTracks === 100) &&
-                        !loggedPercentages.has(percentageOfProcessedTracks)
-                    ) {
-                        this.logger.info(`Processed ${i + 1} tracks`, 'TrackAdder', 'addTracksThatAreNotInTheDatabaseAsync');
-                        loggedPercentages.add(percentageOfProcessedTracks);
+                            if (numberOfAddedTracks % 20 === 0 || percentageOfAddedTracks === 100) {
+                                this.workerProxy.postMessage(new AddingTracksMessage(numberOfAddedTracks, percentageOfAddedTracks));
+                            }
+                        }
+                    };
+
+                    for (let index = 0; index < indexablePaths.length; index++) {
+                        const indexablePath = indexablePaths[index];
+                        const track = new Track(indexablePath.path);
+                        try {
+                            this.trackFiller.addFileMetadataToTrack(track, false);
+                        } catch (error) {
+                            this.logger.error(
+                                error,
+                                `A problem occurred while adding track with path='${indexablePath.path}'`,
+                                'TrackAdder',
+                                'addTracksThatAreNotInTheDatabaseAsync',
+                            );
+                            continue;
+                        }
+                        pending.push({ track, folderId: indexablePath.folderId, index });
+                        if (pending.length === 100) {
+                            flush();
+                        }
                     }
-
-                    // Only send message once every 20 tracks or when all tracks have been added
-                    if (numberOfAddedTracks % 20 === 0 || percentageOfAddedTracks === 100) {
-                        this.workerProxy.postMessage(new AddingTracksMessage(numberOfAddedTracks, percentageOfAddedTracks));
+                    if (pending.length > 0) {
+                        flush();
                     }
-                } catch (e) {
-                    this.logger.error(
-                        e,
-                        `A problem occurred while adding track with path='${indexablePaths[i].path}'`,
-                        'TrackAdder',
-                        'addTracksThatAreNotInTheDatabaseAsync',
-                    );
+                } finally {
+                    writer.close();
                 }
             }
 
             timer.stop();
 
             this.logger.info(
-                `Added tracks: ${numberOfAddedTracks}. Time required: ${timer.getElapsedMilliseconds()} ms`,
+                `Added tracks: ${numberOfAddedTracks}. Time required: ${timer.getElapsedMilliseconds()} ms. Discovery and comparison: ${Math.round(discoveryMilliseconds)} ms. Database inserts and lookups: ${Math.round(databaseMilliseconds)} ms`,
                 'TrackAdder',
                 'addTracksThatAreNotInTheDatabaseAsync',
             );

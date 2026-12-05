@@ -16,7 +16,7 @@ class TrackFiller {
 
     addFileMetadataToTrack(track, fillOnlyEssentialMetadata) {
         try {
-            const fileMetadata = this.fileMetadataFactory.create(track.path);
+            const fileMetadata = this.fileMetadataFactory.create(track.path, false);
 
             track.artists = this.trackFieldCreator.createMultiTextField(
                 this.metadataPatcher.joinUnsplittableMetadata(fileMetadata.artists),
@@ -92,7 +92,7 @@ class TrackFiller {
 
     addReplayGainMetadataToTrack(track) {
         try {
-            const fileMetadata = this.fileMetadataFactory.create(track.path);
+            const fileMetadata = this.fileMetadataFactory.create(track.path, false);
 
             track.replayGainTrackGain = this.trackFieldCreator.createNumberField(fileMetadata.replayGainTrackGain);
             track.replayGainTrackPeak = this.trackFieldCreator.createNumberField(fileMetadata.replayGainTrackPeak);

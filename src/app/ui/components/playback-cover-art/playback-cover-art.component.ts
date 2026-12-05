@@ -6,6 +6,7 @@ import { SchedulerBase } from '../../../common/scheduling/scheduler.base';
 import { Constants } from '../../../common/application/constants';
 import { PlaybackInformationService } from '../../../services/playback-information/playback-information.service';
 import { IndexingService } from '../../../services/indexing/indexing.service';
+import { PlaybackService } from '../../../services/playback/playback.service';
 
 @Component({
     selector: 'app-playback-cover-art',
@@ -41,6 +42,7 @@ export class PlaybackCoverArtComponent implements OnInit, OnDestroy {
         private playbackInformationService: PlaybackInformationService,
         private scheduler: SchedulerBase,
         private indexingService: IndexingService,
+        private playbackService: PlaybackService,
     ) {}
 
     public contentAnimation: string = 'down';
@@ -109,6 +111,20 @@ export class PlaybackCoverArtComponent implements OnInit, OnDestroy {
                 void this.switchToCurrentPlaybackInformation();
             }),
         );
+        this.subscription.add(
+            this.indexingService.albumArtworkChanged$.subscribe(({ albumKey }) => {
+                void this.refreshAlbumArtworkAsync(albumKey);
+            }),
+        );
+    }
+
+    private async refreshAlbumArtworkAsync(albumKey: string): Promise<void> {
+        const currentTrack = this.playbackService.currentTrack;
+        if (currentTrack?.albumKey !== albumKey) return;
+        const information = await this.playbackInformationService.getCurrentPlaybackInformationAsync();
+        if (this.playbackService.currentTrack === currentTrack && information.track === currentTrack) {
+            await this.switchDown(information.imageUrl, false);
+        }
     }
 
     private async switchToCurrentPlaybackInformation(): Promise<void> {
