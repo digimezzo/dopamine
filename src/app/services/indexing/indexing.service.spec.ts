@@ -139,7 +139,7 @@ describe('IndexingService', () => {
         artistArtworkIndexerMock.setup((x) => x.indexArtistArtworkAsync()).returns(() => artist);
         settingsMock.setup((x) => x.downloadMissingAlbumCovers).returns(() => true);
         const order: string[] = [];
-        onlineAlbumArtworkIndexerMock.setup((x) => x.start(It.isAny(), It.isAny())).callback(() => order.push('online'));
+        onlineAlbumArtworkIndexerMock.setup((x) => x.start(It.isAny())).callback(() => order.push('online'));
         const sut = createSut();
         sut.indexingFinished$.subscribe(() => order.push('finished'));
 
@@ -158,31 +158,14 @@ describe('IndexingService', () => {
         expect(sut.isIndexingCollection).toBe(false);
     });
 
-    it('passes active UI refreshes to the online lookup as a readiness barrier', async () => {
-        let finishRefresh!: () => void;
-        const refresh = new Promise<void>((resolve) => (finishRefresh = resolve));
-        let ready: Promise<void> | undefined;
-        onlineAlbumArtworkIndexerMock
-            .setup((x) => x.start(It.isAny(), It.isAny()))
-            .callback((_generation: number, barrier: Promise<void>) => {
-                ready = barrier;
-            });
+    it('starts online artwork after refreshing album grouping', async () => {
         settingsMock.setup((x) => x.downloadMissingAlbumCovers).returns(() => true);
         const sut = createSut();
-        sut.indexingFinished$.subscribe(() => sut.trackUiRefresh(refresh));
-        await sut.indexCollectionAlwaysAsync();
-        onIndexingWorkerExit.next();
-        await Promise.resolve();
-        await Promise.resolve();
-        await Promise.resolve();
+        sut.onAlbumGroupingChanged();
 
-        let resolved = false;
-        void ready!.then(() => (resolved = true));
-        await Promise.resolve();
-        expect(resolved).toBe(false);
-        finishRefresh();
-        await ready;
-        expect(resolved).toBe(true);
+        await sut.indexCollectionIfOptionsHaveChangedAsync();
+
+        onlineAlbumArtworkIndexerMock.verify((x) => x.start(It.isAny()), Times.once());
     });
 
     describe('indexArtistArtworkOnlyAsync', () => {

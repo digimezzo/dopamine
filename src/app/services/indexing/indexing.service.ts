@@ -28,7 +28,6 @@ export class IndexingService implements OnDestroy {
     private foldersHaveChanged: boolean = false;
     private albumGroupingHasChanged: boolean = false;
     private currentIndexingTask: string = '';
-    private uiRefreshes: Promise<void>[] | undefined;
 
     public constructor(
         private notificationService: NotificationServiceBase,
@@ -88,7 +87,7 @@ export class IndexingService implements OnDestroy {
 
         this.isIndexingCollection = false;
         this.currentIndexingTask = '';
-        void this.finishIndexing(true);
+        this.finishIndexing(true);
     }
 
     public async indexCollectionIfOutdatedAsync(): Promise<void> {
@@ -131,7 +130,7 @@ export class IndexingService implements OnDestroy {
                 'IndexingService',
                 'indexCollectionIfOptionsHaveChanged',
             );
-            await this.indexAlbumArtworkOnlyAsync(false, false, true);
+            await this.indexAlbumArtworkOnlyAsync(false);
         }
     }
 
@@ -164,14 +163,10 @@ export class IndexingService implements OnDestroy {
 
         // Refresh UI
         this.playbackService.updateQueueTracks(updatedTracks);
-        void this.finishIndexing(true);
+        this.finishIndexing(true);
     }
 
-    public async indexAlbumArtworkOnlyAsync(
-        onlyWhenHasNoCover: boolean,
-        overwriteManuallyEditedCovers: boolean = false,
-        deferOnlineLookup: boolean = false,
-    ): Promise<void> {
+    public async indexAlbumArtworkOnlyAsync(onlyWhenHasNoCover: boolean, overwriteManuallyEditedCovers: boolean = false): Promise<void> {
         if (this.isIndexingCollection) {
             this.logger.info('Already indexing.', 'IndexingService', 'indexAlbumArtworkOnlyAsync');
 
@@ -195,8 +190,7 @@ export class IndexingService implements OnDestroy {
         await this.albumArtworkIndexer.indexAlbumArtworkAsync();
 
         this.isIndexingCollection = false;
-        const uiRefresh = this.finishIndexing(!deferOnlineLookup);
-        if (deferOnlineLookup) await uiRefresh;
+        this.finishIndexing(true);
     }
 
     public async indexArtistArtworkOnlyAsync(
@@ -221,7 +215,7 @@ export class IndexingService implements OnDestroy {
         }
 
         this.isIndexingCollection = false;
-        void this.finishIndexing(false);
+        this.finishIndexing(false);
     }
 
     public onAlbumGroupingChanged(): void {
@@ -229,28 +223,12 @@ export class IndexingService implements OnDestroy {
         this.albumGroupingHasChanged = true;
     }
 
-    public trackUiRefresh(refresh: Promise<void>): void {
-        const tracked = refresh.catch((error: unknown) => {
-            this.logger.error(error, 'Could not refresh the UI after indexing', 'IndexingService', 'trackUiRefresh');
-        });
-        this.uiRefreshes?.push(tracked);
-    }
-
-    private finishIndexing(startOnline: boolean): Promise<void> {
+    private finishIndexing(startOnline: boolean): void {
         const generation = this.onlineAlbumArtworkIndexer.currentGeneration;
-        const refreshes: Promise<void>[] = [];
-        const previousRefreshes = this.uiRefreshes;
-        this.uiRefreshes = refreshes;
-        try {
-            this.indexingFinished.next();
-        } finally {
-            this.uiRefreshes = previousRefreshes;
-        }
-        const ready = Promise.all(refreshes).then(() => undefined);
+        this.indexingFinished.next();
         if (startOnline && !this.isIndexingCollection && this.settings.downloadMissingAlbumCovers) {
-            this.onlineAlbumArtworkIndexer.start(generation, ready);
+            this.onlineAlbumArtworkIndexer.start(generation);
         }
-        return ready;
     }
 
     private createWorkerArgs(task: string) {

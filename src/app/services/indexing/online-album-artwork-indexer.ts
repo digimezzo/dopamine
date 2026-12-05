@@ -57,7 +57,7 @@ export class OnlineAlbumArtworkIndexer {
         }
     }
 
-    public start(generation: number = this.generation, ready: Promise<void> = Promise.resolve()): void {
+    public start(generation: number = this.generation): void {
         if (generation !== this.generation) return;
         this.collecting = false;
         const pending = this.pending;
@@ -65,29 +65,22 @@ export class OnlineAlbumArtworkIndexer {
         if (pending.length === 0) return;
 
         setTimeout(() => {
-            void ready
-                .then(() => {
+            this.active = this.active
+                .then(async () => {
                     if (generation !== this.generation) return;
-                    this.active = this.active
-                        .then(async () => {
-                            if (generation !== this.generation) return;
-                            const started = performance.now();
-                            try {
-                                await this.processAsync(pending, generation);
-                            } finally {
-                                this.logger.info(
-                                    `Online album artwork lookup: candidates=${pending.length}, time=${Math.round(performance.now() - started)} ms, cancelled=${generation !== this.generation || !this.settings.downloadMissingAlbumCovers}.`,
-                                    'OnlineAlbumArtworkIndexer',
-                                    'start',
-                                );
-                            }
-                        })
-                        .catch((error: unknown) => {
-                            this.logger.error(error, 'Could not look up online album artwork', 'OnlineAlbumArtworkIndexer', 'start');
-                        });
+                    const started = performance.now();
+                    try {
+                        await this.processAsync(pending, generation);
+                    } finally {
+                        this.logger.info(
+                            `Online album artwork lookup: candidates=${pending.length}, time=${Math.round(performance.now() - started)} ms, cancelled=${generation !== this.generation || !this.settings.downloadMissingAlbumCovers}.`,
+                            'OnlineAlbumArtworkIndexer',
+                            'start',
+                        );
+                    }
                 })
                 .catch((error: unknown) => {
-                    this.logger.error(error, 'Could not wait for the UI refresh', 'OnlineAlbumArtworkIndexer', 'start');
+                    this.logger.error(error, 'Could not look up online album artwork', 'OnlineAlbumArtworkIndexer', 'start');
                 });
         }, 0);
     }

@@ -47,7 +47,7 @@ export class CollectionTracksComponent implements OnInit, OnDestroy {
 
         this.subscription.add(
             this.indexingService.indexingFinished$.subscribe(() => {
-                this.indexingService.trackUiRefresh(this.fillListsAsync());
+                PromiseUtils.noAwait(this.fillListsAsync());
             }),
         );
 

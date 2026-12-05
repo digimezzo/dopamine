@@ -124,44 +124,23 @@ describe('OnlineAlbumArtworkIndexer', () => {
         getter.verify((x) => x.getOnlineArtworkAsync(secondMetadata, It.isAny()), Times.once());
     });
 
-    it('waits for the UI refresh before starting lookups', async () => {
-        let finishRefresh!: () => void;
-        const ready = new Promise<void>((resolve) => (finishRefresh = resolve));
+    it('does not start a cancelled pass scheduled in the background', async () => {
+        indexer.enqueue('album', '', metadata);
+        indexer.start();
+        indexer.cancel();
+        await jest.advanceTimersByTimeAsync(0);
+        getter.verify((x) => x.getOnlineArtworkAsync(It.isAny(), It.isAny()), Times.never());
+    });
+
+    it('does not let a stale start consume a newer pass', async () => {
+        const oldGeneration = indexer.currentGeneration;
+        indexer.beginOfflinePass();
         getter.setup((x) => x.getOnlineArtworkAsync(metadata, It.isAny())).returns(() => Promise.resolve(undefined));
         indexer.enqueue('album', '', metadata);
-        indexer.start(indexer.currentGeneration, ready);
-        await jest.advanceTimersByTimeAsync(0);
-        getter.verify((x) => x.getOnlineArtworkAsync(It.isAny(), It.isAny()), Times.never());
-        finishRefresh();
-        await jest.advanceTimersByTimeAsync(0);
-        getter.verify((x) => x.getOnlineArtworkAsync(metadata, It.isAny()), Times.once());
-    });
-
-    it('does not start a stale pass after the UI refresh finishes', async () => {
-        let finishRefresh!: () => void;
-        const ready = new Promise<void>((resolve) => (finishRefresh = resolve));
-        indexer.enqueue('album', '', metadata);
-        indexer.start(indexer.currentGeneration, ready);
-        await jest.advanceTimersByTimeAsync(0);
-        indexer.cancel();
-        finishRefresh();
-        await jest.advanceTimersByTimeAsync(0);
-        getter.verify((x) => x.getOnlineArtworkAsync(It.isAny(), It.isAny()), Times.never());
-    });
-
-    it('does not let a cancelled refresh barrier block a new pass', async () => {
-        const neverReady = new Promise<void>(() => {});
-        const newMetadata = Mock.ofType<IFileMetadata>().object;
-        getter.setup((x) => x.getOnlineArtworkAsync(newMetadata, It.isAny())).returns(() => Promise.resolve(undefined));
-        indexer.enqueue('old', '', metadata);
-        indexer.start(indexer.currentGeneration, neverReady);
-        await jest.advanceTimersByTimeAsync(0);
-        indexer.beginOfflinePass();
-        indexer.enqueue('new', '', newMetadata);
+        indexer.start(oldGeneration);
         indexer.start();
         await jest.advanceTimersByTimeAsync(0);
-        getter.verify((x) => x.getOnlineArtworkAsync(newMetadata, It.isAny()), Times.once());
-        getter.verify((x) => x.getOnlineArtworkAsync(metadata, It.isAny()), Times.never());
+        getter.verify((x) => x.getOnlineArtworkAsync(metadata, It.isAny()), Times.once());
     });
 
     it('removes the cached file if artwork was added by another operation', async () => {

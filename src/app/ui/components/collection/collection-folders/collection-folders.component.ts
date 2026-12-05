@@ -122,7 +122,7 @@ export class CollectionFoldersComponent extends BaseVirtualScrollBrowser impleme
 
         this.subscription.add(
             this.indexingService.indexingFinished$.subscribe(() => {
-                this.indexingService.trackUiRefresh(this.fillListsAsync());
+                PromiseUtils.noAwait(this.fillListsAsync());
             }),
         );
 
