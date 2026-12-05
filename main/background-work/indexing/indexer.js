@@ -33,10 +33,10 @@ class Indexer {
         this.workerProxy.postMessage(new DismissMessage());
     }
 
-    async reindexReplayGainForExistingTracks() {
+    reindexReplayGainForExistingTracks() {
         this.logger.info('Reindexing ReplayGain for existing tracks.', 'Indexer', 'reindexReplayGainForExistingTracks');
 
-        await this.trackUpdater.reindexReplayGainForExistingTracks();
+        this.trackUpdater.reindexReplayGainForExistingTracks();
 
         this.workerProxy.postMessage(new DismissMessage());
     }

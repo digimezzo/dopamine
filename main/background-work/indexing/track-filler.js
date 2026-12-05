@@ -3,8 +3,6 @@ const { StringUtils } = require('../common/utils/string-utils');
 const { FileAccess } = require('../common/io/file-access');
 
 class TrackFiller {
-    concurrency = 1;
-
     constructor(fileMetadataFactory, albumKeyGenerator, trackFieldCreator, metadataPatcher, mimeTypes, fileAccess, dateTime, logger) {
         this.fileMetadataFactory = fileMetadataFactory;
         this.albumKeyGenerator = albumKeyGenerator;

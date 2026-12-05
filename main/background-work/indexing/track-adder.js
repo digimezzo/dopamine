@@ -2,7 +2,6 @@ const { Timer } = require('../common/scheduling/timer');
 const { Track } = require('../data/entities/track');
 const { AddingTracksMessage } = require('./messages/adding-tracks-message');
 const { MathUtils } = require('../common/utils/math-utils');
-const { mapInOrder } = require('./map-in-order');
 const { performance } = require('perf_hooks');
 
 class TrackAdder {
@@ -84,14 +83,12 @@ class TrackAdder {
                         }
                     };
 
-                    const filledTracks = mapInOrder(indexablePaths, this.trackFiller.concurrency, async (indexablePath) => {
+                    for (let index = 0; index < indexablePaths.length; index++) {
+                        const indexablePath = indexablePaths[index];
                         const track = new Track(indexablePath.path);
-                        await this.trackFiller.addFileMetadataToTrack(track, false);
-                        return track;
-                    });
-
-                    for await (const { item: indexablePath, index, value: track, error } of filledTracks) {
-                        if (error) {
+                        try {
+                            this.trackFiller.addFileMetadataToTrack(track, false);
+                        } catch (error) {
                             this.logger.error(
                                 error,
                                 `A problem occurred while adding track with path='${indexablePath.path}'`,

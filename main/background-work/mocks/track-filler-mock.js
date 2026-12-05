@@ -1,5 +1,4 @@
 class TrackFillerMock {
-    concurrency = 1;
     addFileMetadataToTrackCalls = [];
     addFileMetadataToTrackReturnValues = {};
 

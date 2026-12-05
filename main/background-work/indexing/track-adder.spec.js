@@ -63,15 +63,38 @@ describe('TrackAdder', () => {
             const paths = Array.from({ length: 205 }, (_, i) => new IndexablePath(`/music/${i}.mp3`, 1, 1));
             indexablePathFetcherMock.getIndexablePathsForAllFoldersAsyncReturnValue = paths;
             trackRepositoryMock.getTrackByPathReturnValues = Object.fromEntries(paths.map((entry, i) => [entry.path, { trackId: i + 1 }]));
+            const filledAtCommit = [];
+            const writeBatch = writerMock.writeBatch.getMockImplementation();
+            writerMock.writeBatch.mockImplementation((entries) => {
+                filledAtCommit.push(trackFillerMock.addFileMetadataToTrackCalls.length);
+                return writeBatch(entries);
+            });
 
             await createSut().addTracksThatAreNotInTheDatabaseAsync();
 
             expect(writerMock.writeBatch.mock.calls.map(([entries]) => entries.length)).toEqual([100, 100, 5]);
+            expect(filledAtCommit).toEqual([100, 200, 205]);
             expect(folderTrackRepositoryMock.addFolderTrackCalls).toHaveLength(205);
             expect(writerMock.close).toHaveBeenCalledTimes(1);
             expect(workerProxyMock.postMessageCalls).toContainEqual(
                 expect.objectContaining({ type: 'addingTracks', numberOfAddedTracks: 205, percentageOfAddedTracks: 100 }),
             );
+        });
+
+        it('logs a metadata failure and continues with subsequent tracks', async () => {
+            const paths = [new IndexablePath('/music/bad.mp3', 1, 1), new IndexablePath('/music/good.mp3', 1, 1)];
+            indexablePathFetcherMock.getIndexablePathsForAllFoldersAsyncReturnValue = paths;
+            trackRepositoryMock.getTrackByPathReturnValues = { '/music/good.mp3': { trackId: 1 } };
+            const error = new Error('metadata failed');
+            trackFillerMock.addFileMetadataToTrack = jest.fn((track) => {
+                if (track.path === paths[0].path) throw error;
+            });
+            loggerMock.error = jest.fn();
+
+            await createSut().addTracksThatAreNotInTheDatabaseAsync();
+
+            expect(loggerMock.error).toHaveBeenCalledWith(error, expect.stringContaining(paths[0].path), 'TrackAdder', expect.any(String));
+            expect(writerMock.writeBatch.mock.calls[0][0].map((entry) => entry.track.path)).toEqual([paths[1].path]);
         });
 
         it('logs a batch failure and closes the writer without reporting uncommitted tracks', async () => {

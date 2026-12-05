@@ -1,7 +1,6 @@
 const { UpdatingTracksMessage } = require('./messages/updating-tracks-message');
 const { Timer } = require('../common/scheduling/timer');
 const { MathUtils } = require('../common/utils/math-utils');
-const { mapInOrder } = require('./map-in-order');
 
 class TrackUpdater {
     constructor(trackRepository, trackVerifier, trackFiller, workerProxy, logger) {
@@ -23,24 +22,16 @@ class TrackUpdater {
 
             const loggedPercentages = new Set();
 
-            const filledTracks = mapInOrder(tracks, this.trackFiller.concurrency, async (track) => {
-                if (
-                    forceUpdateExistingTracks ||
-                    this.trackVerifier.doesTrackNeedIndexing(track) ||
-                    this.trackVerifier.isTrackOutOfDate(track)
-                ) {
-                    return { shouldUpdate: true, track: await this.trackFiller.addFileMetadataToTrack(track, false) };
-                }
-                return { shouldUpdate: false };
-            });
-
-            for await (const { item: track, index: i, value, error } of filledTracks) {
+            for (let i = 0; i < tracks.length; i++) {
+                const track = tracks[i];
                 try {
-                    if (error) {
-                        throw error;
-                    }
-                    if (value.shouldUpdate) {
-                        this.trackRepository.updateTrack(value.track);
+                    if (
+                        forceUpdateExistingTracks ||
+                        this.trackVerifier.doesTrackNeedIndexing(track) ||
+                        this.trackVerifier.isTrackOutOfDate(track)
+                    ) {
+                        const filledTrack = this.trackFiller.addFileMetadataToTrack(track, false);
+                        this.trackRepository.updateTrack(filledTrack);
                         numberOfUpdatedTracks++;
 
                         const percentageOfProcessedTracks = MathUtils.calculatePercentage(i + 1, tracks.length);
@@ -82,7 +73,7 @@ class TrackUpdater {
         }
     }
 
-    async reindexReplayGainForExistingTracks() {
+    reindexReplayGainForExistingTracks() {
         const timer = new Timer();
         timer.start();
 
@@ -92,15 +83,10 @@ class TrackUpdater {
 
             const loggedPercentages = new Set();
 
-            const filledTracks = mapInOrder(tracks, this.trackFiller.concurrency, (track) =>
-                this.trackFiller.addReplayGainMetadataToTrack(track),
-            );
-
-            for await (const { item: track, index: i, value: filledTrack, error } of filledTracks) {
+            for (let i = 0; i < tracks.length; i++) {
+                const track = tracks[i];
                 try {
-                    if (error) {
-                        throw error;
-                    }
+                    const filledTrack = this.trackFiller.addReplayGainMetadataToTrack(track);
                     this.trackRepository.updateTrack(filledTrack);
                     numberOfUpdatedTracks++;
 
