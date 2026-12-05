@@ -156,7 +156,7 @@ export class AlbumArtworkAdder {
             let fileMetadata: IFileMetadata;
             started = performance.now();
             try {
-                fileMetadata = await this.fileMetadataFactory.createAsync(track.path);
+                fileMetadata = await this.fileMetadataFactory.createAsync(track.path, { duration: false });
             } finally {
                 timings.metadataMilliseconds += performance.now() - started;
             }
