@@ -5,6 +5,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.0.13] - 2026-12-05
 
+### Added
+
+- Downloaded lyrics are now cached to disk to avoid downloading again
+
 ### Changed
 
 - Massive indexing speed improvements
