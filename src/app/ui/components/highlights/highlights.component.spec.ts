@@ -11,6 +11,7 @@ import { DocumentProxy } from '../../../common/io/document-proxy';
 import { SettingsBase } from '../../../common/settings/settings.base';
 import { AlbumModel } from '../../../services/album/album-model';
 import { PlaybackStarted } from '../../../services/playback/playback-started';
+import { AlbumArtworkChange, OnlineAlbumArtworkIndexer } from '../../../services/indexing/online-album-artwork-indexer';
 
 describe('HighlightsComponent', () => {
     let appearanceServiceMock: IMock<AppearanceServiceBase>;
@@ -21,6 +22,7 @@ describe('HighlightsComponent', () => {
     let audioVisualizerServiceMock: IMock<AudioVisualizerServiceBase>;
     let documentProxyMock: IMock<DocumentProxy>;
     let settingsMock: IMock<SettingsBase>;
+    let onlineArtworkIndexerMock: IMock<OnlineAlbumArtworkIndexer>;
 
     let playbackServicePlaybackStartedMock: Subject<PlaybackStarted>;
     let playbackServicePlaybackStarted$: Observable<PlaybackStarted>;
@@ -37,6 +39,7 @@ describe('HighlightsComponent', () => {
             documentProxyMock.object,
             settingsMock.object,
             albumServiceMock.object,
+            onlineArtworkIndexerMock.object,
         );
     }
 
@@ -49,6 +52,8 @@ describe('HighlightsComponent', () => {
         audioVisualizerServiceMock = Mock.ofType<AudioVisualizerServiceBase>();
         documentProxyMock = Mock.ofType<DocumentProxy>();
         settingsMock = Mock.ofType<SettingsBase>();
+        onlineArtworkIndexerMock = Mock.ofType<OnlineAlbumArtworkIndexer>();
+        onlineArtworkIndexerMock.setup((x) => x.artworkChanged$).returns(() => new Subject<AlbumArtworkChange>().asObservable());
 
         playbackServicePlaybackStartedMock = new Subject();
         playbackServicePlaybackStarted$ = playbackServicePlaybackStartedMock.asObservable();

@@ -93,7 +93,7 @@ export class CollectionGenresComponent implements OnInit, OnDestroy {
 
         this.subscription.add(
             this.indexingService.indexingFinished$.subscribe(() => {
-                PromiseUtils.noAwait(this.fillListsAsync());
+                this.indexingService.trackUiRefresh(this.fillListsAsync());
             }),
         );
 

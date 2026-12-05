@@ -15,6 +15,7 @@ import { DesktopBase } from '../../../../common/io/desktop.base';
 import { FileAccessBase } from '../../../../common/io/file-access.base';
 import { FileMetadataFactoryBase } from '../../../../common/metadata/file-metadata.factory.base';
 import { SettingsBase } from '../../../../common/settings/settings.base';
+import { OnlineAlbumArtworkIndexer } from '../../../../services/indexing/online-album-artwork-indexer';
 
 @Component({
     selector: 'app-edit-album-dialog',
@@ -45,6 +46,7 @@ export class EditAlbumDialogComponent {
         private fileMetadataFactory: FileMetadataFactoryBase,
         private settings: SettingsBase,
         private logger: Logger,
+        private onlineAlbumArtworkIndexer: OnlineAlbumArtworkIndexer,
     ) {
         this.album = data[0];
         this.originalArtworkId = this.album.artworkId;
@@ -173,6 +175,9 @@ export class EditAlbumDialogComponent {
 
     private async commitChanges(): Promise<void> {
         try {
+            if (this.shouldRemoveArtwork || this.pendingArtworkCacheId != undefined) {
+                this.onlineAlbumArtworkIndexer.invalidateAlbum(this.album.albumKey);
+            }
             if (this.shouldRemoveArtwork) {
                 // User chose to remove artwork
                 if (this.originalArtworkId != undefined) {

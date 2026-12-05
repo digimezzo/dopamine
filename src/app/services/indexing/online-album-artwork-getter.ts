@@ -14,7 +14,8 @@ export class OnlineAlbumArtworkGetter {
         private logger: Logger,
     ) {}
 
-    public async getOnlineArtworkAsync(fileMetadata: IFileMetadata | undefined): Promise<Buffer | undefined> {
+    public async getOnlineArtworkAsync(fileMetadata: IFileMetadata | undefined, signal?: AbortSignal): Promise<Buffer | undefined> {
+        signal?.throwIfAborted();
         if (fileMetadata == undefined) {
             return undefined;
         }
@@ -45,11 +46,14 @@ export class OnlineAlbumArtworkGetter {
         }
 
         for (const artist of artists) {
+            signal?.throwIfAborted();
             let lastfmAlbum: LastfmAlbum | undefined;
 
             try {
-                lastfmAlbum = await this.lastfmApi.getAlbumInfoAsync(artist, title, false, 'EN');
+                lastfmAlbum = await this.lastfmApi.getAlbumInfoAsync(artist, title, false, 'EN', signal);
+                signal?.throwIfAborted();
             } catch (e: unknown) {
+                if (signal?.aborted === true) throw e;
                 this.logger.error(
                     e,
                     `Could not get album info for artist='${artist}' and title='${title}'`,
@@ -63,7 +67,8 @@ export class OnlineAlbumArtworkGetter {
                     let artworkData: Buffer;
 
                     try {
-                        artworkData = await this.imageProcessor.convertOnlineImageToBufferAsync(lastfmAlbum.largestImage());
+                        artworkData = await this.imageProcessor.convertOnlineImageToBufferAsync(lastfmAlbum.largestImage(), signal);
+                        signal?.throwIfAborted();
 
                         this.logger.info(
                             `Downloaded online artwork for artist='${artist}' and title='${title}'`,
@@ -73,6 +78,7 @@ export class OnlineAlbumArtworkGetter {
 
                         return artworkData;
                     } catch (e: unknown) {
+                        if (signal?.aborted === true) throw e;
                         this.logger.error(
                             e,
                             `Could not convert file '${lastfmAlbum.largestImage()}' to data`,

@@ -4,6 +4,8 @@ import decode from '@jsquash/webp/decode.js';
 import { ImageProcessor } from './image-processor';
 import { FileAccessBase } from './io/file-access.base';
 import { Mock } from 'typemoq';
+import { createServer } from 'http';
+import { AddressInfo } from 'net';
 
 jest.mock('electron', () => ({ nativeImage: { createFromBuffer: jest.fn() } }));
 jest.mock('@jsquash/webp/decode.js', () => ({ __esModule: true, default: jest.fn(), init: jest.fn() }));
@@ -21,6 +23,23 @@ describe('ImageProcessor', () => {
         (nativeImage.createFromBuffer as jest.Mock).mockReturnValue({ isEmpty: () => true });
         (decode as jest.Mock).mockResolvedValue({ width: 2, height: 2, data: new Uint8ClampedArray(16).fill(255) });
         processor = new ImageProcessor(Mock.ofType<FileAccessBase>().object);
+    });
+
+    it('aborts an in-flight image download', async () => {
+        let receivedRequest!: () => void;
+        const requestReceived = new Promise<void>((resolve) => (receivedRequest = resolve));
+        const server = createServer(() => receivedRequest());
+        await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+        try {
+            const controller = new AbortController();
+            const port = (server.address() as AddressInfo).port;
+            const download = processor.convertOnlineImageToBufferAsync(`http://127.0.0.1:${port}/cover`, controller.signal);
+            await requestReceived;
+            controller.abort();
+            await expect(download).rejects.toMatchObject({ name: 'AbortError' });
+        } finally {
+            await new Promise<void>((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())));
+        }
     });
 
     it('should decode WebP artwork and resize it into a cached JPEG', async () => {

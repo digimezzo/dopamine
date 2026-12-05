@@ -19,6 +19,7 @@ import { PlaybackService } from '../playback/playback.service';
 import { SchedulerBase } from '../../common/scheduling/scheduler.base';
 import { ArtistArtworkIndexer } from './artist-artwork-indexer';
 import { ArtistArtworkRepositoryBase } from '../../data/repositories/artist-artwork-repository.base';
+import { AlbumArtworkChange, OnlineAlbumArtworkIndexer } from './online-album-artwork-indexer';
 
 @Injectable()
 export class IndexingService implements OnDestroy {
@@ -27,6 +28,7 @@ export class IndexingService implements OnDestroy {
     private foldersHaveChanged: boolean = false;
     private albumGroupingHasChanged: boolean = false;
     private currentIndexingTask: string = '';
+    private uiRefreshes: Promise<void>[] | undefined;
 
     public constructor(
         private notificationService: NotificationServiceBase,
@@ -43,21 +45,25 @@ export class IndexingService implements OnDestroy {
         private settings: SettingsBase,
         private ipcProxy: IpcProxyBase,
         private logger: Logger,
+        private onlineAlbumArtworkIndexer: OnlineAlbumArtworkIndexer,
     ) {
         this.initializeSubscriptions();
     }
 
     public indexingFinished$: Observable<void> = this.indexingFinished.asObservable();
+    public albumArtworkChanged$: Observable<AlbumArtworkChange> = this.onlineAlbumArtworkIndexer.artworkChanged$;
 
     public isIndexingCollection: boolean = false;
 
     public ngOnDestroy(): void {
+        this.onlineAlbumArtworkIndexer.cancel();
         this.subscription.unsubscribe();
     }
 
     public initializeSubscriptions(): void {
         this.subscription.add(
             this.folderService.foldersChanged$.subscribe(() => {
+                this.onlineAlbumArtworkIndexer.cancel();
                 this.foldersHaveChanged = true;
             }),
         );
@@ -82,7 +88,7 @@ export class IndexingService implements OnDestroy {
 
         this.isIndexingCollection = false;
         this.currentIndexingTask = '';
-        this.indexingFinished.next();
+        void this.finishIndexing(true);
     }
 
     public async indexCollectionIfOutdatedAsync(): Promise<void> {
@@ -94,6 +100,9 @@ export class IndexingService implements OnDestroy {
     }
 
     public async indexCollectionAlwaysAsync(): Promise<void> {
+        if (!this.isIndexingCollection) {
+            this.onlineAlbumArtworkIndexer.cancel();
+        }
         await this.notificationService.refreshingAsync();
         await this.scheduler.sleepAsync(1000); // Wait a bit to ensure user sees a refreshing notification
         this.indexCollection('always');
@@ -122,11 +131,12 @@ export class IndexingService implements OnDestroy {
                 'IndexingService',
                 'indexCollectionIfOptionsHaveChanged',
             );
-            await this.indexAlbumArtworkOnlyAsync(false);
+            await this.indexAlbumArtworkOnlyAsync(false, false, true);
         }
     }
 
     public async indexAfterTagChangeAsync(fileMetaDatas: IFileMetadata[]): Promise<void> {
+        this.onlineAlbumArtworkIndexer.cancel();
         const tracks: Track[] | undefined = this.trackRepository.getTracksForPaths(fileMetaDatas.map((f) => f.path));
 
         if (!tracks) {
@@ -154,10 +164,14 @@ export class IndexingService implements OnDestroy {
 
         // Refresh UI
         this.playbackService.updateQueueTracks(updatedTracks);
-        this.indexingFinished.next();
+        void this.finishIndexing(true);
     }
 
-    public async indexAlbumArtworkOnlyAsync(onlyWhenHasNoCover: boolean, overwriteManuallyEditedCovers: boolean = false): Promise<void> {
+    public async indexAlbumArtworkOnlyAsync(
+        onlyWhenHasNoCover: boolean,
+        overwriteManuallyEditedCovers: boolean = false,
+        deferOnlineLookup: boolean = false,
+    ): Promise<void> {
         if (this.isIndexingCollection) {
             this.logger.info('Already indexing.', 'IndexingService', 'indexAlbumArtworkOnlyAsync');
 
@@ -181,7 +195,8 @@ export class IndexingService implements OnDestroy {
         await this.albumArtworkIndexer.indexAlbumArtworkAsync();
 
         this.isIndexingCollection = false;
-        this.indexingFinished.next();
+        const uiRefresh = this.finishIndexing(!deferOnlineLookup);
+        if (deferOnlineLookup) await uiRefresh;
     }
 
     public async indexArtistArtworkOnlyAsync(
@@ -194,6 +209,7 @@ export class IndexingService implements OnDestroy {
         }
 
         this.isIndexingCollection = true;
+        this.onlineAlbumArtworkIndexer.cancel();
 
         if (onlyWhenHasNoArtwork) {
             await this.artistArtworkIndexer.refreshMissingArtistsArtworkAsync();
@@ -205,11 +221,36 @@ export class IndexingService implements OnDestroy {
         }
 
         this.isIndexingCollection = false;
-        this.indexingFinished.next();
+        void this.finishIndexing(false);
     }
 
     public onAlbumGroupingChanged(): void {
+        this.onlineAlbumArtworkIndexer.cancel();
         this.albumGroupingHasChanged = true;
+    }
+
+    public trackUiRefresh(refresh: Promise<void>): void {
+        const tracked = refresh.catch((error: unknown) => {
+            this.logger.error(error, 'Could not refresh the UI after indexing', 'IndexingService', 'trackUiRefresh');
+        });
+        this.uiRefreshes?.push(tracked);
+    }
+
+    private finishIndexing(startOnline: boolean): Promise<void> {
+        const generation = this.onlineAlbumArtworkIndexer.currentGeneration;
+        const refreshes: Promise<void>[] = [];
+        const previousRefreshes = this.uiRefreshes;
+        this.uiRefreshes = refreshes;
+        try {
+            this.indexingFinished.next();
+        } finally {
+            this.uiRefreshes = previousRefreshes;
+        }
+        const ready = Promise.all(refreshes).then(() => undefined);
+        if (startOnline && !this.isIndexingCollection && this.settings.downloadMissingAlbumCovers) {
+            this.onlineAlbumArtworkIndexer.start(generation, ready);
+        }
+        return ready;
     }
 
     private createWorkerArgs(task: string) {
@@ -263,6 +304,7 @@ export class IndexingService implements OnDestroy {
         }
 
         this.isIndexingCollection = true;
+        this.onlineAlbumArtworkIndexer.cancel();
         this.currentIndexingTask = task;
         this.foldersHaveChanged = false;
 

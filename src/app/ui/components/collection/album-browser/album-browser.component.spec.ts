@@ -21,6 +21,8 @@ import { TrackModels } from '../../../../services/track/track-models';
 import { DialogServiceBase } from '../../../../services/dialog/dialog.service.base';
 import { ScrollPositionService } from '../../../../services/scroll-position/scroll-position.service';
 import { SearchServiceBase } from '../../../../services/search/search.service.base';
+import { IndexingService } from '../../../../services/indexing/indexing.service';
+import { AlbumArtworkChange } from '../../../../services/indexing/online-album-artwork-indexer';
 
 describe('AlbumBrowserComponent', () => {
     let trackServiceMock: IMock<TrackServiceBase>;
@@ -39,6 +41,8 @@ describe('AlbumBrowserComponent', () => {
     let settingsMock: SettingsMock;
     let scrollPositionServiceMock: IMock<ScrollPositionService>;
     let searchServiceMock: IMock<SearchServiceBase>;
+    let indexingServiceMock: IMock<IndexingService>;
+    let artworkChanged: Subject<AlbumArtworkChange>;
     let windowSizeChanged: Subject<void>;
     let mouseButtonReleased: Subject<void>;
     let windowSizeChanged$: Observable<void>;
@@ -59,6 +63,7 @@ describe('AlbumBrowserComponent', () => {
             loggerMock.object,
             scrollPositionServiceMock.object,
             searchServiceMock.object,
+            indexingServiceMock.object,
         );
     }
 
@@ -79,6 +84,9 @@ describe('AlbumBrowserComponent', () => {
         settingsMock = new SettingsMock();
         scrollPositionServiceMock = Mock.ofType<ScrollPositionService>();
         searchServiceMock = Mock.ofType<SearchServiceBase>();
+        indexingServiceMock = Mock.ofType<IndexingService>();
+        artworkChanged = new Subject<AlbumArtworkChange>();
+        indexingServiceMock.setup((x) => x.albumArtworkChanged$).returns(() => artworkChanged.asObservable());
         searchServiceMock.setup((x) => x.delayedSearchTextChanged$).returns(() => new Subject<string>().asObservable());
         windowSizeChanged = new Subject();
         mouseButtonReleased = new Subject();
@@ -97,6 +105,24 @@ describe('AlbumBrowserComponent', () => {
 
             // Assert
             expect(component).toBeDefined();
+        });
+
+        it('updates only the matching album without rebuilding rows', () => {
+            const component = createComponent();
+            const first = new AlbumData();
+            first.albumKey = 'first';
+            const second = new AlbumData();
+            second.albumKey = 'second';
+            component.albums = [
+                new AlbumModel(first, translatorServiceMock.object, applicationPathsMock.object),
+                new AlbumModel(second, translatorServiceMock.object, applicationPathsMock.object),
+            ];
+            component.ngOnInit();
+            artworkChanged.next({ albumKey: 'second', artworkId: 'new-cover' });
+            expect(component.albums[0].artworkId).toBeUndefined();
+            expect(component.albums[1].artworkId).toBe('new-cover');
+            albumRowsGetterMock.verify((x) => x.getAlbumRows(It.isAny(), It.isAny(), It.isAny(), It.isAny(), It.isAny()), Times.never());
+            component.ngOnDestroy();
         });
 
         it('should define albumRows as empty', () => {

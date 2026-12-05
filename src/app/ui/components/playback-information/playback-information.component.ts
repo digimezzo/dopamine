@@ -192,7 +192,7 @@ export class PlaybackInformationComponent implements OnInit, OnDestroy {
 
         this.subscription.add(
             this.indexingService.indexingFinished$.subscribe(() => {
-                void this.switchToCurrentPlaybackInformation();
+                this.indexingService.trackUiRefresh(this.switchToCurrentPlaybackInformation());
             }),
         );
     }

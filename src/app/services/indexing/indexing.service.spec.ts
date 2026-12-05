@@ -17,6 +17,7 @@ import { SchedulerBase } from '../../common/scheduling/scheduler.base';
 import { ArtistArtworkIndexer } from './artist-artwork-indexer';
 import { Track } from '../../data/entities/track';
 import { ArtistArtworkRepositoryBase } from '../../data/repositories/artist-artwork-repository.base';
+import { AlbumArtworkChange, OnlineAlbumArtworkIndexer } from './online-album-artwork-indexer';
 
 describe('IndexingService', () => {
     let notificationServiceMock: IMock<NotificationServiceBase>;
@@ -33,6 +34,7 @@ describe('IndexingService', () => {
     let trackRepositoryMock: IMock<TrackRepositoryBase>;
     let albumArtworkRepositoryMock: IMock<AlbumArtworkRepositoryBase>;
     let artistArtworkRepositoryMock: IMock<ArtistArtworkRepositoryBase>;
+    let onlineAlbumArtworkIndexerMock: IMock<OnlineAlbumArtworkIndexer>;
 
     let folderService_foldersChanged: Subject<void>;
 
@@ -54,6 +56,8 @@ describe('IndexingService', () => {
         trackRepositoryMock = Mock.ofType<TrackRepositoryBase>();
         albumArtworkRepositoryMock = Mock.ofType<AlbumArtworkRepositoryBase>();
         artistArtworkRepositoryMock = Mock.ofType<ArtistArtworkRepositoryBase>();
+        onlineAlbumArtworkIndexerMock = Mock.ofType<OnlineAlbumArtworkIndexer>();
+        onlineAlbumArtworkIndexerMock.setup((x) => x.artworkChanged$).returns(() => new Subject<AlbumArtworkChange>().asObservable());
 
         folderService_foldersChanged = new Subject();
         const folderService_foldersChanged$: Observable<void> = folderService_foldersChanged.asObservable();
@@ -84,6 +88,7 @@ describe('IndexingService', () => {
             settingsMock.object,
             ipcProxyMock.object,
             loggerMock.object,
+            onlineAlbumArtworkIndexerMock.object,
         );
     }
 
@@ -95,6 +100,89 @@ describe('IndexingService', () => {
             // Assert
             expect(sut).toBeDefined();
         });
+    });
+
+    it('cancels online artwork immediately when a folder changes', () => {
+        createSut();
+        folderService_foldersChanged.next();
+        onlineAlbumArtworkIndexerMock.verify((x) => x.cancel(), Times.once());
+    });
+
+    it('cancels online artwork before waiting for the manual refresh notification', async () => {
+        let showNotification!: () => void;
+        notificationServiceMock
+            .setup((x) => x.refreshingAsync())
+            .returns(() => new Promise<void>((resolve) => (showNotification = resolve)));
+        const sut = createSut();
+        const refresh = sut.indexCollectionAlwaysAsync();
+        onlineAlbumArtworkIndexerMock.verify((x) => x.cancel(), Times.once());
+        ipcProxyMock.verify((x) => x.sendToMainProcess('indexing-worker', It.isAny()), Times.never());
+        showNotification();
+        await refresh;
+        ipcProxyMock.verify((x) => x.sendToMainProcess('indexing-worker', It.isAny()), Times.once());
+    });
+
+    it('does not cancel the current artwork pass when a concurrent refresh is ignored', async () => {
+        const sut = createSut();
+        sut.isIndexingCollection = true;
+        await sut.indexCollectionAlwaysAsync();
+        onlineAlbumArtworkIndexerMock.verify((x) => x.cancel(), Times.never());
+        ipcProxyMock.verify((x) => x.sendToMainProcess('indexing-worker', It.isAny()), Times.never());
+    });
+
+    it('starts online artwork only after offline indexing and the finished event', async () => {
+        let finishOffline!: () => void;
+        const offline = new Promise<void>((resolve) => (finishOffline = resolve));
+        let finishArtist!: () => void;
+        const artist = new Promise<void>((resolve) => (finishArtist = resolve));
+        albumArtworkIndexerMock.setup((x) => x.indexAlbumArtworkAsync()).returns(() => offline);
+        artistArtworkIndexerMock.setup((x) => x.indexArtistArtworkAsync()).returns(() => artist);
+        settingsMock.setup((x) => x.downloadMissingAlbumCovers).returns(() => true);
+        const order: string[] = [];
+        onlineAlbumArtworkIndexerMock.setup((x) => x.start(It.isAny(), It.isAny())).callback(() => order.push('online'));
+        const sut = createSut();
+        sut.indexingFinished$.subscribe(() => order.push('finished'));
+
+        await sut.indexCollectionAlwaysAsync();
+        onIndexingWorkerExit.next();
+        await Promise.resolve();
+        expect(order).toEqual([]);
+        finishOffline();
+        await Promise.resolve();
+        expect(order).toEqual([]);
+        finishArtist();
+        await Promise.resolve();
+        await Promise.resolve();
+
+        expect(order).toEqual(['finished', 'online']);
+        expect(sut.isIndexingCollection).toBe(false);
+    });
+
+    it('passes active UI refreshes to the online lookup as a readiness barrier', async () => {
+        let finishRefresh!: () => void;
+        const refresh = new Promise<void>((resolve) => (finishRefresh = resolve));
+        let ready: Promise<void> | undefined;
+        onlineAlbumArtworkIndexerMock
+            .setup((x) => x.start(It.isAny(), It.isAny()))
+            .callback((_generation: number, barrier: Promise<void>) => {
+                ready = barrier;
+            });
+        settingsMock.setup((x) => x.downloadMissingAlbumCovers).returns(() => true);
+        const sut = createSut();
+        sut.indexingFinished$.subscribe(() => sut.trackUiRefresh(refresh));
+        await sut.indexCollectionAlwaysAsync();
+        onIndexingWorkerExit.next();
+        await Promise.resolve();
+        await Promise.resolve();
+        await Promise.resolve();
+
+        let resolved = false;
+        void ready!.then(() => (resolved = true));
+        await Promise.resolve();
+        expect(resolved).toBe(false);
+        finishRefresh();
+        await ready;
+        expect(resolved).toBe(true);
     });
 
     describe('indexArtistArtworkOnlyAsync', () => {
