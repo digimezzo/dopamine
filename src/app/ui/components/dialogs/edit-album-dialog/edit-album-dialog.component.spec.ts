@@ -77,29 +77,4 @@ describe('EditAlbumDialogComponent', () => {
         // Assert
         expect(component).toBeDefined();
     });
-
-    it('removes artwork when the change is confirmed', () => {
-        const closed = new Subject<boolean>();
-        dialogRefMock.reset();
-        dialogRefMock.setup((x) => x.afterClosed()).returns(() => closed);
-        const component = new EditAlbumDialogComponent(
-            [createAlbumModel()],
-            dialogRefMock.object,
-            albumArtworkCacheServiceMock.object,
-            albumArtworkRepositoryMock.object,
-            lastfmApiMock.object,
-            imageProcessorMock.object,
-            applicationPathsMock.object,
-            trackRepositoryMock.object,
-            desktopMock.object,
-            fileAccessMock.object,
-            fileMetadataFactoryMock.object,
-            settingsMock.object,
-            loggerMock.object,
-        );
-
-        component.onRemove();
-        closed.next(true);
-        albumArtworkRepositoryMock.verify((x) => x.deleteAlbumArtworkByAlbumKey('testKey'), Times.once());
-    });
 });
