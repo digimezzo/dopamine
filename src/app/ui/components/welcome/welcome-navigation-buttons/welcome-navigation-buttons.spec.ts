@@ -2,18 +2,21 @@ import { IMock, Mock, Times } from 'typemoq';
 import { NavigationServiceBase } from '../../../../services/navigation/navigation.service.base';
 import { WelcomeServiceBase } from '../../../../services/welcome/welcome.service.base';
 import { WelcomeNavigationButtonsComponent } from './welcome-navigation-buttons';
+import { SettingsMock } from '../../../../testing/settings-mock';
 
 describe('WelcomeNavigationButtonsComponent', () => {
     let welcomeServiceMock: IMock<WelcomeServiceBase>;
     let navigationServiceMock: IMock<NavigationServiceBase>;
+    let settings: SettingsMock;
 
     let component: WelcomeNavigationButtonsComponent;
 
     beforeEach(() => {
         welcomeServiceMock = Mock.ofType<WelcomeServiceBase>();
         navigationServiceMock = Mock.ofType<NavigationServiceBase>();
+        settings = new SettingsMock();
 
-        component = new WelcomeNavigationButtonsComponent(welcomeServiceMock.object, navigationServiceMock.object);
+        component = new WelcomeNavigationButtonsComponent(welcomeServiceMock.object, navigationServiceMock.object, settings);
     });
 
     describe('constructor', () => {
@@ -168,6 +171,18 @@ describe('WelcomeNavigationButtonsComponent', () => {
     });
 
     describe('finishAsync', () => {
+        it('clears a scheduled welcome screen before navigating to loading', async () => {
+            settings.showWelcome = true;
+            navigationServiceMock.setup((x) => x.navigateToLoadingAsync()).returns(async () => {
+                expect(settings.showWelcome).toBe(false);
+            });
+
+            await component.finishAsync();
+
+            expect(settings.showWelcome).toBe(false);
+            navigationServiceMock.verify((x) => x.navigateToLoadingAsync(), Times.once());
+        });
+
         it('should navigate to loading', async () => {
             // Arrange
 

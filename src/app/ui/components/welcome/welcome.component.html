@@ -52,11 +52,18 @@
         @if (this.rightToLeft(4)) {
           <app-welcome-online [@enterRightToLeft]></app-welcome-online>
         }
-        <!-- Done -->
+        <!-- Donate -->
         @if (this.leftToRight(5)) {
-          <app-welcome-done [@enterLeftToRight]></app-welcome-done>
+          <app-welcome-donate [@enterLeftToRight]></app-welcome-donate>
         }
         @if (this.rightToLeft(5)) {
+          <app-welcome-donate [@enterRightToLeft]></app-welcome-donate>
+        }
+        <!-- Done -->
+        @if (this.leftToRight(6)) {
+          <app-welcome-done [@enterLeftToRight]></app-welcome-done>
+        }
+        @if (this.rightToLeft(6)) {
           <app-welcome-done [@enterRightToLeft]></app-welcome-done>
         }
       </div>

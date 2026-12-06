@@ -28,7 +28,7 @@ export class WelcomeComponent extends AnimatedPage {
     }
 
     public set currentPage(value: number) {
-        this.page = value;
+        this.setPage(value);
     }
 
     public get isLoaded(): boolean {

@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { WelcomeServiceBase } from '../../../../services/welcome/welcome.service.base';
 import { NavigationServiceBase } from '../../../../services/navigation/navigation.service.base';
+import { SettingsBase } from '../../../../common/settings/settings.base';
 
 @Component({
     selector: 'app-welcome-navigation-buttons',
@@ -13,6 +14,7 @@ export class WelcomeNavigationButtonsComponent {
     public constructor(
         private welcomeService: WelcomeServiceBase,
         private navigationService: NavigationServiceBase,
+        private settings: SettingsBase,
     ) {}
 
     @Input()
@@ -52,6 +54,7 @@ export class WelcomeNavigationButtonsComponent {
     }
 
     public async finishAsync(): Promise<void> {
+        this.settings.showWelcome = false;
         await this.navigationService.navigateToLoadingAsync();
     }
 }
