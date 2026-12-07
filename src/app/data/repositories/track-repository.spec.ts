@@ -3,6 +3,7 @@ import { DatabaseFactory } from '../database-factory';
 import { TrackRepositoryBase } from './track-repository.base';
 import { ArtistData } from '../entities/artist-data';
 import { TrackRepository } from './track-repository';
+import { Migration15 } from '../migrations/migration15';
 
 describe('TrackRepository', () => {
     let database: Database;
@@ -44,6 +45,22 @@ describe('TrackRepository', () => {
 
     afterEach(() => {
         database.close();
+    });
+
+    it('migrates existing tracks with an unknown indexing duration', () => {
+        const migration = new Migration15();
+        migration.up();
+        for (const statement of migration.statements) {
+            database.prepare(statement).run();
+        }
+
+        expect(database.prepare('SELECT IndexingDurationMilliseconds AS duration FROM Track').all()).toEqual([
+            { duration: null },
+            { duration: null },
+            { duration: null },
+            { duration: null },
+            { duration: null },
+        ]);
     });
 
     describe('getArtistsWithoutArtistsKey', () => {

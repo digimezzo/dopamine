@@ -82,6 +82,7 @@ export class QueryParts {
                                                              t.NeedsAlbumArtworkIndexing AS needsAlbumArtworkIndexing,
                                                              t.IndexingSuccess AS indexingSuccess,
                                                              t.IndexingFailureReason AS indexingFailureReason,
+                                                             t.IndexingDurationMilliseconds AS indexingDurationMilliseconds,
                                                              t.NewRating AS rating,
                                                              t.Love AS love,
                                                              t.PlayCount AS playCount,

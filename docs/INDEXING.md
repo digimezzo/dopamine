@@ -42,6 +42,8 @@ This is a coarse gate, not a per-file comparison: for example, a same-count repl
 
 [TrackFiller](../main/background-work/indexing/track-filler.js) reads tags and audio properties using [TagLibFileMetadata](../main/background-work/indexing/tag-lib-file-metadata.js), fills file and track fields, generates album keys (album and album artists, album alone, or containing folder), and records filesystem timestamps. Track and ReplayGain indexing skip extracting embedded picture data; album artwork indexing still reads it separately. TagLib may nevertheless parse picture data internally. A nonzero file rating replaces the stored rating; zero does not. A successful full fill sets `NeedsIndexing = 0`, `NeedsAlbumArtworkIndexing = 1`, and `IndexingSuccess = 1`. A failure is logged and recorded in `IndexingSuccess` and `IndexingFailureReason`; the caller still attempts to persist the returned track. Full updates also assign a new `DateAdded` and `DateLastSynced`.
 
+`Track.IndexingDurationMilliseconds` is the elapsed monotonic time spent filling metadata for the latest full indexing attempt, including failed attempts. It excludes discovery, database writes, and artwork indexing. Existing tracks have `NULL` until a full indexing attempt is persisted; ReplayGain-only and tag-edit updates preserve the value.
+
 The ReplayGain-only task loads all tracks, reads metadata for each, writes the four ReplayGain values and indexing status, and updates each track. It does not run discovery, removal, or artwork indexing.
 
 ## Artwork

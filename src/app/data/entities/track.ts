@@ -30,6 +30,7 @@ export class Track {
         this.artistsKey = '';
         this.indexingSuccess = 1;
         this.indexingFailureReason = '';
+        this.indexingDurationMilliseconds = null;
         this.rating = 0;
         this.love = 0;
         this.playCount = 0;
@@ -74,6 +75,7 @@ export class Track {
     public artistsKey: string | undefined;
     public indexingSuccess: number | undefined;
     public indexingFailureReason: string | undefined;
+    public indexingDurationMilliseconds: number | null;
     public rating: number | undefined;
     public love: number | undefined;
     public playCount: number | undefined;
