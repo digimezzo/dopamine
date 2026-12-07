@@ -87,7 +87,7 @@ class TrackAdder {
                         const indexablePath = indexablePaths[index];
                         const track = new Track(indexablePath.path);
                         try {
-                            this.trackFiller.addFileMetadataToTrack(track, false);
+                            await this.trackFiller.addFileMetadataToTrack(track, false);
                         } catch (error) {
                             this.logger.error(
                                 error,

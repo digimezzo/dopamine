@@ -39,7 +39,7 @@ class FileMetadataImplementation implements IFileMetadata {
     public replayGainTrackPeak!: number;
     public replayGainAlbumGain!: number;
     public replayGainAlbumPeak!: number;
-    public save(): void {}
+    public async save(): Promise<void> {}
     public async loadAsync(): Promise<void> {}
 }
 
@@ -110,6 +110,32 @@ describe('TrackFiller', () => {
         fileAccessMock.setup((x) => x.getFileExtension('/home/user/Music/Track 1.mp3')).returns(() => '.mp3');
         fileAccessMock.setup((x) => x.getFileSizeInBytes('/home/user/Music/Track 1.mp3')).returns(() => 123);
         fileAccessMock.setup((x) => x.getDateCreatedInTicks('/home/user/Music/Track 1.mp3')).returns(() => 456);
+    });
+
+    describe('addReplayGainMetadataToTrackAsync', () => {
+        it('skips artwork and duration analysis while preserving the stored duration', async () => {
+            const metadata = new FileMetadataImplementation();
+            metadata.replayGainTrackGain = -6.2;
+            metadata.replayGainTrackPeak = 0.988;
+            metadata.replayGainAlbumGain = -4.5;
+            metadata.replayGainAlbumPeak = 0.999;
+            const track = new Track('/home/user/Music/track.mp3');
+            track.duration = 180000;
+            fileMetadataFactoryMock
+                .setup((x) => x.createAsync(track.path, { duration: false, skipCovers: true }))
+                .returns(() => Promise.resolve(metadata));
+            trackFieldCreatorMock.setup((x) => x.createNumberField(It.isAnyNumber())).returns((value: number) => value);
+
+            await createTrackFiller().addReplayGainMetadataToTrackAsync(track);
+
+            fileMetadataFactoryMock.verify((x) => x.createAsync(track.path, { duration: false, skipCovers: true }), Times.once());
+            expect(track.duration).toBe(180000);
+            expect(track.replayGainTrackGain).toBe(-6.2);
+            expect(track.replayGainTrackPeak).toBe(0.988);
+            expect(track.replayGainAlbumGain).toBe(-4.5);
+            expect(track.replayGainAlbumPeak).toBe(0.999);
+            expect(track.indexingSuccess).toBe(1);
+        });
     });
 
     describe('addFileMetadataToTrackAsync', () => {
