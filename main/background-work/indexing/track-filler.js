@@ -1,7 +1,6 @@
 const { MimeTypes } = require('./mime-types');
 const { StringUtils } = require('../common/utils/string-utils');
 const { FileAccess } = require('../common/io/file-access');
-const { performance } = require('perf_hooks');
 
 class TrackFiller {
     constructor(fileMetadataFactory, albumKeyGenerator, trackFieldCreator, metadataPatcher, mimeTypes, fileAccess, dateTime, logger) {
@@ -16,7 +15,6 @@ class TrackFiller {
     }
 
     addFileMetadataToTrack(track, fillOnlyEssentialMetadata) {
-        const started = performance.now();
         try {
             const fileMetadata = this.fileMetadataFactory.create(track.path, false);
 
@@ -87,8 +85,6 @@ class TrackFiller {
                 'TrackFiller',
                 'addFileMetadataToTrackAsync',
             );
-        } finally {
-            track.indexingDurationMilliseconds = performance.now() - started;
         }
 
         return track;

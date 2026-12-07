@@ -42,7 +42,7 @@ describe('indexing worker integration', () => {
                 TrackNumber INTEGER, TrackCount INTEGER, DiscNumber INTEGER, DiscCount INTEGER, Duration INTEGER,
                 Year INTEGER, HasLyrics INTEGER, DateAdded INTEGER, DateFileCreated INTEGER, DateLastSynced INTEGER,
                 DateFileModified INTEGER, NeedsIndexing INTEGER, NeedsAlbumArtworkIndexing INTEGER,
-                IndexingSuccess INTEGER, IndexingFailureReason TEXT, IndexingDurationMilliseconds REAL, NewRating INTEGER, Love INTEGER,
+                IndexingSuccess INTEGER, IndexingFailureReason TEXT, NewRating INTEGER, Love INTEGER,
                 PlayCount INTEGER, SkipCount INTEGER, DateLastPlayed INTEGER, Composers TEXT, Conductor TEXT,
                 BeatsPerMinute INTEGER, ReplayGainTrackGain REAL, ReplayGainTrackPeak REAL,
                 ReplayGainAlbumGain REAL, ReplayGainAlbumPeak REAL
@@ -78,7 +78,6 @@ describe('indexing worker integration', () => {
             await runWorker('always');
             expect(database.prepare('SELECT Path FROM Track').all()).toEqual([{ Path: file }]);
             expect(database.prepare('SELECT FolderID, TrackID FROM FolderTrack').all()).toEqual([{ FolderID: 1, TrackID: 1 }]);
-            expect(database.prepare('SELECT IndexingDurationMilliseconds AS duration FROM Track').get().duration).toBeGreaterThanOrEqual(0);
 
             database.exec('DROP TRIGGER reject_import;');
             await runWorker('always');
@@ -90,19 +89,10 @@ describe('indexing worker integration', () => {
                 { FolderID: 1, TrackID: 1 },
                 { FolderID: 1, TrackID: 2 },
             ]);
-            for (const { duration } of database.prepare('SELECT IndexingDurationMilliseconds AS duration FROM Track').all()) {
-                expect(duration).toEqual(expect.any(Number));
-                expect(duration).toBeGreaterThanOrEqual(0);
-            }
 
-            database.prepare('UPDATE Track SET NewRating = 8, Love = 1, PlayCount = 3, IndexingDurationMilliseconds = -1').run();
+            database.prepare('UPDATE Track SET NewRating = 8, Love = 1, PlayCount = 3').run();
             await runWorker('always');
-            const durations = database.prepare('SELECT IndexingDurationMilliseconds AS duration FROM Track ORDER BY TrackID').all();
-            for (const { duration } of durations) {
-                expect(duration).toBeGreaterThanOrEqual(0);
-            }
             await runWorker('replaygain');
-            expect(database.prepare('SELECT IndexingDurationMilliseconds AS duration FROM Track ORDER BY TrackID').all()).toEqual(durations);
             expect(database.prepare('SELECT NewRating, Love, PlayCount, IndexingSuccess FROM Track ORDER BY TrackID').all()).toEqual([
                 { NewRating: 8, Love: 1, PlayCount: 3, IndexingSuccess: 1 },
                 { NewRating: 8, Love: 1, PlayCount: 3, IndexingSuccess: 1 },

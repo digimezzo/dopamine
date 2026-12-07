@@ -28,7 +28,6 @@ class Track {
         this.needsAlbumArtworkIndexing = 0;
         this.indexingSuccess = 1;
         this.indexingFailureReason = '';
-        this.indexingDurationMilliseconds = null;
         this.rating = 0;
         this.love = 0;
         this.playCount = 0;
