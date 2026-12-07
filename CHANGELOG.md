@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Replaced TagLib with music-metadata for reading and editing audio metadata
+- Artist lookups on MusicBrainz now use musicbrainz-api, which keeps to the MusicBrainz rate limits
 
 ## [3.0.13] - 2026-12-05
 
