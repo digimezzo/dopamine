@@ -64,6 +64,30 @@ describe('SmartPlaylistQueryBuilder', () => {
             expect(whereClause).toContain("LIKE '%;rock;%'");
         });
 
+        it('should fold uppercase accented letters in the column, since SQLite LOWER() only folds ASCII', () => {
+            // Arrange
+            const definition: SmartPlaylistDefinition = {
+                name: 'test',
+                match: 'all',
+                limitType: undefined,
+                limitValue: undefined,
+                rules: [{ field: 'artist', operator: 'is', value: 'Édith Piaf' }],
+            };
+
+            // Act
+            const whereClause: string = queryBuilder.buildWhereClause(definition);
+
+            // Assert
+            expect(whereClause).toContain("LIKE '%;edith piaf;%'");
+            expect(whereClause).toContain("'É', 'e'");
+            expect(whereClause).toContain("'À', 'a'");
+            expect(whereClause).toContain("'Ç', 'c'");
+            expect(whereClause).toContain("'Ñ', 'n'");
+            expect(whereClause).toContain("'Ö', 'o'");
+            expect(whereClause).toContain("'Ü', 'u'");
+            expect(whereClause).toContain("'Ÿ', 'y'");
+        });
+
         it('should build numeric clause for bpm with greaterthan', () => {
             // Arrange
             const definition: SmartPlaylistDefinition = {
