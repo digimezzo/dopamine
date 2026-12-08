@@ -237,6 +237,18 @@ export class Constants {
             'https://github.com/moment/moment/blob/develop/LICENSE',
         ),
         new ExternalComponent(
+            'musicbrainz-api',
+            'JavaScript MusicBrainz API client for reading and submitting metadata.',
+            'https://github.com/Borewit/musicbrainz-api',
+            'https://github.com/Borewit/musicbrainz-api/blob/master/LICENSE.txt',
+        ),
+        new ExternalComponent(
+            'music-metadata',
+            'Audio metadata parsing.',
+            'https://github.com/Borewit/music-metadata',
+            'https://github.com/Borewit/music-metadata/blob/master/LICENSE.txt',
+        ),
+        new ExternalComponent(
             'Node Fetch',
             'A light-weight module that brings Fetch API to Node.js.',
             'https://github.com/node-fetch/node-fetch',
@@ -247,12 +259,6 @@ export class Constants {
             'Sanitize a string to be safe for use as a filename by removing directory paths and invalid characters.',
             'https://github.com/parshap/node-sanitize-filename',
             'https://github.com/parshap/node-sanitize-filename/blob/master/LICENSE.md',
-        ),
-        new ExternalComponent(
-            'music-metadata',
-            'Audio metadata parsing.',
-            'https://github.com/Borewit/music-metadata',
-            'https://github.com/Borewit/music-metadata/blob/master/LICENSE.txt',
         ),
         new ExternalComponent(
             'TinyColor',

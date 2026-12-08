@@ -3,13 +3,6 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
-
-### Changed
-
-- Replaced TagLib with music-metadata for reading and editing audio metadata
-- Artist lookups on MusicBrainz now use musicbrainz-api, which keeps to the MusicBrainz rate limits
-
 ## [3.0.13] - 2026-12-05
 
 ### Added
@@ -19,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Massive indexing speed improvements
+- Replaced TagLib with music-metadata for reading and editing audio metadata
+- Artist lookups on MusicBrainz now use musicbrainz-api, which keeps to the MusicBrainz rate limits
 - Improved downloading of album covers from Last.fm (Thank you @dbqp01)
 - Updated the Italian translation (Thank you @413Michele)
 - Updated the Simplified Chinese translation (Thank you @jeremyooh)
