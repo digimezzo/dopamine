@@ -1,7 +1,11 @@
 import { readMetadata } from '../../../../main/metadata/music-metadata-adapter';
 import { FileMetadataFactory } from './file-metadata.factory';
 
-jest.mock('../../../../main/metadata/music-metadata-adapter', () => ({ readMetadata: jest.fn(), updateFile: jest.fn() }));
+jest.mock('../../../../main/metadata/music-metadata-adapter', () => ({
+    readMetadata: jest.fn(),
+    updateFile: jest.fn(),
+    extendedTagKeys: jest.requireActual('../../../../main/metadata/music-metadata-adapter').extendedTagKeys,
+}));
 
 describe('FileMetadataFactory read policies', () => {
     beforeEach(() => {

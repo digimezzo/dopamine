@@ -152,6 +152,12 @@ export class Constants {
             'https://github.com/cheeriojs/cheerio/blob/main/LICENSE',
         ),
         new ExternalComponent(
+            'Chromaprint',
+            'Audio fingerprinting library, used to identify tracks through AcoustID.',
+            'https://acoustid.org/chromaprint',
+            'https://github.com/acoustid/chromaprint/blob/master/LICENSE.md',
+        ),
+        new ExternalComponent(
             'Discord.js RPC Extension',
             'A simple RPC client for Discord.',
             'https://github.com/discordjs/RPC',

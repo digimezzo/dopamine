@@ -54,6 +54,25 @@ async function parse(path, options) {
     return duration && !metadata.format.duration ? parseFile(path, { ...other, duration: true }) : metadata;
 }
 const number = (value) => (Number.isFinite(value) ? value : 0);
+
+// Tags Dopamine does not show but keeps, under music-metadata's common names, e.g. as set by identifying a track.
+const extendedTextTags = ['mbRecordingId', 'mbWorkId', 'acoustId', 'mbReleaseId', 'mbReleaseGroupId', 'mbReleaseTrackId', 'releaseCountry', 'releaseStatus', 'media', 'barcode'];
+const extendedListTags = ['mbArtistId', 'isrcs', 'mbAlbumArtistId', 'releaseType', 'lyricists', 'writers', 'arrangers', 'producers', 'engineers', 'mixers', 'remixers'];
+exports.extendedTagKeys = [...extendedTextTags, ...extendedListTags];
+const extendedTags = (common) => {
+    const tags = {};
+    for (const key of extendedTextTags) {
+        if (typeof common[key] === 'string' && common[key].length > 0) {
+            tags[key] = common[key];
+        }
+    }
+    for (const key of extendedListTags) {
+        if (Array.isArray(common[key]) && common[key].length > 0) {
+            tags[key] = [...common[key]];
+        }
+    }
+    return tags;
+};
 exports.readMetadata = async (path, options) => {
     const { common: c, format: f, native } = await parse(path, options);
     const frames = Object.entries(native)
@@ -95,5 +114,6 @@ exports.readMetadata = async (path, options) => {
         replayGainTrackPeak: number(c.replayGainTrackPeak?.ratio),
         replayGainAlbumGain: number(c.replayGainAlbumGain?.dB),
         replayGainAlbumPeak: number(c.replayGainAlbumPeak?.ratio),
+        extendedTags: extendedTags(c),
     };
 };

@@ -1,3 +1,4 @@
+import { ExtendedTags } from '../../../../main/metadata/music-metadata-adapter';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { GuidFactory } from '../../common/guid.factory';
 import { Logger } from '../../common/logger';
@@ -44,6 +45,7 @@ class FileMetadataImplementation implements IFileMetadata {
     public replayGainTrackPeak!: number;
     public replayGainAlbumGain!: number;
     public replayGainAlbumPeak!: number;
+    public extendedTags: ExtendedTags = {};
     public async save(): Promise<void> {}
     public async loadAsync(): Promise<void> {}
 }

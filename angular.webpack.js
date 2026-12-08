@@ -1,6 +1,6 @@
 module.exports = {
     module: {
-        rules: [{ test: /webp_dec\.wasm$/, type: 'asset/inline' }],
+        rules: [{ test: /(webp_dec|chromaprint)\.wasm$/, type: 'asset/inline' }],
     },
     externals: {
         'load-esm': 'commonjs load-esm',

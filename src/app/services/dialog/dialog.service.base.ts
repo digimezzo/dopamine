@@ -2,6 +2,7 @@ import { PlaylistModel } from '../playlist/playlist-model';
 import { TrackModel } from '../track/track-model';
 import { AlbumModel } from '../album/album-model';
 import { ArtistModel } from '../artist/artist-model';
+import { ReleaseMatch } from '../track-identification/release-match';
 
 export abstract class DialogServiceBase {
     public abstract showConfirmationDialogAsync(dialogTitle: string, dialogText: string): Promise<boolean>;
@@ -22,6 +23,7 @@ export abstract class DialogServiceBase {
     public abstract showEditTracksAsync(tracks: TrackModel[]): Promise<boolean>;
     public abstract showEditAlbumsAsync(albums: AlbumModel[]): Promise<void>;
     public abstract showEditArtistAsync(artist: ArtistModel): Promise<void>;
+    public abstract showChooseReleaseDialogAsync(releases: ReleaseMatch[]): Promise<ReleaseMatch | undefined>;
     public abstract cannotPlayM4aFileAsync(): Promise<void>;
     public abstract cannotPlayAudioFileAsync(): Promise<void>;
 }

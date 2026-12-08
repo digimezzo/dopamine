@@ -1,0 +1,27 @@
+<app-dialog-header icon="las la-compact-disc" title="{{ 'choose-release' | translate }}"></app-dialog-header>
+<mat-dialog-content>
+    <div class="choose-release">
+        @for (release of this.data; track release.releaseId) {
+            <div
+                class="choose-release__release d-flex flex-row align-items-center pointer"
+                [ngClass]="{ 'selected-item-background-important': release === this.selectedRelease }"
+                (click)="this.select(release)"
+                (dblclick)="this.accept(release)"
+            >
+                <div class="choose-release__release__text d-flex flex-column">
+                    <div class="ellipsis">{{ release.album }} - {{ release.albumArtists.join(', ') }}</div>
+                    <div class="ellipsis secondary-text smaller">{{ this.getReleaseDetails(release) }}</div>
+                </div>
+                @if (release.trackNumber > 0) {
+                    <div class="choose-release__release__position secondary-text ml-3">{{ this.getTrackPosition(release) }}</div>
+                }
+            </div>
+        }
+    </div>
+</mat-dialog-content>
+<mat-dialog-actions>
+    <app-accent-button class="mr-2" [ngClass]="{ inactive: !this.selectedRelease }" (click)="this.accept(this.selectedRelease)">
+        {{ 'ok' | translate }}
+    </app-accent-button>
+    <app-transparent-button (click)="this.accept(undefined)">{{ 'cancel' | translate }}</app-transparent-button>
+</mat-dialog-actions>

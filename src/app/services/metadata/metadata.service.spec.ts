@@ -1,3 +1,4 @@
+import { ExtendedTags } from '../../../../main/metadata/music-metadata-adapter';
 import { Subscription } from 'rxjs';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { Constants } from '../../common/application/constants';
@@ -45,6 +46,7 @@ class FileMetadataImplementation implements IFileMetadata {
     public replayGainTrackPeak!: number;
     public replayGainAlbumGain!: number;
     public replayGainAlbumPeak!: number;
+    public extendedTags: ExtendedTags = {};
 
     public isSaved: boolean = false;
 
