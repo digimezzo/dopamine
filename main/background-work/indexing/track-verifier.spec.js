@@ -61,7 +61,7 @@ describe('TrackVerifier', () => {
             track.needsIndexing = 0;
 
             fileAccessMock.getFileSizeInBytesReturnValues = { '/home/user/Music/Track.mp3': 10 };
-            fileAccessMock.getDateModifiedInTicksReturnValues = { '/home/user/Music/Track.mp3': 110 };
+            fileAccessMock.getDateModifiedInTicksReturnValues = { '/home/user/Music/Track.mp3': 20000 };
 
             const sut = createSut();
 
@@ -70,6 +70,26 @@ describe('TrackVerifier', () => {
 
             // Assert
             expect(trackIsOutOfDate).toBeTruthy();
+        });
+
+        it('should not report a track as out of date if its date modified differs by at most one millisecond of tick rounding', () => {
+            // Arrange
+            const track = new Track('/home/user/Music/Track.mp3');
+            track.trackId = 1;
+            track.dateFileModified = 637226346341609984;
+            track.fileSize = 10;
+            track.needsIndexing = 0;
+
+            fileAccessMock.getFileSizeInBytesReturnValues = { '/home/user/Music/Track.mp3': 10 };
+            fileAccessMock.getDateModifiedInTicksReturnValues = { '/home/user/Music/Track.mp3': 637226346341619984 };
+
+            const sut = createSut();
+
+            // Act
+            const trackIsOutOfDate = sut.isTrackOutOfDate(track);
+
+            // Assert
+            expect(trackIsOutOfDate).toBeFalsy();
         });
 
         it('should not report a track as out of date if its file size is not 0 and it is equal to the file size on disk, and its date modified is equal to the date modified on disk.', () => {
