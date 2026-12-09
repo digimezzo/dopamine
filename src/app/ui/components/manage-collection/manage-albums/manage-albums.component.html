@@ -5,7 +5,7 @@
       'download-missing-album-covers' | translate
     }}</app-toggle-switch>
     <app-toggle-switch [(isChecked)]="settings.showArtistImages">{{ 'download-artist-images' | translate }}</app-toggle-switch>
-    <app-toggle-switch [(isChecked)]="settings.showArtistImagesAsBackground" [isDisabled]="!settings.showArtistImages">{{
+    <app-toggle-switch [(isChecked)]="settings.showArtistImagesAsBackground">{{
       'show-artist-images-as-background' | translate
     }}</app-toggle-switch>
   </div>

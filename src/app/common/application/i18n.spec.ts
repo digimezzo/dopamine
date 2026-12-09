@@ -333,7 +333,6 @@ describe('validate i18n', () => {
         'track-number',
         'tracks',
         'token',
-        'artists-and-albums',
         'replaygain-normalization',
         'enable-replaygain-normalization',
         'replaygain-mode',
