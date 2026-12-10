@@ -18,9 +18,10 @@ import { IndexingService } from '../../../../services/indexing/indexing.service'
 import { MetadataPatcher } from '../../../../common/metadata/metadata-patcher';
 import { TrackIdentifier } from '../../../../services/track-identification/track-identifier';
 import { TrackIdentification } from '../../../../services/track-identification/track-identification';
-import { IdentifiedRecording } from '../../../../services/track-identification/identified-recording';
 import { ReleaseMatch } from '../../../../services/track-identification/release-match';
-import { ExtendedTags, ExtendedTagsPatch } from '../../../../../../main/metadata/music-metadata-adapter';
+import { TagPatchReader } from '../../../../services/track-identification/tag-patch-reader';
+import { ExtendedTags, ExtendedTagsPatch, extendedTagKeys } from '../../../../../../main/metadata/music-metadata-adapter';
+import type { ITagPatch } from 'musicbrainz-api/tags';
 
 @Component({
     selector: 'app-edit-tracks-dialog',
@@ -35,6 +36,19 @@ export class EditTracksDialogComponent implements OnInit {
     private _multipleValuesText: string = '';
     private _shouldRemoveImages: boolean = false;
     private _newImageBuffer: Buffer | undefined;
+    // Tags that describe the release rather than the recording.
+    private static readonly releaseTagKeys: (keyof ExtendedTags)[] = [
+        'mbReleaseId',
+        'mbReleaseGroupId',
+        'mbReleaseTrackId',
+        'mbAlbumArtistId',
+        'releaseCountry',
+        'releaseStatus',
+        'releaseType',
+        'media',
+        'barcode',
+    ];
+
     private _identification: TrackIdentification | undefined;
     // Tags the dialog does not show, changed by identifying: written on save, with the fields shown.
     private _extendedTagChanges: ExtendedTagsPatch = {};
@@ -175,11 +189,11 @@ export class EditTracksDialogComponent implements OnInit {
             const isOtherRecording: boolean = this.getExtendedTag('mbRecordingId') !== identification.recording.recordingId;
 
             this._identification = identification;
-            this.applyRecording(identification.recording, isOtherRecording);
-            // Release identifiers of another recording would be wrong for this one: clear those the releases do not agree on.
+            // Identifiers of another recording would be wrong for this one: clear them, then set those the releases agree on.
+            this.applyTags(identification.recording.tags, isOtherRecording);
             this.applyRelease(identification.agreedRelease, isOtherRecording);
             // Without asking, a cover is only added, never replaced.
-            await this.showReleaseGroupCoverAsync(identification.agreedRelease.releaseGroupId, false);
+            await this.showReleaseGroupCoverAsync(TagPatchReader.text(identification.agreedRelease.mbReleaseGroupId), false);
         } finally {
             this.isIdentifying = false;
         }
@@ -196,11 +210,11 @@ export class EditTracksDialogComponent implements OnInit {
             return;
         }
 
-        this.applyRelease(release, true);
+        this.applyRelease(release.tags, true);
         this.isIdentifying = true;
 
         try {
-            await this.showReleaseGroupCoverAsync(release.releaseGroupId, true);
+            await this.showReleaseGroupCoverAsync(TagPatchReader.text(release.tags.mbReleaseGroupId), true);
         } finally {
             this.isIdentifying = false;
         }
@@ -236,80 +250,66 @@ export class EditTracksDialogComponent implements OnInit {
         return this._newImageBuffer !== undefined || (!this._shouldRemoveImages && this._fileMetaDatas[0]?.picture !== undefined);
     }
 
-    private applyRecording(recording: IdentifiedRecording, clearUnknown: boolean): void {
-        this.title = recording.title;
-        this.artists = CollectionUtils.toSemicolonSeparatedString(recording.artists);
+    // Fills in what the tags know. A tag MusicBrainz has no value for (null) is cleared with clearUnknown, or kept;
+    // a tag it does not give (undefined), such as a credit, is kept. The fields shown are never cleared.
+    private applyTags(tags: ITagPatch, clearUnknown: boolean): void {
+        this.setField('title', TagPatchReader.text(tags.title));
+        this.setField('artists', CollectionUtils.toSemicolonSeparatedString(TagPatchReader.list(tags.artists)));
+        this.setField('albumTitle', TagPatchReader.text(tags.album));
+        this.setField('albumArtists', CollectionUtils.toSemicolonSeparatedString(TagPatchReader.list(tags.albumArtists)));
+        this.setField('year', this.toNumberField(TagPatchReader.year(tags.date)));
+        this.setField('trackNumber', this.toNumberField(tags.track?.no));
+        this.setField('trackCount', this.toNumberField(tags.track?.of));
+        this.setField('discNumber', this.toNumberField(tags.disk?.no));
+        this.setField('discCount', this.toNumberField(tags.disk?.of));
+        this.setField('genres', CollectionUtils.toSemicolonSeparatedString(TagPatchReader.list(tags.genres)));
+        this.setField('composers', CollectionUtils.toSemicolonSeparatedString(TagPatchReader.list(tags.composers)));
+        this.setField('conductor', TagPatchReader.list(tags.conductors).join('; '));
 
-        if (recording.genres.length > 0) {
-            this.genres = CollectionUtils.toSemicolonSeparatedString(recording.genres);
+        for (const key of extendedTagKeys) {
+            if (key in tags) {
+                // musicbrainz-api gives the text tags as text and the list tags as lists, as music-metadata reads them.
+                this.setExtendedTag(key, tags[key] ?? undefined, clearUnknown);
+            }
         }
-
-        if (recording.credits.composers.length > 0) {
-            this.composers = CollectionUtils.toSemicolonSeparatedString(recording.credits.composers);
-        }
-
-        if (recording.credits.conductors.length > 0) {
-            this.conductor = recording.credits.conductors.join('; ');
-        }
-
-        // Identifiers belong to the recording: those of another recording are cleared.
-        this.setExtendedTag('mbRecordingId', recording.recordingId, true);
-        this.setExtendedTag('acoustId', recording.acoustId, true);
-        this.setExtendedTag('mbArtistId', recording.artistIds, clearUnknown);
-        this.setExtendedTag('isrcs', recording.isrcs, clearUnknown);
-        this.setExtendedTag('mbWorkId', recording.workId, clearUnknown);
-
-        // Credits MusicBrainz lacks may still be right: they are kept.
-        this.setExtendedTag('lyricists', recording.credits.lyricists, false);
-        this.setExtendedTag('writers', recording.credits.writers, false);
-        this.setExtendedTag('arrangers', recording.credits.arrangers, false);
-        this.setExtendedTag('producers', recording.credits.producers, false);
-        this.setExtendedTag('engineers', recording.credits.engineers, false);
-        this.setExtendedTag('mixers', recording.credits.mixers, false);
-        this.setExtendedTag('remixers', recording.credits.remixers, false);
     }
 
-    // Fills in what the release knows. With clearUnknown, clears the release tags it does not know, as they describe
-    // another release; the fields shown are kept.
-    private applyRelease(release: Partial<ReleaseMatch>, clearUnknown: boolean): void {
-        if (release.album !== undefined && release.album !== '') {
-            this.albumTitle = release.album;
-        }
+    // Applies a release's tags. With clearUnknown, also clears the release tags it does not give, as they describe another release.
+    private applyRelease(tags: ITagPatch, clearUnknown: boolean): void {
+        this.applyTags(tags, clearUnknown);
 
-        if (release.albumArtists !== undefined && release.albumArtists.length > 0) {
-            this.albumArtists = CollectionUtils.toSemicolonSeparatedString(release.albumArtists);
+        if (clearUnknown) {
+            for (const key of EditTracksDialogComponent.releaseTagKeys) {
+                if (!(key in tags)) {
+                    this._extendedTagChanges[key] = null;
+                }
+            }
         }
+    }
 
-        if (release.year !== undefined && release.year > 0) {
-            this.year = release.year.toString();
+    private setField(
+        field:
+            | 'title'
+            | 'artists'
+            | 'albumTitle'
+            | 'albumArtists'
+            | 'year'
+            | 'trackNumber'
+            | 'trackCount'
+            | 'discNumber'
+            | 'discCount'
+            | 'genres'
+            | 'composers'
+            | 'conductor',
+        value: string,
+    ): void {
+        if (value !== '') {
+            this[field] = value;
         }
+    }
 
-        if (release.trackNumber !== undefined && release.trackNumber > 0) {
-            this.trackNumber = release.trackNumber.toString();
-        }
-
-        if (release.trackCount !== undefined && release.trackCount > 0) {
-            this.trackCount = release.trackCount.toString();
-        }
-
-        if (release.discNumber !== undefined && release.discNumber > 0) {
-            this.discNumber = release.discNumber.toString();
-        }
-
-        this.setExtendedTag('mbReleaseId', release.releaseId, clearUnknown);
-        this.setExtendedTag('mbReleaseGroupId', release.releaseGroupId, clearUnknown);
-        this.setExtendedTag('mbReleaseTrackId', release.releaseTrackId, clearUnknown);
-        this.setExtendedTag('mbAlbumArtistId', release.albumArtistIds, clearUnknown);
-        this.setExtendedTag('releaseCountry', release.releaseCountry, clearUnknown);
-        this.setExtendedTag('media', release.releaseFormat, clearUnknown);
-        this.setExtendedTag('barcode', release.barcode, clearUnknown);
-        // Lowercase, as MusicBrainz Picard writes them.
-        this.setExtendedTag('releaseStatus', release.releaseStatus?.toLowerCase(), clearUnknown);
-        this.setExtendedTag(
-            'releaseType',
-            release.releaseTypes?.map((type) => type.toLowerCase()),
-            clearUnknown,
-        );
+    private toNumberField(value: number | null | undefined): string {
+        return value !== undefined && value !== null && value > 0 ? value.toString() : '';
     }
 
     // Sets a known value; an unknown one (undefined or empty) clears the tag, or keeps it.

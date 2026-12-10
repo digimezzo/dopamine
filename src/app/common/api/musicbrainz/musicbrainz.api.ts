@@ -14,6 +14,7 @@ import { ProductInformation } from '../../application/product-information';
 @Injectable()
 export class MusicBrainzApi {
     private module: Promise<typeof import('musicbrainz-api')> | undefined;
+    private tagMapping: Promise<typeof import('musicbrainz-api/tags')> | undefined;
     private client: Promise<MusicBrainzClient> | undefined;
     private coverArtArchive: Promise<CoverArtArchiveApi> | undefined;
 
@@ -27,20 +28,21 @@ export class MusicBrainzApi {
     }
 
     public async getRecordingAsync(recordingId: string): Promise<IRecording> {
-        const client: MusicBrainzClient = await this.getClientAsync();
-        // https://musicbrainz.org/doc/MusicBrainz_API#Lookups: 'media' adds, per release, the medium holding this recording;
-        // the relations give the recording's credits and its work, with the work's composers, lyricists and writers.
-        return client.lookup('recording', recordingId, [
-            'artist-credits',
-            'releases',
-            'release-groups',
-            'media',
-            'genres',
-            'isrcs',
-            'artist-rels',
-            'work-rels',
-            'work-level-rels',
-        ]);
+        const [client, tagMapping] = await Promise.all([this.getClientAsync(), this.getTagMappingAsync()]);
+
+        // Everything toTagPatch() maps: per release, the medium holding this recording; the recording's credits
+        // and its work, with the work's composers, lyricists and writers.
+        return client.lookup('recording', recordingId, tagMapping.RECORDING_TAG_INCLUDES);
+    }
+
+    /**
+     * musicbrainz-api's mapping of a recording lookup to tags under music-metadata's common names, as Picard tags files.
+     */
+    public getTagMappingAsync(): Promise<typeof import('musicbrainz-api/tags')> {
+        // ESM-only, like musicbrainz-api itself.
+        this.tagMapping ??= loadEsm<typeof import('musicbrainz-api/tags')>('musicbrainz-api/tags');
+
+        return this.tagMapping;
     }
 
     /**
@@ -48,23 +50,10 @@ export class MusicBrainzApi {
      * @returns undefined when the release group has no front cover.
      */
     public async getReleaseGroupFrontCoverUrlAsync(releaseGroupId: string): Promise<string | undefined> {
-        const coverArtArchive: CoverArtArchiveApi = await this.getCoverArtArchiveAsync();
-        let covers: ICoversInfo;
-
-        try {
-            covers = await coverArtArchive.getReleaseGroupCovers(releaseGroupId);
-        } catch (e: unknown) {
-            // The Cover Art Archive answers 404 for a release group without art.
-            if ((e as { status?: number }).status === 404) {
-                return undefined;
-            }
-
-            throw e;
-        }
-
-        // Without art, it may also answer without images.
-        const images: IImage[] = covers?.images ?? [];
-        const front: IImage | undefined = images.find((image) => image.front) ?? images.find((image) => image.types.includes('Front'));
+        const [module, coverArtArchive] = await Promise.all([this.getModuleAsync(), this.getCoverArtArchiveAsync()]);
+        // Null for a release group without art.
+        const covers: ICoversInfo | null = await coverArtArchive.getReleaseGroupCovers(releaseGroupId);
+        const front: IImage | undefined = module.findFrontImage(covers);
 
         return front === undefined ? undefined : (front.thumbnails['1200'] ?? front.image);
     }

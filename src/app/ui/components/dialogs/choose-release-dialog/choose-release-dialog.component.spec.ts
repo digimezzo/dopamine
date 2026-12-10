@@ -1,43 +1,38 @@
 import { MatDialogRef } from '@angular/material/dialog';
 import { IMock, Mock, Times } from 'typemoq';
 import { ChooseReleaseDialogComponent } from './choose-release-dialog.component';
+import type { ITagPatch } from 'musicbrainz-api/tags';
 import { ReleaseMatch } from '../../../../services/track-identification/release-match';
 
-function createRelease(overrides: Partial<ReleaseMatch> = {}): ReleaseMatch {
-    return {
-        releaseId: 'release-cd-gb',
-        releaseGroupId: 'release-group-1',
-        releaseTrackId: 'release-track-1',
-        trackTitle: 'Grateful Song',
-        album: '{Awayland}',
-        albumArtists: ['Villagers'],
-        albumArtistIds: ['villagers-id'],
-        year: 2013,
-        trackNumber: 9,
-        trackCount: 11,
-        discNumber: 1,
-        releaseTypes: ['Album'],
-        releaseStatus: 'Official',
-        releaseCountry: 'GB',
-        releaseFormat: 'CD',
-        barcode: '5414939352451',
-        ...overrides,
-    };
+function createRelease(releaseId: string, tags: ITagPatch): ReleaseMatch {
+    return { releaseId: releaseId, tags: tags };
 }
 
 describe('ChooseReleaseDialogComponent', () => {
     let dialogRefMock: IMock<MatDialogRef<ChooseReleaseDialogComponent, ReleaseMatch | undefined>>;
-    const cd = createRelease();
-    const digital = createRelease({
-        releaseId: 'release-digital',
-        year: 0,
-        trackCount: 0,
-        discNumber: 0,
-        releaseTypes: ['Album', 'Compilation'],
-        releaseCountry: '',
-        releaseFormat: 'Digital Media',
-        barcode: '',
+    // As musicbrainz-api's toTagPatch() gives them.
+    const cd = createRelease('release-cd-gb', {
+        album: '{Awayland}',
+        albumArtist: 'Villagers',
+        date: '2013-01-14',
+        track: { no: 9, of: 11 },
+        disk: { no: 1 },
+        releaseType: ['album'],
+        releaseCountry: 'GB',
+        media: 'CD',
+        barcode: '5414939352451',
     });
+    const digital = createRelease('release-digital', {
+        album: '{Awayland}',
+        albumArtist: 'Villagers',
+        date: null,
+        track: { no: 9, of: null },
+        releaseType: ['album', 'compilation'],
+        releaseCountry: null,
+        media: 'Digital Media',
+        barcode: null,
+    });
+    const unknownPosition = createRelease('release-unknown', { album: '{Awayland}' });
 
     function createComponent(releases: ReleaseMatch[]): ChooseReleaseDialogComponent {
         return new ChooseReleaseDialogComponent(releases, dialogRefMock.object);
@@ -74,12 +69,20 @@ describe('ChooseReleaseDialogComponent', () => {
 
         expect(component.getTrackPosition(cd)).toBe('1-9/11');
         expect(component.getTrackPosition(digital)).toBe('9');
+        expect(component.getTrackPosition(unknownPosition)).toBe('');
     });
 
     it('should show what tells the releases apart, leaving out what is unknown', () => {
         const component = createComponent([cd, digital]);
 
-        expect(component.getReleaseDetails(cd)).toBe('2013 · CD · Album · GB · 5414939352451');
-        expect(component.getReleaseDetails(digital)).toBe('Digital Media · Album + Compilation');
+        expect(component.getReleaseDetails(cd)).toBe('2013 · CD · album · GB · 5414939352451');
+        expect(component.getReleaseDetails(digital)).toBe('Digital Media · album + compilation');
+    });
+
+    it('should show the album and its artist as credited', () => {
+        const component = createComponent([cd, unknownPosition]);
+
+        expect(component.getTitle(cd)).toBe('{Awayland} - Villagers');
+        expect(component.getTitle(unknownPosition)).toBe('{Awayland}');
     });
 });

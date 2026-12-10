@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import type { IArtistCredit, IMedium, IRecording, IRelation, IRelease } from 'musicbrainz-api';
+import type { IRecording } from 'musicbrainz-api';
+import type { ITagNumberPair, ITagPatch, ITagPatchOptions } from 'musicbrainz-api/tags';
 import { AcoustIdApi } from '../../common/api/acoustid/acoustid.api';
 import { AcoustIdResult } from '../../common/api/acoustid/acoustid-result';
 import { MusicBrainzApi } from '../../common/api/musicbrainz/musicbrainz.api';
@@ -7,9 +8,12 @@ import { AudioFingerprint } from '../../common/audio/audio-fingerprint';
 import { AudioFingerprinter } from '../../common/audio/audio-fingerprinter';
 import { Logger } from '../../common/logger';
 import { ImageProcessor } from '../../common/image-processor';
-import { IdentifiedRecording, RecordingCredits } from './identified-recording';
+import { IdentifiedRecording } from './identified-recording';
 import { ReleaseMatch } from './release-match';
 import { TrackIdentification } from './track-identification';
+import { TagPatchReader } from './tag-patch-reader';
+
+type TagMapping = typeof import('musicbrainz-api/tags');
 
 interface RecordingCandidate {
     recordingId: string;
@@ -20,6 +24,7 @@ interface RecordingCandidate {
 
 /**
  * Identifies a track by its sound: its AcoustID fingerprint gives the MusicBrainz recording, and that recording's releases.
+ * musicbrainz-api maps them to tags, under music-metadata's common names, as Picard tags files.
  */
 @Injectable()
 export class TrackIdentifier {
@@ -29,23 +34,6 @@ export class TrackIdentifier {
     // look at no more than this many recordings for one that is.
     public static readonly maximumNumberOfRecordings: number = 3;
     private static readonly maximumNumberOfGenres: number = 3;
-
-    // Recording-artist relation types, per tag. https://musicbrainz.org/relationships/artist-recording
-    private static readonly recordingCredits: Partial<Record<keyof RecordingCredits, string[]>> = {
-        conductors: ['conductor'],
-        arrangers: ['arranger', 'instrument arranger', 'orchestrator', 'vocal arranger'],
-        producers: ['producer'],
-        engineers: ['engineer', 'audio', 'mastering', 'recording', 'sound'],
-        mixers: ['mix'],
-        remixers: ['remixer'],
-    };
-
-    // Work-artist relation types, per tag. https://musicbrainz.org/relationships/artist-work
-    private static readonly workCredits: Partial<Record<keyof RecordingCredits, string[]>> = {
-        composers: ['composer'],
-        lyricists: ['lyricist'],
-        writers: ['writer'],
-    };
 
     public constructor(
         private audioFingerprinter: AudioFingerprinter,
@@ -98,7 +86,7 @@ export class TrackIdentifier {
 
             identified ??= { candidate: candidate, recording: recording };
 
-            if (this.isNullOrEmpty(album) || this.getReleasesOnAlbum(this.createReleaseMatches(recording), album).length > 0) {
+            if (this.isNullOrEmpty(album) || (recording.releases ?? []).some((release) => this.isOnAlbum(release.title, album))) {
                 identified = { candidate: candidate, recording: recording };
                 break;
             }
@@ -108,10 +96,16 @@ export class TrackIdentifier {
             throw lastError;
         }
 
-        const releases: ReleaseMatch[] = this.createReleaseMatches(identified.recording).sort((a, b) => this.compareReleases(a, b));
+        const tagMapping: TagMapping = await this.musicBrainzApi.getTagMappingAsync();
+        const { candidate, recording } = identified;
+        const options: ITagPatchOptions = { acoustId: candidate.acoustId, maxGenres: TrackIdentifier.maximumNumberOfGenres };
+        const releases: ReleaseMatch[] = tagMapping.sortReleases(recording.releases ?? []).map((release) => ({
+            releaseId: release.id,
+            tags: tagMapping.toTagPatch(recording, { ...options, release: release.id }),
+        }));
 
         return new TrackIdentification(
-            this.createIdentifiedRecording(identified.recording, identified.candidate),
+            new IdentifiedRecording(recording.id, candidate.acoustId, candidate.score, tagMapping.toTagPatch(recording, options)),
             releases,
             this.getAgreedRelease(releases, album),
         );
@@ -136,129 +130,56 @@ export class TrackIdentifier {
         );
     }
 
-    private createIdentifiedRecording(recording: IRecording, candidate: RecordingCandidate): IdentifiedRecording {
-        const relations: IRelation[] = recording.relations ?? [];
-        const work = relations.find((relation) => relation.type === 'performance' && relation.work !== undefined)?.work;
-
-        return new IdentifiedRecording(
-            recording.id,
-            candidate.acoustId,
-            candidate.score,
-            recording.title,
-            this.getArtistNames(recording['artist-credit']),
-            this.getArtistIds(recording['artist-credit']),
-            [...(recording.genres ?? [])]
-                .sort((a, b) => b.count - a.count)
-                .slice(0, TrackIdentifier.maximumNumberOfGenres)
-                .map((genre) => genre.name),
-            [...(recording.isrcs ?? [])],
-            work?.id ?? '',
-            {
-                composers: [],
-                lyricists: [],
-                writers: [],
-                conductors: [],
-                arrangers: [],
-                producers: [],
-                engineers: [],
-                mixers: [],
-                remixers: [],
-                ...this.getCredits(relations, TrackIdentifier.recordingCredits),
-                ...this.getCredits(work?.relations ?? [], TrackIdentifier.workCredits),
-            },
-        );
-    }
-
-    private getCredits(
-        relations: IRelation[],
-        relationTypes: Partial<Record<keyof RecordingCredits, string[]>>,
-    ): Partial<RecordingCredits> {
-        const credits: Partial<RecordingCredits> = {};
-
-        for (const [tag, types] of Object.entries(relationTypes) as [keyof RecordingCredits, string[]][]) {
-            const names: string[] = relations
-                .filter((relation) => types.includes(relation.type) && relation.artist !== undefined)
-                .map((relation) => (this.isNullOrEmpty(relation['target-credit']) ? relation.artist!.name : relation['target-credit']!));
-
-            credits[tag] = [...new Set(names)];
-        }
-
-        return credits;
-    }
-
-    private createReleaseMatches(recording: IRecording): ReleaseMatch[] {
-        return (recording.releases ?? []).map((release) => {
-            const medium: IMedium | undefined = release.media?.[0];
-            const track = medium?.tracks?.[0];
-            const releaseGroup = release['release-group'];
-            const hasAlbumArtists: boolean = (release['artist-credit'] ?? []).length > 0;
-            const albumArtistCredits: IArtistCredit[] | undefined = hasAlbumArtists ? release['artist-credit'] : recording['artist-credit'];
-
-            return {
-                releaseId: release.id,
-                releaseGroupId: releaseGroup?.id ?? '',
-                releaseTrackId: track?.id ?? '',
-                trackTitle: track?.title ?? recording.title,
-                album: release.title,
-                albumArtists: this.getArtistNames(albumArtistCredits),
-                albumArtistIds: this.getArtistIds(albumArtistCredits),
-                year: this.getYear(release.date),
-                trackNumber: track?.position ?? 0,
-                trackCount: medium?.['track-count'] ?? 0,
-                discNumber: medium?.position ?? 0,
-                releaseTypes: this.getReleaseTypes(release),
-                releaseStatus: release.status ?? '',
-                releaseCountry: release.country ?? '',
-                releaseFormat: medium?.format ?? '',
-                barcode: release.barcode ?? '',
-            };
-        });
-    }
-
-    private getAgreedRelease(releases: ReleaseMatch[], album: string): Partial<ReleaseMatch> {
-        // Without an album to go by, only what all releases agree on: e.g. the album, when they are its editions.
-        const candidates: ReleaseMatch[] = this.isNullOrEmpty(album) ? releases : this.getReleasesOnAlbum(releases, album);
-        const agreed: Partial<ReleaseMatch> = {};
+    // The tags every release on the track's album agrees on, e.g. not the barcode when it is on several editions of the album.
+    // Without an album to go by, what all releases agree on: e.g. the album, when they are its editions.
+    private getAgreedRelease(releases: ReleaseMatch[], album: string): ITagPatch {
+        const candidates: ReleaseMatch[] = this.isNullOrEmpty(album)
+            ? releases
+            : releases.filter((release) => this.isOnAlbum(TagPatchReader.text(release.tags.album), album));
+        const agreed: ITagPatch = {};
 
         if (candidates.length === 0) {
             return agreed;
         }
 
-        for (const key of Object.keys(candidates[0]) as (keyof ReleaseMatch)[]) {
-            const value = candidates[0][key];
-
-            if (key !== 'trackTitle' && candidates.every((candidate) => JSON.stringify(candidate[key]) === JSON.stringify(value))) {
+        for (const [key, value] of Object.entries(candidates[0].tags) as [keyof ITagPatch, unknown][]) {
+            if (candidates.every((candidate) => this.isEqual(candidate.tags[key], value))) {
                 (agreed as Record<string, unknown>)[key] = value;
+            }
+        }
+
+        // Editions may agree on the track number, but not on the number of tracks.
+        for (const key of ['track', 'disk'] as const) {
+            const pair: ITagNumberPair = this.getAgreedNumberPair(candidates.map((candidate) => candidate.tags[key]));
+
+            if (!(key in agreed) && Object.keys(pair).length > 0) {
+                agreed[key] = pair;
             }
         }
 
         return agreed;
     }
 
-    private getReleasesOnAlbum(releases: ReleaseMatch[], album: string): ReleaseMatch[] {
-        return releases.filter((release) => this.normalize(release.album) === this.normalize(album));
+    private getAgreedNumberPair(pairs: (ITagNumberPair | null | undefined)[]): ITagNumberPair {
+        const agreed: ITagNumberPair = {};
+
+        for (const key of ['no', 'of'] as const) {
+            const value: number | null | undefined = pairs[0]?.[key];
+
+            if (value !== undefined && pairs.every((pair) => pair?.[key] === value)) {
+                agreed[key] = value;
+            }
+        }
+
+        return agreed;
     }
 
-    private getArtistNames(artistCredits: IArtistCredit[] | undefined): string[] {
-        return (artistCredits ?? []).map((credit) => credit.name);
+    private isEqual(a: unknown, b: unknown): boolean {
+        return JSON.stringify(a) === JSON.stringify(b);
     }
 
-    private getArtistIds(artistCredits: IArtistCredit[] | undefined): string[] {
-        return (artistCredits ?? []).map((credit) => credit.artist?.id).filter((id): id is string => !this.isNullOrEmpty(id));
-    }
-
-    private getYear(date: string | undefined): number {
-        const year: number = parseInt(date?.substring(0, 4) ?? '', 10);
-
-        return isNaN(year) ? 0 : year;
-    }
-
-    private getReleaseTypes(release: IRelease): string[] {
-        const releaseGroup = release['release-group'];
-
-        return [releaseGroup?.['primary-type'], ...(releaseGroup?.['secondary-types'] ?? [])].filter(
-            (type): type is string => !this.isNullOrEmpty(type),
-        );
+    private isOnAlbum(releaseTitle: string | undefined, album: string): boolean {
+        return this.normalize(releaseTitle ?? '') === this.normalize(album);
     }
 
     private normalize(text: string): string {
@@ -267,24 +188,5 @@ export class TrackIdentifier {
 
     private isNullOrEmpty(text: string | null | undefined): boolean {
         return text === undefined || text === null || text.trim() === '';
-    }
-
-    // Official albums first, then EPs and singles, then compilations, live and other albums; then the earliest.
-    private compareReleases(a: ReleaseMatch, b: ReleaseMatch): number {
-        const rankA: number = this.getReleaseRank(a);
-        const rankB: number = this.getReleaseRank(b);
-
-        if (rankA !== rankB) {
-            return rankA - rankB;
-        }
-
-        return (a.year > 0 ? a.year : Number.MAX_SAFE_INTEGER) - (b.year > 0 ? b.year : Number.MAX_SAFE_INTEGER);
-    }
-
-    private getReleaseRank(release: ReleaseMatch): number {
-        const typeRank: number = release.releaseTypes.length > 1 ? 3 : ({ Album: 0, EP: 1, Single: 2 }[release.releaseTypes[0] ?? ''] ?? 3);
-        const statusRank: number = release.releaseStatus === 'Official' || release.releaseStatus === '' ? 0 : 4;
-
-        return statusRank + typeRank;
     }
 }

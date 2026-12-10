@@ -7,6 +7,7 @@ import { AudioFingerprinter } from '../../common/audio/audio-fingerprinter';
 import { AudioFingerprint } from '../../common/audio/audio-fingerprint';
 import { AcoustIdApi } from '../../common/api/acoustid/acoustid.api';
 import { AcoustIdRecording, AcoustIdResult } from '../../common/api/acoustid/acoustid-result';
+import * as tagMapping from 'musicbrainz-api/tags';
 import { MusicBrainzApi } from '../../common/api/musicbrainz/musicbrainz.api';
 import { Logger } from '../../common/logger';
 import { ImageProcessor } from '../../common/image-processor';
@@ -110,6 +111,8 @@ describe('TrackIdentifier', () => {
         loggerMock = Mock.ofType<Logger>();
         imageProcessorMock = Mock.ofType<ImageProcessor>();
         lookedUp = [];
+        // The real mapping, as the identification is musicbrainz-api's tag patch.
+        musicBrainzApiMock.setup((x) => x.getTagMappingAsync()).returns(() => Promise.resolve(tagMapping));
 
         audioFingerprinterMock
             .setup((x) => x.calculateFingerprintAsync('/music/track.mp3'))
@@ -134,12 +137,32 @@ describe('TrackIdentifier', () => {
             expect(recording.recordingId).toEqual('recording-1');
             expect(recording.acoustId).toEqual('acoustid-1');
             expect(recording.score).toEqual(0.97);
-            expect(recording.title).toEqual('Grateful Song');
-            expect(recording.artists).toEqual(['Villagers']);
-            expect(recording.artistIds).toEqual(['villagers-id']);
-            expect(recording.genres).toEqual(['indie rock', 'folk rock', 'rock']);
-            expect(recording.isrcs).toEqual(['GBCEL1200431']);
-            expect(recording.workId).toEqual('work-1');
+            expect(recording.tags).toMatchObject({
+                title: 'Grateful Song',
+                artist: 'Villagers',
+                artists: ['Villagers'],
+                mbArtistId: ['villagers-id'],
+                genres: ['indie rock', 'folk rock', 'rock'],
+                isrcs: ['GBCEL1200431'],
+                mbRecordingId: 'recording-1',
+                mbWorkId: 'work-1',
+                acoustId: 'acoustid-1',
+            });
+        });
+
+        it('should clear the release identifiers, as the recording is on no release in particular', async () => {
+            givenAcoustIdResults(new AcoustIdResult('acoustid-1', 0.97, [new AcoustIdRecording('recording-1', 102)]));
+            givenRecordings(createRecording());
+
+            const { recording } = await identifyAsync();
+
+            expect(recording.tags).toMatchObject({
+                mbReleaseId: null,
+                mbReleaseGroupId: null,
+                mbReleaseTrackId: null,
+                mbAlbumArtistId: null,
+            });
+            expect(recording.tags).not.toHaveProperty('album');
         });
 
         it('should credit the recording artists and, from the work, its composers, lyricists and writers', async () => {
@@ -148,16 +171,18 @@ describe('TrackIdentifier', () => {
 
             const { recording } = await identifyAsync();
 
-            expect(recording.credits).toEqual({
+            const { composers, lyricists, writers, conductors, arrangers, producers, engineers, mixers, remixers } = recording.tags;
+            // Credits MusicBrainz lacks are left out, as they may have been entered by hand.
+            expect({ composers, lyricists, writers, conductors, arrangers, producers, engineers, mixers, remixers }).toEqual({
                 composers: ['A Composer'],
-                lyricists: [],
+                lyricists: undefined,
                 writers: ["Conor J. O'Brien"],
                 conductors: ['Credited Conductor'],
-                arrangers: [],
+                arrangers: undefined,
                 producers: ['Tommy McLaughlin', "Conor J. O'Brien"],
                 engineers: ['Tommy McLaughlin'],
                 mixers: ['Tommy McLaughlin'],
-                remixers: [],
+                remixers: undefined,
             });
         });
 
@@ -255,25 +280,29 @@ describe('TrackIdentifier', () => {
 
             const { releases } = await identifyAsync();
 
-            const expected: ReleaseMatch = {
-                releaseId: 'release-cd-gb',
-                releaseGroupId: 'release-group-1',
-                releaseTrackId: 'release-track-1',
-                trackTitle: 'Grateful Song',
+            expect(releases.length).toEqual(1);
+            expect(releases[0].releaseId).toEqual('release-cd-gb');
+            expect(releases[0].tags).toMatchObject({
+                title: 'Grateful Song',
+                artists: ['Villagers'],
+                acoustId: 'acoustid-1',
+                mbRecordingId: 'recording-1',
+                mbReleaseId: 'release-cd-gb',
+                mbReleaseGroupId: 'release-group-1',
+                mbReleaseTrackId: 'release-track-1',
                 album: '{Awayland}',
+                albumArtist: 'Villagers',
                 albumArtists: ['Villagers'],
-                albumArtistIds: ['villagers-id'],
-                year: 2013,
-                trackNumber: 9,
-                trackCount: 11,
-                discNumber: 1,
-                releaseTypes: ['Album'],
-                releaseStatus: 'Official',
+                mbAlbumArtistId: ['villagers-id'],
+                date: '2013-01-14',
+                track: { no: 9, of: 11 },
+                disk: { no: 1 },
+                releaseType: ['album'],
+                releaseStatus: 'official',
                 releaseCountry: 'GB',
-                releaseFormat: 'CD',
+                media: 'CD',
                 barcode: '5414939352451',
-            };
-            expect(releases).toEqual([expected]);
+            });
         });
 
         it('should order official albums first, then EPs, singles and other albums, then by year', async () => {
@@ -312,8 +341,8 @@ describe('TrackIdentifier', () => {
 
             const { releases } = await identifyAsync();
 
-            expect(releases[0].albumArtists).toEqual(['Villagers']);
-            expect(releases[0].albumArtistIds).toEqual(['villagers-id']);
+            expect(releases[0].tags.albumArtists).toEqual(['Villagers']);
+            expect(releases[0].tags.mbAlbumArtistId).toEqual(['villagers-id']);
         });
     });
 
@@ -339,17 +368,21 @@ describe('TrackIdentifier', () => {
 
             const { agreedRelease } = await identifyAsync('{Awayland}');
 
-            expect(agreedRelease).toEqual({
-                releaseGroupId: 'release-group-1',
+            expect(agreedRelease).toMatchObject({
+                mbRecordingId: 'recording-1',
+                mbReleaseGroupId: 'release-group-1',
                 album: '{Awayland}',
                 albumArtists: ['Villagers'],
-                albumArtistIds: ['villagers-id'],
-                year: 2013,
-                trackNumber: 9,
-                discNumber: 1,
-                releaseTypes: ['Album'],
-                releaseStatus: 'Official',
+                mbAlbumArtistId: ['villagers-id'],
+                date: '2013-01-14',
+                track: { no: 9 },
+                disk: { no: 1 },
+                releaseType: ['album'],
+                releaseStatus: 'official',
             });
+            for (const key of ['mbReleaseId', 'mbReleaseTrackId', 'releaseCountry', 'media', 'barcode']) {
+                expect(agreedRelease).not.toHaveProperty(key);
+            }
         });
 
         it('should give all of the release when only one is on the track’s album', async () => {
@@ -360,9 +393,8 @@ describe('TrackIdentifier', () => {
 
             const { agreedRelease } = await identifyAsync('{Awayland}');
 
-            expect(agreedRelease.releaseId).toEqual('release-cd-gb');
-            expect(agreedRelease.trackCount).toEqual(11);
-            expect(agreedRelease).not.toHaveProperty('trackTitle');
+            expect(agreedRelease.mbReleaseId).toEqual('release-cd-gb');
+            expect(agreedRelease.track).toEqual({ no: 9, of: 11 });
         });
 
         it('should give what all releases agree on when the track has no album', async () => {
@@ -372,8 +404,8 @@ describe('TrackIdentifier', () => {
             const { agreedRelease } = await identifyAsync('');
 
             expect(agreedRelease.album).toEqual('{Awayland}');
-            expect(agreedRelease).not.toHaveProperty('year');
-            expect(agreedRelease).not.toHaveProperty('releaseId');
+            expect(agreedRelease).not.toHaveProperty('date');
+            expect(agreedRelease).not.toHaveProperty('mbReleaseId');
         });
 
         it('should give nothing when no release is on the track’s album', async () => {

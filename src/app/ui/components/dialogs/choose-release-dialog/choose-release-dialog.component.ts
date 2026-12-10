@@ -1,6 +1,7 @@
 import { Component, Inject, ViewEncapsulation } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { ReleaseMatch } from '../../../../services/track-identification/release-match';
+import { TagPatchReader } from '../../../../services/track-identification/tag-patch-reader';
 
 @Component({
     selector: 'app-choose-release-dialog',
@@ -27,20 +28,38 @@ export class ChooseReleaseDialogComponent {
         this.dialogRef.close(release);
     }
 
-    public getTrackPosition(release: ReleaseMatch): string {
-        const track: string = release.trackCount > 0 ? `${release.trackNumber}/${release.trackCount}` : release.trackNumber.toString();
-
-        return release.discNumber > 0 ? `${release.discNumber}-${track}` : track;
+    // E.g. "{Awayland} - Villagers".
+    public getTitle(release: ReleaseMatch): string {
+        return [TagPatchReader.text(release.tags.album), TagPatchReader.text(release.tags.albumArtist)]
+            .filter((text) => text !== '')
+            .join(' - ');
     }
 
-    // E.g. "2013 · CD · Album + Compilation · GB · 5414939352451": what tells the editions of an album apart.
+    // E.g. "1-9/11": empty when the track's position on the release is not known.
+    public getTrackPosition(release: ReleaseMatch): string {
+        const trackNumber: number = release.tags.track?.no ?? 0;
+        const trackCount: number = release.tags.track?.of ?? 0;
+        const discNumber: number = release.tags.disk?.no ?? 0;
+
+        if (trackNumber <= 0) {
+            return '';
+        }
+
+        const track: string = trackCount > 0 ? `${trackNumber}/${trackCount}` : trackNumber.toString();
+
+        return discNumber > 0 ? `${discNumber}-${track}` : track;
+    }
+
+    // E.g. "2013 · CD · album + compilation · GB · 5414939352451": what tells the editions of an album apart.
     public getReleaseDetails(release: ReleaseMatch): string {
+        const year: number = TagPatchReader.year(release.tags.date);
+
         return [
-            release.year > 0 ? release.year.toString() : '',
-            release.releaseFormat,
-            release.releaseTypes.join(' + '),
-            release.releaseCountry,
-            release.barcode,
+            year > 0 ? year.toString() : '',
+            TagPatchReader.text(release.tags.media),
+            TagPatchReader.list(release.tags.releaseType).join(' + '),
+            TagPatchReader.text(release.tags.releaseCountry),
+            TagPatchReader.text(release.tags.barcode),
         ]
             .filter((detail) => detail !== '')
             .join(' · ');

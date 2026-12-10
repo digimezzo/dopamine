@@ -15,6 +15,7 @@ import { TrackIdentifier } from '../../../../services/track-identification/track
 import { TrackIdentification } from '../../../../services/track-identification/track-identification';
 import { IdentifiedRecording } from '../../../../services/track-identification/identified-recording';
 import { ReleaseMatch } from '../../../../services/track-identification/release-match';
+import type { ITagPatch } from 'musicbrainz-api/tags';
 import { MusicFileMetadata } from '../../../../common/metadata/music-file-metadata';
 import { ImageComparisonStatus } from '../../../../services/metadata/image-comparison-status';
 import { ImageRenderData } from '../../../../services/metadata/image-render-data';
@@ -135,9 +136,7 @@ describe('EditTracksDialogComponent', () => {
 
             const message = fixture.nativeElement.querySelector('.edit-tracks__selection-message');
             if (count > 1) {
-                expect(message.textContent.trim()).toBe(
-                    `You selected ${count} songs. The changes will affect all selected songs.`,
-                );
+                expect(message.textContent.trim()).toBe(`You selected ${count} songs. The changes will affect all selected songs.`);
             } else {
                 expect(message).toBeNull();
             }
@@ -150,9 +149,7 @@ describe('EditTracksDialogComponent', () => {
                 dataMock.push(track.object);
             }
             fileMetadataFactoryMock.setup((x) => x.createAsync('first')).returns(() => Promise.reject(new Error('Read failed')));
-            fileMetadataFactoryMock
-                .setup((x) => x.createAsync('second'))
-                .returns(() => Promise.resolve(new MusicFileMetadata('second')));
+            fileMetadataFactoryMock.setup((x) => x.createAsync('second')).returns(() => Promise.resolve(new MusicFileMetadata('second')));
             const fixture = TestBed.createComponent(EditTracksDialogComponent);
 
             fixture.detectChanges();
@@ -370,50 +367,56 @@ describe('EditTracksDialogComponent', () => {
     });
 
     describe('identifying', () => {
-        const noCredits = {
-            composers: [],
-            lyricists: [],
-            writers: [],
-            conductors: [],
-            arrangers: [],
-            producers: [],
-            engineers: [],
-            mixers: [],
-            remixers: [],
+        // As musicbrainz-api's toTagPatch() gives them.
+        const recordingTags: ITagPatch = {
+            title: 'Grateful Song',
+            artist: 'Villagers',
+            artists: ['Villagers'],
+            mbArtistId: ['villagers-id'],
+            mbRecordingId: 'recording-1',
+            mbWorkId: 'work-1',
+            isrcs: ['GBCEL1200431'],
+            acoustId: 'acoustid-1',
+            genres: ['indie rock', 'folk rock'],
+            composers: ["Conor J. O'Brien"],
+            producers: ['Tommy McLaughlin'],
         };
-        const recording = new IdentifiedRecording(
-            'recording-1',
-            'acoustid-1',
-            0.97,
-            'Grateful Song',
-            ['Villagers'],
-            ['villagers-id'],
-            ['indie rock', 'folk rock'],
-            ['GBCEL1200431'],
-            'work-1',
-            { ...noCredits, composers: ["Conor J. O'Brien"], producers: ['Tommy McLaughlin'] },
-        );
+        const recording = new IdentifiedRecording('recording-1', 'acoustid-1', 0.97, {
+            ...recordingTags,
+            mbReleaseId: null,
+            mbReleaseGroupId: null,
+            mbReleaseTrackId: null,
+            mbAlbumArtistId: null,
+        });
         const cd: ReleaseMatch = {
             releaseId: 'release-cd-gb',
-            releaseGroupId: 'release-group-1',
-            releaseTrackId: 'release-track-1',
-            trackTitle: 'Grateful Song',
-            album: '{Awayland}',
-            albumArtists: ['Villagers'],
-            albumArtistIds: ['villagers-id'],
-            year: 2013,
-            trackNumber: 9,
-            trackCount: 11,
-            discNumber: 1,
-            releaseTypes: ['Album', 'Compilation'],
-            releaseStatus: 'Official',
-            releaseCountry: 'GB',
-            releaseFormat: 'CD',
-            barcode: '',
+            tags: {
+                ...recordingTags,
+                album: '{Awayland}',
+                albumArtist: 'Villagers',
+                albumArtists: ['Villagers'],
+                mbAlbumArtistId: ['villagers-id'],
+                mbReleaseId: 'release-cd-gb',
+                mbReleaseGroupId: 'release-group-1',
+                mbReleaseTrackId: 'release-track-1',
+                date: '2013-01-14',
+                originalDate: null,
+                originalYear: null,
+                track: { no: 9, of: 11 },
+                disk: { no: 1 },
+                releaseType: ['album', 'compilation'],
+                releaseStatus: 'official',
+                releaseCountry: 'GB',
+                media: 'CD',
+                barcode: null,
+            },
         };
-        const agreed: Partial<ReleaseMatch> = { releaseGroupId: 'release-group-1', album: '{Awayland}', year: 2013, trackNumber: 9 };
+        const agreed: ITagPatch = { mbReleaseGroupId: 'release-group-1', album: '{Awayland}', date: '2013', track: { no: 9 } };
 
-        async function initialize(paths: string[], configure: (metadata: MusicFileMetadata) => void = () => {}): Promise<MusicFileMetadata[]> {
+        async function initialize(
+            paths: string[],
+            configure: (metadata: MusicFileMetadata) => void = () => {},
+        ): Promise<MusicFileMetadata[]> {
             const metadata: MusicFileMetadata[] = [];
             for (const trackPath of paths) {
                 const item = new MusicFileMetadata(trackPath);
@@ -445,7 +448,9 @@ describe('EditTracksDialogComponent', () => {
         }
 
         function givenIdentification(identification: TrackIdentification | undefined): void {
-            trackIdentifierMock.setup((x) => x.identifyAsync('/music/track.mp3', It.isAnyString())).returns(() => Promise.resolve(identification));
+            trackIdentifierMock
+                .setup((x) => x.identifyAsync('/music/track.mp3', It.isAnyString()))
+                .returns(() => Promise.resolve(identification));
         }
 
         it('can identify a single track, but not several', async () => {

@@ -9,10 +9,10 @@
                 (dblclick)="this.accept(release)"
             >
                 <div class="choose-release__release__text d-flex flex-column">
-                    <div class="ellipsis">{{ release.album }} - {{ release.albumArtists.join(', ') }}</div>
+                    <div class="ellipsis">{{ this.getTitle(release) }}</div>
                     <div class="ellipsis secondary-text smaller">{{ this.getReleaseDetails(release) }}</div>
                 </div>
-                @if (release.trackNumber > 0) {
+                @if (this.getTrackPosition(release) !== '') {
                     <div class="choose-release__release__position secondary-text ml-3">{{ this.getTrackPosition(release) }}</div>
                 }
             </div>

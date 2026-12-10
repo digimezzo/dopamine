@@ -1,3 +1,4 @@
+import { RECORDING_TAG_INCLUDES } from 'musicbrainz-api/tags';
 import { MusicBrainzApi } from './musicbrainz.api';
 
 const searchMock = jest.fn();
@@ -6,19 +7,26 @@ const getReleaseGroupCoversMock = jest.fn();
 const clientConstructorMock = jest.fn();
 
 jest.mock('load-esm', () => ({
-    loadEsm: jest.fn(() =>
-        Promise.resolve({
-            MusicBrainzApi: class {
-                public constructor(config: unknown) {
-                    clientConstructorMock(config);
-                }
-                public search = searchMock;
-                public lookup = lookupMock;
-            },
-            CoverArtArchiveApi: class {
-                public getReleaseGroupCovers = getReleaseGroupCoversMock;
-            },
-        }),
+    loadEsm: jest.fn((id: string) =>
+        Promise.resolve(
+            id === 'musicbrainz-api/tags'
+                ? jest.requireActual('musicbrainz-api/tags')
+                : {
+                      MusicBrainzApi: class {
+                          public constructor(config: unknown) {
+                              clientConstructorMock(config);
+                          }
+                          public search = searchMock;
+                          public lookup = lookupMock;
+                      },
+                      CoverArtArchiveApi: class {
+                          public getReleaseGroupCovers = getReleaseGroupCoversMock;
+                      },
+                      // As musicbrainz-api picks it: its client needs dependencies Jest cannot load.
+                      findFrontImage: (covers: { images?: { front: boolean; types: string[] }[] } | null) =>
+                          covers?.images?.find((image) => image.front) ?? covers?.images?.find((image) => image.types.includes('Front')),
+                  },
+        ),
     ),
 }));
 
@@ -114,7 +122,7 @@ describe('MusicBrainzApi', () => {
     });
 
     describe('getRecordingAsync', () => {
-        it('should look up the recording with its releases, media, credits, genres, ISRCs and work', async () => {
+        it('should look up the recording with what musicbrainz-api maps to tags', async () => {
             // Arrange
             const recording = { id: 'recording-id', title: 'Title' };
             lookupMock.mockResolvedValue(recording);
@@ -125,17 +133,8 @@ describe('MusicBrainzApi', () => {
 
             // Assert
             expect(result).toBe(recording);
-            expect(lookupMock).toHaveBeenCalledWith('recording', 'recording-id', [
-                'artist-credits',
-                'releases',
-                'release-groups',
-                'media',
-                'genres',
-                'isrcs',
-                'artist-rels',
-                'work-rels',
-                'work-level-rels',
-            ]);
+            expect(lookupMock).toHaveBeenCalledWith('recording', 'recording-id', RECORDING_TAG_INCLUDES);
+            expect(RECORDING_TAG_INCLUDES).toEqual(expect.arrayContaining(['releases', 'media', 'artist-rels', 'work-level-rels']));
         });
     });
 
@@ -171,20 +170,17 @@ describe('MusicBrainzApi', () => {
 
         it.each([
             ['without a front cover', { images: [image(false, ['Back'], {})] }],
-            ['answering Not Found', { error: 'Not Found' }],
+            ['without art', null],
         ])('should give nothing for a release group %s', async (_, covers) => {
             getReleaseGroupCoversMock.mockResolvedValue(covers);
 
             expect(await new MusicBrainzApi().getReleaseGroupFrontCoverUrlAsync('release-group-1')).toBeUndefined();
         });
 
-        it('should give nothing on a 404, and reject on other errors', async () => {
-            const api = new MusicBrainzApi();
-            getReleaseGroupCoversMock.mockRejectedValueOnce(Object.assign(new Error('Not Found'), { status: 404 }));
+        it('should reject on an error', async () => {
             getReleaseGroupCoversMock.mockRejectedValueOnce(Object.assign(new Error('Service Unavailable'), { status: 503 }));
 
-            await expect(api.getReleaseGroupFrontCoverUrlAsync('release-group-1')).resolves.toBeUndefined();
-            await expect(api.getReleaseGroupFrontCoverUrlAsync('release-group-1')).rejects.toThrow('Service Unavailable');
+            await expect(new MusicBrainzApi().getReleaseGroupFrontCoverUrlAsync('release-group-1')).rejects.toThrow('Service Unavailable');
         });
     });
 });
