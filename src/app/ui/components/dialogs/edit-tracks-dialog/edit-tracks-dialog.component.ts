@@ -16,6 +16,12 @@ import { OnlineAlbumArtworkGetter } from '../../../../services/indexing/online-a
 import { ImageProcessor } from '../../../../common/image-processor';
 import { IndexingService } from '../../../../services/indexing/indexing.service';
 import { MetadataPatcher } from '../../../../common/metadata/metadata-patcher';
+import { TrackIdentifier } from '../../../../services/track-identification/track-identifier';
+import { TrackIdentification } from '../../../../services/track-identification/track-identification';
+import { ReleaseMatch } from '../../../../services/track-identification/release-match';
+import { TagPatchReader } from '../../../../services/track-identification/tag-patch-reader';
+import { ExtendedTags, ExtendedTagsPatch, extendedTagKeys } from '../../../../../../main/metadata/music-metadata-adapter';
+import type { ITagPatch } from 'musicbrainz-api/tags';
 
 @Component({
     selector: 'app-edit-tracks-dialog',
@@ -30,6 +36,22 @@ export class EditTracksDialogComponent implements OnInit {
     private _multipleValuesText: string = '';
     private _shouldRemoveImages: boolean = false;
     private _newImageBuffer: Buffer | undefined;
+    // Tags that describe the release rather than the recording.
+    private static readonly releaseTagKeys: (keyof ExtendedTags)[] = [
+        'mbReleaseId',
+        'mbReleaseGroupId',
+        'mbReleaseTrackId',
+        'mbAlbumArtistId',
+        'releaseCountry',
+        'releaseStatus',
+        'releaseType',
+        'media',
+        'barcode',
+    ];
+
+    private _identification: TrackIdentification | undefined;
+    // Tags the dialog does not show, changed by identifying: written on save, with the fields shown.
+    private _extendedTagChanges: ExtendedTagsPatch = {};
 
     public constructor(
         private dialogService: DialogServiceBase,
@@ -42,12 +64,14 @@ export class EditTracksDialogComponent implements OnInit {
         private logger: Logger,
         private desktop: DesktopBase,
         private imageProcessor: ImageProcessor,
+        private trackIdentifier: TrackIdentifier,
         @Inject(MAT_DIALOG_DATA) public data: TrackModel[],
     ) {}
 
     public imageComparisonStatus: ImageComparisonStatus = ImageComparisonStatus.None;
     public imageComparisonStatusEnum: typeof ImageComparisonStatus = ImageComparisonStatus;
     public canShowRemoveButton: boolean = false;
+    public isIdentifying: boolean = false;
 
     public title: string = '';
     public artists: string = '';
@@ -72,6 +96,15 @@ export class EditTracksDialogComponent implements OnInit {
             this.imagePath !== '' &&
             this._fileMetaDatas[0].picture !== undefined
         );
+    }
+
+    // A fingerprint identifies one recording, so this only makes sense for a single track.
+    public get canIdentify(): boolean {
+        return this._fileMetaDatas.length === 1 && this.data.length === 1;
+    }
+
+    public get canChooseRelease(): boolean {
+        return (this._identification?.releases.length ?? 0) > 0;
     }
 
     public async ngOnInit(): Promise<void> {
@@ -124,6 +157,174 @@ export class EditTracksDialogComponent implements OnInit {
             }
             this.dialogService.showErrorDialog(await this.translatorService.getAsync('download-image-error'));
         }
+    }
+
+    /**
+     * Fills in what the track's sound tells, without asking: the recording's metadata, and the album fields that all of its
+     * releases matching the album agree on. The user reviews them, and OK saves them.
+     */
+    public async identifyAsync(): Promise<void> {
+        if (!this.canIdentify || this.isIdentifying) {
+            return;
+        }
+
+        this.isIdentifying = true;
+
+        try {
+            let identification: TrackIdentification | undefined;
+
+            try {
+                identification = await this.trackIdentifier.identifyAsync(this._fileMetaDatas[0].path, this.albumTitle);
+            } catch (e: unknown) {
+                this.logger.error(e, 'Failed to identify track', 'EditTracksDialogComponent', 'identifyAsync');
+                this.dialogService.showErrorDialog(await this.translatorService.getAsync('identify-track-error'));
+                return;
+            }
+
+            if (identification === undefined) {
+                this.dialogService.showInfoDialog(await this.translatorService.getAsync('no-track-matches-found'));
+                return;
+            }
+
+            const isOtherRecording: boolean = this.getExtendedTag('mbRecordingId') !== identification.recording.recordingId;
+
+            this._identification = identification;
+            // Identifiers of another recording would be wrong for this one: clear them, then set those the releases agree on.
+            this.applyTags(identification.recording.tags, isOtherRecording);
+            this.applyRelease(identification.agreedRelease, isOtherRecording);
+            // Without asking, a cover is only added, never replaced.
+            await this.showReleaseGroupCoverAsync(TagPatchReader.text(identification.agreedRelease.mbReleaseGroupId), false);
+        } finally {
+            this.isIdentifying = false;
+        }
+    }
+
+    public async chooseReleaseAsync(): Promise<void> {
+        if (!this.canChooseRelease || this.isIdentifying) {
+            return;
+        }
+
+        const release: ReleaseMatch | undefined = await this.dialogService.showChooseReleaseDialogAsync(this._identification!.releases);
+
+        if (release === undefined) {
+            return;
+        }
+
+        this.applyRelease(release.tags, true);
+        this.isIdentifying = true;
+
+        try {
+            await this.showReleaseGroupCoverAsync(TagPatchReader.text(release.tags.mbReleaseGroupId), true);
+        } finally {
+            this.isIdentifying = false;
+        }
+    }
+
+    // Shows the release group's cover as the new image, saved on OK. Failing to get it is no reason to bother the user.
+    private async showReleaseGroupCoverAsync(releaseGroupId: string | undefined, replaceImage: boolean): Promise<void> {
+        if (releaseGroupId === undefined || releaseGroupId === '' || (!replaceImage && this.hasImage)) {
+            return;
+        }
+
+        try {
+            const cover: Buffer | undefined = await this.trackIdentifier.getReleaseGroupCoverAsync(releaseGroupId);
+
+            if (cover === undefined) {
+                this.logger.info(`Release group ${releaseGroupId} has no cover`, 'EditTracksDialogComponent', 'showReleaseGroupCoverAsync');
+                return;
+            }
+
+            this._shouldRemoveImages = false;
+            this.setNewImageFromRenderData(await this.metadataService.getImageRenderDataAsync(cover));
+        } catch (e: unknown) {
+            this.logger.error(
+                e,
+                `Failed to get the cover of release group ${releaseGroupId}`,
+                'EditTracksDialogComponent',
+                'showReleaseGroupCoverAsync',
+            );
+        }
+    }
+
+    private get hasImage(): boolean {
+        return this._newImageBuffer !== undefined || (!this._shouldRemoveImages && this._fileMetaDatas[0]?.picture !== undefined);
+    }
+
+    // Fills in what the tags know. A tag MusicBrainz has no value for (null) is cleared with clearUnknown, or kept;
+    // a tag it does not give (undefined), such as a credit, is kept. The fields shown are never cleared.
+    private applyTags(tags: ITagPatch, clearUnknown: boolean): void {
+        this.setField('title', TagPatchReader.text(tags.title));
+        this.setField('artists', CollectionUtils.toSemicolonSeparatedString(TagPatchReader.list(tags.artists)));
+        this.setField('albumTitle', TagPatchReader.text(tags.album));
+        this.setField('albumArtists', CollectionUtils.toSemicolonSeparatedString(TagPatchReader.list(tags.albumArtists)));
+        this.setField('year', this.toNumberField(TagPatchReader.year(tags.date)));
+        this.setField('trackNumber', this.toNumberField(tags.track?.no));
+        this.setField('trackCount', this.toNumberField(tags.track?.of));
+        this.setField('discNumber', this.toNumberField(tags.disk?.no));
+        this.setField('discCount', this.toNumberField(tags.disk?.of));
+        this.setField('genres', CollectionUtils.toSemicolonSeparatedString(TagPatchReader.list(tags.genres)));
+        this.setField('composers', CollectionUtils.toSemicolonSeparatedString(TagPatchReader.list(tags.composers)));
+        this.setField('conductor', TagPatchReader.list(tags.conductors).join('; '));
+
+        for (const key of extendedTagKeys) {
+            if (key in tags) {
+                // musicbrainz-api gives the text tags as text and the list tags as lists, as music-metadata reads them.
+                this.setExtendedTag(key, tags[key] ?? undefined, clearUnknown);
+            }
+        }
+    }
+
+    // Applies a release's tags. With clearUnknown, also clears the release tags it does not give, as they describe another release.
+    private applyRelease(tags: ITagPatch, clearUnknown: boolean): void {
+        this.applyTags(tags, clearUnknown);
+
+        if (clearUnknown) {
+            for (const key of EditTracksDialogComponent.releaseTagKeys) {
+                if (!(key in tags)) {
+                    this._extendedTagChanges[key] = null;
+                }
+            }
+        }
+    }
+
+    private setField(
+        field:
+            | 'title'
+            | 'artists'
+            | 'albumTitle'
+            | 'albumArtists'
+            | 'year'
+            | 'trackNumber'
+            | 'trackCount'
+            | 'discNumber'
+            | 'discCount'
+            | 'genres'
+            | 'composers'
+            | 'conductor',
+        value: string,
+    ): void {
+        if (value !== '') {
+            this[field] = value;
+        }
+    }
+
+    private toNumberField(value: number | null | undefined): string {
+        return value !== undefined && value !== null && value > 0 ? value.toString() : '';
+    }
+
+    // Sets a known value; an unknown one (undefined or empty) clears the tag, or keeps it.
+    private setExtendedTag<K extends keyof ExtendedTags>(key: K, value: ExtendedTags[K] | undefined, clearUnknown: boolean): void {
+        if (value !== undefined && value.length > 0) {
+            this._extendedTagChanges[key] = value;
+        } else if (clearUnknown) {
+            this._extendedTagChanges[key] = null;
+        }
+    }
+
+    private getExtendedTag<K extends keyof ExtendedTags>(key: K): ExtendedTags[K] | undefined {
+        const changed = this._extendedTagChanges[key];
+
+        return (changed !== undefined ? changed : this._fileMetaDatas[0]?.extendedTags[key]) ?? undefined;
     }
 
     private setNewImageFromRenderData(renderData: ImageRenderData): void {
@@ -316,6 +517,8 @@ export class EditTracksDialogComponent implements OnInit {
                 } else if (this._newImageBuffer != undefined) {
                     fileMetaData.picture = this._newImageBuffer;
                 }
+
+                fileMetaData.extendedTags = { ...fileMetaData.extendedTags, ...this._extendedTagChanges };
 
                 await fileMetaData.save();
             } catch (e: unknown) {

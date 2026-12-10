@@ -1,5 +1,12 @@
 import { isDeepStrictEqual } from 'util';
-import { MetadataPatch, MetadataReadOptions, readMetadata, updateFile } from '../../../../main/metadata/music-metadata-adapter';
+import {
+    extendedTagKeys,
+    ExtendedTagsPatch,
+    MetadataPatch,
+    MetadataReadOptions,
+    readMetadata,
+    updateFile,
+} from '../../../../main/metadata/music-metadata-adapter';
 import { IFileMetadata } from './i-file-metadata';
 
 export class MusicFileMetadata implements IFileMetadata {
@@ -36,6 +43,7 @@ export class MusicFileMetadata implements IFileMetadata {
     public replayGainTrackPeak: number = 0;
     public replayGainAlbumGain: number = 0;
     public replayGainAlbumPeak: number = 0;
+    public extendedTags: ExtendedTagsPatch = {};
 
     public get rating(): number {
         return this._rating;
@@ -65,7 +73,23 @@ export class MusicFileMetadata implements IFileMetadata {
             conductors: this.conductor.length > 0 ? this.conductor : null,
             bpm: this.beatsPerMinute > 0 ? this.beatsPerMinute : null,
             picture: this.picture ? [{ data: Buffer.from(this.picture), type: 'Cover (front)' }] : null,
+            ...this.extendedTagFields(),
         };
+    }
+
+    // A tag that is absent stays out of the patch, so it is only written once it is set, and removed once it is emptied.
+    private extendedTagFields(): MetadataPatch {
+        const fields: Record<string, string | string[] | null> = {};
+
+        for (const key of extendedTagKeys) {
+            const value: string | string[] | null | undefined = this.extendedTags[key];
+
+            if (value !== undefined) {
+                fields[key] = value !== null && value.length > 0 ? (Array.isArray(value) ? [...value] : value) : null;
+            }
+        }
+
+        return fields as MetadataPatch;
     }
 
     public async save(): Promise<void> {

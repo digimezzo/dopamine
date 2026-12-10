@@ -3,6 +3,12 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Identify a track by its sound in the edit track dialog: its AcoustID audio fingerprint finds the recording on MusicBrainz, which fills in its title, artists, genres and credits, its MusicBrainz identifiers and ISRCs, and the album fields its releases agree on. Choose release picks the exact release for the rest
+
 ## [3.0.13] - 2026-12-05
 
 ### Added

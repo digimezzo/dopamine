@@ -1,0 +1,22 @@
+.choose-release {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.choose-release__release {
+    padding: 8px;
+    border-radius: 4px;
+
+    &:hover {
+        background-color: var(--theme-hovered-item-background);
+    }
+}
+
+.choose-release__release__text {
+    flex: 1;
+    min-width: 0;
+}
+
+.choose-release__release__position {
+    flex-shrink: 0;
+}

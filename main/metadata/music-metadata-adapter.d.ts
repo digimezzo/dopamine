@@ -1,5 +1,34 @@
+/** Tags Dopamine does not show but keeps, under music-metadata's common names. Absent means not tagged. */
+export interface ExtendedTags {
+    mbRecordingId?: string;
+    mbWorkId?: string;
+    acoustId?: string;
+    mbReleaseId?: string;
+    mbReleaseGroupId?: string;
+    mbReleaseTrackId?: string;
+    releaseCountry?: string;
+    releaseStatus?: string;
+    media?: string;
+    barcode?: string;
+    mbArtistId?: string[];
+    isrcs?: string[];
+    mbAlbumArtistId?: string[];
+    releaseType?: string[];
+    lyricists?: string[];
+    writers?: string[];
+    arrangers?: string[];
+    producers?: string[];
+    engineers?: string[];
+    mixers?: string[];
+    remixers?: string[];
+}
+export const extendedTagKeys: (keyof ExtendedTags)[];
+
+/** A changed extended tag: its new value, or null to remove it. */
+export type ExtendedTagsPatch = { [K in keyof ExtendedTags]?: ExtendedTags[K] | null };
+
 /** Subset of the music-metadata common patch used by the tag editor. */
-export interface MetadataPatch {
+export interface MetadataPatch extends ExtendedTagsPatch {
     title?: string | null;
     artist?: string | null;
     artists?: string[];
@@ -48,6 +77,7 @@ export interface FileMetadata {
     replayGainTrackPeak: number;
     replayGainAlbumGain: number;
     replayGainAlbumPeak: number;
+    extendedTags: ExtendedTags;
 }
 /** Parsing choices for consumers that do not need duration analysis or artwork. */
 export interface MetadataReadOptions {

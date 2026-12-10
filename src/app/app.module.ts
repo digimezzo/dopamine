@@ -323,6 +323,10 @@ import { ArtistArtworkCacheService } from './services/artist-artwork-cache/artis
 import { ArtistModelFactory } from './services/artist/artist-model-factory';
 import { ArtistsKeyGenerator } from './data/artists-key-generator';
 import { MusicBrainzApi } from './common/api/musicbrainz/musicbrainz.api';
+import { AcoustIdApi } from './common/api/acoustid/acoustid.api';
+import { AudioFingerprinter } from './common/audio/audio-fingerprinter';
+import { TrackIdentifier } from './services/track-identification/track-identifier';
+import { ChooseReleaseDialogComponent } from './ui/components/dialogs/choose-release-dialog/choose-release-dialog.component';
 import { EditArtistDialogComponent } from './ui/components/dialogs/edit-artist-dialog/edit-artist-dialog.component';
 
 /** Custom options the configure the tooltip's default show/hide delays. */
@@ -382,6 +386,7 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         InputDialogComponent,
         ErrorDialogComponent,
         InfoDialogComponent,
+        ChooseReleaseDialogComponent,
         LicenseDialogComponent,
         EditColumnsDialogComponent,
         EqualizerDialogComponent,
@@ -555,6 +560,9 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         ChartLyricsApi,
         AZLyricsApi,
         MusicBrainzApi,
+        AcoustIdApi,
+        AudioFingerprinter,
+        TrackIdentifier,
         MetadataPatcher,
         TracksColumnsOrdering,
         SemanticZoomHeaderAdder,

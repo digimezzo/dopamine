@@ -15,6 +15,29 @@ describe('metadata read policies', () => {
         loadEsm.mockResolvedValue({ parseFile });
     });
 
+    it('keeps the extended tags it knows, skipping empty ones', async () => {
+        parseFile.mockResolvedValue({
+            common: {
+                mbRecordingId: 'recording-id',
+                mbArtistId: ['artist-1', 'artist-2'],
+                isrcs: ['GBCEL1200431'],
+                releaseType: ['album'],
+                barcode: '',
+                writers: [],
+                mbTrmId: 'not-kept',
+            },
+            format: { duration: 180 },
+            native: {},
+        });
+        const metadata = await readMetadata('track.flac');
+        expect(metadata.extendedTags).toEqual({
+            mbRecordingId: 'recording-id',
+            mbArtistId: ['artist-1', 'artist-2'],
+            isrcs: ['GBCEL1200431'],
+            releaseType: ['album'],
+        });
+    });
+
     it('does not analyse the audio when the headers provide a duration', async () => {
         parseFile.mockResolvedValue({ common: {}, format: { duration: 180, bitrate: 171408.17 }, native: {} });
         const metadata = await readMetadata('track.mp3');

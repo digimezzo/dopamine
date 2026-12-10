@@ -1,4 +1,4 @@
-import { IMock, It, Mock } from 'typemoq';
+import { IMock, It, Mock, Times } from 'typemoq';
 import { TranslatorServiceBase } from '../../../../services/translator/translator.service.base';
 import { EditTracksDialogComponent } from './edit-tracks-dialog.component';
 import { TrackModel } from '../../../../services/track/track-model';
@@ -11,8 +11,14 @@ import { OnlineAlbumArtworkGetter } from '../../../../services/indexing/online-a
 import { DesktopBase } from '../../../../common/io/desktop.base';
 import { ImageProcessor } from '../../../../common/image-processor';
 import { MetadataPatcher } from '../../../../common/metadata/metadata-patcher';
+import { TrackIdentifier } from '../../../../services/track-identification/track-identifier';
+import { TrackIdentification } from '../../../../services/track-identification/track-identification';
+import { IdentifiedRecording } from '../../../../services/track-identification/identified-recording';
+import { ReleaseMatch } from '../../../../services/track-identification/release-match';
+import type { ITagPatch } from 'musicbrainz-api/tags';
 import { MusicFileMetadata } from '../../../../common/metadata/music-file-metadata';
 import { ImageComparisonStatus } from '../../../../services/metadata/image-comparison-status';
+import { ImageRenderData } from '../../../../services/metadata/image-render-data';
 import { CommonModule } from '@angular/common';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -35,6 +41,7 @@ describe('EditTracksDialogComponent', () => {
     let loggerMock: IMock<Logger>;
     let desktopMock: IMock<DesktopBase>;
     let imageProcessorMock: IMock<ImageProcessor>;
+    let trackIdentifierMock: IMock<TrackIdentifier>;
     let dataMock: TrackModel[];
 
     beforeEach(() => {
@@ -49,6 +56,7 @@ describe('EditTracksDialogComponent', () => {
         loggerMock = Mock.ofType<Logger>();
         desktopMock = Mock.ofType<DesktopBase>();
         imageProcessorMock = Mock.ofType<ImageProcessor>();
+        trackIdentifierMock = Mock.ofType<TrackIdentifier>();
 
         component = new EditTracksDialogComponent(
             dialogServiceMock.object,
@@ -61,6 +69,7 @@ describe('EditTracksDialogComponent', () => {
             loggerMock.object,
             desktopMock.object,
             imageProcessorMock.object,
+            trackIdentifierMock.object,
             dataMock,
         );
     });
@@ -92,6 +101,7 @@ describe('EditTracksDialogComponent', () => {
                     { provide: Logger, useValue: loggerMock.object },
                     { provide: DesktopBase, useValue: desktopMock.object },
                     { provide: ImageProcessor, useValue: imageProcessorMock.object },
+                    { provide: TrackIdentifier, useValue: trackIdentifierMock.object },
                     { provide: MAT_DIALOG_DATA, useValue: dataMock },
                 ],
                 schemas: [NO_ERRORS_SCHEMA],
@@ -126,9 +136,7 @@ describe('EditTracksDialogComponent', () => {
 
             const message = fixture.nativeElement.querySelector('.edit-tracks__selection-message');
             if (count > 1) {
-                expect(message.textContent.trim()).toBe(
-                    `You selected ${count} songs. The changes will affect all selected songs.`,
-                );
+                expect(message.textContent.trim()).toBe(`You selected ${count} songs. The changes will affect all selected songs.`);
             } else {
                 expect(message).toBeNull();
             }
@@ -141,9 +149,7 @@ describe('EditTracksDialogComponent', () => {
                 dataMock.push(track.object);
             }
             fileMetadataFactoryMock.setup((x) => x.createAsync('first')).returns(() => Promise.reject(new Error('Read failed')));
-            fileMetadataFactoryMock
-                .setup((x) => x.createAsync('second'))
-                .returns(() => Promise.resolve(new MusicFileMetadata('second')));
+            fileMetadataFactoryMock.setup((x) => x.createAsync('second')).returns(() => Promise.resolve(new MusicFileMetadata('second')));
             const fixture = TestBed.createComponent(EditTracksDialogComponent);
 
             fixture.detectChanges();
@@ -348,6 +354,7 @@ describe('EditTracksDialogComponent', () => {
                 loggerMock.object,
                 desktopMock.object,
                 imageProcessorMock.object,
+                trackIdentifierMock.object,
                 dataMock,
             );
             await component.ngOnInit();
@@ -356,6 +363,358 @@ describe('EditTracksDialogComponent', () => {
                 expect(second[field]).toEqual(['Shared', 'Other']);
                 expect(component[field]).toBe('Shared;Other');
             }
+        });
+    });
+
+    describe('identifying', () => {
+        // As musicbrainz-api's toTagPatch() gives them.
+        const recordingTags: ITagPatch = {
+            title: 'Grateful Song',
+            artist: 'Villagers',
+            artists: ['Villagers'],
+            mbArtistId: ['villagers-id'],
+            mbRecordingId: 'recording-1',
+            mbWorkId: 'work-1',
+            isrcs: ['GBCEL1200431'],
+            acoustId: 'acoustid-1',
+            genres: ['indie rock', 'folk rock'],
+            composers: ["Conor J. O'Brien"],
+            producers: ['Tommy McLaughlin'],
+        };
+        const recording = new IdentifiedRecording('recording-1', 'acoustid-1', 0.97, {
+            ...recordingTags,
+            mbReleaseId: null,
+            mbReleaseGroupId: null,
+            mbReleaseTrackId: null,
+            mbAlbumArtistId: null,
+        });
+        const cd: ReleaseMatch = {
+            releaseId: 'release-cd-gb',
+            tags: {
+                ...recordingTags,
+                album: '{Awayland}',
+                albumArtist: 'Villagers',
+                albumArtists: ['Villagers'],
+                mbAlbumArtistId: ['villagers-id'],
+                mbReleaseId: 'release-cd-gb',
+                mbReleaseGroupId: 'release-group-1',
+                mbReleaseTrackId: 'release-track-1',
+                date: '2013-01-14',
+                originalDate: null,
+                originalYear: null,
+                track: { no: 9, of: 11 },
+                disk: { no: 1 },
+                releaseType: ['album', 'compilation'],
+                releaseStatus: 'official',
+                releaseCountry: 'GB',
+                media: 'CD',
+                barcode: null,
+            },
+        };
+        const agreed: ITagPatch = { mbReleaseGroupId: 'release-group-1', album: '{Awayland}', date: '2013', track: { no: 9 } };
+
+        async function initialize(
+            paths: string[],
+            configure: (metadata: MusicFileMetadata) => void = () => {},
+        ): Promise<MusicFileMetadata[]> {
+            const metadata: MusicFileMetadata[] = [];
+            for (const trackPath of paths) {
+                const item = new MusicFileMetadata(trackPath);
+                item.title = 'Old title';
+                item.album = 'Old album';
+                item.year = 1999;
+                item.discCount = 2;
+                item.genres = ['Old genre'];
+                item.conductor = 'Old conductor';
+                configure(item);
+                jest.spyOn(item, 'save').mockResolvedValue(undefined);
+                metadata.push(item);
+                const track = Mock.ofType<TrackModel>();
+                track.setup((x) => x.path).returns(() => trackPath);
+                dataMock.push(track.object);
+                fileMetadataFactoryMock.setup((x) => x.createAsync(trackPath)).returns(() => Promise.resolve(item));
+            }
+            translatorServiceMock.setup((x) => x.getAsync(It.isAny())).returns((key: string) => Promise.resolve(key));
+            metadataServiceMock.setup((x) => x.compareImages(It.isAny())).returns(() => ImageComparisonStatus.None);
+            metadataServiceMock.setup((x) => x.createTrackImageUrlAsync(It.isAny())).returns(() => Promise.resolve(''));
+            metadataPatcherMock
+                .setup((x) => x.joinUnsplittableMetadata(It.isAny()))
+                .returns((values) => new MetadataPatcher().joinUnsplittableMetadata(values));
+            indexingServiceMock.setup((x) => x.indexAfterTagChangeAsync(It.isAny())).returns(() => Promise.resolve());
+
+            await component.ngOnInit();
+
+            return metadata;
+        }
+
+        function givenIdentification(identification: TrackIdentification | undefined): void {
+            trackIdentifierMock
+                .setup((x) => x.identifyAsync('/music/track.mp3', It.isAnyString()))
+                .returns(() => Promise.resolve(identification));
+        }
+
+        it('can identify a single track, but not several', async () => {
+            await initialize(['first']);
+            expect(component.canIdentify).toBe(true);
+
+            dataMock.length = 0;
+            component = new EditTracksDialogComponent(
+                dialogServiceMock.object,
+                translatorServiceMock.object,
+                metadataServiceMock.object,
+                metadataPatcherMock.object,
+                indexingServiceMock.object,
+                fileMetadataFactoryMock.object,
+                onlineAlbumArtworkGetterMock.object,
+                loggerMock.object,
+                desktopMock.object,
+                imageProcessorMock.object,
+                trackIdentifierMock.object,
+                dataMock,
+            );
+            await initialize(['first', 'second']);
+            expect(component.canIdentify).toBe(false);
+        });
+
+        it('identifies by the track’s album as shown', async () => {
+            await initialize(['/music/track.mp3']);
+            component.albumTitle = 'Typed album';
+            trackIdentifierMock.setup((x) => x.identifyAsync('/music/track.mp3', 'Typed album')).returns(() => Promise.resolve(undefined));
+
+            await component.identifyAsync();
+
+            trackIdentifierMock.verify((x) => x.identifyAsync('/music/track.mp3', 'Typed album'), Times.once());
+        });
+
+        it('fills in the recording and the agreed release fields without asking, keeping what they do not know', async () => {
+            const [metadata] = await initialize(['/music/track.mp3']);
+            givenIdentification(new TrackIdentification(recording, [cd], agreed));
+
+            await component.identifyAsync();
+
+            expect(component.title).toBe('Grateful Song');
+            expect(component.artists).toBe('Villagers');
+            expect(component.genres).toBe('indie rock;folk rock');
+            expect(component.composers).toBe("Conor J. O'Brien");
+            expect(component.conductor).toBe('Old conductor');
+            expect(component.albumTitle).toBe('{Awayland}');
+            expect(component.year).toBe('2013');
+            expect(component.trackNumber).toBe('9');
+            expect(component.trackCount).toBe('');
+            expect(component.discCount).toBe('2');
+            expect(component.canChooseRelease).toBe(true);
+            dialogServiceMock.verify((x) => x.showChooseReleaseDialogAsync(It.isAny()), Times.never());
+            expect(metadata.save).not.toHaveBeenCalled();
+        });
+
+        it('writes the recording’s identifiers and credits, and the agreed release’s, on save', async () => {
+            const [metadata] = await initialize(['/music/track.mp3'], (item) => {
+                item.extendedTags = { lyricists: ['Kept lyricist'], mbReleaseId: 'old-release', barcode: 'old-barcode' };
+            });
+            givenIdentification(new TrackIdentification(recording, [cd], agreed));
+
+            await component.identifyAsync();
+            await component.saveMetadataAsync();
+
+            expect(metadata.extendedTags).toEqual({
+                mbRecordingId: 'recording-1',
+                acoustId: 'acoustid-1',
+                mbArtistId: ['villagers-id'],
+                isrcs: ['GBCEL1200431'],
+                mbWorkId: 'work-1',
+                lyricists: ['Kept lyricist'],
+                producers: ['Tommy McLaughlin'],
+                mbReleaseGroupId: 'release-group-1',
+                // Another recording than tagged: release tags the releases do not agree on are cleared.
+                mbReleaseId: null,
+                mbReleaseTrackId: null,
+                mbAlbumArtistId: null,
+                releaseCountry: null,
+                media: null,
+                barcode: null,
+                releaseStatus: null,
+                releaseType: null,
+            });
+            expect(metadata.save).toHaveBeenCalled();
+        });
+
+        it('keeps the release tags of a track already tagged with this recording', async () => {
+            const [metadata] = await initialize(['/music/track.mp3'], (item) => {
+                item.extendedTags = { mbRecordingId: 'recording-1', mbReleaseId: 'tagged-release', barcode: 'tagged-barcode' };
+            });
+            givenIdentification(new TrackIdentification(recording, [cd], agreed));
+
+            await component.identifyAsync();
+            await component.saveMetadataAsync();
+
+            expect(metadata.extendedTags.mbReleaseId).toBe('tagged-release');
+            expect(metadata.extendedTags.barcode).toBe('tagged-barcode');
+            expect(metadata.extendedTags.mbReleaseGroupId).toBe('release-group-1');
+        });
+
+        it('fills in the chosen release, replacing the release tags', async () => {
+            const [metadata] = await initialize(['/music/track.mp3'], (item) => {
+                item.extendedTags = { mbRecordingId: 'recording-1', barcode: 'other-edition' };
+            });
+            givenIdentification(new TrackIdentification(recording, [cd], {}));
+            dialogServiceMock.setup((x) => x.showChooseReleaseDialogAsync([cd])).returns(() => Promise.resolve(cd));
+
+            await component.identifyAsync();
+            expect(component.albumTitle).toBe('Old album');
+            await component.chooseReleaseAsync();
+            await component.saveMetadataAsync();
+
+            expect(component.albumTitle).toBe('{Awayland}');
+            expect(component.albumArtists).toBe('Villagers');
+            expect(component.trackCount).toBe('11');
+            expect(component.discNumber).toBe('1');
+            expect(metadata.extendedTags).toEqual(
+                expect.objectContaining({
+                    mbReleaseId: 'release-cd-gb',
+                    mbReleaseTrackId: 'release-track-1',
+                    mbAlbumArtistId: ['villagers-id'],
+                    releaseCountry: 'GB',
+                    media: 'CD',
+                    barcode: null,
+                    releaseStatus: 'official',
+                    releaseType: ['album', 'compilation'],
+                }),
+            );
+        });
+
+        it('changes nothing when no release is chosen', async () => {
+            await initialize(['/music/track.mp3']);
+            givenIdentification(new TrackIdentification(recording, [cd], {}));
+            dialogServiceMock.setup((x) => x.showChooseReleaseDialogAsync(It.isAny())).returns(() => Promise.resolve(undefined));
+
+            await component.identifyAsync();
+            await component.chooseReleaseAsync();
+
+            expect(component.albumTitle).toBe('Old album');
+        });
+
+        it('offers no release to choose for a recording on no release', async () => {
+            await initialize(['/music/track.mp3']);
+            givenIdentification(new TrackIdentification(recording, [], {}));
+
+            await component.identifyAsync();
+
+            expect(component.title).toBe('Grateful Song');
+            expect(component.canChooseRelease).toBe(false);
+        });
+
+        it('tells the user when the track could not be identified', async () => {
+            await initialize(['/music/track.mp3']);
+            givenIdentification(undefined);
+
+            await component.identifyAsync();
+
+            dialogServiceMock.verify((x) => x.showInfoDialog('no-track-matches-found'), Times.once());
+            expect(component.title).toBe('Old title');
+            expect(component.canChooseRelease).toBe(false);
+        });
+
+        it('logs and shows an error when identifying fails', async () => {
+            await initialize(['/music/track.mp3']);
+            trackIdentifierMock
+                .setup((x) => x.identifyAsync(It.isAny(), It.isAny()))
+                .returns(() => Promise.reject(new Error('invalid API key')));
+
+            await component.identifyAsync();
+
+            loggerMock.verify(
+                (x) => x.error(It.isAny(), 'Failed to identify track', 'EditTracksDialogComponent', 'identifyAsync'),
+                Times.once(),
+            );
+            dialogServiceMock.verify((x) => x.showErrorDialog('identify-track-error'), Times.once());
+            expect(component.isIdentifying).toBe(false);
+            expect(component.title).toBe('Old title');
+        });
+
+        describe('the release group cover', () => {
+            const cover = Buffer.from('cover');
+
+            function givenCover(releaseGroupId: string, result: Promise<Buffer | undefined>): void {
+                trackIdentifierMock.setup((x) => x.getReleaseGroupCoverAsync(releaseGroupId)).returns(() => result);
+                metadataServiceMock
+                    .setup((x) => x.getImageRenderDataAsync(cover))
+                    .returns(() => Promise.resolve(new ImageRenderData('data:cover', cover)));
+            }
+
+            it('is added on identifying a track without a cover, and saved on OK', async () => {
+                const [metadata] = await initialize(['/music/track.mp3']);
+                givenIdentification(new TrackIdentification(recording, [cd], agreed));
+                givenCover('release-group-1', Promise.resolve(cover));
+
+                await component.identifyAsync();
+                expect(component.imagePath).toBe('data:cover');
+                await component.saveMetadataAsync();
+
+                expect(metadata.picture).toBe(cover);
+            });
+
+            it('does not replace the cover of a track on identifying', async () => {
+                await initialize(['/music/track.mp3'], (item) => {
+                    item.picture = Buffer.from('existing');
+                });
+                givenIdentification(new TrackIdentification(recording, [cd], agreed));
+                givenCover('release-group-1', Promise.resolve(cover));
+
+                await component.identifyAsync();
+
+                trackIdentifierMock.verify((x) => x.getReleaseGroupCoverAsync(It.isAny()), Times.never());
+            });
+
+            it('is not looked for when the releases do not agree on the release group', async () => {
+                await initialize(['/music/track.mp3']);
+                givenIdentification(new TrackIdentification(recording, [cd], {}));
+
+                await component.identifyAsync();
+
+                trackIdentifierMock.verify((x) => x.getReleaseGroupCoverAsync(It.isAny()), Times.never());
+            });
+
+            it('replaces the cover of a track on choosing a release', async () => {
+                const [metadata] = await initialize(['/music/track.mp3'], (item) => {
+                    item.picture = Buffer.from('existing');
+                });
+                givenIdentification(new TrackIdentification(recording, [cd], {}));
+                dialogServiceMock.setup((x) => x.showChooseReleaseDialogAsync([cd])).returns(() => Promise.resolve(cd));
+                givenCover('release-group-1', Promise.resolve(cover));
+
+                await component.identifyAsync();
+                await component.chooseReleaseAsync();
+                await component.saveMetadataAsync();
+
+                expect(metadata.picture).toBe(cover);
+                expect(component.isIdentifying).toBe(false);
+            });
+
+            it('is logged, not shown as an error, when it cannot be downloaded', async () => {
+                await initialize(['/music/track.mp3']);
+                givenIdentification(new TrackIdentification(recording, [cd], agreed));
+                givenCover('release-group-1', Promise.reject(new Error('503')));
+
+                await component.identifyAsync();
+
+                expect(component.title).toBe('Grateful Song');
+                loggerMock.verify(
+                    (x) => x.error(It.isAny(), It.isAnyString(), 'EditTracksDialogComponent', 'showReleaseGroupCoverAsync'),
+                    Times.once(),
+                );
+                dialogServiceMock.verify((x) => x.showErrorDialog(It.isAny()), Times.never());
+                expect(component.isIdentifying).toBe(false);
+            });
+        });
+
+        it('leaves the hidden tags of several edited tracks alone', async () => {
+            const metadata = await initialize(['first', 'second'], (item) => {
+                item.extendedTags = { isrcs: [item.path] };
+            });
+
+            await component.saveMetadataAsync();
+
+            expect(metadata.map((item) => item.extendedTags)).toEqual([{ isrcs: ['first'] }, { isrcs: ['second'] }]);
         });
     });
 });
