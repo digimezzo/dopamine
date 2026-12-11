@@ -49,9 +49,9 @@ const owner = 'Windows Media Player 9 Series';
 async function parse(path, options) {
     const { parseFile } = await loadEsm('music-metadata');
     const { duration = true, ...other } = options ?? {};
-    // Duration analysis can scan the whole file: only fall back to it when the headers do not provide a duration.
-    const metadata = await parseFile(path, { ...other, duration: false });
-    return duration && !metadata.format.duration ? parseFile(path, { ...other, duration: true }) : metadata;
+    // Headers provide the duration of most files. Without one, a constant bitrate MPEG stream takes it from the file size;
+    // only other streams, such as VBR MPEG without a VBR header, count their frames.
+    return parseFile(path, duration ? { ...other, duration: true, estimateCbrDuration: true } : { ...other, duration: false });
 }
 const number = (value) => (Number.isFinite(value) ? value : 0);
 exports.readMetadata = async (path, options) => {
