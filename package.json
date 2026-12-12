@@ -117,7 +117,7 @@
         "load-esm": "1.0.3",
         "md5-typescript": "1.0.5",
         "moment": "2.31.0",
-        "music-metadata": "13.2.2",
+        "music-metadata": "13.3.1",
         "musicbrainz-api": "2.1.0",
         "node-fetch": "2.6.11",
         "node-html-parser": "6.1.11",
