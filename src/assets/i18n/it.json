@@ -454,5 +454,10 @@
     "remove-prefix-error": "Impossibile rimuovere il prefisso",
     "resume-session": "Riprendi sessione",
     "playlist-session-available": "Una sessione di riproduzione è stata cominciata per questa playlist",
-    "playlist-changed-since-last-session": "Questa playlist è cambiata dall'ultima sessione. La riproduzione comincera dall'inizio."
+    "playlist-changed-since-last-session": "Questa playlist è cambiata dall'ultima sessione. La riproduzione comincera dall'inizio.",
+    "identify": "Identify",
+    "choose-release": "Choose release",
+    "identify-track-tooltip": "Identify this recording by its sound (AcoustID audio fingerprint) and fill in its metadata from MusicBrainz",
+    "identify-track-error": "An error occurred while identifying the track. Please check the log file if you need more information.",
+    "no-track-matches-found": "This track could not be identified."
 }

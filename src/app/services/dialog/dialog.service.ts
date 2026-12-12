@@ -25,6 +25,8 @@ import { EditAlbumDialogComponent } from '../../ui/components/dialogs/edit-album
 import { ArtistModel } from '../artist/artist-model';
 import { EditArtistDialogComponent } from '../../ui/components/dialogs/edit-artist-dialog/edit-artist-dialog.component';
 import { EqualizerDialogComponent } from '../../ui/components/dialogs/equalizer-dialog/equalizer-dialog.component';
+import { ChooseReleaseDialogComponent } from '../../ui/components/dialogs/choose-release-dialog/choose-release-dialog.component';
+import { ReleaseMatch } from '../track-identification/release-match';
 
 @Injectable()
 export class DialogService implements DialogServiceBase {
@@ -171,6 +173,18 @@ export class DialogService implements DialogServiceBase {
         });
 
         await dialogRef.afterClosed().toPromise();
+    }
+
+    public async showChooseReleaseDialogAsync(releases: ReleaseMatch[]): Promise<ReleaseMatch | undefined> {
+        const dialogRef: MatDialogRef<ChooseReleaseDialogComponent, ReleaseMatch | undefined> = this.dialog.open(
+            ChooseReleaseDialogComponent,
+            {
+                width: '600px',
+                data: releases,
+            },
+        );
+
+        return await dialogRef.afterClosed().toPromise();
     }
 
     public async cannotPlayM4aFileAsync(): Promise<void> {

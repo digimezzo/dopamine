@@ -454,5 +454,10 @@
     "remove-prefix-error": "删除前缀失败",
     "resume-session": "恢复上次播放会话",
     "playlist-session-available": "此歌单已有正在进行的播放会话",
-    "playlist-changed-since-last-session": "自上次播放后歌单已更新，将从头开始播放"
+    "playlist-changed-since-last-session": "自上次播放后歌单已更新，将从头开始播放",
+    "identify": "Identify",
+    "choose-release": "Choose release",
+    "identify-track-tooltip": "Identify this recording by its sound (AcoustID audio fingerprint) and fill in its metadata from MusicBrainz",
+    "identify-track-error": "An error occurred while identifying the track. Please check the log file if you need more information.",
+    "no-track-matches-found": "This track could not be identified."
 }

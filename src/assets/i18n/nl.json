@@ -454,5 +454,10 @@
     "remove-prefix-error": "Het voorvoegsel kon niet worden verwijderd",
     "resume-session": "Sessie hervatten",
     "playlist-session-available": "Er is een afspeelsessie gestart voor deze afspeellijst",
-    "playlist-changed-since-last-session": "Deze afspeellijst is gewijzigd sinds de laatste sessie. De weergave begint vanaf het begin."
+    "playlist-changed-since-last-session": "Deze afspeellijst is gewijzigd sinds de laatste sessie. De weergave begint vanaf het begin.",
+    "identify": "Identify",
+    "choose-release": "Choose release",
+    "identify-track-tooltip": "Identify this recording by its sound (AcoustID audio fingerprint) and fill in its metadata from MusicBrainz",
+    "identify-track-error": "An error occurred while identifying the track. Please check the log file if you need more information.",
+    "no-track-matches-found": "This track could not be identified."
 }

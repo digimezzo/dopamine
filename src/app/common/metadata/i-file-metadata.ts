@@ -1,4 +1,4 @@
-import { MetadataReadOptions } from '../../../../main/metadata/music-metadata-adapter';
+import { ExtendedTagsPatch, MetadataReadOptions } from '../../../../main/metadata/music-metadata-adapter';
 
 export interface IFileMetadata {
     path: string;
@@ -27,6 +27,8 @@ export interface IFileMetadata {
     replayGainTrackPeak: number;
     replayGainAlbumGain: number;
     replayGainAlbumPeak: number;
+    // As read: the tags present. Set a tag to null to remove it on save.
+    extendedTags: ExtendedTagsPatch;
 
     save(): Promise<void>;
     loadAsync(options?: MetadataReadOptions): Promise<void>;

@@ -1,7 +1,11 @@
 import { readMetadata, updateFile } from '../../../../main/metadata/music-metadata-adapter';
 import { MusicFileMetadata } from './music-file-metadata';
 
-jest.mock('../../../../main/metadata/music-metadata-adapter', () => ({ updateFile: jest.fn(), readMetadata: jest.fn() }));
+jest.mock('../../../../main/metadata/music-metadata-adapter', () => ({
+    updateFile: jest.fn(),
+    readMetadata: jest.fn(),
+    extendedTagKeys: jest.requireActual('../../../../main/metadata/music-metadata-adapter').extendedTagKeys,
+}));
 
 describe('editor metadata writes', () => {
     beforeEach(() => jest.resetAllMocks());
@@ -86,6 +90,23 @@ describe('editor metadata writes', () => {
         expect(updateFile).toHaveBeenLastCalledWith(
             'track.wav',
             { artist: 'One; Two; Three', artists: ['One', 'Two', 'Three'] },
+            undefined,
+        );
+    });
+
+    it('writes an extended tag only once it is set, and removes it once it is emptied', async () => {
+        (readMetadata as jest.Mock).mockResolvedValue({ title: 'Loaded', extendedTags: { isrcs: ['GBCEL1200431'], barcode: '1234' }, rating: 0 });
+        const metadata = new MusicFileMetadata('track.flac');
+        await metadata.loadAsync();
+
+        await metadata.save();
+        expect(updateFile).not.toHaveBeenCalled();
+
+        metadata.extendedTags = { ...metadata.extendedTags, mbRecordingId: 'recording-id', mbArtistId: ['artist-1'], barcode: null };
+        await metadata.save();
+        expect(updateFile).toHaveBeenLastCalledWith(
+            'track.flac',
+            { mbRecordingId: 'recording-id', mbArtistId: ['artist-1'], barcode: null },
             undefined,
         );
     });
