@@ -22,7 +22,7 @@ export class ArtistArtworkIndexer {
     ) {}
 
     public async indexArtistArtworkAsync(): Promise<void> {
-        if (!this.settings.showArtistImages) {
+        if (!this.settings.downloadArtistImages) {
             return;
         }
 

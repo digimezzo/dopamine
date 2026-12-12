@@ -407,6 +407,7 @@
     "ratings-restored-count": "已恢复 {{count}} 首歌曲的评分",
     "tracklist": "歌曲列表",
     "compact-tracklist-view": "紧凑歌曲列表视图（隐藏艺术家信息）",
+    "show-artist-images": "Show artist images",
     "show-artist-images-as-background": "将艺术家图像设置为背景",
     "equalizer": "均衡器",
     "enable-equalizer": "启用均衡器",

@@ -15,6 +15,7 @@ export abstract class SettingsBase {
     public abstract followAlbumCoverColor: boolean;
     public abstract skipRemovedFilesDuringRefresh: boolean;
     public abstract downloadMissingAlbumCovers: boolean;
+    public abstract downloadArtistImages: boolean;
     public abstract showArtistImages: boolean;
     public abstract showArtistImagesAsBackground: boolean;
     public abstract showAllFoldersInCollection: boolean;

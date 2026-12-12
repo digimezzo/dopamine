@@ -9,8 +9,12 @@
     </app-toggle-switch>
   </div>
   <mat-divider class="my-4"></mat-divider>
-  <div class="title">{{ 'lyrics' | translate }}</div>
+  <div class="title">{{ 'download-title' | translate }}</div>
   <div>
+    <app-toggle-switch [(isChecked)]="settings.downloadMissingAlbumCovers">{{
+      'download-missing-album-covers' | translate
+    }}</app-toggle-switch>
+    <app-toggle-switch [(isChecked)]="settings.downloadArtistImages">{{ 'download-artist-images' | translate }}</app-toggle-switch>
     <app-toggle-switch [(isChecked)]="this.downloadLyricsOnline">
       {{ 'download-lyrics-online' | translate }}
     </app-toggle-switch>

@@ -294,6 +294,7 @@ describe('validate i18n', () => {
         'show-album-art-on-dock-icon',
         'show-all-folders-in-the-collection',
         'show-audio-visualizer',
+        'show-artist-images',
         'show-dopamine',
         'show-icon-in-notification-area',
         'show-in-folder',

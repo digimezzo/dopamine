@@ -407,6 +407,7 @@
     "ratings-restored-count": "Restored ratings for {{count}} songs.",
     "tracklist": "Nummerslijst",
     "compact-tracklist-view": "Compacte nummerslijstweergave (verberg artiesten van nummers)",
+    "show-artist-images": "Show artist images",
     "show-artist-images-as-background": "Toon artiestafbeeldingen als achtergrond",
     "equalizer": "Equalizer",
     "enable-equalizer": "Equalizer inschakelen",

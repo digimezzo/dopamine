@@ -407,6 +407,7 @@
     "ratings-restored-count": "Възстановени рейтинги за {{count}} песни.",
     "tracklist": "Списък с песни",
     "compact-tracklist-view": "Компактен изглед на списъка с песни (скриване на изпълнителите)",
+    "show-artist-images": "Show artist images",
     "show-artist-images-as-background": "Show artist images as background",
     "equalizer": "Equalizer",
     "enable-equalizer": "Enable equalizer",

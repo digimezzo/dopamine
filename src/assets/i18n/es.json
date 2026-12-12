@@ -407,6 +407,7 @@
     "ratings-restored-count": "Restored ratings for {{count}} songs.",
     "tracklist": "Song list",
     "compact-tracklist-view": "Compact song list view (hide song artists)",
+    "show-artist-images": "Show artist images",
     "show-artist-images-as-background": "Show artist images as background",
     "equalizer": "Equalizer",
     "enable-equalizer": "Enable equalizer",

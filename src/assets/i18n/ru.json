@@ -407,6 +407,7 @@
     "ratings-restored-count": "Восстановлены оценки для {{count}} песен.",
     "tracklist": "Список песен",
     "compact-tracklist-view": "Компактный вид списка песен (скрыть исполнителей песен)",
+    "show-artist-images": "Show artist images",
     "show-artist-images-as-background": "Показывать изображения исполнителей на фоне",
     "equalizer": "Эквалайзер",
     "enable-equalizer": "Включить эквалайзер",

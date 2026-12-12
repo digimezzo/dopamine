@@ -33,6 +33,10 @@ export class SettingsStore {
 
     private applyDefaults() {
         let changed = false;
+        if (!('downloadArtistImages' in this.data) && typeof this.data.showArtistImages === 'boolean') {
+            this.data.downloadArtistImages = this.data.showArtistImages;
+            changed = true;
+        }
         if ('artistSortPrefixes' in this.data) {
             if (!('sortPrefixes' in this.data)) {
                 this.data.sortPrefixes = this.data.artistSortPrefixes;

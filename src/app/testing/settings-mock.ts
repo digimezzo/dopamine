@@ -31,6 +31,7 @@ export class SettingsMock implements SettingsBase {
     public showWaveProgress: boolean = true;
     public useThickSliders: boolean = false;
     public downloadMissingAlbumCovers: boolean;
+    public downloadArtistImages: boolean;
     public showArtistImages: boolean;
     public showArtistImagesAsBackground: boolean;
     public enableDiscordRichPresence: boolean;

@@ -407,6 +407,7 @@
     "ratings-restored-count": "Återställt betyg för {{count}} låtar.",
     "tracklist": "Låtlista",
     "compact-tracklist-view": "Kompakt låtlistavy (dölj låtartister)",
+    "show-artist-images": "Show artist images",
     "show-artist-images-as-background": "Visa artistbilder som bakgrund",
     "equalizer": "Equalizer",
     "enable-equalizer": "Enable equalizer",
