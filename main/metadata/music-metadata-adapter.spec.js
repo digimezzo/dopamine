@@ -15,24 +15,12 @@ describe('metadata read policies', () => {
         loadEsm.mockResolvedValue({ parseFile });
     });
 
-    it('does not analyse the audio when the headers provide a duration', async () => {
+    it('reads the duration in one pass, estimating it from the file size for a constant bitrate stream', async () => {
         parseFile.mockResolvedValue({ common: {}, format: { duration: 180, bitrate: 171408.17 }, native: {} });
         const metadata = await readMetadata('track.mp3');
-        expect(parseFile.mock.calls).toEqual([['track.mp3', { duration: false }]]);
+        expect(parseFile.mock.calls).toEqual([['track.mp3', { duration: true, estimateCbrDuration: true }]]);
         expect(metadata.durationInMilliseconds).toBe(180000);
         expect(metadata.bitRate).toBe(171);
-    });
-
-    it('falls back to duration analysis when the headers do not provide a duration', async () => {
-        parseFile.mockImplementation((path, options) =>
-            Promise.resolve({ common: {}, format: options.duration ? { duration: 180 } : {}, native: {} }),
-        );
-        const metadata = await readMetadata('track.mp3');
-        expect(parseFile.mock.calls).toEqual([
-            ['track.mp3', { duration: false }],
-            ['track.mp3', { duration: true }],
-        ]);
-        expect(metadata.durationInMilliseconds).toBe(180000);
     });
 
     it('can read artwork without duration analysis', async () => {
@@ -42,7 +30,7 @@ describe('metadata read policies', () => {
 
     it('keeps duration analysis but skips unused artwork when indexing tracks', async () => {
         await new FileMetadataFactory().create('track.mp3', false);
-        expect(parseFile).toHaveBeenLastCalledWith('track.mp3', { duration: true, skipCovers: true });
+        expect(parseFile).toHaveBeenLastCalledWith('track.mp3', { duration: true, estimateCbrDuration: true, skipCovers: true });
     });
 
     it('does not mutate caller options or leak tag-only options into later reads', async () => {
@@ -50,7 +38,7 @@ describe('metadata read policies', () => {
         await readMetadata('tags.mp3', options);
         expect(parseFile).toHaveBeenLastCalledWith('tags.mp3', { duration: false, skipCovers: true });
         await readMetadata('track.mp3');
-        expect(parseFile).toHaveBeenLastCalledWith('track.mp3', { duration: true });
+        expect(parseFile).toHaveBeenLastCalledWith('track.mp3', { duration: true, estimateCbrDuration: true });
     });
 
     it('reindexes ReplayGain without artwork or duration analysis and preserves stored duration', async () => {

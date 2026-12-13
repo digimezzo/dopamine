@@ -51,7 +51,7 @@ export interface FileMetadata {
 }
 /** Parsing choices for consumers that do not need duration analysis or artwork. */
 export interface MetadataReadOptions {
-    /** Defaults to true: analyse the audio when the headers do not provide a duration. Disable only when the consumer does not use duration. */
+    /** Defaults to true: analyse the audio when the headers do not provide a duration (a constant bitrate MPEG stream is estimated from the file size). Disable only when the consumer does not use duration. */
     duration?: boolean;
     /** Defaults to false. Skip artwork when the consumer only uses textual/technical metadata. */
     skipCovers?: boolean;
