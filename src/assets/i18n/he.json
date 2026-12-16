@@ -110,6 +110,8 @@
     "previous": "הקודם",
     "loop": "ניגון בלולאה",
     "shuffle": "ערבוב",
+    "pin": "Pin",
+    "unpin": "Unpin",
     "playback-speed": "Playback speed",
     "confirm-delete-folder": "למחוק את התיקייה?",
     "confirm-delete-folder-long": "למחוק את התיקייה ‚{{folderPath}}’?",

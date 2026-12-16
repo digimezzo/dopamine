@@ -110,6 +110,8 @@
     "previous": "Предишна",
     "loop": "Loop",
     "shuffle": "Разбъркайте",
+    "pin": "Pin",
+    "unpin": "Unpin",
     "playback-speed": "Playback speed",
     "confirm-delete-folder": "Изтрий папка?",
     "confirm-delete-folder-long": "Наистина ли искате да изтриете папката '{{folderPath}}'?",

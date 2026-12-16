@@ -94,6 +94,7 @@ export abstract class SettingsBase {
     public abstract artistSplitSeparators: string;
     public abstract artistSplitExceptions: string;
     public abstract sortPrefixes: string;
+    public abstract pinnedArtists: string;
     public abstract playerType: string;
     public abstract fullPlayerPositionSizeMaximized: string;
     public abstract coverPlayerPosition: string;

@@ -71,6 +71,11 @@
     <button mat-menu-item (click)="onShuffleAndPlayAsync(artist)">
       <span>{{ 'shuffle' | translate }}</span>
     </button>
+    @if (!artist.isZoomHeader && !artist.isUnknownArtist) {
+      <button mat-menu-item (click)="togglePinned(artist)">
+        <span>{{ (artist.isPinned ? 'unpin' : 'pin') | translate }}</span>
+      </button>
+    }
     @if (settings.showArtistImages) {
       <button mat-menu-item (click)="onEditArtistAsync(artist)">
         <span>{{ 'edit' | translate }}</span>

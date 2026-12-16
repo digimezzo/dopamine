@@ -110,6 +110,8 @@
     "previous": "Zurück",
     "loop": "Schleife",
     "shuffle": "Zufallsmodus",
+    "pin": "Pin",
+    "unpin": "Unpin",
     "playback-speed": "Playback speed",
     "confirm-delete-folder": "Ordner löschen?",
     "confirm-delete-folder-long": "Bist du sicher, dass du den Ordner '{{folderPath}}' löschen willst?",

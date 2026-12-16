@@ -110,6 +110,8 @@
     "previous": "السابق",
     "loop": "التكرار",
     "shuffle": "خلط",
+    "pin": "Pin",
+    "unpin": "Unpin",
     "playback-speed": "Playback speed",
     "confirm-delete-folder": "حذف المجلد؟",
     "confirm-delete-folder-long": "هل أنت متأكد من أنك تريد حذف المجلد '{{folderPath}}'؟",

@@ -110,6 +110,8 @@
     "previous": "Προηγούμενο",
     "loop": "Λούπα",
     "shuffle": "Ανάμιξη",
+    "pin": "Pin",
+    "unpin": "Unpin",
     "playback-speed": "Playback speed",
     "confirm-delete-folder": "Διαγραφή φακέλου?",
     "confirm-delete-folder-long": "Είσαι σίγουρος σχετικά με την διαγραφή του φακέλου '{{folderPath}}'?",

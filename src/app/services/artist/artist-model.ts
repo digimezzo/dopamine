@@ -22,8 +22,13 @@ export class ArtistModel extends SemanticZoomable implements ISelectable {
     }
 
     public isSelected: boolean = false;
+    public isPinned: boolean = false;
 
     public get zoomHeader(): string {
+        if (this.isPinned) {
+            return '★';
+        }
+
         return StringUtils.getExtendedAlphabeticalHeader(this.sortableName);
     }
 
