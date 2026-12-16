@@ -116,6 +116,31 @@ describe('ArtistModel', () => {
         });
     });
 
+    describe('zoomHeader', () => {
+        it('should return ★ if the artist is pinned', () => {
+            // Arrange
+            artistModel = createArtistModel('Radiohead');
+            artistModel.isPinned = true;
+
+            // Act
+            const zoomHeader: string = artistModel.zoomHeader;
+
+            // Assert
+            expect(zoomHeader).toEqual('★');
+        });
+
+        it('should return the alphabetical header if the artist is not pinned', () => {
+            // Arrange
+            artistModel = createArtistModel('Radiohead');
+
+            // Act
+            const zoomHeader: string = artistModel.zoomHeader;
+
+            // Assert
+            expect(zoomHeader).toEqual('r');
+        });
+    });
+
     describe('ignored prefixes', () => {
         it('should preserve current sorting when no prefixes are configured', () => {
             artistModel = createArtistModel('The Beatles');

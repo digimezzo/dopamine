@@ -110,6 +110,8 @@
     "previous": "前の曲",
     "loop": "リピート再生",
     "shuffle": "シャッフル再生",
+    "pin": "Pin",
+    "unpin": "Unpin",
     "playback-speed": "Playback speed",
     "confirm-delete-folder": "フォルダーを削除してもよろしいですか?",
     "confirm-delete-folder-long": "このフォルダーを削除してもよろしいですか? '{{folderPath}}'",

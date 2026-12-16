@@ -907,4 +907,150 @@ describe('ArtistBrowserComponent', () => {
             playbackServiceMock.verify((x) => x.enqueueAndPlayArtistAsync(It.isAny(), It.isAny()), Times.never());
         });
     });
+
+    describe('pinned artists', () => {
+        function displayedNames(component: ArtistBrowserComponent): string[] {
+            return component.orderedArtists.map((x) => (x.isZoomHeader ? `[${x.zoomHeader}]` : x.displayName));
+        }
+
+        it('should put pinned artists in a ★ group before the other artists and ignore unknown names', () => {
+            // Arrange
+            settingsMock.pinnedArtists = '["One artist","Removed artist"]';
+            const component: ArtistBrowserComponent = createComponent();
+            component.artistsPersister = artistsPersisterMock.object;
+
+            // Act
+            component.artists = [artist1, artist2];
+
+            // Assert
+            expect(displayedNames(component)).toEqual(['[★]', 'One artist', '[t]', 'Two artist']);
+        });
+
+        it('should keep the ascending order within the pinned group', () => {
+            // Arrange
+            settingsMock.pinnedArtists = '["Two artist","One artist"]';
+            const component: ArtistBrowserComponent = createComponent();
+            component.artistsPersister = artistsPersisterMock.object;
+            component.selectedArtistOrder = ArtistOrder.byArtistAscending;
+
+            // Act
+            component.artists = [artist1, artist2];
+
+            // Assert
+            expect(displayedNames(component)).toEqual(['[★]', 'One artist', 'Two artist']);
+        });
+
+        it('should treat an invalid pinnedArtists setting as no pinned artists', () => {
+            // Arrange
+            settingsMock.pinnedArtists = 'not json';
+            const component: ArtistBrowserComponent = createComponent();
+            component.artistsPersister = artistsPersisterMock.object;
+
+            // Act
+            component.artists = [artist1, artist2];
+
+            // Assert
+            expect(displayedNames(component)).toEqual(['[t]', 'Two artist', '[o]', 'One artist']);
+        });
+
+        it('should match pinned artist names ignoring case', () => {
+            // Arrange
+            settingsMock.pinnedArtists = '["one ARTIST"]';
+            const component: ArtistBrowserComponent = createComponent();
+            component.artistsPersister = artistsPersisterMock.object;
+
+            // Act
+            component.artists = [artist1, artist2];
+
+            // Assert
+            expect(displayedNames(component)).toEqual(['[★]', 'One artist', '[t]', 'Two artist']);
+        });
+
+        it('should ignore non-string values in the pinnedArtists setting', () => {
+            // Arrange
+            settingsMock.pinnedArtists = '[null, 1, "One artist"]';
+            const component: ArtistBrowserComponent = createComponent();
+            component.artistsPersister = artistsPersisterMock.object;
+
+            // Act
+            component.artists = [artist1, artist2];
+
+            // Assert
+            expect(displayedNames(component)).toEqual(['[★]', 'One artist', '[t]', 'Two artist']);
+        });
+
+        it('should unpin an artist whose pinned name differs in case', () => {
+            // Arrange
+            settingsMock.pinnedArtists = '["one ARTIST"]';
+            const component: ArtistBrowserComponent = createComponent();
+            component.artistsPersister = artistsPersisterMock.object;
+            component.artists = [artist1, artist2];
+
+            // Act
+            component.togglePinned(artist1);
+
+            // Assert
+            expect(settingsMock.pinnedArtists).toEqual('[]');
+            expect(displayedNames(component)).toEqual(['[t]', 'Two artist', '[o]', 'One artist']);
+        });
+
+        it('should remove every pinned name that matches the artist when unpinning', () => {
+            // Arrange
+            settingsMock.pinnedArtists = '["one artist","ONE ARTIST","Two artist"]';
+            const component: ArtistBrowserComponent = createComponent();
+            component.artistsPersister = artistsPersisterMock.object;
+            component.artists = [artist1, artist2];
+
+            // Act
+            component.togglePinned(artist1);
+
+            // Assert
+            expect(settingsMock.pinnedArtists).toEqual('["Two artist"]');
+        });
+
+        it('should pin an unpinned artist and persist it', () => {
+            // Arrange
+            settingsMock.pinnedArtists = '[]';
+            const component: ArtistBrowserComponent = createComponent();
+            component.artistsPersister = artistsPersisterMock.object;
+            component.artists = [artist1, artist2];
+
+            // Act
+            component.togglePinned(artist1);
+
+            // Assert
+            expect(settingsMock.pinnedArtists).toEqual('["One artist"]');
+            expect(displayedNames(component)).toEqual(['[★]', 'One artist', '[t]', 'Two artist']);
+        });
+
+        it('should unpin a pinned artist and persist it', () => {
+            // Arrange
+            settingsMock.pinnedArtists = '["One artist"]';
+            const component: ArtistBrowserComponent = createComponent();
+            component.artistsPersister = artistsPersisterMock.object;
+            component.artists = [artist1, artist2];
+
+            // Act
+            component.togglePinned(artist1);
+
+            // Assert
+            expect(settingsMock.pinnedArtists).toEqual('[]');
+            expect(displayedNames(component)).toEqual(['[t]', 'Two artist', '[o]', 'One artist']);
+        });
+
+        it('should persist names containing brackets and quotes', () => {
+            // Arrange
+            settingsMock.pinnedArtists = '[]';
+            const oddArtist: ArtistModel = new ArtistModel('A [B] "C"', undefined, translatorServiceMock.object, applicationPathsMock.object);
+            const component: ArtistBrowserComponent = createComponent();
+            component.artistsPersister = artistsPersisterMock.object;
+            component.artists = [artist1, artist2];
+
+            // Act
+            component.togglePinned(oddArtist);
+
+            // Assert
+            expect(JSON.parse(settingsMock.pinnedArtists)).toEqual(['A [B] "C"']);
+        });
+    });
 });

@@ -892,6 +892,15 @@ export class Settings implements SettingsBase {
         this.set('sortPrefixes', v);
     }
 
+    // pinnedArtists
+    public get pinnedArtists(): string {
+        return this.get<string>('pinnedArtists');
+    }
+
+    public set pinnedArtists(v: string) {
+        this.set('pinnedArtists', v);
+    }
+
     // playerType
     public get playerType(): string {
         return this.get<string>('playerType');

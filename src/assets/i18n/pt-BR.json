@@ -110,6 +110,8 @@
     "previous": "Anterior",
     "loop": "Repetir",
     "shuffle": "Aleatório",
+    "pin": "Pin",
+    "unpin": "Unpin",
     "playback-speed": "Velocidade de reprodução",
     "confirm-delete-folder": "Excluir pasta?",
     "confirm-delete-folder-long": "Tem certeza de que deseja excluir a pasta \"{{folderPath}}\"?",

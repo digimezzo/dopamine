@@ -110,6 +110,8 @@
     "previous": "Prethodno",
     "loop": "Ponavljanje",
     "shuffle": "Nasumično",
+    "pin": "Pin",
+    "unpin": "Unpin",
     "playback-speed": "Playback speed",
     "confirm-delete-folder": "Izbrisati mapu?",
     "confirm-delete-folder-long": "Sigurno želiš izbrisati mapu '{{folderPath}}'?",

@@ -110,6 +110,8 @@
     "previous": "Previous",
     "loop": "Loop",
     "shuffle": "Shuffle",
+    "pin": "Pin",
+    "unpin": "Unpin",
     "playback-speed": "Playback speed",
     "confirm-delete-folder": "Delete folder?",
     "confirm-delete-folder-long": "Are you sure you want to delete the folder '{{folderPath}}'?",

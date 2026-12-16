@@ -110,6 +110,8 @@
     "previous": "Předchozí",
     "loop": "Smyčka",
     "shuffle": "Náhodně",
+    "pin": "Pin",
+    "unpin": "Unpin",
     "playback-speed": "Playback speed",
     "confirm-delete-folder": "Odstranit složku?",
     "confirm-delete-folder-long": "Opravdu chcete odstranit složku '{{folderPath}}'?",
