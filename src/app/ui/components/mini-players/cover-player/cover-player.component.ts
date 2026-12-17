@@ -17,6 +17,8 @@ import { LyricsModel } from '../../../../services/lyrics/lyrics-model';
 import { PlaybackService } from '../../../../services/playback/playback.service';
 import { LyricsServiceBase } from '../../../../services/lyrics/lyrics.service.base';
 import { PlaybackInformationService } from '../../../../services/playback-information/playback-information.service';
+import { PlaybackInformation } from '../../../../services/playback-information/playback-information';
+import { TrackModel } from '../../../../services/track/track-model';
 import { StringUtils } from '../../../../common/utils/string-utils';
 import { Logger } from '../../../../common/logger';
 import { PromiseUtils } from '../../../../common/utils/promise-utils';
@@ -136,12 +138,12 @@ export class CoverPlayerComponent implements OnInit, AfterViewInit, OnDestroy {
 
         PromiseUtils.noAwait(this.loadLyricsForCurrentTrackAsync());
 
-        this.playbackInformationService.playingNextTrack$.pipe(takeUntil(this.destroy$)).subscribe(() => {
-            PromiseUtils.noAwait(this.loadLyricsForCurrentTrackAsync());
+        this.playbackInformationService.playingNextTrack$.pipe(takeUntil(this.destroy$)).subscribe((info: PlaybackInformation) => {
+            PromiseUtils.noAwait(this.loadLyricsForCurrentTrackAsync(info?.track));
         });
 
-        this.playbackInformationService.playingPreviousTrack$.pipe(takeUntil(this.destroy$)).subscribe(() => {
-            PromiseUtils.noAwait(this.loadLyricsForCurrentTrackAsync());
+        this.playbackInformationService.playingPreviousTrack$.pipe(takeUntil(this.destroy$)).subscribe((info: PlaybackInformation) => {
+            PromiseUtils.noAwait(this.loadLyricsForCurrentTrackAsync(info?.track));
         });
 
         this.playbackInformationService.playingNoTrack$.pipe(takeUntil(this.destroy$)).subscribe(() => {
@@ -162,15 +164,22 @@ export class CoverPlayerComponent implements OnInit, AfterViewInit, OnDestroy {
         this.destroy$.complete();
     }
 
-    public async loadLyricsForCurrentTrackAsync(): Promise<void> {
-        if (!this.playbackService.currentTrack) {
+    public async loadLyricsForCurrentTrackAsync(track?: TrackModel): Promise<void> {
+        let targetTrack: TrackModel | undefined = track ?? this.playbackService.currentTrack;
+
+        if (targetTrack == undefined) {
+            const currentInfo: PlaybackInformation | undefined = await this.playbackInformationService.getCurrentPlaybackInformationAsync();
+            targetTrack = currentInfo?.track;
+        }
+
+        if (targetTrack == undefined) {
             this.currentLyrics = undefined;
             this.cd.detectChanges();
             return;
         }
 
         try {
-            this.currentLyrics = await this.lyricsService.getLyricsAsync(this.playbackService.currentTrack);
+            this.currentLyrics = await this.lyricsService.getLyricsAsync(targetTrack);
         } catch (e: unknown) {
             this.logger.error(e, 'Could not load lyrics for mini player', 'CoverPlayerComponent', 'loadLyricsForCurrentTrackAsync');
             this.currentLyrics = undefined;

@@ -28,6 +28,8 @@ import { IndexingService } from '../../../../services/indexing/indexing.service'
 import { LyricsModel } from '../../../../services/lyrics/lyrics-model';
 import { LyricsServiceBase } from '../../../../services/lyrics/lyrics.service.base';
 import { PlaybackInformationService } from '../../../../services/playback-information/playback-information.service';
+import { PlaybackInformation } from '../../../../services/playback-information/playback-information';
+import { TrackModel } from '../../../../services/track/track-model';
 import { StringUtils } from '../../../../common/utils/string-utils';
 import { PromiseUtils } from '../../../../common/utils/promise-utils';
 
@@ -131,14 +133,21 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
         return this.settings.showRichLyrics;
     }
 
-    public async loadLyricsForCurrentTrackAsync(): Promise<void> {
-        if (!this.playbackService.currentTrack) {
+    public async loadLyricsForCurrentTrackAsync(track?: TrackModel): Promise<void> {
+        let targetTrack: TrackModel | undefined = track ?? this.playbackService.currentTrack;
+
+        if (targetTrack == undefined) {
+            const currentInfo: PlaybackInformation | undefined = await this.playbackInformationService.getCurrentPlaybackInformationAsync();
+            targetTrack = currentInfo?.track;
+        }
+
+        if (targetTrack == undefined) {
             this.currentLyrics = undefined;
             return;
         }
 
         try {
-            this.currentLyrics = await this.lyricsService.getLyricsAsync(this.playbackService.currentTrack);
+            this.currentLyrics = await this.lyricsService.getLyricsAsync(targetTrack);
         } catch (e: unknown) {
             this.logger.error(e, 'Could not load lyrics for current track', 'AlbumBrowserComponent', 'loadLyricsForCurrentTrackAsync');
             this.currentLyrics = undefined;
@@ -233,15 +242,15 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
             }
         });
 
-        this.playbackInformationService.playingNextTrack$.pipe(takeUntil(this.destroy$)).subscribe(() => {
+        this.playbackInformationService.playingNextTrack$.pipe(takeUntil(this.destroy$)).subscribe((info: PlaybackInformation) => {
             if (this.selectedViewType === AlbumBrowserViewType.Lyrics) {
-                PromiseUtils.noAwait(this.loadLyricsForCurrentTrackAsync());
+                PromiseUtils.noAwait(this.loadLyricsForCurrentTrackAsync(info?.track));
             }
         });
 
-        this.playbackInformationService.playingPreviousTrack$.pipe(takeUntil(this.destroy$)).subscribe(() => {
+        this.playbackInformationService.playingPreviousTrack$.pipe(takeUntil(this.destroy$)).subscribe((info: PlaybackInformation) => {
             if (this.selectedViewType === AlbumBrowserViewType.Lyrics) {
-                PromiseUtils.noAwait(this.loadLyricsForCurrentTrackAsync());
+                PromiseUtils.noAwait(this.loadLyricsForCurrentTrackAsync(info?.track));
             }
         });
 
