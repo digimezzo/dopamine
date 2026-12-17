@@ -456,5 +456,20 @@
     "remove-prefix-error": "删除前缀失败",
     "resume-session": "恢复上次播放会话",
     "playlist-session-available": "此歌单已有正在进行的播放会话",
-    "playlist-changed-since-last-session": "自上次播放后歌单已更新，将从头开始播放"
+    "playlist-changed-since-last-session": "自上次播放后歌单已更新，将从头开始播放",
+    "play-here": "Play here",
+    "copy-this-line": "Copy this line",
+    "copy-all-lyrics": "Copy all lyrics",
+    "show-cover-art": "Show cover art",
+    "show-lyrics": "Show lyrics",
+    "lyrics-view": "Lyrics view",
+    "lyrics-background": "Lyrics background",
+    "blurred-cover": "Blurred cover art",
+    "normal-cover": "Normal cover art",
+    "coverless": "Coverless",
+    "blur-amount": "Blur intensity",
+    "lyrics-alignment": "Lyrics alignment",
+    "align-left": "Left",
+    "align-center": "Center",
+    "align-right": "Right"
 }

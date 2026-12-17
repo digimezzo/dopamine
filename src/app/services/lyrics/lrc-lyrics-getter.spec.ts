@@ -90,6 +90,25 @@ describe('LrcLyricsGetter', () => {
             expect(lyrics.startTimeStamps).toEqual([5, 20]);
         });
 
+        it('should sort lyric entries chronologically by timestamp', async () => {
+            // Arrange
+            const track: TrackModel = MockCreator.createTrackModel('/path/to/audio/file.mp3', 'title', 'artists');
+            fileAccessMock.setup((x) => x.getPathWithoutExtension(track.path)).returns(() => '/path/to/audio/file');
+            fileAccessMock.setup((x) => x.pathExists('/path/to/audio/file.lrc')).returns(() => true);
+
+            const lrcFileLines: string[] = ['[00:10.00][00:30.00]Chorus', '[00:20.00]Verse'];
+
+            fileAccessMock.setup((x) => x.readLinesAsync('/path/to/audio/file.lrc')).returns(() => Promise.resolve(lrcFileLines));
+            const instance: LrcLyricsGetter = createInstance();
+
+            // Act
+            const lyrics: LyricsModel = await instance.getLyricsAsync(track);
+
+            // Assert
+            expect(lyrics.textLines).toEqual(['Chorus', 'Verse', 'Chorus']);
+            expect(lyrics.startTimeStamps).toEqual([10, 20, 30]);
+        });
+
         it('should handle 3-digit milliseconds', async () => {
             // Arrange
             const track: TrackModel = MockCreator.createTrackModel('/path/to/audio/file.mp3', 'title', 'artists');

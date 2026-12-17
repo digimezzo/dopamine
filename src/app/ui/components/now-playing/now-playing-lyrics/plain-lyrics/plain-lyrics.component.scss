@@ -1,4 +1,8 @@
 .app-plain-lyrics {
     line-height: 1.6;
     white-space: pre-line;
+    height: 100%;
+    overflow-y: auto;
+    padding: 0 16px;
+    box-sizing: border-box;
 }

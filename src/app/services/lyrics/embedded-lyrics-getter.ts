@@ -6,6 +6,7 @@ import { LyricsModel } from './lyrics-model';
 import { LyricsSourceType } from '../../common/api/lyrics/lyrics-source-type';
 import { FileMetadataFactoryBase } from '../../common/metadata/file-metadata.factory.base';
 import { StringUtils } from '../../common/utils/string-utils';
+import { LrcLyricsGetter } from './lrc-lyrics-getter';
 
 @Injectable()
 export class EmbeddedLyricsGetter implements ILyricsGetter {
@@ -21,6 +22,16 @@ export class EmbeddedLyricsGetter implements ILyricsGetter {
         // Some tags use carriage returns (\r or \r\n) as line breaks. CSS 'white-space: pre-line' only breaks on '\n',
         // so normalize all line endings to '\n' to ensure the lyrics are displayed across multiple lines.
         const normalizedLyrics: string = fileMetadata.lyrics.replace(/\r\n?/g, '\n');
+
+        LrcLyricsGetter.timestampRegex.lastIndex = 0;
+
+        if (LrcLyricsGetter.timestampRegex.test(normalizedLyrics)) {
+            const { plainText, lyricLines, timeStamps } = LrcLyricsGetter.parseTimedLyrics(normalizedLyrics.split('\n'));
+
+            if (lyricLines.length > 0 && !StringUtils.isNullOrWhiteSpace(plainText)) {
+                return LyricsModel.timed(track, '', LyricsSourceType.embedded, plainText, lyricLines, timeStamps);
+            }
+        }
 
         return LyricsModel.plain(track, '', LyricsSourceType.embedded, normalizedLyrics);
     }

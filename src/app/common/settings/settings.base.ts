@@ -126,4 +126,9 @@ export abstract class SettingsBase {
     public abstract richLyricsLineCount: number;
     public abstract richLyricsFontSize: number;
     public abstract showRefreshNotificationAtStartup: boolean;
+    public abstract albumBrowserViewType: number;
+    public abstract miniPlayerShowLyrics: boolean;
+    public abstract miniPlayerLyricsBackgroundType: string;
+    public abstract miniPlayerLyricsBlurAmount: number;
+    public abstract miniPlayerLyricsAlignment: string;
 }
