@@ -48,6 +48,13 @@
                   >
                 </div>
                 <mat-divider class="my-4"></mat-divider>
+                <div class="title">{{ 'tracklist' | translate }}</div>
+                <div>
+                  <app-toggle-switch [(isChecked)]="this.settings.playOnSingleClick">
+                    {{ 'play-on-single-click' | translate }}</app-toggle-switch
+                    >
+                  </div>
+                <mat-divider class="my-4"></mat-divider>
                 <div class="title">{{ 'rating' | translate }}</div>
                 <div>
                   <app-toggle-switch [(isChecked)]="this.settings.showRating"> {{ 'show-rating' | translate }}</app-toggle-switch>

@@ -29,6 +29,7 @@ export class SettingsMock implements SettingsBase {
     public downloadArtistInformationFromLastFm: boolean;
     public downloadLyricsOnline: boolean;
     public showWaveProgress: boolean = true;
+    public smoothPlaybackProgress: boolean = true;
     public useThickSliders: boolean = false;
     public downloadMissingAlbumCovers: boolean;
     public downloadArtistImages: boolean;
@@ -130,6 +131,7 @@ export class SettingsMock implements SettingsBase {
     public richLyricsLineCount: number;
     public richLyricsFontSize: number;
     public showRefreshNotificationAtStartup: boolean;
+    public playOnSingleClick: boolean;
     public albumBrowserViewType: number = 0;
     public miniPlayerShowLyrics: boolean = false;
     public miniPlayerLyricsBackgroundType: string = 'blurred';

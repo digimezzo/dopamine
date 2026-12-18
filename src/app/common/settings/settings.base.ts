@@ -79,6 +79,7 @@ export abstract class SettingsBase {
     public abstract downloadArtistInformationFromLastFm: boolean;
     public abstract downloadLyricsOnline: boolean;
     public abstract showWaveProgress: boolean;
+    public abstract smoothPlaybackProgress: boolean;
     public abstract useThickSliders: boolean;
     public abstract showAudioVisualizer: boolean;
     public abstract audioVisualizerStyle: string;
@@ -126,6 +127,7 @@ export abstract class SettingsBase {
     public abstract richLyricsLineCount: number;
     public abstract richLyricsFontSize: number;
     public abstract showRefreshNotificationAtStartup: boolean;
+    public abstract playOnSingleClick: boolean;
     public abstract albumBrowserViewType: number;
     public abstract miniPlayerShowLyrics: boolean;
     public abstract miniPlayerLyricsBackgroundType: string;
