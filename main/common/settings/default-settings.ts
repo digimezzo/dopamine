@@ -122,4 +122,5 @@ export const DEFAULT_SETTINGS = {
     richLyricsLineCount: 2,
     richLyricsFontSize: 1,
     showRefreshNotificationAtStartup: true,
+    playOnSingleClick: false,
 } as const;

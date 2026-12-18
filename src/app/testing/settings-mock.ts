@@ -131,6 +131,7 @@ export class SettingsMock implements SettingsBase {
     public richLyricsLineCount: number;
     public richLyricsFontSize: number;
     public showRefreshNotificationAtStartup: boolean;
+    public playOnSingleClick: boolean;
 
     public get albumKeyIndex(): string {
         return this.albumKeyIndexMock;

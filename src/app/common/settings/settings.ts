@@ -1186,4 +1186,13 @@ export class Settings implements SettingsBase {
     public set showRefreshNotificationAtStartup(v: boolean) {
         this.set('showRefreshNotificationAtStartup', v);
     }
+
+    // playOnSingleClick
+    public get playOnSingleClick(): boolean {
+        return this.get<boolean>('playOnSingleClick');
+    }
+
+    public set playOnSingleClick(v: boolean) {
+        this.set('playOnSingleClick', v);
+    }
 }

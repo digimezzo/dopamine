@@ -127,4 +127,5 @@ export abstract class SettingsBase {
     public abstract richLyricsLineCount: number;
     public abstract richLyricsFontSize: number;
     public abstract showRefreshNotificationAtStartup: boolean;
+    public abstract playOnSingleClick: boolean;
 }
