@@ -33,7 +33,10 @@
       <app-track
         [track]="track"
         [canShowHeader]="true"
-        (dblclick)="playbackService.enqueueAndPlayTracksStartingFromGivenTrackAsync(this.orderedTracks, track)"
+        [attr.data-test-id]="'track-item'"
+        [ngClass]="{ 'pointer-events-none': this.settings.playOnSingleClick }"
+        (click)="this.settings.playOnSingleClick && playbackService.enqueueAndPlayTracksStartingFromGivenTrackAsync(this.orderedTracks, track)"
+        (dblclick)="!this.settings.playOnSingleClick && playbackService.enqueueAndPlayTracksStartingFromGivenTrackAsync(this.orderedTracks, track)"
         (contextmenu)="onTrackContextMenu($event, track)"
       ></app-track>
     </div>

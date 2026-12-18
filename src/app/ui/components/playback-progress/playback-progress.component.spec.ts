@@ -21,6 +21,7 @@ describe('PlaybackProgressComponent', () => {
     let progressTrackElementRef: ElementRef;
 
     let playbackServiceProgressChanged: Subject<PlaybackProgress>;
+    let playbackPaused: Subject<void>;
 
     beforeEach(() => {
         playbackServiceMock = Mock.ofType<PlaybackService>();
@@ -29,7 +30,7 @@ describe('PlaybackProgressComponent', () => {
         settingsMock = Mock.ofType<SettingsBase>();
         ngZoneMock = Mock.ofType<NgZone>();
         loggerMock = Mock.ofType<Logger>();
-        progressTrackElementRef = new ElementRef({});
+        progressTrackElementRef = new ElementRef(document.createElement('div'));
         component = new PlaybackProgressComponent(
             playbackServiceMock.object,
             mathExtensionsMock.object,
@@ -49,10 +50,149 @@ describe('PlaybackProgressComponent', () => {
         playbackServiceMock.setup((x) => x.progressChanged$).returns(() => playbackServiceProgressChanged$);
         playbackServiceMock.setup((x) => x.playbackStarted$).returns(() => new Subject<PlaybackStarted>().asObservable());
         playbackServiceMock.setup((x) => x.playbackResumed$).returns(() => new Subject<void>().asObservable());
-        playbackServiceMock.setup((x) => x.playbackPaused$).returns(() => new Subject<void>().asObservable());
+        playbackPaused = new Subject<void>();
+        playbackServiceMock.setup((x) => x.playbackPaused$).returns(() => playbackPaused.asObservable());
         playbackServiceMock.setup((x) => x.playbackStopped$).returns(() => new Subject<void>().asObservable());
 
         component.ngOnInit();
+    });
+
+    describe('smooth playback progress', () => {
+        let frame: FrameRequestCallback;
+        let playing: boolean;
+        let smooth: boolean;
+        let wave: boolean;
+        let position: number;
+        let hidden: boolean;
+        let requestFrame: jest.SpyInstance;
+
+        beforeEach(() => {
+            jest.useFakeTimers();
+            playing = true;
+            smooth = true;
+            wave = false;
+            position = 30;
+            hidden = false;
+            jest.spyOn(document, 'hidden', 'get').mockImplementation(() => hidden);
+            requestFrame = jest.spyOn(window, 'requestAnimationFrame').mockImplementation((callback: FrameRequestCallback) => {
+                frame = callback;
+                return 1;
+            });
+            jest.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {});
+            ngZoneMock.setup((x) => x.runOutsideAngular(It.isAny())).callback((callback: () => void) => callback());
+            settingsMock.setup((x) => x.showWaveProgress).returns(() => wave);
+            settingsMock.setup((x) => x.smoothPlaybackProgress).returns(() => smooth);
+            playbackServiceMock.setup((x) => x.canPause).returns(() => playing);
+            playbackServiceMock.setup((x) => x.isPlaying).returns(() => true);
+            playbackServiceMock.setup((x) => x.progress).returns(() => new PlaybackProgress(30, 300));
+            playbackServiceMock.setup((x) => x.getCurrentProgress()).returns(() => new PlaybackProgress(position, 300));
+            mathExtensionsMock.setup((x) => x.clamp(It.isAny(), It.isAny(), It.isAny()))
+                .returns((value: number, min: number, max: number) => Math.min(Math.max(value, min), max));
+            component.progressBar = new ElementRef(document.createElement('div'));
+            component.progressThumb = new ElementRef(document.createElement('div'));
+            component.ngAfterViewInit();
+            jest.runOnlyPendingTimers();
+        });
+
+        afterEach(() => {
+            component.ngOnDestroy();
+            jest.restoreAllMocks();
+            jest.useRealTimers();
+        });
+
+        it('updates the bar and thumb between progress events and respects dragging', () => {
+            position = 31.5;
+            frame(100);
+            expect(component.progressBarPosition).toBeCloseTo(52.5);
+            expect(component.progressBar.nativeElement.style.width).toBe('52.5px');
+            expect(progressTrackElementRef.nativeElement.style.left).toBe('52.5px');
+            expect(component.progressThumb.nativeElement.style.marginLeft).toBe('46.5px');
+
+            component.progressThumbMouseDown();
+            position = 40;
+            frame(150);
+            expect(component.progressBarPosition).toBeCloseTo(52.5);
+        });
+
+        it('does not overwrite a pending seek and resumes from the actual position', async () => {
+            let finishSeek: () => void = () => {};
+            playbackServiceMock.setup((x) => x.skipByFractionOfTotalSecondsAsync(It.isAny()))
+                .returns(() => new Promise<void>((resolve) => { finishSeek = resolve; }));
+            component.isProgressContainerDown = true;
+            component.progressBarPosition = 100;
+            const seek = component.onMouseUp();
+
+            position = 35;
+            frame(100);
+            playbackServiceProgressChanged.next(new PlaybackProgress(35, 300));
+            expect(component.progressBarPosition).toBe(100);
+
+            position = 60;
+            finishSeek();
+            await seek;
+            frame(150);
+            expect(component.progressBarPosition).toBe(100);
+            position = 66;
+            frame(200);
+            expect(component.progressBarPosition).toBe(110);
+        });
+
+        it('stops on pause or when hidden and restarts when visible', () => {
+            position = 31.5;
+            playing = false;
+            playbackPaused.next();
+            expect(component.progressBarPosition).toBeCloseTo(52.5);
+            expect(window.cancelAnimationFrame).toHaveBeenCalled();
+
+            playing = true;
+            component.onVisibilityChange();
+            hidden = true;
+            component.onVisibilityChange();
+            const calls = requestFrame.mock.calls.length;
+            hidden = false;
+            component.onVisibilityChange();
+            expect(requestFrame).toHaveBeenCalledTimes(calls + 1);
+        });
+
+        it('stops scheduling frames when smooth mode is disabled without a wave', () => {
+            component.ngDoCheck();
+            smooth = false;
+            component.ngDoCheck();
+            const calls = requestFrame.mock.calls.length;
+            position = 60;
+            frame(100);
+            expect(requestFrame).toHaveBeenCalledTimes(calls);
+            expect(component.progressBarPosition).toBe(50);
+
+            smooth = true;
+            component.ngDoCheck();
+            expect(requestFrame).toHaveBeenCalledTimes(calls + 1);
+            frame(150);
+            expect(component.progressBarPosition).toBe(100);
+        });
+
+        it('updates the wave with the smooth position using the same animation loop', () => {
+            component.ngDoCheck();
+            component.waveSvg = new ElementRef(document.createElementNS('http://www.w3.org/2000/svg', 'svg'));
+            component.wavePath = new ElementRef(document.createElementNS('http://www.w3.org/2000/svg', 'path'));
+            wave = true;
+            component.ngDoCheck();
+            const calls = requestFrame.mock.calls.length;
+            jest.runOnlyPendingTimers();
+            expect(requestFrame).toHaveBeenCalledTimes(calls);
+
+            position = 60;
+            frame(100);
+            expect(component.progressBarPosition).toBe(100);
+            expect(component.waveSvg.nativeElement.getAttribute('width')).toBe('100');
+            expect(component.wavePath.nativeElement.getAttribute('d')).toContain('L 100 6');
+        });
+
+        it('clamps the smooth position to the track length', () => {
+            position = 330;
+            frame(100);
+            expect(component.progressBarPosition).toBe(500);
+        });
     });
 
     describe('constructor', () => {

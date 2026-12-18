@@ -754,6 +754,14 @@ export class Settings implements SettingsBase {
         this.set('showWaveProgress', v);
     }
 
+    public get smoothPlaybackProgress(): boolean {
+        return this.get<boolean>('smoothPlaybackProgress') ?? true;
+    }
+
+    public set smoothPlaybackProgress(v: boolean) {
+        this.set('smoothPlaybackProgress', v);
+    }
+
     // useThickSliders
     public get useThickSliders(): boolean {
         return this.get<boolean>('useThickSliders') ?? false;
@@ -1177,5 +1185,14 @@ export class Settings implements SettingsBase {
 
     public set showRefreshNotificationAtStartup(v: boolean) {
         this.set('showRefreshNotificationAtStartup', v);
+    }
+
+    // playOnSingleClick
+    public get playOnSingleClick(): boolean {
+        return this.get<boolean>('playOnSingleClick');
+    }
+
+    public set playOnSingleClick(v: boolean) {
+        this.set('playOnSingleClick', v);
     }
 }
