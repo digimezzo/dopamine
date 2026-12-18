@@ -33,8 +33,10 @@ describe('AlbumSorter', () => {
         dateFileCreated: number,
         dateAdded: number,
         dateLastPlayed: number,
+        representativeTrackPath?: string,
     ): AlbumModel {
         const albumData: AlbumData = new AlbumData();
+        albumData.representativeTrackPath = representativeTrackPath;
         albumData.albumTitle = albumTitle;
         albumData.albumArtists = albumArtists.map((x) => `;${x};`).join('');
         albumData.artists = artists.map((x) => `;${x};`).join('');
@@ -282,6 +284,37 @@ describe('AlbumSorter', () => {
             expect(sortedAlbums[7]).toBe(albumModel8);
             expect(sortedAlbums[8]).toBe(albumModel9);
             expect(sortedAlbums[9]).toBe(albumModel1);
+        });
+    });
+
+    describe('sortByFolder', () => {
+        function album(title: string, folder?: string): AlbumModel {
+            const path = folder ? `${folder}/track.mp3` : undefined;
+            return createAlbumModel(title, [title], [], 0, 0, 0, 0, path);
+        }
+
+        it('should keep both Folder A albums before Folder B regardless of title and artist', () => {
+            const albums = [album('Alpha', '/music/Folder B'), album('Zulu', '/music/Folder A'), album('Yankee', '/music/Folder A')];
+
+            expect(albumSorter.sortByFolder(albums).map((a) => a.albumTitle)).toEqual(['Yankee', 'Zulu', 'Alpha']);
+        });
+
+        it('should sort names naturally ignoring case, group by full path and put missing folders last', () => {
+            const albums = [
+                album('A'),
+                album('B', '/a/Disc 10'),
+                album('C', '/z/disc 2'),
+                album('Z', '/b/disc 2'),
+                album('D', '/z/archives'),
+                album('X', '/b/disc 2'),
+            ];
+
+            expect(albumSorter.sortByFolder(albums).map((a) => a.albumTitle)).toEqual(['D', 'X', 'Z', 'C', 'B', 'A']);
+        });
+
+        it('should return no albums for empty or undefined input', () => {
+            expect(albumSorter.sortByFolder([])).toEqual([]);
+            expect(albumSorter.sortByFolder(undefined)).toEqual([]);
         });
     });
 

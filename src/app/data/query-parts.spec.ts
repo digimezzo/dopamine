@@ -2,6 +2,12 @@ import { QueryParts } from './query-parts';
 
 const { QueryParts: WorkerQueryParts } = require('../../../main/background-work/data/query-parts');
 
+it.each(['', '2', '3'])('should select a representative track path for album key index %p', (albumKeyIndex: string) => {
+    const query = QueryParts.selectAlbumDataQueryPart(albumKeyIndex, true);
+
+    expect(query).toContain("MIN(NULLIF(t.Path, '')) AS representativeTrackPath");
+});
+
 describe.each([
     ['renderer', QueryParts],
     ['worker', WorkerQueryParts],

@@ -164,6 +164,14 @@ describe('AlbumRowsGetter', () => {
             albumSorterMock.verify((x) => x.sortByDateCreated(albums), Times.once());
         });
 
+        it('should sort by folder when provided AlbumOrder.byFolder', () => {
+            albumSorterMock.setup((x) => x.sortByFolder(albums)).returns(() => albums);
+
+            albumRowsGetter.getAlbumRows(280, albums, AlbumOrder.byFolder, false);
+
+            albumSorterMock.verify((x) => x.sortByFolder(albums), Times.once());
+        });
+
         it('should sort by discography when provided AlbumOrder.byDiscography', () => {
             // Arrange
             albumSorterMock.setup((x) => x.sortByDiscography(albums)).returns(() => albums);

@@ -128,6 +128,31 @@ export class AlbumSorter {
         return sorted;
     }
 
+    public sortByFolder(albums: AlbumModel[] | undefined): AlbumModel[] {
+        if (albums == undefined) {
+            return [];
+        }
+
+        const timer = new Timer();
+        timer.start();
+
+        const comparer = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare;
+        const folders = albums.map((album) => ({ album, name: album.folderName, path: album.folderPath }));
+        const sorted = sort(folders).by([
+            { asc: (a) => !a.name },
+            { asc: (a) => a.name, comparer },
+            { asc: (a) => a.path, comparer },
+            // Keep distinct directories together even when the collator considers their paths equal.
+            { asc: (a) => a.path },
+            { asc: (a) => a.album.albumTitle, comparer },
+        ]);
+
+        timer.stop();
+        this.logger.info(`Finished sorting albums by folder. Time required: ${timer.elapsedMilliseconds} ms`, 'AlbumSorter', 'sortByFolder');
+
+        return sorted.map((entry) => entry.album);
+    }
+
     public sortByDiscography(albums: AlbumModel[] | undefined): AlbumModel[] {
         if (albums == undefined) {
             return [];
