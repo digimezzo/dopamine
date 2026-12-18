@@ -29,6 +29,7 @@ export class SettingsMock implements SettingsBase {
     public downloadArtistInformationFromLastFm: boolean;
     public downloadLyricsOnline: boolean;
     public showWaveProgress: boolean = true;
+    public smoothPlaybackProgress: boolean = true;
     public useThickSliders: boolean = false;
     public downloadMissingAlbumCovers: boolean;
     public downloadArtistImages: boolean;

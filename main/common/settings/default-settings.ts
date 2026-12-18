@@ -74,6 +74,7 @@ export const DEFAULT_SETTINGS = {
     downloadArtistInformationFromLastFm: false,
     downloadLyricsOnline: false,
     showWaveProgress: true,
+    smoothPlaybackProgress: true,
     useThickSliders: false,
     showAudioVisualizer: true,
     audioVisualizerStyle: 'flames',

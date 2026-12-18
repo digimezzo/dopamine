@@ -434,6 +434,7 @@
     "by-file-name-ascending": "File name A-Z",
     "by-file-name-descending": "File name Z-A",
     "show-wave-progress": "Show wave progress",
+    "smooth-playback-progress": "Smooth playback progress",
     "stop": "Stop",
     "show-stop-button": "Show stop button",
     "playback-controls": "Playback controls",
