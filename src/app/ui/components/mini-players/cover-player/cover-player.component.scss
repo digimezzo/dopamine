@@ -111,14 +111,14 @@
 
 .cover-player-cover-pane__lyrics {
     position: absolute;
-    top: 0;
+    top: $titlebar-height;
     left: 0;
     width: 350px;
-    height: 350px;
+    height: calc(350px - #{$titlebar-height});
     z-index: 2;
     display: flex;
     flex-direction: column;
-    padding-top: $titlebar-height;
+    overflow: hidden;
     box-sizing: border-box;
     -webkit-app-region: no-drag;
 }

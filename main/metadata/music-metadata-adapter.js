@@ -60,26 +60,28 @@ const formatLrcTimestamp = (ms) => {
     const seconds = (totalSeconds % 60).toFixed(3).padStart(6, '0');
     return `[${String(minutes).padStart(2, '0')}:${seconds}]`;
 };
+const isTimedLyricsEntry = (value) =>
+    (value.timeStampFormat ?? 2) === 2 &&
+    Boolean(value.syncText?.length) &&
+    value.syncText.some((line) => typeof line.timestamp === 'number');
 const formatLyrics = (entries) => {
     if (!entries?.length) {
         return '';
     }
-    return entries
-        .map((value) => {
-            if (
-                (value.timeStampFormat ?? 2) === 2 &&
-                value.syncText?.length &&
-                value.syncText.some((line) => typeof line.timestamp === 'number')
-            ) {
-                return value.syncText
-                    .filter((line) => typeof line.timestamp === 'number')
-                    .map((line) => `${formatLrcTimestamp(line.timestamp)}${line.text.replace(/\r?\n/g, ' ')}`)
-                    .join('\n');
-            }
-            return value.text || value.syncText?.map((line) => line.text).join('\n') || '';
-        })
-        .filter((entry) => entry.length > 0)
-        .join('\n');
+    const timedEntry = entries.find(isTimedLyricsEntry);
+    if (timedEntry) {
+        return timedEntry.syncText
+            .filter((line) => typeof line.timestamp === 'number')
+            .map((line) => `${formatLrcTimestamp(line.timestamp)}${line.text.replace(/\r?\n/g, ' ')}`)
+            .join('\n');
+    }
+    for (const value of entries) {
+        const text = value.text || value.syncText?.map((line) => line.text).join('\n') || '';
+        if (text.length > 0) {
+            return text;
+        }
+    }
+    return '';
 };
 exports.readMetadata = async (path, options) => {
     const { common: c, format: f, native } = await parse(path, options);

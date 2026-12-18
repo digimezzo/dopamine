@@ -40,10 +40,14 @@ export class LrcLyricsGetter implements ILyricsGetter {
 
         entries.sort((a, b) => a.time - b.time);
 
+        const uniqueEntries = entries.filter(
+            (entry, index) => index === 0 || entry.time !== entries[index - 1].time || entry.text.trim() !== entries[index - 1].text.trim(),
+        );
+
         return {
             plainText,
-            lyricLines: entries.map((e) => e.text),
-            timeStamps: entries.map((e) => e.time),
+            lyricLines: uniqueEntries.map((e) => e.text),
+            timeStamps: uniqueEntries.map((e) => e.time),
         };
     }
 
