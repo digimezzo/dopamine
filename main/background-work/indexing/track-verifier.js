@@ -1,3 +1,5 @@
+const DATE_MODIFIED_TOLERANCE_TICKS = 10000;
+
 class TrackVerifier {
     constructor(fileAccess) {
         this.fileAccess = fileAccess;
@@ -12,7 +14,16 @@ class TrackVerifier {
             return true;
         }
 
-        return track.dateFileModified !== this.fileAccess.getDateModifiedInTicks(track.path);
+        const dateModifiedOnDisk = this.fileAccess.getDateModifiedInTicks(track.path);
+
+        // .NET ticks are large enough to lose precision when represented as
+        // JavaScript numbers. Treat differences of up to one millisecond as
+        // rounding noise instead of re-indexing unchanged files.
+        if (track.dateFileModified == null || dateModifiedOnDisk == null) {
+            return track.dateFileModified !== dateModifiedOnDisk;
+        }
+
+        return Math.abs(track.dateFileModified - dateModifiedOnDisk) > DATE_MODIFIED_TOLERANCE_TICKS;
     }
 
     doesTrackNeedIndexing(track) {
