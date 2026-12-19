@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Replace discord-rpc with native IPC client (Thank you @dbqp01)
 - Settings screen to configure keyboard shortcuts
 - Pressing arrow keys skips song 10 seconds forward or backward
+- Click or double-click on tray icon in Windows shows the main window
 
 ### Changed
 
