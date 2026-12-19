@@ -9,6 +9,7 @@ coverage/
 main.js
 main.js.map
 main/api/discord/*.js
+!main/api/discord/*.spec.js
 main/api/discord/*.js.map
 main/common/application/*.js
 main/common/application/*.js.map

@@ -7,5 +7,7 @@ export interface PresenceArgs {
     largeImageText?: string;
     shouldSendTimestamps?: boolean;
     startTime?: number;
+    endTime?: number;
     type?: number;
+    statusDisplayType?: number;
 }
