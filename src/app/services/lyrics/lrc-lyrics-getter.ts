@@ -20,11 +20,21 @@ export class LrcLyricsGetter implements ILyricsGetter {
         }
 
         const lines: string[] = await this.fileAccess.readLinesAsync(lrcFilePath);
+        return this.parseLrcLines(track, lines, '', LyricsSourceType.lrc);
+    }
+
+    public parseLrcLines(
+        track: TrackModel,
+        lines: string[],
+        sourceName: string = '',
+        sourceType: LyricsSourceType = LyricsSourceType.lrc,
+    ): LyricsModel {
         let lyricsText: string = '';
         const lyricLines: string[] = [];
         const timeStamps: number[] = [];
 
-        for (const line of lines) {
+        for (const rawLine of lines) {
+            const line: string = rawLine.replace(/^\uFEFF/, '');
             const timestamps: number[] = this.parseTimestamps(line);
 
             if (timestamps.length === 0) {
@@ -51,7 +61,7 @@ export class LrcLyricsGetter implements ILyricsGetter {
             return LyricsModel.empty(track);
         }
 
-        return LyricsModel.timed(track, '', LyricsSourceType.lrc, lyricsText, lyricLines, timeStamps);
+        return LyricsModel.timed(track, sourceName, sourceType, lyricsText, lyricLines, timeStamps);
     }
 
     private parseTimestamps(line: string): number[] {
