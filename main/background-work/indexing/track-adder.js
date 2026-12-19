@@ -128,12 +128,14 @@ class TrackAdder {
         const indexablePaths = [];
 
         const allIndexablePaths = await this.indexablePathFetcher.getIndexablePathsForAllFoldersAsync();
-        const trackPaths = (this.trackRepository.getAllTracks() ?? []).map((x) => x.path);
-        const removedTrackPaths = (this.removedTrackRepository.getRemovedTracks() ?? []).map((x) => x.path);
+        const pathKey = process.platform === 'win32' ? (path) => path.toLowerCase() : (path) => path;
+        const trackPaths = new Set((this.trackRepository.getAllTracks() ?? []).map((x) => pathKey(x.path)));
+        const removedTrackPaths = new Set((this.removedTrackRepository.getRemovedTracks() ?? []).map((x) => pathKey(x.path)));
 
         for (const indexablePath of allIndexablePaths) {
-            const isTrackInDatabase = trackPaths.includes(indexablePath.path);
-            const isTrackThatWasPreviouslyRemoved = removedTrackPaths.includes(indexablePath.path);
+            const key = pathKey(indexablePath.path);
+            const isTrackInDatabase = trackPaths.has(key);
+            const isTrackThatWasPreviouslyRemoved = removedTrackPaths.has(key);
             const allowReAddingRemovedTracks = !skipRemovedFiles;
             const isTrackThatWasPreviouslyRemovedAndCanBeReAdded = isTrackThatWasPreviouslyRemoved && allowReAddingRemovedTracks;
 

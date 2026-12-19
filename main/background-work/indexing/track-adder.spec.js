@@ -12,6 +12,7 @@ const { RemovedTrack } = require('../data/entities/removed-track');
 const { FolderTrack } = require('../data/entities/folder-track');
 
 describe('TrackAdder', () => {
+    const platformDescriptor = Object.getOwnPropertyDescriptor(process, 'platform');
     let removedTrackRepositoryMock;
     let folderTrackRepositoryMock;
     let trackRepositoryMock;
@@ -44,6 +45,10 @@ describe('TrackAdder', () => {
             ),
             close: jest.fn(),
         };
+    });
+
+    afterEach(() => {
+        Object.defineProperty(process, 'platform', platformDescriptor);
     });
 
     function createSut() {
@@ -163,6 +168,41 @@ describe('TrackAdder', () => {
 
             // Assert
             expect(trackRepositoryMock.addTrackCalls.filter((x) => x.path === '/home/user/Music/Track 1.mp3').length).toBe(0);
+        });
+
+        it.each([
+            ['win32', false],
+            ['linux', true],
+            ['darwin', true],
+        ])('compares existing track paths with platform-specific casing on %s', async (platform, shouldAdd) => {
+            Object.defineProperty(process, 'platform', { value: platform });
+            const storedPath = 'C:\\Music\\Album\\01 - Messages From Nowhere.m4a';
+            const discoveredPath = 'c:\\music\\album\\01 - Messages from nowhere.m4a';
+            trackRepositoryMock.getAllTracksReturnValue = [new Track(storedPath)];
+            trackRepositoryMock.getTrackByPathReturnValues = { [discoveredPath]: { trackId: 2 } };
+            indexablePathFetcherMock.getIndexablePathsForAllFoldersAsyncReturnValue = [new IndexablePath(discoveredPath, 1, 1)];
+
+            await createSut().addTracksThatAreNotInTheDatabaseAsync();
+
+            expect(trackRepositoryMock.addTrackCalls.map((track) => track.path)).toEqual(shouldAdd ? [discoveredPath] : []);
+            expect(trackRepositoryMock.getAllTracksReturnValue[0].path).toBe(storedPath);
+        });
+
+        it.each([
+            ['win32', true, false],
+            ['win32', false, true],
+            ['linux', true, true],
+        ])('compares removed paths on %s when skip removed is %s', async (platform, skipRemoved, shouldAdd) => {
+            Object.defineProperty(process, 'platform', { value: platform });
+            const discoveredPath = 'c:\\music\\album\\song.m4a';
+            removedTrackRepositoryMock.getRemovedTracksReturnValue = [new RemovedTrack('C:\\Music\\Album\\Song.m4a')];
+            workerProxyMock.skipRemovedFilesDuringRefreshReturnValue = skipRemoved;
+            trackRepositoryMock.getTrackByPathReturnValues = { [discoveredPath]: { trackId: 1 } };
+            indexablePathFetcherMock.getIndexablePathsForAllFoldersAsyncReturnValue = [new IndexablePath(discoveredPath, 1, 1)];
+
+            await createSut().addTracksThatAreNotInTheDatabaseAsync();
+
+            expect(trackRepositoryMock.addTrackCalls.map((track) => track.path)).toEqual(shouldAdd ? [discoveredPath] : []);
         });
 
         it('should add a folderTrack when adding a track to the database', async () => {
