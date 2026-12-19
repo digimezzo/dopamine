@@ -3,7 +3,7 @@ import { Jimp } from 'jimp';
 import decode from '@jsquash/webp/decode.js';
 import { ImageProcessor } from './image-processor';
 import { FileAccessBase } from './io/file-access.base';
-import { Mock } from 'typemoq';
+import { It, Mock, Times } from 'typemoq';
 
 jest.mock('electron', () => ({ nativeImage: { createFromBuffer: jest.fn() } }));
 jest.mock('@jsquash/webp/decode.js', () => ({ __esModule: true, default: jest.fn(), init: jest.fn() }));
@@ -62,5 +62,16 @@ describe('ImageProcessor', () => {
 
     it('should reject artwork that cannot be decoded', async () => {
         await expect(processor.toJpegBufferAsync(Buffer.from('invalid artwork'), 80)).rejects.toThrow();
+    });
+
+    it('should write image buffers through FileAccess', async () => {
+        const fileAccess = Mock.ofType<FileAccessBase>();
+        const imageBuffer = Buffer.from('image');
+        fileAccess.setup((x) => x.writeBufferToFileAsync(It.isAny(), It.isAny())).returns(() => Promise.resolve());
+        const imageProcessor = new ImageProcessor(fileAccess.object);
+
+        await imageProcessor.convertImageBufferToFileAsync(imageBuffer, '/images/cover.jpg');
+
+        fileAccess.verify((x) => x.writeBufferToFileAsync('/images/cover.jpg', imageBuffer), Times.once());
     });
 });

@@ -1,7 +1,9 @@
 import * as fs from 'fs-extra';
 import * as os from 'os';
 import * as path from 'path';
+import { DateTime } from '../../common/date-time';
 import { DesktopBase } from '../../common/io/desktop.base';
+import { FileAccess } from '../../common/io/file-access';
 import { LyricsCache } from './lyrics-cache';
 import { LyricsService } from './lyrics.service';
 import { IMock, It, Mock, Times } from 'typemoq';
@@ -91,7 +93,7 @@ describe('LyricsService', () => {
             lrcLyricsGetterMock.object,
             srtLyricsGetterMock.object,
             onlineLyricsGetterMock.object,
-            new LyricsCache(new TextSanitizer(), desktopMock.object, loggerMock.object),
+            new LyricsCache(new TextSanitizer(), desktopMock.object, loggerMock.object, new FileAccess(new DateTime())),
             settingsMock.object,
             loggerMock.object,
         );

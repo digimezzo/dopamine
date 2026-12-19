@@ -1,5 +1,7 @@
 import * as remote from '@electron/remote';
 import { ipcRenderer } from 'electron';
+import { DateTime } from '../date-time';
+import { FileAccess } from './file-access';
 import { Desktop } from './desktop';
 
 jest.mock('@electron/remote', () => {
@@ -19,7 +21,7 @@ describe('Desktop listener lifetime', () => {
     afterEach(() => desktop?.ngOnDestroy());
 
     it('forwards theme and accent changes and removes listeners on unload', () => {
-        desktop = new Desktop();
+        desktop = new Desktop(new FileAccess(new DateTime()));
         const accent = jest.fn();
         const updated = jest.fn();
         desktop.accentColorChanged$.subscribe(accent);
@@ -41,7 +43,7 @@ describe('Desktop listener lifetime', () => {
 
     it('does not accumulate listeners across repeated window lifetimes', () => {
         for (let attempt = 0; attempt < 20; attempt++) {
-            desktop = new Desktop();
+            desktop = new Desktop(new FileAccess(new DateTime()));
             expect(preferences.listenerCount('accent-color-changed')).toBe(1);
             expect(theme.listenerCount('updated')).toBe(1);
             desktop.ngOnDestroy();

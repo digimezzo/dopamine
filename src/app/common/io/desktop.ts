@@ -3,9 +3,9 @@ import * as remote from '@electron/remote';
 import { execSync } from 'child_process';
 import { ipcRenderer, OpenDialogReturnValue } from 'electron';
 import * as os from 'os';
-import * as path from 'path';
 import { Observable, Subject } from 'rxjs';
 import { DesktopBase } from './desktop.base';
+import { FileAccessBase } from './file-access.base';
 import SaveDialogReturnValue = Electron.SaveDialogReturnValue;
 
 @Injectable()
@@ -17,7 +17,7 @@ export class Desktop implements DesktopBase, OnDestroy {
     private readonly unloadListener = () => this.dispose();
     private disposed = false;
 
-    public constructor() {
+    public constructor(private fileAccess: FileAccessBase) {
         if (remote.systemPreferences != undefined) {
             remote.systemPreferences.on('accent-color-changed', this.accentColorListener);
         }
@@ -106,7 +106,7 @@ export class Desktop implements DesktopBase, OnDestroy {
 
     public showFileInDirectory(filePath: string): void {
         if (process.platform === 'linux' && process.env.SNAP != undefined && !this.isInHomeDirectory(filePath)) {
-            void remote.shell.openPath(path.dirname(filePath)).catch(() => undefined);
+            void remote.shell.openPath(this.fileAccess.getDirectoryPath(filePath)).catch(() => undefined);
             return;
         }
 
@@ -138,7 +138,7 @@ export class Desktop implements DesktopBase, OnDestroy {
     }
 
     public getBundledTranslationsDirectory(): string {
-        return path.join(remote.app.getAppPath(), remote.app.isPackaged ? 'dist' : 'src', 'assets', 'i18n');
+        return this.fileAccess.joinPath([remote.app.getAppPath(), remote.app.isPackaged ? 'dist' : 'src', 'assets', 'i18n']);
     }
 
     public setWindowAlwaysOnTop(alwaysOnTop: boolean): void {
@@ -153,9 +153,9 @@ export class Desktop implements DesktopBase, OnDestroy {
             return false;
         }
 
-        const relativePath = path.relative(path.resolve(homeDirectory), path.resolve(filePath));
+        const relativePath = this.fileAccess.getRelativePath(homeDirectory, filePath);
 
-        return relativePath === '' || (!relativePath.startsWith('..') && !path.isAbsolute(relativePath));
+        return relativePath === '' || (!relativePath.startsWith('..') && !this.fileAccess.isAbsolutePath(relativePath));
     }
 
     /**
