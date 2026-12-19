@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Downloaded lyrics are now cached to disk to avoid downloading again
 - It is now possible to pin artists to the top of the artist list (Thank you @JeongJongMun)
 - The progress bar now flows more smoothly
+- LRCLIB synced lyrics provider with .lrc caching (Thank you @dbqp01)
 
 ### Changed
 
