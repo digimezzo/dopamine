@@ -383,10 +383,21 @@ export class PlaybackService {
         await this.skipToSecondsAsync(seconds);
     }
 
+    public async skipBySecondsAsync(seconds: number): Promise<void> {
+        const progress: PlaybackProgress = this.getCurrentProgress();
+        if (!Number.isFinite(progress.totalSeconds) || progress.totalSeconds <= 0 || !Number.isFinite(progress.progressSeconds)) {
+            return;
+        }
+
+        const targetSeconds: number = Math.min(Math.max(progress.progressSeconds + seconds, 0), progress.totalSeconds);
+        await this.skipToSecondsAsync(targetSeconds);
+    }
+
     private async skipToSecondsAsync(seconds: number): Promise<void> {
         await this.audioPlayer.skipToSecondsAsync(seconds);
         this._progress = this.getCurrentProgress();
         this.updateMediaSessionPlaybackState();
+        this.progressChanged.next(this._progress);
         this.playbackSkipped.next();
     }
 

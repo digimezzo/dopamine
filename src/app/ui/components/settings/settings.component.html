@@ -41,6 +41,15 @@
         >
         {{ 'online' | translate }}
       </app-sub-menu-item>
+      <app-sub-menu-item
+        [page]="4"
+        [selectedPage]="this.page"
+        icon="las la-keyboard"
+        tooltip="{{ 'keyboard-shortcuts' | translate }}"
+        (click)="this.setPage(4)"
+        >
+        {{ 'keyboard-shortcuts' | translate }}
+      </app-sub-menu-item>
     </app-sub-menu>
     <div class="window-frame__dragarea"></div>
     <app-main-menu></app-main-menu>
@@ -78,6 +87,12 @@
     }
     @if (this.rightToLeft(3)) {
       <app-online-settings [@enterRightToLeft]></app-online-settings>
+    }
+    @if (this.leftToRight(4)) {
+      <app-shortcut-settings [@enterLeftToRight]></app-shortcut-settings>
+    }
+    @if (this.rightToLeft(4)) {
+      <app-shortcut-settings [@enterRightToLeft]></app-shortcut-settings>
     }
   </div>
 </div>

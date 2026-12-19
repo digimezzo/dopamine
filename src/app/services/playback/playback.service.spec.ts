@@ -1475,6 +1475,20 @@ describe('PlaybackService', () => {
             // Assert
             expect(receivedPlaybackSkipped).toBeTruthy();
         });
+
+        it.each([
+            { position: 5, seconds: -10, target: 0 },
+            { position: 55, seconds: 10, target: 60 },
+        ])('seeks by seconds without moving outside the track', async ({ position, seconds, target }) => {
+            const service: PlaybackService = createService();
+            audioPlayerMock.setup((x) => x.progressSeconds).returns(() => position);
+            audioPlayerMock.setup((x) => x.totalSeconds).returns(() => 60);
+            audioPlayerMock.setup((x) => x.skipToSecondsAsync(target)).returns(async () => {});
+
+            await service.skipBySecondsAsync(seconds);
+
+            audioPlayerMock.verify((x) => x.skipToSecondsAsync(target), Times.once());
+        });
     });
 
     describe('playPrevious', () => {

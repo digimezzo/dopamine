@@ -142,6 +142,7 @@ import { SearchBoxComponent } from './ui/components/search-box/search-box.compon
 import { AdvancedSettingsComponent } from './ui/components/settings/advanced-settings/advanced-settings.component';
 import { AppearanceSettingsComponent } from './ui/components/settings/appearance-settings/appearance-settings.component';
 import { BehaviorSettingsComponent } from './ui/components/settings/behavior-settings/behavior-settings.component';
+import { ShortcutSettingsComponent } from './ui/components/settings/shortcut-settings/shortcut-settings.component';
 import { OnlineSettingsComponent } from './ui/components/settings/online-settings/online-settings.component';
 import { SettingsComponent } from './ui/components/settings/settings.component';
 import { SliderComponent } from './ui/components/slider/slider.component';
@@ -399,6 +400,7 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         AdvancedSettingsComponent,
         OnlineSettingsComponent,
         BehaviorSettingsComponent,
+        ShortcutSettingsComponent,
         AboutComponent,
         ComponentsComponent,
         CollectionFoldersComponent,

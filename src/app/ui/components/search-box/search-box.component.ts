@@ -1,6 +1,8 @@
 import { Component, ElementRef, HostListener, ViewChild, ViewEncapsulation } from '@angular/core';
 import { SearchServiceBase } from '../../../services/search/search.service.base';
 import { DocumentProxy } from '../../../common/io/document-proxy';
+import { SettingsBase } from '../../../common/settings/settings.base';
+import { KeyboardShortcut } from '../../../common/keyboard-shortcut';
 
 @Component({
     selector: 'app-search-box',
@@ -16,6 +18,7 @@ export class SearchBoxComponent {
     public constructor(
         public searchService: SearchServiceBase,
         private documentProxy: DocumentProxy,
+        private settings: SettingsBase,
     ) {}
 
     @HostListener('document:keydown', ['$event'])
@@ -58,7 +61,7 @@ export class SearchBoxComponent {
     }
 
     private isSearchShortcut(event: KeyboardEvent): boolean {
-        return (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.code === 'KeyF';
+        return KeyboardShortcut.matches(event, this.settings.searchShortcut);
     }
 
     private focusSearchBox(event: KeyboardEvent, input: HTMLInputElement): void {

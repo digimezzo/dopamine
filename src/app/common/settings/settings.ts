@@ -44,6 +44,38 @@ export class Settings implements SettingsBase {
         this.set<string>('language', v);
     }
 
+    public get searchShortcut(): string {
+        return this.get<string>('searchShortcut');
+    }
+
+    public set searchShortcut(v: string) {
+        this.set('searchShortcut', v);
+    }
+
+    public get refreshCollectionShortcut(): string {
+        return this.get<string>('refreshCollectionShortcut');
+    }
+
+    public set refreshCollectionShortcut(v: string) {
+        this.set('refreshCollectionShortcut', v);
+    }
+
+    public get skipBackwardShortcut(): string {
+        return this.get<string>('skipBackwardShortcut');
+    }
+
+    public set skipBackwardShortcut(v: string) {
+        this.set('skipBackwardShortcut', v);
+    }
+
+    public get skipForwardShortcut(): string {
+        return this.get<string>('skipForwardShortcut');
+    }
+
+    public set skipForwardShortcut(v: string) {
+        this.set('skipForwardShortcut', v);
+    }
+
     // albumKeyIndex
     public get albumKeyIndex(): string {
         if (this.cachedAlbumKeyIndex === '-1') {

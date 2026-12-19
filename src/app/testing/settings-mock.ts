@@ -70,6 +70,10 @@ export class SettingsMock implements SettingsBase {
     public playlistsTabSelectedPlaylistOrder: string;
     public playlistsTabSelectedTrackOrder: string;
     public refreshCollectionAutomatically: boolean;
+    public searchShortcut: string = 'Ctrl+KeyF';
+    public refreshCollectionShortcut: string = 'F5';
+    public skipBackwardShortcut: string = 'ArrowLeft';
+    public skipForwardShortcut: string = 'ArrowRight';
     public saveRatingToAudioFiles: boolean;
     public selectedCollectionPage: number;
     public showAlbumsPage: boolean;

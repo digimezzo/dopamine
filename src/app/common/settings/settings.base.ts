@@ -20,6 +20,10 @@ export abstract class SettingsBase {
     public abstract showArtistImagesAsBackground: boolean;
     public abstract showAllFoldersInCollection: boolean;
     public abstract refreshCollectionAutomatically: boolean;
+    public abstract searchShortcut: string;
+    public abstract refreshCollectionShortcut: string;
+    public abstract skipBackwardShortcut: string;
+    public abstract skipForwardShortcut: string;
     public abstract albumsRightPaneWidthPercent: number;
     public abstract foldersLeftPaneWidthPercent: number;
     public abstract artistsLeftPaneWidthPercent: number;
