@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The progress bar now flows more smoothly
 - LRCLIB synced lyrics provider with .lrc caching (Thank you @dbqp01)
 - Replace discord-rpc with native IPC client (Thank you @dbqp01)
+- Settings screen to configure keyboard shortcuts
+- Pressing arrow keys skips song 10 seconds forward or backward
 
 ### Changed
 
