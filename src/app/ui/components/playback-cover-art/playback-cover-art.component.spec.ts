@@ -11,6 +11,8 @@ import { Constants } from '../../../common/application/constants';
 import { SettingsMock } from '../../../testing/settings-mock';
 import { PlaybackInformationService } from '../../../services/playback-information/playback-information.service';
 import { IndexingService } from '../../../services/indexing/indexing.service';
+import { AlbumArtworkChange } from '../../../services/indexing/online-album-artwork-indexer';
+import { PlaybackService } from '../../../services/playback/playback.service';
 
 describe('PlaybackCoverArtComponent', () => {
     let playbackInformationServiceMock: IMock<PlaybackInformationService>;
@@ -18,12 +20,14 @@ describe('PlaybackCoverArtComponent', () => {
     let dateTimeMock: IMock<DateTime>;
     let translatorServiceMock: IMock<TranslatorServiceBase>;
     let indexingServiceMock: IMock<IndexingService>;
+    let playbackServiceMock: IMock<PlaybackService>;
     let settingsMock: any;
 
     let playbackInformationService_playingNextTrack: Subject<PlaybackInformation>;
     let playbackInformationService_playingPreviousTrack: Subject<PlaybackInformation>;
     let playbackInformationService_playingNoTrack: Subject<PlaybackInformation>;
     let indexingService_indexingFinished: Subject<void>;
+    let albumArtworkChanged: Subject<AlbumArtworkChange>;
 
     const track1: Track = new Track('/home/user/Music/track1.mp3');
     track1.artists = 'My artist';
@@ -35,6 +39,7 @@ describe('PlaybackCoverArtComponent', () => {
         playbackInformationServiceMock = Mock.ofType<PlaybackInformationService>();
         schedulerMock = Mock.ofType<Scheduler>();
         indexingServiceMock = Mock.ofType<IndexingService>();
+        playbackServiceMock = Mock.ofType<PlaybackService>();
 
         dateTimeMock = Mock.ofType<DateTime>();
         translatorServiceMock = Mock.ofType<TranslatorServiceBase>();
@@ -62,10 +67,12 @@ describe('PlaybackCoverArtComponent', () => {
         indexingService_indexingFinished = new Subject<void>();
         const indexingService_indexingFinished$: Observable<void> = indexingService_indexingFinished.asObservable();
         indexingServiceMock.setup((x) => x.indexingFinished$).returns(() => indexingService_indexingFinished$);
+        albumArtworkChanged = new Subject<AlbumArtworkChange>();
+        indexingServiceMock.setup((x) => x.albumArtworkChanged$).returns(() => albumArtworkChanged.asObservable());
     });
 
     function createComponent(): PlaybackCoverArtComponent {
-        return new PlaybackCoverArtComponent(playbackInformationServiceMock.object, schedulerMock.object, indexingServiceMock.object);
+        return new PlaybackCoverArtComponent(playbackInformationServiceMock.object, schedulerMock.object, indexingServiceMock.object, playbackServiceMock.object);
     }
 
     describe('constructor', () => {
@@ -111,6 +118,26 @@ describe('PlaybackCoverArtComponent', () => {
     });
 
     describe('ngOnInit', () => {
+        it('updates the playing cover only when its album changes', async () => {
+            track1.albumKey = 'playing';
+            playbackServiceMock.setup((x) => x.currentTrack).returns(() => trackModel1);
+            playbackInformationServiceMock
+                .setup((x) => x.getCurrentPlaybackInformationAsync())
+                .returns(() => Promise.resolve(new PlaybackInformation(trackModel1, 'updated-cover')));
+            const component = createComponent();
+            await component.ngOnInit();
+            component.topImageUrl = 'old-cover';
+            albumArtworkChanged.next({ albumKey: 'other', artworkId: 'other-cover' });
+            await Promise.resolve();
+            expect(component.topImageUrl).toBe('old-cover');
+            albumArtworkChanged.next({ albumKey: 'playing', artworkId: 'new-cover' });
+            await Promise.resolve();
+            await Promise.resolve();
+            expect(component.topImageUrl).toBe('updated-cover');
+            component.ngOnDestroy();
+            track1.albumKey = '';
+        });
+
         it('should set top image URL and go down without animation if there is a current track playing', async () => {
             // Arrange
             playbackInformationServiceMock

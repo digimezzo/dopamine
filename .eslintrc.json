@@ -33,6 +33,7 @@
                         "allowRegExp": false
                     }
                 ],
+                "@angular-eslint/prefer-inject": "off",
                 "@typescript-eslint/no-non-null-assertion": "off",
                 "@angular-eslint/no-host-metadata-property": "off",
                 "@typescript-eslint/no-inferrable-types": "off",

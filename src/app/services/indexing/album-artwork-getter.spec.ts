@@ -1,6 +1,6 @@
 import { IMock, It, Mock } from 'typemoq';
 import { IFileMetadata } from '../../common/metadata/i-file-metadata';
-import { AlbumArtworkGetter } from './album-artwork-getter';
+import { AlbumArtworkGetter, AlbumArtworkLookupTimings } from './album-artwork-getter';
 import { EmbeddedAlbumArtworkGetter } from './embedded-album-artwork-getter';
 import { ExternalAlbumArtworkGetter } from './external-album-artwork-getter';
 import { OnlineAlbumArtworkGetter } from './online-album-artwork-getter';
@@ -26,6 +26,95 @@ describe('AlbumArtworkGetter', () => {
     });
 
     describe('getAlbumArtwork', () => {
+        it('records lookup attempts and durations, including an unsuccessful online lookup', async () => {
+            const metadata: IMock<IFileMetadata> = Mock.ofType<IFileMetadata>();
+            const timings: AlbumArtworkLookupTimings = {
+                embeddedMilliseconds: 0,
+                externalMilliseconds: 0,
+                onlineMilliseconds: 0,
+                embeddedFound: 0,
+                externalAttempts: 0,
+                externalFound: 0,
+                onlineAttempts: 0,
+                onlineFound: 0,
+            };
+            const clock = jest.spyOn(performance, 'now');
+            clock
+                .mockReturnValueOnce(0)
+                .mockReturnValueOnce(1)
+                .mockReturnValueOnce(2)
+                .mockReturnValueOnce(5)
+                .mockReturnValueOnce(6)
+                .mockReturnValueOnce(13);
+            externalAlbumArtworkGetterMock.setup((x) => x.getExternalArtworkAsync(It.isAny())).returns(() => Promise.resolve(undefined));
+            onlineAlbumArtworkGetterMock.setup((x) => x.getOnlineArtworkAsync(It.isAny())).returns(() => Promise.resolve(undefined));
+
+            try {
+                expect(await albumArtworkGetter.getAlbumArtworkAsync(metadata.object, true, timings)).toBeUndefined();
+                expect(timings).toEqual({
+                    embeddedMilliseconds: 1,
+                    externalMilliseconds: 3,
+                    onlineMilliseconds: 7,
+                    embeddedFound: 0,
+                    externalAttempts: 1,
+                    externalFound: 0,
+                    onlineAttempts: 1,
+                    onlineFound: 0,
+                });
+            } finally {
+                clock.mockRestore();
+            }
+        });
+
+        it('counts an embedded hit without attempting external or online lookup', async () => {
+            const metadata: IMock<IFileMetadata> = Mock.ofType<IFileMetadata>();
+            const timings: AlbumArtworkLookupTimings = {
+                embeddedMilliseconds: 0,
+                externalMilliseconds: 0,
+                onlineMilliseconds: 0,
+                embeddedFound: 0,
+                externalAttempts: 0,
+                externalFound: 0,
+                onlineAttempts: 0,
+                onlineFound: 0,
+            };
+            const artwork = Buffer.from([1]);
+            embeddedAlbumArtworkGetterMock.setup((x) => x.getEmbeddedArtwork(It.isAny())).returns(() => artwork);
+
+            expect(await albumArtworkGetter.getAlbumArtworkAsync(metadata.object, true, timings)).toBe(artwork);
+            expect(timings.embeddedFound).toBe(1);
+            expect(timings.externalAttempts).toBe(0);
+            expect(timings.onlineAttempts).toBe(0);
+        });
+
+        it('counts successful external and online lookups separately', async () => {
+            const metadata: IMock<IFileMetadata> = Mock.ofType<IFileMetadata>();
+            const timings: AlbumArtworkLookupTimings = {
+                embeddedMilliseconds: 0,
+                externalMilliseconds: 0,
+                onlineMilliseconds: 0,
+                embeddedFound: 0,
+                externalAttempts: 0,
+                externalFound: 0,
+                onlineAttempts: 0,
+                onlineFound: 0,
+            };
+            const artwork = Buffer.from([1]);
+            externalAlbumArtworkGetterMock.setup((x) => x.getExternalArtworkAsync(It.isAny())).returns(() => Promise.resolve(artwork));
+
+            expect(await albumArtworkGetter.getAlbumArtworkAsync(metadata.object, true, timings)).toBe(artwork);
+            expect(timings.externalFound).toBe(1);
+            expect(timings.onlineAttempts).toBe(0);
+
+            externalAlbumArtworkGetterMock.reset();
+            externalAlbumArtworkGetterMock.setup((x) => x.getExternalArtworkAsync(It.isAny())).returns(() => Promise.resolve(undefined));
+            onlineAlbumArtworkGetterMock.setup((x) => x.getOnlineArtworkAsync(It.isAny())).returns(() => Promise.resolve(artwork));
+            expect(await albumArtworkGetter.getAlbumArtworkAsync(metadata.object, true, timings)).toBe(artwork);
+            expect(timings.externalAttempts).toBe(2);
+            expect(timings.onlineAttempts).toBe(1);
+            expect(timings.onlineFound).toBe(1);
+        });
+
         it('should return embedded artwork when there is embedded artwork', async () => {
             // Arrange
             const expectedAlbumArtwork = Buffer.from([1, 2, 3]);

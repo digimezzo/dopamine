@@ -37,13 +37,14 @@ describe('ArtistArtworkIndexer', () => {
             settingsMock,
         );
 
-        settingsMock.showArtistImages = true;
+        settingsMock.downloadArtistImages = true;
     });
 
     describe('indexArtistArtworkAsync', () => {
-        it('should do nothing if showing artist images is disabled in the settings', async () => {
+        it('should do nothing if downloading artist images is disabled even when showing them', async () => {
             // Arrange
-            settingsMock.showArtistImages = false;
+            settingsMock.downloadArtistImages = false;
+            settingsMock.showArtistImages = true;
 
             // Act
             await artistArtworkIndexer.indexArtistArtworkAsync();
@@ -52,6 +53,14 @@ describe('ArtistArtworkIndexer', () => {
             artistArtworkRemoverMock.verify((x) => x.removeArtistArtworkThatHasNoTrackAsync(), Times.never());
             artistArtworkAdderMock.verify((x) => x.addMissingArtistArtworkAsync(), Times.never());
             artistArtworkRemoverMock.verify((x) => x.removeArtistArtworkThatIsNotInTheDatabaseFromDiskAsync(), Times.never());
+        });
+
+        it('should download artist artwork even when showing images is disabled', async () => {
+            settingsMock.showArtistImages = false;
+
+            await artistArtworkIndexer.indexArtistArtworkAsync();
+
+            artistArtworkAdderMock.verify((x) => x.addMissingArtistArtworkAsync(), Times.once());
         });
 
         it('should remove artwork that has no track', async () => {

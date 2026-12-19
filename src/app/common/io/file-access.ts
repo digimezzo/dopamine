@@ -27,6 +27,10 @@ export class FileAccess implements FileAccessBase {
         return pathPieces.join(this._pathSeparator);
     }
 
+    public joinPath(pathPieces: string[]): string {
+        return path.join(...pathPieces);
+    }
+
     public async getFilesInDirectoryAsync(directoryPath: string, continueOnError?: boolean, errors?: Error[]): Promise<string[]> {
         const possibleFileNames: string[] = await fs.readdir(directoryPath);
         const confirmedFilePaths: string[] = [];
@@ -145,6 +149,10 @@ export class FileAccess implements FileAccessBase {
         return fs.existsSync(pathToCheck);
     }
 
+    public async pathExistsAsync(pathToCheck: string): Promise<boolean> {
+        return await fs.pathExists(pathToCheck);
+    }
+
     public getFileSizeInBytes(filePath: string): number {
         const stats = fs.statSync(filePath);
         return stats.size;
@@ -154,6 +162,10 @@ export class FileAccess implements FileAccessBase {
         if (!fs.existsSync(directoryPath)) {
             fs.mkdirSync(directoryPath, { recursive: true });
         }
+    }
+
+    public async createFullDirectoryPathIfDoesNotExistAsync(directoryPath: string): Promise<void> {
+        await fs.ensureDir(directoryPath);
     }
 
     public createFile(filePath: string): void {
@@ -190,8 +202,20 @@ export class FileAccess implements FileAccessBase {
         return await fs.readFile(filePath);
     }
 
+    public async getFileContentAsJsonAsync<T>(filePath: string): Promise<T> {
+        return await fs.readJson(filePath);
+    }
+
     public writeToFile(filePath: string, textToWrite: string): void {
         fs.writeFileSync(filePath, textToWrite);
+    }
+
+    public async writeBufferToFileAsync(filePath: string, buffer: Buffer): Promise<void> {
+        await fs.writeFile(filePath, buffer);
+    }
+
+    public async writeJsonToFileAsync(filePath: string, value: unknown): Promise<void> {
+        await fs.writeJson(filePath, value);
     }
 
     public copyFile(oldPath: string, newPath: string): void {
@@ -217,23 +241,26 @@ export class FileAccess implements FileAccessBase {
         return path.resolve(baseDirectoryPath, directoryOrFilePath);
     }
 
-    public async readLinesAsync(filePath: string): Promise<string[]> {
-        const lines: string[] = [];
-
-        const readlineInterface: readline.Interface = readline.createInterface({
-            input: fs.createReadStream(filePath),
-            output: process.stdout,
-            terminal: false,
-        });
-
-        readlineInterface.on('line', (line) => {
-            lines.push(line);
-        });
-
-        await events.once(readlineInterface, 'close');
-
-        return lines;
+    public getRelativePath(fromPath: string, toPath: string): string {
+        return path.relative(path.resolve(fromPath), path.resolve(toPath));
     }
+
+    public async readLinesAsync(filePath: string): Promise<string[]> {
+    const lines: string[] = [];
+    const input = fs.createReadStream(filePath, { encoding: 'utf8' });
+    const readlineInterface = readline.createInterface({ input, crlfDelay: Infinity });
+
+    try {
+        for await (const line of readlineInterface) {
+            lines.push(line);
+        }
+    } finally {
+        readlineInterface.close();
+        input.destroy();
+    }
+
+    return lines;
+}
 
     public async appendTextToFileAsync(filePath: string, text: string): Promise<void> {
         await fs.outputFile(filePath, `${text}${os.EOL}`, { flag: 'a' });

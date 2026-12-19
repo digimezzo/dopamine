@@ -175,6 +175,15 @@ export class Settings implements SettingsBase {
         this.set('downloadMissingAlbumCovers', v);
     }
 
+    // downloadArtistImages
+    public get downloadArtistImages(): boolean {
+        return this.get<boolean>('downloadArtistImages');
+    }
+
+    public set downloadArtistImages(v: boolean) {
+        this.set('downloadArtistImages', v);
+    }
+
     // showArtistImages
     public get showArtistImages(): boolean {
         return this.get<boolean>('showArtistImages');
@@ -745,6 +754,14 @@ export class Settings implements SettingsBase {
         this.set('showWaveProgress', v);
     }
 
+    public get smoothPlaybackProgress(): boolean {
+        return this.get<boolean>('smoothPlaybackProgress') ?? true;
+    }
+
+    public set smoothPlaybackProgress(v: boolean) {
+        this.set('smoothPlaybackProgress', v);
+    }
+
     // useThickSliders
     public get useThickSliders(): boolean {
         return this.get<boolean>('useThickSliders') ?? false;
@@ -881,6 +898,15 @@ export class Settings implements SettingsBase {
 
     public set sortPrefixes(v: string) {
         this.set('sortPrefixes', v);
+    }
+
+    // pinnedArtists
+    public get pinnedArtists(): string {
+        return this.get<string>('pinnedArtists');
+    }
+
+    public set pinnedArtists(v: string) {
+        this.set('pinnedArtists', v);
     }
 
     // playerType
@@ -1159,5 +1185,14 @@ export class Settings implements SettingsBase {
 
     public set showRefreshNotificationAtStartup(v: boolean) {
         this.set('showRefreshNotificationAtStartup', v);
+    }
+
+    // playOnSingleClick
+    public get playOnSingleClick(): boolean {
+        return this.get<boolean>('playOnSingleClick');
+    }
+
+    public set playOnSingleClick(v: boolean) {
+        this.set('playOnSingleClick', v);
     }
 }

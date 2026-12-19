@@ -4,6 +4,7 @@ import { AlbumArtworkAdder } from './album-artwork-adder';
 import { AlbumArtworkIndexer } from './album-artwork-indexer';
 import { AlbumArtworkRemover } from './album-artwork-remover';
 import { NotificationServiceBase } from '../notification/notification.service.base';
+import { OnlineAlbumArtworkIndexer } from './online-album-artwork-indexer';
 
 describe('AlbumArtworkIndexer', () => {
     let albumArtworkRemoverMock: IMock<AlbumArtworkRemover>;
@@ -22,6 +23,7 @@ describe('AlbumArtworkIndexer', () => {
             albumArtworkAdderMock.object,
             notificationServiceMock.object,
             loggerMock.object,
+            Mock.ofType<OnlineAlbumArtworkIndexer>().object,
         );
     });
 

@@ -12,6 +12,7 @@ import { AudioVisualizer } from '../../../services/playback/audio-visualizer';
 import { AudioVisualizerServiceBase } from '../../../services/audio-visualizer/audio-visualizer.service.base';
 import { DocumentProxy } from '../../../common/io/document-proxy';
 import { Subscription } from 'rxjs';
+import { IndexingService } from '../../../services/indexing/indexing.service';
 
 @Component({
     selector: 'app-highlights',
@@ -23,22 +24,17 @@ import { Subscription } from 'rxjs';
         enterLeftToRight,
         enterRightToLeft,
         trigger('controlsVisibility', [
-            state(
-                'visible',
-                style({
-                    opacity: 1,
-                }),
-            ),
-            state(
-                'hidden',
-                style({
-                    opacity: 0,
-                }),
-            ),
+            state('visible', style({
+                opacity: 1,
+            })),
+            state('hidden', style({
+                opacity: 0,
+            })),
             transition('hidden => visible', animate('.25s')),
             transition('visible => hidden', animate('1s')),
         ]),
     ],
+    standalone: false
 })
 export class HighlightsComponent extends AnimatedPage implements OnInit, AfterViewInit, OnDestroy {
     private subscription: Subscription = new Subscription();
@@ -57,6 +53,7 @@ export class HighlightsComponent extends AnimatedPage implements OnInit, AfterVi
         private documentProxy: DocumentProxy,
         private settings: SettingsBase,
         private albumService: AlbumServiceBase,
+        private indexingService: IndexingService,
     ) {
         super();
     }
@@ -78,6 +75,13 @@ export class HighlightsComponent extends AnimatedPage implements OnInit, AfterVi
         this.subscription.add(
             this.playbackService.playbackStarted$.subscribe(() => {
                 this.onPlaybackStarted();
+            }),
+        );
+        this.subscription.add(
+            this.indexingService.albumArtworkChanged$.subscribe(({ albumKey, artworkId }) => {
+                for (const album of this.mostPlayedAlbums) {
+                    if (album.albumKey === albumKey) album.artworkId = artworkId;
+                }
             }),
         );
 

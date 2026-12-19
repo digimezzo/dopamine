@@ -1,4 +1,4 @@
-import { IOutputData } from 'angular-split';
+import { SplitGutterInteractionEvent } from 'angular-split';
 import { Observable, Subject } from 'rxjs';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { AddToPlaylistMenu } from '../../add-to-playlist-menu';
@@ -343,7 +343,7 @@ describe('CollectionFoldersComponent', () => {
             const component: CollectionFoldersComponent = createComponent();
 
             // Act
-            component.splitDragEnd({ sizes: [40, 60] } as IOutputData);
+            component.splitDragEnd({ sizes: [40, 60] } as SplitGutterInteractionEvent);
 
             // Assert
             expect(settingsStub.foldersLeftPaneWidthPercent).toEqual(40);

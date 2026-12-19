@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import fetch from 'node-fetch';
 import { FileAccessBase } from './io/file-access.base';
 import { nativeImage, NativeImage, Size } from 'electron';
-import * as fs from 'fs-extra';
 import { createJimp } from '@jimp/core';
 import { defaultFormats, defaultPlugins } from 'jimp';
 
@@ -27,7 +26,7 @@ function webp() {
             const decoder = await decoderPromise;
             const bitmap = await decoder.default(new Uint8Array(data).buffer);
 
-            return { width: bitmap.width, height: bitmap.height, data: Buffer.from(bitmap.data) };
+            return { width: bitmap.width, height: bitmap.height, data: Buffer.from(new Uint8Array(bitmap.data)) };
         },
     };
 }
@@ -39,7 +38,7 @@ export class ImageProcessor {
     public constructor(private fileAccess: FileAccessBase) {}
 
     public async convertImageBufferToFileAsync(imageBuffer: Buffer, imagePath: string): Promise<void> {
-        await fs.writeFile(imagePath, imageBuffer);
+        await this.fileAccess.writeBufferToFileAsync(imagePath, imageBuffer);
     }
 
     public async convertLocalImageToBufferAsync(imagePath: string): Promise<Buffer> {

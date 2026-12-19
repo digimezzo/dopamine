@@ -3,24 +3,23 @@
 /* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { app } from 'electron';
-import * as fs from 'fs-extra';
-import * as path from 'path';
+import { FileAccess } from '../io/file-access';
 import { DEFAULT_SETTINGS } from './default-settings';
-
-const SETTINGS_FILE = path.join(app.getPath('userData'), 'config.json');
 
 export class SettingsStore {
     private data: Record<string, any> = {};
+    private readonly settingsFile: string;
 
-    public constructor() {
+    public constructor(private fileAccess: FileAccess) {
+        this.settingsFile = this.fileAccess.combinePath([app.getPath('userData'), 'config.json']);
         this.load();
         this.applyDefaults();
     }
 
     private load() {
         try {
-            if (fs.existsSync(SETTINGS_FILE)) {
-                const content = fs.readFileSync(SETTINGS_FILE, 'utf-8');
+            if (this.fileAccess.pathExists(this.settingsFile)) {
+                const content = this.fileAccess.getFileContentAsString(this.settingsFile);
                 if (content.trim().length > 0) {
                     this.data = JSON.parse(content);
                 }
@@ -33,6 +32,10 @@ export class SettingsStore {
 
     private applyDefaults() {
         let changed = false;
+        if (!('downloadArtistImages' in this.data) && typeof this.data.showArtistImages === 'boolean') {
+            this.data.downloadArtistImages = this.data.showArtistImages;
+            changed = true;
+        }
         if ('artistSortPrefixes' in this.data) {
             if (!('sortPrefixes' in this.data)) {
                 this.data.sortPrefixes = this.data.artistSortPrefixes;
@@ -57,9 +60,9 @@ export class SettingsStore {
 
     private save() {
         try {
-            const tmpPath = SETTINGS_FILE + '.tmp';
-            fs.writeFileSync(tmpPath, JSON.stringify(this.data, null, 2), 'utf-8');
-            fs.renameSync(tmpPath, SETTINGS_FILE);
+            const tmpPath = `${this.settingsFile}.tmp`;
+            this.fileAccess.writeToFile(tmpPath, JSON.stringify(this.data, null, 2));
+            this.fileAccess.renameFileOrDirectory(tmpPath, this.settingsFile);
         } catch (err) {
             console.error('Failed to save settings:', err);
         }

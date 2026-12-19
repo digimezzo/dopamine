@@ -33,6 +33,7 @@ import { BaseVirtualScrollBrowser } from '../../base-virtual-scroll-browser';
     templateUrl: './artist-browser.component.html',
     styleUrls: ['./artist-browser.component.scss'],
     providers: [SelectionWatcher],
+    standalone: false
 })
 export class ArtistBrowserComponent extends BaseVirtualScrollBrowser implements OnInit, AfterViewInit, OnDestroy {
     @ViewChild(CdkVirtualScrollViewport) public viewPort: CdkVirtualScrollViewport;
@@ -200,6 +201,15 @@ export class ArtistBrowserComponent extends BaseVirtualScrollBrowser implements 
         }
     }
 
+    public togglePinned(artist: ArtistModel): void {
+        const pinnedArtistNames: string[] = this.getPinnedArtistNames();
+        const remainingArtistNames: string[] = pinnedArtistNames.filter((x) => x.toLowerCase() !== artist.name.toLowerCase());
+        const isPinned: boolean = remainingArtistNames.length < pinnedArtistNames.length;
+
+        this.settings.pinnedArtists = JSON.stringify(isPinned ? remainingArtistNames : [...pinnedArtistNames, artist.name]);
+        this.orderArtists();
+    }
+
     private orderArtists(): void {
         let orderedArtists: ArtistModel[] = [];
 
@@ -220,6 +230,15 @@ export class ArtistBrowserComponent extends BaseVirtualScrollBrowser implements 
                 }
             }
 
+            // Artist names are deduplicated case-insensitively, so the displayed spelling can change between refreshes.
+            const pinnedArtistNames: Set<string> = new Set(this.getPinnedArtistNames().map((x) => x.toLowerCase()));
+
+            for (const artist of orderedArtists) {
+                artist.isPinned = pinnedArtistNames.has(artist.name.toLowerCase());
+            }
+
+            orderedArtists = [...orderedArtists.filter((x) => x.isPinned), ...orderedArtists.filter((x) => !x.isPinned)];
+
             orderedArtists = this.semanticZoomHeaderAdder.addZoomHeaders(orderedArtists) as ArtistModel[];
 
             timer.stop();
@@ -238,6 +257,16 @@ export class ArtistBrowserComponent extends BaseVirtualScrollBrowser implements 
         this.orderedArtists = [...orderedArtists];
         this.selectionWatcher.setDisplayedItems(this.orderedArtists.filter((x) => !x.isZoomHeader));
         this.restoreScrollPosition(this.viewPort, this.scrollPositionKey, this.orderedArtists.length > 0);
+    }
+
+    private getPinnedArtistNames(): string[] {
+        try {
+            const pinnedArtistNames: unknown = JSON.parse(this.settings.pinnedArtists);
+
+            return Array.isArray(pinnedArtistNames) ? pinnedArtistNames.filter((x): x is string => typeof x === 'string') : [];
+        } catch {
+            return [];
+        }
     }
 
     private applySelectedArtists(): void {

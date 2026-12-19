@@ -12,7 +12,7 @@ export class EmbeddedLyricsGetter implements ILyricsGetter {
     public constructor(private fileMetadataFactory: FileMetadataFactoryBase) {}
 
     public async getLyricsAsync(track: TrackModel): Promise<LyricsModel> {
-        const fileMetadata: IFileMetadata = await this.fileMetadataFactory.createAsync(track.path);
+        const fileMetadata: IFileMetadata = await this.fileMetadataFactory.createAsync(track.path, { duration: false, skipCovers: true });
 
         if (StringUtils.isNullOrWhiteSpace(fileMetadata.lyrics)) {
             return LyricsModel.empty(track);

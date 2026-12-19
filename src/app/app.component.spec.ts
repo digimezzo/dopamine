@@ -15,6 +15,7 @@ import { AppearanceServiceBase } from './services/appearance/appearance.service.
 import { NavigationServiceBase } from './services/navigation/navigation.service.base';
 import { AddToPlaylistMenu } from './ui/components/add-to-playlist-menu';
 import { DesktopBase } from './common/io/desktop.base';
+import { FileAccessBase } from './common/io/file-access.base';
 import { AudioVisualizer } from './services/playback/audio-visualizer';
 import { LifetimeService } from './services/lifetime/lifetime.service';
 import { DatabaseMigratorBase } from './data/database-migrator.base';
@@ -40,6 +41,7 @@ describe('AppComponent', () => {
 
     let addToPlaylistMenuMock: IMock<AddToPlaylistMenu>;
     let desktopMock: IMock<DesktopBase>;
+    let fileAccessMock: IMock<FileAccessBase>;
     let loggerMock: IMock<Logger>;
     let matDrawerMock: IMock<MatDrawer>;
 
@@ -78,6 +80,7 @@ describe('AppComponent', () => {
             trackRepositoryMock.object,
             indexingServiceMock.object,
             folderServiceMock.object,
+            fileAccessMock.object,
         );
     }
 
@@ -95,6 +98,7 @@ describe('AppComponent', () => {
         lifetimeServiceMock = Mock.ofType<LifetimeService>();
         addToPlaylistMenuMock = Mock.ofType<AddToPlaylistMenu>();
         desktopMock = Mock.ofType<DesktopBase>();
+        fileAccessMock = Mock.ofType<FileAccessBase>();
         loggerMock = Mock.ofType<Logger>();
         matDrawerMock = Mock.ofType<MatDrawer>();
         integrationTestRunnerMock = Mock.ofType<IntegrationTestRunner>();

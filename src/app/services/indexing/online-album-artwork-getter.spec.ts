@@ -1,4 +1,4 @@
-import { IMock, It, Mock } from 'typemoq';
+import { IMock, It, Mock, Times } from 'typemoq';
 import { LastfmAlbum } from '../../common/api/lastfm/lastfm-album';
 import { ImageProcessor } from '../../common/image-processor';
 import { Logger } from '../../common/logger';
@@ -27,6 +27,52 @@ describe('OnlineAlbumArtworkGetter', () => {
     });
 
     describe('getOnlineArtworkAsync', () => {
+        it('does not start an image download if cancelled while looking up an album', async () => {
+            let complete!: (album: LastfmAlbum) => void;
+            let cancelled = false;
+            const metadata: IMock<IFileMetadata> = Mock.ofType<IFileMetadata>();
+            metadata.setup((x) => x.album).returns(() => 'Album');
+            metadata.setup((x) => x.albumArtists).returns(() => ['Artist']);
+            lastfmApiMock
+                .setup((x) => x.getAlbumInfoAsync('Artist', 'Album', false, 'EN'))
+                .returns(() => new Promise((resolve) => (complete = resolve)));
+
+            const result = onlineAlbumArtworkGetter.getOnlineArtworkAsync(metadata.object, () => cancelled);
+            cancelled = true;
+            complete(lastfmAlbum);
+
+            expect(await result).toBeUndefined();
+            imageProcessorMock.verify((x) => x.convertOnlineImageToBufferAsync(It.isAnyString()), Times.never());
+        });
+
+        it('finishes an active download without starting another after cancellation', async () => {
+            let fail!: (error: Error) => void;
+            let cancelled = false;
+            const metadata: IMock<IFileMetadata> = Mock.ofType<IFileMetadata>();
+            metadata.setup((x) => x.album).returns(() => 'Album');
+            metadata.setup((x) => x.albumArtists).returns(() => ['First', 'Second']);
+            lastfmApiMock.setup((x) => x.getAlbumInfoAsync('First', 'Album', false, 'EN')).returns(() => Promise.resolve(lastfmAlbum));
+            let started!: () => void;
+            const downloadStarted = new Promise<void>((resolve) => (started = resolve));
+            imageProcessorMock
+                .setup((x) => x.convertOnlineImageToBufferAsync('http://images.com/image.png'))
+                .returns(
+                    () =>
+                        new Promise((_resolve, reject) => {
+                            fail = reject;
+                            started();
+                        }),
+                );
+
+            const result = onlineAlbumArtworkGetter.getOnlineArtworkAsync(metadata.object, () => cancelled);
+            await downloadStarted;
+            cancelled = true;
+            fail(new Error('download failed'));
+
+            expect(await result).toBeUndefined();
+            lastfmApiMock.verify((x) => x.getAlbumInfoAsync('Second', 'Album', false, 'EN'), Times.never());
+        });
+
         it('should return undefined if fileMetaData is undefined', async () => {
             // Arrange
             const expectedAlbumArtwork: Buffer = Buffer.from([1, 2, 3]);

@@ -45,6 +45,8 @@ The menu discovers new files when opened. A user file with the same name as a bu
 
 I recommend using JetBrains Rider or WebStorm to debug this project. The **.run** folder contains a debugging configuration **Debug renderer** that allows you to attach to the Dopamine instance that is started when running `npm start`. Most of the code runs in the Electron renderer. That is why only a renderer configuration is provided for now.
 
+For implementation details, see [Collection indexing](docs/INDEXING.md) and [Rating backup](docs/RATING_BACKUP_IMPLEMENTATION.md).
+
 ## Build prerequisites
 
 - rpm: required to build rpm package

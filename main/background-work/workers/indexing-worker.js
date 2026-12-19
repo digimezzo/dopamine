@@ -1,6 +1,5 @@
 const { Ioc } = require('../ioc/ioc');
 const log = require('electron-log');
-const path = require('path');
 
 async function performTaskAsync() {
     Ioc.registerAll();
@@ -8,8 +7,9 @@ async function performTaskAsync() {
     const indexer = Ioc.get('Indexer');
     const workerProxy = Ioc.get('WorkerProxy');
     const logger = Ioc.get('Logger');
+    const fileAccess = Ioc.get('FileAccess');
 
-    log.transports.file.resolvePath = () => path.join(workerProxy.applicationDataDirectory(), 'logs', 'Dopamine.log');
+    log.transports.file.resolvePath = () => fileAccess.combinePath([workerProxy.applicationDataDirectory(), 'logs', 'Dopamine.log']);
 
     try {
         if (workerProxy.task() === 'outdated') {
@@ -17,7 +17,7 @@ async function performTaskAsync() {
         } else if (workerProxy.task() === 'always') {
             await indexer.indexCollectionAlwaysAsync();
         } else if (workerProxy.task() === 'replaygain') {
-            indexer.reindexReplayGainForExistingTracks();
+            await indexer.reindexReplayGainForExistingTracks();
         }
     } catch (e) {
         logger.error(e, 'Unexpected error', 'IndexingWorker', 'performTaskAsync');

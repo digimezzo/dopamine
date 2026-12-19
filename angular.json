@@ -70,22 +70,22 @@
                 "serve": {
                     "builder": "@angular-builders/custom-webpack:dev-server",
                     "options": {
-                        "browserTarget": "dopamine:build"
+                        "buildTarget": "dopamine:build"
                     },
                     "configurations": {
                         "dev": {
-                            "browserTarget": "dopamine:build:dev"
+                            "buildTarget": "dopamine:build:dev"
                         },
                         "production": {
-                            "browserTarget": "dopamine:build:production"
+                            "buildTarget": "dopamine:build:production"
                         }
                     },
                     "defaultConfiguration": "dev"
                 },
                 "extract-i18n": {
-                    "builder": "@angular-devkit/build-angular:extract-i18n",
+                    "builder": "@angular/build:extract-i18n",
                     "options": {
-                        "browserTarget": "dopamine:build"
+                      "buildTarget": "dopamine:build"
                     }
                 },
                 "lint": {
@@ -100,10 +100,30 @@
     "schematics": {
         "@schematics/angular:component": {
             "prefix": "app",
-            "style": "scss"
+            "style": "scss",
+            "type": "component"
         },
         "@schematics/angular:directive": {
-            "prefix": "app"
+            "prefix": "app",
+            "type": "directive"
+        },
+        "@schematics/angular:service": {
+          "type": "service"
+        },
+        "@schematics/angular:guard": {
+          "typeSeparator": "."
+        },
+        "@schematics/angular:interceptor": {
+          "typeSeparator": "."
+        },
+        "@schematics/angular:module": {
+          "typeSeparator": "."
+        },
+        "@schematics/angular:pipe": {
+          "typeSeparator": "."
+        },
+        "@schematics/angular:resolver": {
+          "typeSeparator": "."
         }
     },
     "cli": {

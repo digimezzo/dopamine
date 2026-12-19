@@ -1,4 +1,4 @@
-import { IOutputData } from 'angular-split';
+import { SplitGutterInteractionEvent } from 'angular-split';
 import { Observable, Subject } from 'rxjs';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { AlbumOrder } from '../album-order';
@@ -320,7 +320,7 @@ describe('CollectionArtistsComponent', () => {
             const component: CollectionArtistsComponent = createComponent();
 
             // Act
-            component.splitDragEnd({ sizes: [30, 55, 15] } as IOutputData);
+            component.splitDragEnd({ sizes: [30, 55, 15] } as SplitGutterInteractionEvent);
 
             // Assert
             expect(settingsStub.artistsLeftPaneWidthPercent).toEqual(30);
@@ -331,7 +331,7 @@ describe('CollectionArtistsComponent', () => {
             const component: CollectionArtistsComponent = createComponent();
 
             // Act
-            component.splitDragEnd({ sizes: [30, 55, 15] } as IOutputData);
+            component.splitDragEnd({ sizes: [30, 55, 15] } as SplitGutterInteractionEvent);
 
             // Assert
             expect(settingsStub.artistsRightPaneWidthPercent).toEqual(15);

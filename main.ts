@@ -11,13 +11,13 @@
 /* eslint-disable @typescript-eslint/ban-types */
 import { app, BrowserWindow, ipcMain, Menu, nativeImage, nativeTheme, protocol, screen, Tray } from 'electron';
 import log from 'electron-log';
-import * as path from 'path';
 import * as url from 'url';
 import { Worker } from 'worker_threads';
 import { DiscordApi } from './main/api/discord/discord-api';
 import { SensitiveInformation } from './main/common/application/sensitive-information';
 import { DiscordApiCommand } from './main/api/discord/discord-api-command';
 import { DiscordApiCommandType } from './main/api/discord/discord-api-command-type';
+import { FileAccess } from './main/common/io/file-access';
 import { SettingsStore } from './main/common/settings/settings-store';
 
 /**
@@ -30,13 +30,14 @@ app.commandLine.appendSwitch('disable-http-cache'); // Disables clearing of the 
 /**
  * Settings
  */
-const settings = new SettingsStore();
+const fileAccess = new FileAccess();
+const settings = new SettingsStore(fileAccess);
 
 /**
  * Logging
  */
 log.create('main');
-log.transports.file.resolvePath = () => path.join(app.getPath('userData'), 'logs', 'Dopamine.log');
+log.transports.file.resolvePath = () => fileAccess.combinePath([app.getPath('userData'), 'logs', 'Dopamine.log']);
 
 // Prevent EPIPE crashes when stdout/stderr pipe is closed (e.g. launched from file manager on Linux)
 process.stdout?.on?.('error', () => {});
@@ -58,7 +59,7 @@ let fileProcessingTimeout: NodeJS.Timeout;
 
 // Static folder is not detected correctly in production
 if (process.env.NODE_ENV !== 'development') {
-    globalAny.__static = require('path').join(__dirname, '/static').replace(/\\/g, '\\\\');
+    globalAny.__static = fileAccess.combinePath([__dirname, 'static']).replace(/\\/g, '\\\\');
 }
 
 // Static variables
@@ -120,7 +121,7 @@ function shouldCloseToNotificationArea(): boolean {
 
 function getTrayIcon(): string {
     if (isMacOS()) {
-        return path.join(globalAny.__static, 'icons/trayTemplate.png');
+        return fileAccess.combinePath([globalAny.__static, 'icons/trayTemplate.png']);
     }
 
     const invertColor: boolean = settings.get('invertNotificationAreaIconColor');
@@ -128,16 +129,16 @@ function getTrayIcon(): string {
     if (isWindows()) {
         if (!invertColor) {
             // Defaulting to black for Windows
-            return path.join(globalAny.__static, 'icons/tray_black.ico');
+            return fileAccess.combinePath([globalAny.__static, 'icons/tray_black.ico']);
         } else {
-            return path.join(globalAny.__static, 'icons/tray_white.ico');
+            return fileAccess.combinePath([globalAny.__static, 'icons/tray_white.ico']);
         }
     } else {
         if (!invertColor) {
             // Defaulting to white for Linux
-            return path.join(globalAny.__static, 'icons/tray_white.png');
+            return fileAccess.combinePath([globalAny.__static, 'icons/tray_white.png']);
         } else {
-            return path.join(globalAny.__static, 'icons/tray_black.png');
+            return fileAccess.combinePath([globalAny.__static, 'icons/tray_black.png']);
         }
     }
 }
@@ -150,7 +151,7 @@ function createTaskbarButtonIcon(name: 'play' | 'pause' | 'next' | 'previous') {
         previous: 'taskbar_previous.ico',
     };
 
-    return nativeImage.createFromPath(path.join(globalAny.__static, `icons/${iconFileName[name]}`));
+    return nativeImage.createFromPath(fileAccess.combinePath([globalAny.__static, `icons/${iconFileName[name]}`]));
 }
 
 type WindowState = {
@@ -335,7 +336,7 @@ function createMainWindow(): void {
         frame: windowHasFrame(),
         titleBarStyle: titleBarStyle(),
         trafficLightPosition: isMacOS() ? { x: 10, y: 15 } : undefined,
-        icon: path.join(globalAny.__static, isWindows() ? 'icons/icon.ico' : 'icons/64x64.png'),
+        icon: fileAccess.combinePath([globalAny.__static, isWindows() ? 'icons/icon.ico' : 'icons/64x64.png']),
         minWidth: 700,
         minHeight: 500,
         webPreferences: {
@@ -361,7 +362,7 @@ function createMainWindow(): void {
     } else {
         mainWindow.loadURL(
             url.format({
-                pathname: path.join(__dirname, 'dist/index.html'),
+                pathname: fileAccess.combinePath([__dirname, 'dist/index.html']),
                 protocol: 'file:',
                 slashes: true,
             }),
@@ -705,7 +706,7 @@ try {
         });
 
         ipcMain.on('indexing-worker', (event: any, arg: any) => {
-            const workerThread = new Worker(path.join(__dirname, 'main/background-work/workers/indexing-worker.js'), {
+            const workerThread = new Worker(fileAccess.combinePath([__dirname, 'main/background-work/workers/indexing-worker.js']), {
                 workerData: { arg },
             });
 
@@ -887,7 +888,7 @@ try {
             if (arg) {
                 app.dock.setIcon(nativeImage.createFromBuffer(arg));
             } else {
-                app.dock.setIcon(nativeImage.createFromPath(path.join(globalAny.__static, 'icons/icon.icns')));
+                app.dock.setIcon(nativeImage.createFromPath(fileAccess.combinePath([globalAny.__static, 'icons/icon.icns'])));
             }
         });
 

@@ -32,7 +32,9 @@ describe('EmbeddedLyricsGetter', () => {
             // Arrange
             const track = MockCreator.createTrackModel('path', 'title', 'artists');
             const metadataMock: IFileMetadata = { lyrics: 'lyrics' } as IFileMetadata;
-            fileMetadataFactoryMock.setup((x) => x.createAsync(track.path)).returns(() => Promise.resolve(metadataMock));
+            fileMetadataFactoryMock
+                .setup((x) => x.createAsync(track.path, { duration: false, skipCovers: true }))
+                .returns(() => Promise.resolve(metadataMock));
             const instance: EmbeddedLyricsGetter = createInstance();
 
             // Act
@@ -49,7 +51,9 @@ describe('EmbeddedLyricsGetter', () => {
             // Arrange
             const track = MockCreator.createTrackModel('path', 'title', 'artists');
             const metadataMock: IFileMetadata = { lyrics: 'line 1\rline 2\r\nline 3\nline 4' } as IFileMetadata;
-            fileMetadataFactoryMock.setup((x) => x.createAsync(track.path)).returns(() => Promise.resolve(metadataMock));
+            fileMetadataFactoryMock
+                .setup((x) => x.createAsync(track.path, { duration: false, skipCovers: true }))
+                .returns(() => Promise.resolve(metadataMock));
             const instance: EmbeddedLyricsGetter = createInstance();
 
             // Act
@@ -63,7 +67,9 @@ describe('EmbeddedLyricsGetter', () => {
             // Arrange
             const track = MockCreator.createTrackModel('path', 'title', 'artists');
             const metadataMock: IFileMetadata = { lyrics: '' } as IFileMetadata;
-            fileMetadataFactoryMock.setup((x) => x.createAsync(track.path)).returns(() => Promise.resolve(metadataMock));
+            fileMetadataFactoryMock
+                .setup((x) => x.createAsync(track.path, { duration: false, skipCovers: true }))
+                .returns(() => Promise.resolve(metadataMock));
             const instance: EmbeddedLyricsGetter = createInstance();
 
             // Act

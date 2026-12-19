@@ -188,12 +188,6 @@ jobs:
               run: npm run test
             - name: Build
               run: npm run electron:windows
-            - name: Upload Windows installer for checksums
-              uses: actions/upload-artifact@v4
-              with:
-                  name: dopamine-merge-windows-installer
-                  path: release/Dopamine-*.exe
-                  if-no-files-found: error
             - name: Fetch current version
               id: ver_name
               uses: notiz-dev/github-action-json-property@release
@@ -215,7 +209,7 @@ jobs:
     merge_checksums:
         runs-on: ubuntu-22.04
         permissions:
-            actions: write
+            actions: read
             contents: read
         needs:
             - merge_build_on_linux
@@ -230,6 +224,13 @@ jobs:
               with:
                   path: build-artifacts
                   pattern: dopamine-merge-*
+            - name: Download Windows archive
+              uses: actions/download-artifact@v4
+              with:
+                  name: dopamine-nightly-win
+                  path: windows-archive
+            - name: Extract Windows installer for checksums
+              run: 7z e windows-archive/dopamine-nightly-win.7z -obuild-artifacts/dopamine-merge-windows-installer
             - name: Generate release checksums
               run: bash scripts/generate-release-checksums.sh build-artifacts merge > SHA256SUMS.txt
             - name: Upload release checksums
@@ -238,23 +239,3 @@ jobs:
                   name: dopamine-merge-checksums
                   path: SHA256SUMS.txt
                   if-no-files-found: error
-            - name: Delete temporary Windows installer artifact
-              uses: actions/github-script@v7
-              with:
-                  script: |
-                      const artifactName = 'dopamine-merge-windows-installer';
-                      const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
-                        owner: context.repo.owner,
-                        repo: context.repo.repo,
-                        run_id: context.runId,
-                      });
-                      const matches = artifacts.filter((artifact) => artifact.name === artifactName);
-                      if (matches.length !== 1) {
-                        throw new Error(`Expected exactly one ${artifactName} artifact, found ${matches.length}`);
-                      }
-                      await github.rest.actions.deleteArtifact({
-                        owner: context.repo.owner,
-                        repo: context.repo.repo,
-                        artifact_id: matches[0].id,
-                      });
-                      core.info(`Deleted temporary artifact ${artifactName}`);

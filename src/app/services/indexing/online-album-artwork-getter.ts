@@ -14,7 +14,10 @@ export class OnlineAlbumArtworkGetter {
         private logger: Logger,
     ) {}
 
-    public async getOnlineArtworkAsync(fileMetadata: IFileMetadata | undefined): Promise<Buffer | undefined> {
+    public async getOnlineArtworkAsync(
+        fileMetadata: IFileMetadata | undefined,
+        isCancelled: () => boolean = () => false,
+    ): Promise<Buffer | undefined> {
         if (fileMetadata == undefined) {
             return undefined;
         }
@@ -45,6 +48,7 @@ export class OnlineAlbumArtworkGetter {
         }
 
         for (const artist of artists) {
+            if (isCancelled()) return undefined;
             let lastfmAlbum: LastfmAlbum | undefined;
 
             try {
@@ -58,6 +62,7 @@ export class OnlineAlbumArtworkGetter {
                 );
             }
 
+            if (isCancelled()) return undefined;
             if (lastfmAlbum != undefined) {
                 if (!StringUtils.isNullOrWhiteSpace(lastfmAlbum.largestImage())) {
                     let artworkData: Buffer;

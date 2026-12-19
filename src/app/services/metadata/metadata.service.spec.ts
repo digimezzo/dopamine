@@ -48,8 +48,10 @@ class FileMetadataImplementation implements IFileMetadata {
 
     public isSaved: boolean = false;
 
-    public save(): void {
+    public save(): Promise<void> {
         this.isSaved = true;
+
+        return Promise.resolve();
     }
 
     public async loadAsync(): Promise<void> {}

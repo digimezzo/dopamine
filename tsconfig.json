@@ -1,5 +1,10 @@
 {
     "extends": "./tsconfig.base.json",
+    "compilerOptions": {
+        "esModuleInterop": true,
+        "moduleResolution": "bundler",
+        "types": ["jest", "node"] // Explicitly load Jest and Node globals so the editor finds them (TypeScript 6+ no longer auto-loads @types).
+    },
     "angularCompilerOptions": {
         "strictTemplates": true
     }
