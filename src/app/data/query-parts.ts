@@ -34,6 +34,7 @@ export class QueryParts {
                                                        t.AlbumArtists AS albumArtists,
                                                        t.AlbumKey${albumKeyIndex} AS albumKey,
                                                        a.ArtworkID as artworkId,
+                                                       MIN(NULLIF(t.Path, '')) AS representativeTrackPath,
                                                        MAX(t.Artists) AS artists,
                                                        MAX(t.Year) AS year,
                                                        GROUP_CONCAT(distinct t.Genres) AS genres,
