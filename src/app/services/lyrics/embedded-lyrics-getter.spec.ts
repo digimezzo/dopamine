@@ -5,16 +5,20 @@ import { IFileMetadata } from '../../common/metadata/i-file-metadata';
 import { LyricsModel } from './lyrics-model';
 import { LyricsSourceType } from '../../common/api/lyrics/lyrics-source-type';
 import { FileMetadataFactoryBase } from '../../common/metadata/file-metadata.factory.base';
+import { LrcLyricsGetter } from './lrc-lyrics-getter';
+import { FileAccessBase } from '../../common/io/file-access.base';
 
 describe('EmbeddedLyricsGetter', () => {
     let fileMetadataFactoryMock: IMock<FileMetadataFactoryBase>;
+    let lrcLyricsGetter: LrcLyricsGetter;
 
     beforeEach(() => {
         fileMetadataFactoryMock = Mock.ofType<FileMetadataFactoryBase>();
+        lrcLyricsGetter = new LrcLyricsGetter(Mock.ofType<FileAccessBase>().object);
     });
 
     function createInstance(): EmbeddedLyricsGetter {
-        return new EmbeddedLyricsGetter(fileMetadataFactoryMock.object);
+        return new EmbeddedLyricsGetter(fileMetadataFactoryMock.object, lrcLyricsGetter);
     }
 
     describe('constructor', () => {
@@ -61,6 +65,25 @@ describe('EmbeddedLyricsGetter', () => {
 
             // Assert
             expect(lyrics.plainText).toEqual('line 1\nline 2\nline 3\nline 4');
+        });
+
+        it('should parse embedded LRC lyrics as timed lyrics', async () => {
+            // Arrange
+            const track = MockCreator.createTrackModel('path', 'title', 'artists');
+            const metadataMock: IFileMetadata = { lyrics: '[00:01.25]First line\r\n[00:03.50]Second line' } as IFileMetadata;
+            fileMetadataFactoryMock
+                .setup((x) => x.createAsync(track.path, { duration: false, skipCovers: true }))
+                .returns(() => Promise.resolve(metadataMock));
+            const instance: EmbeddedLyricsGetter = createInstance();
+
+            // Act
+            const lyrics: LyricsModel = await instance.getLyricsAsync(track);
+
+            // Assert
+            expect(lyrics.sourceType).toEqual(LyricsSourceType.embedded);
+            expect(lyrics.plainText).toEqual('First line\nSecond line');
+            expect(lyrics.textLines).toEqual(['First line', 'Second line']);
+            expect(lyrics.startTimeStamps).toEqual([1.25, 3.5]);
         });
 
         it('should return empty lyrics if there are no metadata lyrics', async () => {
