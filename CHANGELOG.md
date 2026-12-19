@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Smart playlist text rules now correctly match values with uppercase accented letters (Thank you @vefose)
 - Multiple critical security vulnerabilities
 - Duplicate tracks caused by differences in file path capitalization on Windows
 
