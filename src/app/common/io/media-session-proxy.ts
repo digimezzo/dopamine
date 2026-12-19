@@ -10,16 +10,16 @@ export class MediaSessionProxy {
         window.navigator.mediaSession.setActionHandler(action, () => undefined);
     }
 
-    public setMetadata(title: string, artist: string, album: string, artwork: string): void {
+    public setMetadata(title: string, artist: string, album: string, artwork?: string): void {
         window.navigator.mediaSession.metadata = new MediaMetadata({
             title: title,
             artist: artist,
             album: album,
-            artwork: [
+            artwork: artwork !== undefined ? [
                 {
                     src: artwork,
                 },
-            ],
+            ] : [],
         });
     }
 
