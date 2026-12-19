@@ -54,6 +54,35 @@ async function parse(path, options) {
     return parseFile(path, duration ? { ...other, duration: true, estimateCbrDuration: true } : { ...other, duration: false });
 }
 const number = (value) => (Number.isFinite(value) ? value : 0);
+const formatLrcTimestamp = (ms) => {
+    const totalSeconds = Math.max(0, ms) / 1000;
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = (totalSeconds % 60).toFixed(3).padStart(6, '0');
+    return `[${String(minutes).padStart(2, '0')}:${seconds}]`;
+};
+const isTimedLyricsEntry = (value) =>
+    (value.timeStampFormat ?? 2) === 2 &&
+    Boolean(value.syncText?.length) &&
+    value.syncText.some((line) => typeof line.timestamp === 'number');
+const formatLyrics = (entries) => {
+    if (!entries?.length) {
+        return '';
+    }
+    const timedEntry = entries.find(isTimedLyricsEntry);
+    if (timedEntry) {
+        return timedEntry.syncText
+            .filter((line) => typeof line.timestamp === 'number')
+            .map((line) => `${formatLrcTimestamp(line.timestamp)}${line.text.replace(/\r?\n/g, ' ')}`)
+            .join('\n');
+    }
+    for (const value of entries) {
+        const text = value.text || value.syncText?.map((line) => line.text).join('\n') || '';
+        if (text.length > 0) {
+            return text;
+        }
+    }
+    return '';
+};
 exports.readMetadata = async (path, options) => {
     const { common: c, format: f, native } = await parse(path, options);
     const frames = Object.entries(native)
@@ -82,7 +111,7 @@ exports.readMetadata = async (path, options) => {
         trackCount: number(c.trackTotal),
         discNumber: number(c.discNumber),
         discCount: number(c.discTotal),
-        lyrics: c.lyrics?.map((value) => value.text || value.syncText?.map((line) => line.text).join('\n') || '').join('\n') || '',
+        lyrics: formatLyrics(c.lyrics),
         picture: picture ? Buffer.from(picture.data) : undefined,
         composers: c.composers || [],
         conductor: c.conductors?.join('; ') || '',

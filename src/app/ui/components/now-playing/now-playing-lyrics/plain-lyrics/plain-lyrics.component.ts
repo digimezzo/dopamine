@@ -1,5 +1,6 @@
 import { Component, Input, ViewEncapsulation } from '@angular/core';
 import { LyricsModel } from '../../../../../services/lyrics/lyrics-model';
+import { SettingsBase } from '../../../../../common/settings/settings.base';
 
 @Component({
     selector: 'app-plain-lyrics',
@@ -7,13 +8,29 @@ import { LyricsModel } from '../../../../../services/lyrics/lyrics-model';
     templateUrl: './plain-lyrics.component.html',
     styleUrls: ['./plain-lyrics.component.scss'],
     encapsulation: ViewEncapsulation.None,
-    standalone: false
+    standalone: false,
 })
 export class PlainLyricsComponent {
     @Input() public lyrics: LyricsModel | undefined;
     @Input() public fontSize: number = 1.5;
+    @Input() public alignment: string = '';
+    @Input() public forceWhiteText: boolean = false;
+
+    public constructor(private settings: SettingsBase) {}
 
     public get fontSizeInVmin(): string {
         return `${this.fontSize * 2}vmin`;
+    }
+
+    public get currentAlignment(): string {
+        if (this.alignment !== '') {
+            return this.alignment;
+        }
+
+        if (this.settings.miniPlayerLyricsAlignment !== '') {
+            return this.settings.miniPlayerLyricsAlignment;
+        }
+
+        return 'center';
     }
 }

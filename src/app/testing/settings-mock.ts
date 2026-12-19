@@ -132,6 +132,11 @@ export class SettingsMock implements SettingsBase {
     public richLyricsFontSize: number;
     public showRefreshNotificationAtStartup: boolean;
     public playOnSingleClick: boolean;
+    public albumBrowserViewType: number = 0;
+    public miniPlayerShowLyrics: boolean = false;
+    public miniPlayerLyricsBackgroundType: string = 'blurred';
+    public miniPlayerLyricsBlurAmount: number = 50;
+    public miniPlayerLyricsAlignment: string = 'center';
 
     public get albumKeyIndex(): string {
         return this.albumKeyIndexMock;

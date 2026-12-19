@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import { AppearanceServiceBase } from '../../../../services/appearance/appearance.service.base';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { CoverPlayerPlaybackQueueComponent } from './cover-player-playback-queue/cover-player-playback-queue.component';
@@ -13,6 +13,17 @@ import { ContextMenuOpener } from '../../context-menu-opener';
 import { MatMenuTrigger } from '@angular/material/menu';
 import { SettingsBase } from '../../../../common/settings/settings.base';
 import { DesktopBase } from '../../../../common/io/desktop.base';
+import { LyricsModel } from '../../../../services/lyrics/lyrics-model';
+import { PlaybackService } from '../../../../services/playback/playback.service';
+import { LyricsServiceBase } from '../../../../services/lyrics/lyrics.service.base';
+import { PlaybackInformationService } from '../../../../services/playback-information/playback-information.service';
+import { PlaybackInformation } from '../../../../services/playback-information/playback-information';
+import { TrackModel } from '../../../../services/track/track-model';
+import { StringUtils } from '../../../../common/utils/string-utils';
+import { Logger } from '../../../../common/logger';
+import { PromiseUtils } from '../../../../common/utils/promise-utils';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
     selector: 'app-cover-player',
@@ -24,30 +35,46 @@ import { DesktopBase } from '../../../../common/io/desktop.base';
         enterLeftToRight,
         enterRightToLeft,
         trigger('controlsVisibility', [
-            state('visible', style({
-                opacity: 1,
-            })),
-            state('hidden', style({
-                opacity: 0,
-            })),
+            state(
+                'visible',
+                style({
+                    opacity: 1,
+                }),
+            ),
+            state(
+                'hidden',
+                style({
+                    opacity: 0,
+                }),
+            ),
             transition('hidden => visible', animate('.25s')),
             transition('visible => hidden', animate('1s')),
         ]),
         trigger('songVisibility', [
-            state('visible', style({
-                opacity: 1,
-            })),
-            state('hidden', style({
-                opacity: 0,
-            })),
+            state(
+                'visible',
+                style({
+                    opacity: 1,
+                }),
+            ),
+            state(
+                'hidden',
+                style({
+                    opacity: 0,
+                }),
+            ),
             transition('hidden => visible', animate('.25s')),
             transition('visible => hidden', animate('1s')),
         ]),
     ],
-    standalone: false
+    standalone: false,
 })
-export class CoverPlayerComponent implements OnInit, AfterViewInit {
+export class CoverPlayerComponent implements OnInit, AfterViewInit, OnDestroy {
     private timerId: number = 0;
+    private destroy$: Subject<void> = new Subject<void>();
+    private readonly onPointerActivity = (): void => {
+        this.resetTimer();
+    };
 
     public constructor(
         public appearanceService: AppearanceServiceBase,
@@ -59,6 +86,11 @@ export class CoverPlayerComponent implements OnInit, AfterViewInit {
         private audioVisualizer: AudioVisualizer,
         private documentProxy: DocumentProxy,
         private desktop: DesktopBase,
+        private playbackService: PlaybackService,
+        private playbackInformationService: PlaybackInformationService,
+        private lyricsService: LyricsServiceBase,
+        private logger: Logger,
+        private cd: ChangeDetectorRef,
     ) {}
 
     @ViewChild('coverPlayerContextMenuAnchor', { read: MatMenuTrigger, static: false })
@@ -70,22 +102,135 @@ export class CoverPlayerComponent implements OnInit, AfterViewInit {
 
     public playbackQueueIsVisible: boolean = false;
 
+    public currentLyrics: LyricsModel | undefined;
+    public showLyrics: boolean = false;
+
+    public get hasLyrics(): boolean {
+        return this.currentLyrics != undefined && !StringUtils.isNullOrWhiteSpace(this.currentLyrics.plainText);
+    }
+
+    public get hasRichLyrics(): boolean {
+        return (
+            this.currentLyrics != null &&
+            this.currentLyrics.textLines != undefined &&
+            this.currentLyrics.textLines.length > 0 &&
+            this.currentLyrics.startTimeStamps != undefined &&
+            this.currentLyrics.startTimeStamps.length === this.currentLyrics.textLines.length
+        );
+    }
+
+    public get showRichLyrics(): boolean {
+        return this.settings.showRichLyrics;
+    }
+
+    public get isLyricsActive(): boolean {
+        return this.showLyrics && this.hasLyrics;
+    }
+
     public ngOnInit(): void {
         this.desktop.setWindowAlwaysOnTop(this.settings.miniPlayerAlwaysOnTop);
+        this.showLyrics = this.settings.miniPlayerShowLyrics;
 
-        document.addEventListener('mousemove', () => {
-            this.resetTimer();
-        });
-
-        document.addEventListener('mousedown', () => {
-            this.resetTimer();
-        });
+        document.addEventListener('mousemove', this.onPointerActivity);
+        document.addEventListener('mousedown', this.onPointerActivity);
 
         this.resetTimer();
+
+        PromiseUtils.noAwait(this.loadLyricsForCurrentTrackAsync());
+
+        this.playbackInformationService.playingNextTrack$.pipe(takeUntil(this.destroy$)).subscribe((info: PlaybackInformation) => {
+            PromiseUtils.noAwait(this.loadLyricsForCurrentTrackAsync(info?.track));
+        });
+
+        this.playbackInformationService.playingPreviousTrack$.pipe(takeUntil(this.destroy$)).subscribe((info: PlaybackInformation) => {
+            PromiseUtils.noAwait(this.loadLyricsForCurrentTrackAsync(info?.track));
+        });
+
+        this.playbackInformationService.playingNoTrack$.pipe(takeUntil(this.destroy$)).subscribe(() => {
+            this.currentLyrics = undefined;
+            this.cd.detectChanges();
+        });
     }
 
     public ngAfterViewInit(): void {
         this.setAudioVisualizer();
+    }
+
+    public ngOnDestroy(): void {
+        clearTimeout(this.timerId);
+        document.removeEventListener('mousemove', this.onPointerActivity);
+        document.removeEventListener('mousedown', this.onPointerActivity);
+        this.destroy$.next();
+        this.destroy$.complete();
+    }
+
+    public async loadLyricsForCurrentTrackAsync(track?: TrackModel): Promise<void> {
+        let targetTrack: TrackModel | undefined = track ?? this.playbackService.currentTrack;
+
+        if (targetTrack == undefined) {
+            const currentInfo: PlaybackInformation | undefined = await this.playbackInformationService.getCurrentPlaybackInformationAsync();
+            targetTrack = currentInfo?.track;
+        }
+
+        if (targetTrack == undefined) {
+            this.currentLyrics = undefined;
+            this.cd.detectChanges();
+            return;
+        }
+
+        try {
+            this.currentLyrics = await this.lyricsService.getLyricsAsync(targetTrack);
+        } catch (e: unknown) {
+            this.logger.error(e, 'Could not load lyrics for mini player', 'CoverPlayerComponent', 'loadLyricsForCurrentTrackAsync');
+            this.currentLyrics = undefined;
+        }
+
+        this.cd.detectChanges();
+    }
+
+    public onCoverPaneClick(event: MouseEvent): void {
+        if (event.button !== 0) {
+            return;
+        }
+
+        if (this.hasLyrics) {
+            this.showLyrics = !this.showLyrics;
+            this.settings.miniPlayerShowLyrics = this.showLyrics;
+            this.cd.detectChanges();
+        }
+    }
+
+    public onShowCoverArt(): void {
+        this.showLyrics = false;
+        this.settings.miniPlayerShowLyrics = false;
+        this.cd.detectChanges();
+    }
+
+    public onShowLyrics(): void {
+        if (this.hasLyrics) {
+            this.showLyrics = true;
+            this.settings.miniPlayerShowLyrics = true;
+            this.cd.detectChanges();
+        }
+    }
+
+    public setLyricsBackgroundType(type: string): void {
+        this.settings.miniPlayerLyricsBackgroundType = type;
+        this.cd.detectChanges();
+    }
+
+    public setLyricsAlignment(alignment: string): void {
+        this.settings.miniPlayerLyricsAlignment = alignment;
+        this.cd.detectChanges();
+    }
+
+    public onBlurAmountChange(event: Event): void {
+        const input = event.target as HTMLInputElement | null;
+
+        if (input != undefined) {
+            this.settings.miniPlayerLyricsBlurAmount = Number(input.value);
+            this.cd.detectChanges();
+        }
     }
 
     private setAudioVisualizer(): void {

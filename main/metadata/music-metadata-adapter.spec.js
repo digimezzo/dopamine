@@ -69,4 +69,79 @@ describe('metadata read policies', () => {
         });
         expect(logger.error).not.toHaveBeenCalled();
     });
+
+    it('preserves LRC timestamps from synchronized embedded lyrics', async () => {
+        parseFile.mockResolvedValue({
+            common: {
+                lyrics: [
+                    {
+                        contentType: 1,
+                        timeStampFormat: 2,
+                        text: 'Line 1\nLine 2',
+                        syncText: [
+                            { timestamp: 17630, text: 'Line 1' },
+                            { timestamp: 68890, text: 'Line 2' },
+                        ],
+                    },
+                ],
+            },
+            format: {},
+            native: {},
+        });
+
+        const metadata = await readMetadata('track.flac', { duration: false, skipCovers: true });
+        expect(metadata.lyrics).toBe('[00:17.630]Line 1\n[01:08.890]Line 2');
+    });
+
+    it('does not duplicate lines when a file contains both LYRICS and UNSYNCEDLYRICS entries', async () => {
+        parseFile.mockResolvedValue({
+            common: {
+                lyrics: [
+                    {
+                        contentType: 1,
+                        timeStampFormat: 2,
+                        text: 'Line 1\nLine 2',
+                        syncText: [
+                            { timestamp: 17630, text: 'Line 1' },
+                            { timestamp: 68890, text: 'Line 2' },
+                        ],
+                    },
+                    {
+                        contentType: 1,
+                        timeStampFormat: 2,
+                        text: 'Line 1\nLine 2',
+                        syncText: [
+                            { timestamp: 17630, text: 'Line 1' },
+                            { timestamp: 68890, text: 'Line 2' },
+                        ],
+                    },
+                ],
+            },
+            format: {},
+            native: {},
+        });
+
+        const metadata = await readMetadata('track.flac', { duration: false, skipCovers: true });
+        expect(metadata.lyrics).toBe('[00:17.630]Line 1\n[01:08.890]Line 2');
+    });
+
+    it('returns plain embedded lyrics when no synchronized timestamps are present', async () => {
+        parseFile.mockResolvedValue({
+            common: {
+                lyrics: [
+                    {
+                        contentType: 1,
+                        timeStampFormat: 0,
+                        text: 'Plain line 1\nPlain line 2',
+                        syncText: [],
+                    },
+                ],
+            },
+            format: {},
+            native: {},
+        });
+
+        const metadata = await readMetadata('track.flac', { duration: false, skipCovers: true });
+        expect(metadata.lyrics).toBe('Plain line 1\nPlain line 2');
+    });
 });

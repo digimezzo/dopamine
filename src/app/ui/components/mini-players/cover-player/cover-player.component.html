@@ -15,21 +15,63 @@
   </div>
 </div>
 <div class="cover-player__content" (contextmenu)="onCoverPlayerContextMenu($event)">
-  <div class="cover-player__cover-pane" [class.wave-progress-enabled]="this.settings.showWaveProgress">
-    <app-playback-cover-art class="cover-player-cover-pane__cover" [size]="350"></app-playback-cover-art>
-    <div class="cover-player-cover-pane__songinfo" [@songVisibility]="songVisibility">
-      <app-playback-information
-        class="mx-4"
-        [height]="100"
-        [largeFontSize]="30"
-        [smallFontSize]="15"
-        position="center"
-        [showRating]="false"
-        [showLove]="false"
-        [forceWhiteText]="true"
-        >
-      </app-playback-information>
+  <div
+    class="cover-player__cover-pane"
+    [class.wave-progress-enabled]="this.settings.showWaveProgress"
+    (click)="onCoverPaneClick($event)"
+    >
+    <div
+      class="cover-player-cover-pane__cover-wrapper"
+      [class.cover-player-cover-pane__cover-wrapper--blurred]="isLyricsActive && settings.miniPlayerLyricsBackgroundType === 'blurred'"
+      [class.cover-player-cover-pane__cover-wrapper--hidden]="isLyricsActive && settings.miniPlayerLyricsBackgroundType === 'coverless'"
+      [style.filter]="
+        isLyricsActive && settings.miniPlayerLyricsBackgroundType === 'blurred'
+          ? 'blur(' + settings.miniPlayerLyricsBlurAmount * 0.4 + 'px) brightness(0.45)'
+          : isLyricsActive && settings.miniPlayerLyricsBackgroundType === 'cover'
+            ? 'brightness(0.5)'
+            : null
+      "
+      >
+      <app-playback-cover-art class="cover-player-cover-pane__cover" [size]="350"></app-playback-cover-art>
     </div>
+
+    @if (isLyricsActive && settings.miniPlayerLyricsBackgroundType !== 'coverless') {
+      <div class="cover-player-cover-pane__lyrics-backdrop"></div>
+    }
+
+    @if (isLyricsActive) {
+      <div class="cover-player-cover-pane__lyrics">
+        @if (hasRichLyrics && showRichLyrics) {
+          <app-rich-lyrics
+            [lyrics]="currentLyrics!"
+            [forceWhiteText]="true"
+          ></app-rich-lyrics>
+        }
+        @if (!hasRichLyrics || !showRichLyrics) {
+          <app-plain-lyrics
+            [lyrics]="currentLyrics"
+            [fontSize]="1.4"
+            [forceWhiteText]="true"
+          ></app-plain-lyrics>
+        }
+      </div>
+    }
+
+    @if (!isLyricsActive) {
+      <div class="cover-player-cover-pane__songinfo" [@songVisibility]="songVisibility">
+        <app-playback-information
+          class="mx-4"
+          [height]="100"
+          [largeFontSize]="30"
+          [smallFontSize]="15"
+          position="center"
+          [showRating]="false"
+          [showLove]="false"
+          [forceWhiteText]="true"
+          >
+        </app-playback-information>
+      </div>
+    }
   </div>
   <div class="cover-player__playback-pane">
     <app-playback-progress class="cover-player__progressbar"></app-playback-progress>
@@ -66,6 +108,22 @@
 
 <mat-menu #coverPlayerContextMenu="matMenu">
   <ng-template matMenuContent>
+    <button mat-menu-item (click)="onShowCoverArt()">
+      <i class="las la-check accent-color mr-2" [style.visibility]="!isLyricsActive ? 'visible' : 'hidden'"></i>
+      <span>{{ 'show-cover-art' | translate }}</span>
+    </button>
+    <button mat-menu-item (click)="onShowLyrics()" [disabled]="!hasLyrics">
+      <i class="las la-check accent-color mr-2" [style.visibility]="isLyricsActive ? 'visible' : 'hidden'"></i>
+      <span>{{ 'show-lyrics' | translate }}</span>
+    </button>
+
+    <mat-divider></mat-divider>
+    <button mat-menu-item [matMenuTriggerFor]="lyricsViewMenu">
+      <i class="las la-sliders-h mr-2"></i>
+      <span>{{ 'lyrics-view' | translate }}</span>
+    </button>
+    <mat-divider></mat-divider>
+
     <button mat-menu-item (click)="onAlwaysOnTop()">
       <i class="las la-check accent-color mr-2" [style.visibility]="settings.miniPlayerAlwaysOnTop ? 'visible' : 'hidden'"></i>
       <span>{{ 'always-on-top' | translate }}</span>
@@ -78,6 +136,67 @@
     <button mat-menu-item (click)="onAlwaysShowSong()">
       <i class="las la-check accent-color mr-2" [style.visibility]="settings.miniPlayerAlwaysShowSong ? 'visible' : 'hidden'"></i>
       <span>{{ 'always-show-song' | translate }}</span>
+    </button>
+  </ng-template>
+</mat-menu>
+
+<mat-menu #lyricsViewMenu="matMenu">
+  <ng-template matMenuContent>
+    <div class="menu-section-header px-3 py-1 font-12px secondary-text">
+      {{ 'lyrics-background' | translate }}
+    </div>
+    <button mat-menu-item (click)="setLyricsBackgroundType('blurred')">
+      <i class="las la-check accent-color mr-2" [style.visibility]="settings.miniPlayerLyricsBackgroundType === 'blurred' ? 'visible' : 'hidden'"></i>
+      <span>{{ 'blurred-cover' | translate }}</span>
+    </button>
+    <button mat-menu-item (click)="setLyricsBackgroundType('cover')">
+      <i class="las la-check accent-color mr-2" [style.visibility]="settings.miniPlayerLyricsBackgroundType === 'cover' ? 'visible' : 'hidden'"></i>
+      <span>{{ 'normal-cover' | translate }}</span>
+    </button>
+    <button mat-menu-item (click)="setLyricsBackgroundType('coverless')">
+      <i class="las la-check accent-color mr-2" [style.visibility]="settings.miniPlayerLyricsBackgroundType === 'coverless' ? 'visible' : 'hidden'"></i>
+      <span>{{ 'coverless' | translate }}</span>
+    </button>
+
+    @if (settings.miniPlayerLyricsBackgroundType === 'blurred') {
+      <div
+        class="px-3 py-2"
+        (click)="$event.stopPropagation()"
+        (mousedown)="$event.stopPropagation()"
+        style="min-width: 180px"
+      >
+        <div class="d-flex justify-content-between secondary-text font-12px mb-1">
+          <span>{{ 'blur-amount' | translate }}</span>
+          <span>{{ settings.miniPlayerLyricsBlurAmount }}%</span>
+        </div>
+        <input
+          type="range"
+          min="0"
+          max="100"
+          step="5"
+          [value]="settings.miniPlayerLyricsBlurAmount"
+          (input)="onBlurAmountChange($event)"
+          style="width: 100%; cursor: pointer"
+        />
+      </div>
+    }
+
+    <mat-divider></mat-divider>
+
+    <div class="menu-section-header px-3 py-1 font-12px secondary-text">
+      {{ 'lyrics-alignment' | translate }}
+    </div>
+    <button mat-menu-item (click)="setLyricsAlignment('left')">
+      <i class="las la-check accent-color mr-2" [style.visibility]="settings.miniPlayerLyricsAlignment === 'left' ? 'visible' : 'hidden'"></i>
+      <span>{{ 'align-left' | translate }}</span>
+    </button>
+    <button mat-menu-item (click)="setLyricsAlignment('center')">
+      <i class="las la-check accent-color mr-2" [style.visibility]="settings.miniPlayerLyricsAlignment === 'center' ? 'visible' : 'hidden'"></i>
+      <span>{{ 'align-center' | translate }}</span>
+    </button>
+    <button mat-menu-item (click)="setLyricsAlignment('right')">
+      <i class="las la-check accent-color mr-2" [style.visibility]="settings.miniPlayerLyricsAlignment === 'right' ? 'visible' : 'hidden'"></i>
+      <span>{{ 'align-right' | translate }}</span>
     </button>
   </ng-template>
 </mat-menu>

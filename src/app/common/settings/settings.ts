@@ -1195,4 +1195,52 @@ export class Settings implements SettingsBase {
     public set playOnSingleClick(v: boolean) {
         this.set('playOnSingleClick', v);
     }
+
+    // albumBrowserViewType
+    public get albumBrowserViewType(): number {
+        return this.get<number>('albumBrowserViewType') ?? 0;
+    }
+
+    public set albumBrowserViewType(v: number) {
+        this.set('albumBrowserViewType', v);
+    }
+
+    // miniPlayerShowLyrics
+    public get miniPlayerShowLyrics(): boolean {
+        return this.get<boolean>('miniPlayerShowLyrics') ?? false;
+    }
+
+    public set miniPlayerShowLyrics(v: boolean) {
+        this.set('miniPlayerShowLyrics', v);
+    }
+
+    // miniPlayerLyricsBackgroundType
+    public get miniPlayerLyricsBackgroundType(): string {
+        const val = this.get<string>('miniPlayerLyricsBackgroundType');
+        return val != undefined && val !== '' ? val : 'blurred';
+    }
+
+    public set miniPlayerLyricsBackgroundType(v: string) {
+        this.set('miniPlayerLyricsBackgroundType', v);
+    }
+
+    // miniPlayerLyricsBlurAmount
+    public get miniPlayerLyricsBlurAmount(): number {
+        const val = this.get<number>('miniPlayerLyricsBlurAmount');
+        return val !== undefined && val !== null ? val : 50;
+    }
+
+    public set miniPlayerLyricsBlurAmount(v: number) {
+        this.set('miniPlayerLyricsBlurAmount', v);
+    }
+
+    // miniPlayerLyricsAlignment
+    public get miniPlayerLyricsAlignment(): string {
+        const val = this.get<string>('miniPlayerLyricsAlignment');
+        return val != undefined && val !== '' ? val : 'center';
+    }
+
+    public set miniPlayerLyricsAlignment(v: string) {
+        this.set('miniPlayerLyricsAlignment', v);
+    }
 }

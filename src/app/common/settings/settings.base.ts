@@ -128,4 +128,9 @@ export abstract class SettingsBase {
     public abstract richLyricsFontSize: number;
     public abstract showRefreshNotificationAtStartup: boolean;
     public abstract playOnSingleClick: boolean;
+    public abstract albumBrowserViewType: number;
+    public abstract miniPlayerShowLyrics: boolean;
+    public abstract miniPlayerLyricsBackgroundType: string;
+    public abstract miniPlayerLyricsBlurAmount: number;
+    public abstract miniPlayerLyricsAlignment: string;
 }

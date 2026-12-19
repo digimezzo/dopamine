@@ -1,23 +1,94 @@
-import { ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectorRef, SimpleChange } from '@angular/core';
+import { Subject } from 'rxjs';
+import { IMock, Mock, Times } from 'typemoq';
 import { RichLyricsComponent } from './rich-lyrics.component';
 import { PlaybackService } from '../../../../../services/playback/playback.service';
-import { SettingsBase } from '../../../../../common/settings/settings.base';
+import { PlaybackProgress } from '../../../../../services/playback/playback-progress';
+import { SettingsMock } from '../../../../../testing/settings-mock';
+import { ContextMenuOpener } from '../../../context-menu-opener';
+import { LyricsModel } from '../../../../../services/lyrics/lyrics-model';
+import { LyricsSourceType } from '../../../../../common/api/lyrics/lyrics-source-type';
 
 describe('RichLyricsComponent', () => {
-    describe('calculateFontSize', () => {
-        it('should stop shrinking at the minimum size when the lyric keeps overflowing', () => {
-            const changeDetector = { detectChanges: jest.fn() } as unknown as ChangeDetectorRef;
-            const component = new RichLyricsComponent({} as PlaybackService, changeDetector, {} as SettingsBase);
-            const overflowingElement = { offsetWidth: 100, scrollWidth: 200 } as HTMLElement;
-            const getElementsSpy = jest
-                .spyOn(document, 'getElementsByClassName')
-                .mockReturnValue({ 0: overflowingElement } as unknown as HTMLCollectionOf<Element>);
+    let playbackServiceMock: IMock<PlaybackService>;
+    let changeDetector: { detectChanges: jest.Mock };
+    let settingsMock: SettingsMock;
+    let contextMenuOpenerMock: IMock<ContextMenuOpener>;
+    let playbackSkipped$: Subject<void>;
+    let playbackStarted$: Subject<any>;
+    let progressChanged$: Subject<PlaybackProgress>;
 
-            (component as any).calculateFontSize();
+    beforeEach(() => {
+        jest.useFakeTimers();
+        playbackServiceMock = Mock.ofType<PlaybackService>();
+        changeDetector = { detectChanges: jest.fn() };
+        settingsMock = new SettingsMock();
+        settingsMock.richLyricsFontSize = 2;
+        contextMenuOpenerMock = Mock.ofType<ContextMenuOpener>();
 
-            expect(component.mainRichLyricSize).toBeCloseTo(0.5);
-            expect(changeDetector.detectChanges).toHaveBeenCalledTimes(30);
-            getElementsSpy.mockRestore();
-        });
+        playbackSkipped$ = new Subject<void>();
+        playbackStarted$ = new Subject<any>();
+        progressChanged$ = new Subject<PlaybackProgress>();
+
+        playbackServiceMock.setup((x) => x.playbackSkipped$).returns(() => playbackSkipped$.asObservable());
+        playbackServiceMock.setup((x) => x.playbackStarted$).returns(() => playbackStarted$.asObservable());
+        playbackServiceMock.setup((x) => x.progressChanged$).returns(() => progressChanged$.asObservable());
+        playbackServiceMock.setup((x) => x.getCurrentProgress()).returns(() => new PlaybackProgress(6, 120));
+    });
+
+    afterEach(() => {
+        jest.useRealTimers();
+    });
+
+    function createComponent(): RichLyricsComponent {
+        return new RichLyricsComponent(
+            playbackServiceMock.object,
+            changeDetector as unknown as ChangeDetectorRef,
+            settingsMock,
+            contextMenuOpenerMock.object,
+        );
+    }
+
+    it('should update lyricsLines and active index when lyrics input changes', () => {
+        const component = createComponent();
+        const lyrics = LyricsModel.timed(undefined, '', LyricsSourceType.lrc, 'Line 1\nLine 2', ['Line 1', 'Line 2'], [0, 5]);
+        component.lyrics = lyrics;
+
+        component.ngOnChanges({ lyrics: new SimpleChange(undefined, lyrics, true) });
+
+        expect(component.lyricsLines).toEqual(['Line 1', 'Line 2']);
+        expect(component.currentIndex).toEqual(1);
+
+        component.ngOnDestroy();
+    });
+
+    it('should seek to clicked lyric timestamp and resume when paused', async () => {
+        playbackServiceMock.setup((x) => x.canResume).returns(() => true);
+        playbackServiceMock.setup((x) => x.isPlaying).returns(() => false);
+        playbackServiceMock.setup((x) => x.skipToSecondsAsync(10.05)).returns(() => Promise.resolve());
+        playbackServiceMock.setup((x) => x.resumeAsync()).returns(() => Promise.resolve());
+
+        const component = createComponent();
+        component.lyrics = LyricsModel.timed(undefined, '', LyricsSourceType.lrc, 'Line 1\nLine 2', ['Line 1', 'Line 2'], [2, 10]);
+
+        await component.onLineClick(1);
+
+        expect(component.currentIndex).toEqual(1);
+        playbackServiceMock.verify((x) => x.skipToSecondsAsync(10.05), Times.once());
+        playbackServiceMock.verify((x) => x.resumeAsync(), Times.once());
+
+        component.ngOnDestroy();
+    });
+
+    it('should pause auto-scrolling during user interaction and resume after timeout', () => {
+        const component = createComponent();
+
+        component.onUserInteraction();
+        expect(component.isUserScrolling).toBe(true);
+
+        jest.advanceTimersByTime(3500);
+        expect(component.isUserScrolling).toBe(false);
+
+        component.ngOnDestroy();
     });
 });

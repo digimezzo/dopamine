@@ -3,7 +3,7 @@ import { IMock, It, Mock, Times } from 'typemoq';
 import { AddToPlaylistMenu } from '../../add-to-playlist-menu';
 import { AlbumOrder, albumOrderKey } from '../album-order';
 import { BaseAlbumsPersister } from '../base-albums-persister';
-import { AlbumBrowserComponent } from './album-browser.component';
+import { AlbumBrowserComponent, AlbumBrowserViewType } from './album-browser.component';
 import { AlbumRowsGetter } from './album-rows-getter';
 import { ApplicationServiceBase } from '../../../../services/application/application.service.base';
 import { NativeElementProxy } from '../../../../common/native-element-proxy';
@@ -23,6 +23,9 @@ import { ScrollPositionService } from '../../../../services/scroll-position/scro
 import { SearchServiceBase } from '../../../../services/search/search.service.base';
 import { IndexingService } from '../../../../services/indexing/indexing.service';
 import { AlbumArtworkChange } from '../../../../services/indexing/online-album-artwork-indexer';
+import { LyricsServiceBase } from '../../../../services/lyrics/lyrics.service.base';
+import { PlaybackInformationService } from '../../../../services/playback-information/playback-information.service';
+import { PlaybackInformation } from '../../../../services/playback-information/playback-information';
 
 describe('AlbumBrowserComponent', () => {
     let trackServiceMock: IMock<TrackServiceBase>;
@@ -38,6 +41,8 @@ describe('AlbumBrowserComponent', () => {
     let albumsPersisterMock: IMock<BaseAlbumsPersister>;
     let contextMenuOpenerMock: IMock<ContextMenuOpener>;
     let addToPlaylistMenuMock: IMock<AddToPlaylistMenu>;
+    let lyricsServiceMock: IMock<LyricsServiceBase>;
+    let playbackInformationServiceMock: IMock<PlaybackInformationService>;
     let settingsMock: SettingsMock;
     let scrollPositionServiceMock: IMock<ScrollPositionService>;
     let searchServiceMock: IMock<SearchServiceBase>;
@@ -47,6 +52,9 @@ describe('AlbumBrowserComponent', () => {
     let mouseButtonReleased: Subject<void>;
     let windowSizeChanged$: Observable<void>;
     let mouseButtonReleased$: Observable<void>;
+    let playingNextTrack$: Subject<PlaybackInformation>;
+    let playingPreviousTrack$: Subject<PlaybackInformation>;
+    let playingNoTrack$: Subject<PlaybackInformation>;
 
     function createComponent(): AlbumBrowserComponent {
         return new AlbumBrowserComponent(
@@ -60,6 +68,8 @@ describe('AlbumBrowserComponent', () => {
             contextMenuOpenerMock.object,
             addToPlaylistMenuMock.object,
             settingsMock,
+            lyricsServiceMock.object,
+            playbackInformationServiceMock.object,
             loggerMock.object,
             scrollPositionServiceMock.object,
             searchServiceMock.object,
@@ -81,6 +91,8 @@ describe('AlbumBrowserComponent', () => {
         albumsPersisterMock = Mock.ofType<BaseAlbumsPersister>();
         contextMenuOpenerMock = Mock.ofType<ContextMenuOpener>();
         addToPlaylistMenuMock = Mock.ofType<AddToPlaylistMenu>();
+        lyricsServiceMock = Mock.ofType<LyricsServiceBase>();
+        playbackInformationServiceMock = Mock.ofType<PlaybackInformationService>();
         settingsMock = new SettingsMock();
         scrollPositionServiceMock = Mock.ofType<ScrollPositionService>();
         searchServiceMock = Mock.ofType<SearchServiceBase>();
@@ -92,8 +104,14 @@ describe('AlbumBrowserComponent', () => {
         mouseButtonReleased = new Subject();
         windowSizeChanged$ = windowSizeChanged.asObservable();
         mouseButtonReleased$ = mouseButtonReleased.asObservable();
+        playingNextTrack$ = new Subject();
+        playingPreviousTrack$ = new Subject();
+        playingNoTrack$ = new Subject();
         applicationServiceMock.setup((x) => x.windowSizeChanged$).returns(() => windowSizeChanged$);
         applicationServiceMock.setup((x) => x.mouseButtonReleased$).returns(() => mouseButtonReleased$);
+        playbackInformationServiceMock.setup((x) => x.playingNextTrack$).returns(() => playingNextTrack$.asObservable());
+        playbackInformationServiceMock.setup((x) => x.playingPreviousTrack$).returns(() => playingPreviousTrack$.asObservable());
+        playbackInformationServiceMock.setup((x) => x.playingNoTrack$).returns(() => playingNoTrack$.asObservable());
     });
 
     describe('constructor', () => {
@@ -907,6 +925,27 @@ describe('AlbumBrowserComponent', () => {
             // Assert
             playbackServiceMock.verify((x) => x.forceShuffled(), Times.once());
             playbackServiceMock.verify((x) => x.enqueueAndPlayTracksAsync(tracks.tracks), Times.once());
+        });
+    });
+
+    describe('applyViewType', () => {
+        it('should switch to lyrics view and persist setting', () => {
+            const component: AlbumBrowserComponent = createComponent();
+
+            component.applyViewType(AlbumBrowserViewType.Lyrics);
+
+            expect(component.selectedViewType).toBe(AlbumBrowserViewType.Lyrics);
+            expect(settingsMock.albumBrowserViewType).toBe(AlbumBrowserViewType.Lyrics);
+        });
+
+        it('should restore persisted view type on init', () => {
+            settingsMock.albumBrowserViewType = AlbumBrowserViewType.Lyrics;
+            const component: AlbumBrowserComponent = createComponent();
+
+            component.ngOnInit();
+
+            expect(component.selectedViewType).toBe(AlbumBrowserViewType.Lyrics);
+            component.ngOnDestroy();
         });
     });
 });

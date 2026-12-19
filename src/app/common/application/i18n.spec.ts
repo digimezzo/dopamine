@@ -463,7 +463,22 @@ describe('validate i18n', () => {
         "audio-output-device-system-default",
         "resume-session",
         "playlist-session-available",
-        "playlist-changed-since-last-session"
+        "playlist-changed-since-last-session",
+        "play-here",
+        "copy-this-line",
+        "copy-all-lyrics",
+        "show-cover-art",
+        "show-lyrics",
+        "lyrics-view",
+        "lyrics-background",
+        "blurred-cover",
+        "normal-cover",
+        "coverless",
+        "blur-amount",
+        "lyrics-alignment",
+        "align-left",
+        "align-center",
+        "align-right"
     ].sort();
 
     Constants.languages.forEach((language) => {
