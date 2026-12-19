@@ -55,7 +55,7 @@ let mainWindow: BrowserWindow | undefined;
 let tray: Tray;
 let isQuitting: boolean;
 let isQuit: boolean;
-let fileProcessingTimeout: NodeJS.Timeout;
+let fileProcessingTimeout: ReturnType<typeof setTimeout>;
 
 // Static folder is not detected correctly in production
 if (process.env.NODE_ENV !== 'development') {
@@ -71,7 +71,7 @@ globalAny.fileQueue = [];
  * Functions
  */
 function debounce(func: Function, wait: number) {
-    let timeout: NodeJS.Timeout | null;
+    let timeout: ReturnType<typeof setTimeout> | null;
     return function (...args: any[]) {
         const later = () => {
             timeout = null;
@@ -652,6 +652,19 @@ try {
             if (shouldShowIconInNotificationArea()) {
                 tray = new Tray(getTrayIcon());
                 tray.setToolTip('Dopamine');
+                if (isWindows()) {
+                    const showWindow = () => {
+                        if (mainWindow) {
+                            mainWindow.show();
+                            if (mainWindow.isMinimized()) {
+                                mainWindow.restore();
+                            }
+                            mainWindow.focus();
+                        }
+                    };
+                    tray.on('click', showWindow);
+                    tray.on('double-click', showWindow);
+                }
             }
         });
 
