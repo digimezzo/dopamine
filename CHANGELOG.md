@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Multiple critical security vulnerabilities
 - Duplicate tracks caused by differences in file path capitalization on Windows
 - Out of order timed lyrics are not shown chronologically
+- Some Album Images not displaying
 
 ## [3.0.12] - 2026-11-07
 
