@@ -30,8 +30,7 @@ export class LrcLyricsGetter implements ILyricsGetter {
         sourceType: LyricsSourceType = LyricsSourceType.lrc,
     ): LyricsModel {
         let lyricsText: string = '';
-        const lyricLines: string[] = [];
-        const timeStamps: number[] = [];
+        const timedEntries: Array<{ text: string; timestamp: number }> = [];
 
         for (const rawLine of lines) {
             const line: string = rawLine.replace(/^\uFEFF/, '');
@@ -44,8 +43,7 @@ export class LrcLyricsGetter implements ILyricsGetter {
             const textContent: string = line.replace(LrcLyricsGetter.timestampRegex, '');
 
             for (const ts of timestamps) {
-                lyricLines.push(textContent);
-                timeStamps.push(ts);
+                timedEntries.push({ text: textContent, timestamp: ts });
             }
 
             if (!StringUtils.isNullOrWhiteSpace(textContent)) {
@@ -60,6 +58,10 @@ export class LrcLyricsGetter implements ILyricsGetter {
         if (StringUtils.isNullOrWhiteSpace(lyricsText)) {
             return LyricsModel.empty(track);
         }
+
+        timedEntries.sort((a, b) => a.timestamp - b.timestamp);
+        const lyricLines: string[] = timedEntries.map((entry) => entry.text);
+        const timeStamps: number[] = timedEntries.map((entry) => entry.timestamp);
 
         return LyricsModel.timed(track, sourceName, sourceType, lyricsText, lyricLines, timeStamps);
     }
