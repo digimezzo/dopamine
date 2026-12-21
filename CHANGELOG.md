@@ -3,6 +3,13 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.14] - 2026-12-21
+
+### Fixed
+
+- Translations are not sorted alphabetically
+- Translation updates are not visible when custom translation is available
+
 ## [3.0.13] - 2026-12-20
 
 ### Added
@@ -53,7 +60,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated the German translation (Thank you @mgfirewater)
 - Updated the Portuguese (Brazil) translation (Thank you @henrique-coder)
 - Updated the Turkish translation (Thank you @mertssmnoglu)
- 
+
 ### Fixed
 
 - Wave progress bar glitches
@@ -113,7 +120,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added an equalizer
 - Added a clear selection button on artists, genres, albums, playlist folders and playlists screens.
 - Added an option to show a more compact total duration in songs lists
-
 
 ### Changed
 
