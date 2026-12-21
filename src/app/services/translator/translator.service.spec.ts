@@ -1,6 +1,5 @@
 import { Subscription } from 'rxjs';
 import { IMock, Mock, Times } from 'typemoq';
-import { Constants } from '../../common/application/constants';
 import { Language } from '../../common/application/language';
 import { SettingsBase } from '../../common/settings/settings.base';
 import { TranslatorService } from './translator.service';
@@ -12,11 +11,19 @@ describe('TranslatorService', () => {
     let settingsMock: IMock<SettingsBase>;
     let userTranslationsMock: IMock<UserTranslations>;
     let userLanguages: Language[];
+    let bundledLanguages: Language[];
 
     beforeEach(() => {
         userTranslationsMock = Mock.ofType<UserTranslations>();
         userLanguages = [];
+        bundledLanguages = [
+            new Language('de', 'German', 'Deutsch', false),
+            new Language('fr', 'French', 'Français', false),
+            new Language('en', 'English', 'English', false),
+            new Language('ru', 'Russian', 'Русский', true),
+        ];
         userTranslationsMock.setup((x) => x.getLanguages()).returns(() => userLanguages);
+        userTranslationsMock.setup((x) => x.getBundledLanguages()).returns(() => bundledLanguages);
         translateServiceProxyMock = Mock.ofType<TranslateServiceProxyBase>();
         translateServiceProxyMock
             .setup((x) => x.get('welcome-to-dopamine', undefined))
@@ -73,34 +80,45 @@ describe('TranslatorService', () => {
             translateServiceProxyMock.verify((x) => x.setDefaultLang('en'), Times.once());
         });
 
-        it('should set languages from constants', () => {
-            // Arrange, Act
+        it('should sort languages by localized name, or by English name when the localized name is not readable', () => {
             const service: TranslatorService = createService();
 
-            // Assert
-            expect(service.languages).toEqual(Constants.languages);
+            expect(service.languages.map((language) => language.code)).toEqual(['de', 'en', 'fr', 'ru']);
         });
 
-        it('should include and refresh user languages without duplicating bundled codes', () => {
-            const customLanguage = new Language('xx', 'Test', 'Test', false);
+        it('should sort a language by its localized name when it is readable', () => {
+            bundledLanguages.push(new Language('es', 'Spanish', 'Español', false), new Language('cs', 'Czech', 'Čeština', false));
+            const service: TranslatorService = createService();
+
+            expect(service.languages.map((language) => language.code)).toEqual(['cs', 'de', 'en', 'es', 'fr', 'ru']);
+        });
+
+        it('should include user languages and let them replace bundled languages with the same code', () => {
+            const customLanguage = new Language('xx', 'Gamma', 'Gamma', false);
             const overriddenEnglish = new Language('en', 'My English', 'My English', false);
             userLanguages = [customLanguage, overriddenEnglish];
             const service = createService();
 
+            expect(service.languages.map((language) => language.code)).toEqual(['de', 'fr', 'xx', 'en', 'ru']);
             expect(service.languages.find((language) => language.code === 'en')).toBe(overriddenEnglish);
-            expect(service.languages.filter((language) => language.code === 'en')).toHaveLength(1);
-            expect(service.languages).toContain(customLanguage);
 
             userLanguages = [];
             service.refreshLanguages();
-            expect(service.languages).toEqual(Constants.languages);
+            expect(service.languages.map((language) => language.code)).toEqual(['de', 'en', 'fr', 'ru']);
+        });
+
+        it('should fall back to English when no languages can be found', () => {
+            bundledLanguages = [];
+            const service = createService();
+
+            expect(service.languages.map((language) => language.code)).toEqual(['en']);
         });
     });
 
     describe('selectedLanguage', () => {
         it('should return the language that corresponds to language code in settings', () => {
             // Arrange
-            const expectedLanguage: Language = Constants.languages.find((x) => x.code === 'fr')!;
+            const expectedLanguage: Language = bundledLanguages.find((x) => x.code === 'fr')!;
             const service: TranslatorService = createService();
 
             // Act
@@ -113,7 +131,11 @@ describe('TranslatorService', () => {
         it('should save selected language to settings', () => {
             // Arrange
             const settingsStub: any = { defaultLanguage: 'en', language: 'fr' };
-            const service: TranslatorService = new TranslatorService(translateServiceProxyMock.object, settingsStub, userTranslationsMock.object);
+            const service: TranslatorService = new TranslatorService(
+                translateServiceProxyMock.object,
+                settingsStub,
+                userTranslationsMock.object,
+            );
             const germanLanguage: Language = new Language('de', 'German', 'Deutch', false);
 
             // Act
@@ -126,7 +148,11 @@ describe('TranslatorService', () => {
         it('should apply language from settings', () => {
             // Arrange
             const settingsStub: any = { defaultLanguage: 'en', language: 'fr' };
-            const service: TranslatorService = new TranslatorService(translateServiceProxyMock.object, settingsStub, userTranslationsMock.object);
+            const service: TranslatorService = new TranslatorService(
+                translateServiceProxyMock.object,
+                settingsStub,
+                userTranslationsMock.object,
+            );
             const germanLanguage: Language = new Language('de', 'German', 'Deutch', false);
 
             // Act
@@ -139,7 +165,11 @@ describe('TranslatorService', () => {
         it('should notify that language has changed', async () => {
             // Arrange
             const settingsStub: any = { defaultLanguage: 'en', language: 'fr' };
-            const service: TranslatorService = new TranslatorService(translateServiceProxyMock.object, settingsStub, userTranslationsMock.object);
+            const service: TranslatorService = new TranslatorService(
+                translateServiceProxyMock.object,
+                settingsStub,
+                userTranslationsMock.object,
+            );
             const germanLanguage: Language = new Language('de', 'German', 'Deutch', false);
 
             const subscription: Subscription = new Subscription();

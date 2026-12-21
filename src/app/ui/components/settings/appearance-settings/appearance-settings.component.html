@@ -60,7 +60,7 @@
     <mat-divider class="my-4"></mat-divider>
     <div class="title">{{ 'language' | translate }}</div>
     <div>{{ 'choose-language' | translate }}</div>
-    <mat-form-field class="mt-2">
+    <mat-form-field class="mt-2 language-form-field">
         <mat-select
             [(ngModel)]="translatorService.selectedLanguage"
             [compareWith]="translatorService.compareLanguages"

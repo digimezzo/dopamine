@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
-import { Constants } from '../../common/application/constants';
 import { Language } from '../../common/application/language';
 import { PromiseUtils } from '../../common/utils/promise-utils';
 import { TranslatorServiceBase } from './translator.service.base';
@@ -23,7 +22,7 @@ export class TranslatorService implements TranslatorServiceBase {
 
     public languageChanged$: Observable<void> = this.languageChanged.asObservable();
 
-    public languages: Language[] = Constants.languages;
+    public languages: Language[] = [];
 
     public get translationsDirectoryPath(): string {
         return this.userTranslations.directoryPath;
@@ -34,16 +33,19 @@ export class TranslatorService implements TranslatorServiceBase {
     }
 
     public refreshLanguages(): void {
-        const languages = [...Constants.languages];
-        for (const language of this.userTranslations.getLanguages()) {
-            const existingIndex = languages.findIndex((item) => item.code === language.code);
-            if (existingIndex === -1) {
-                languages.push(language);
-            } else {
-                languages[existingIndex] = language;
-            }
+        // A file in the custom directory replaces the bundled language with the same code
+        const languagesByCode = new Map<string, Language>();
+        for (const language of [...this.userTranslations.getBundledLanguages(), ...this.userTranslations.getLanguages()]) {
+            languagesByCode.set(language.code, language);
         }
-        this.languages = languages;
+
+        if (languagesByCode.size === 0) {
+            languagesByCode.set('en', new Language('en', 'English', 'English', false));
+        }
+
+        // Sorted like the menu displays them: by localized name, or by English name when the localized name is hard to read
+        const sortName = (language: Language): string => (language.showEnglishName ? language.englishName : language.localizedName);
+        this.languages = [...languagesByCode.values()].sort((first, second) => sortName(first).localeCompare(sortName(second), 'en'));
     }
 
     public get selectedLanguage(): Language {
