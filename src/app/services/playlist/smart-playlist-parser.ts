@@ -22,7 +22,7 @@ export class SmartPlaylistParser {
 
     public parse(playlistPath: string): SmartPlaylistDefinition {
         const content: string = this.fileAccess.getFileContentAsString(playlistPath);
-        const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_' });
+        const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_', parseTagValue: false });
         const parsed = parser.parse(content) as Record<string, unknown>;
         const smartPlaylist = parsed['smartplaylist'] as Record<string, unknown>;
 
