@@ -8,5 +8,8 @@
     },
     "files": ["src/main.ts", "src/polyfills.ts"],
     "include": ["src/**/*.d.ts"],
-    "exclude": ["**/*.spec.ts"]
+    "exclude": ["**/*.spec.ts"],
+    "angularCompilerOptions": {
+        "strictTemplates": true
+    }
 }
