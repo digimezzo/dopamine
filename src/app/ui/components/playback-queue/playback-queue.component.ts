@@ -32,7 +32,7 @@ export class PlaybackQueueComponent implements OnInit, OnDestroy {
         public playbackService: PlaybackService,
         public addToPlaylistMenu: AddToPlaylistMenu,
         public contextMenuOpener: ContextMenuOpener,
-        public selectionWatcher: SelectionWatcher,
+        public selectionWatcher: SelectionWatcher<TrackModel>,
         private playbackIndicationService: PlaybackIndicationServiceBase,
         private navigationService: NavigationServiceBase,
         private searchService: SearchServiceBase,
@@ -123,7 +123,7 @@ export class PlaybackQueueComponent implements OnInit, OnDestroy {
     }
 
     public onRemoveFromQueue(): void {
-        this.playbackService.removeFromQueue(this.selectionWatcher.selectedItems as TrackModel[]);
+        this.playbackService.removeFromQueue(this.selectionWatcher.selectedItems);
     }
 
     public clearQueue(): void {

@@ -21,7 +21,7 @@ describe('TrackBrowserBase', () => {
     let dialogServiceMock: IMock<DialogServiceBase>;
     let addToPlaylistMenuMock: IMock<AddToPlaylistMenu>;
     let contextMenuOpenerMock: IMock<ContextMenuOpener>;
-    let selectionWatcherMock: IMock<SelectionWatcher>;
+    let selectionWatcherMock: IMock<SelectionWatcher<TrackModel>>;
     let loggerMock: IMock<Logger>;
     let collectionServiceMock: IMock<CollectionServiceBase>;
     let translatorServiceMock: IMock<TranslatorServiceBase>;
@@ -40,7 +40,7 @@ describe('TrackBrowserBase', () => {
         dialogServiceMock = Mock.ofType<DialogServiceBase>();
         addToPlaylistMenuMock = Mock.ofType<AddToPlaylistMenu>();
         contextMenuOpenerMock = Mock.ofType<ContextMenuOpener>();
-        selectionWatcherMock = Mock.ofType<SelectionWatcher>();
+        selectionWatcherMock = Mock.ofType<SelectionWatcher<TrackModel>>();
         loggerMock = Mock.ofType<Logger>();
         translatorServiceMock = Mock.ofType<TranslatorServiceBase>();
         collectionServiceMock = Mock.ofType<CollectionServiceBase>();

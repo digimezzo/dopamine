@@ -32,7 +32,7 @@ describe('AlbumBrowserComponent', () => {
     let albumRowsGetterMock: IMock<AlbumRowsGetter>;
     let nativeElementProxyMock: IMock<NativeElementProxy>;
     let translatorServiceMock: IMock<TranslatorServiceBase>;
-    let selectionWatcherMock: IMock<SelectionWatcher>;
+    let selectionWatcherMock: IMock<SelectionWatcher<AlbumModel>>;
     let applicationPathsMock: IMock<ApplicationPaths>;
     let loggerMock: IMock<Logger>;
     let albumsPersisterMock: IMock<BaseAlbumsPersister>;
@@ -75,7 +75,7 @@ describe('AlbumBrowserComponent', () => {
         albumRowsGetterMock = Mock.ofType<AlbumRowsGetter>();
         nativeElementProxyMock = Mock.ofType<NativeElementProxy>();
         translatorServiceMock = Mock.ofType<TranslatorServiceBase>();
-        selectionWatcherMock = Mock.ofType<SelectionWatcher>();
+        selectionWatcherMock = Mock.ofType<SelectionWatcher<AlbumModel>>();
         applicationPathsMock = Mock.ofType<ApplicationPaths>();
         loggerMock = Mock.ofType<Logger>();
         albumsPersisterMock = Mock.ofType<BaseAlbumsPersister>();

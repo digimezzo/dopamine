@@ -38,7 +38,7 @@ export class PlaylistTrackBrowserComponent extends BaseVirtualScrollBrowser impl
         public playbackService: PlaybackService,
         public playlistService: PlaylistServiceBase,
         public contextMenuOpener: ContextMenuOpener,
-        public selectionWatcher: SelectionWatcher,
+        public selectionWatcher: SelectionWatcher<TrackModel>,
         private playbackIndicationService: PlaybackIndicationServiceBase,
         private translatorService: TranslatorServiceBase,
         private dialogService: DialogServiceBase,
@@ -139,7 +139,7 @@ export class PlaylistTrackBrowserComponent extends BaseVirtualScrollBrowser impl
 
         if (userHasConfirmed) {
             try {
-                await this.playlistService.removeTracksFromPlaylistsAsync(this.selectionWatcher.selectedItems as TrackModel[]);
+                await this.playlistService.removeTracksFromPlaylistsAsync(this.selectionWatcher.selectedItems);
             } catch (e: unknown) {
                 this.logger.error(
                     e,
@@ -155,11 +155,11 @@ export class PlaylistTrackBrowserComponent extends BaseVirtualScrollBrowser impl
     }
 
     public async onAddToQueueAsync(): Promise<void> {
-        await this.playbackService.addTracksToQueueAsync(this.selectionWatcher.selectedItems as TrackModel[]);
+        await this.playbackService.addTracksToQueueAsync(this.selectionWatcher.selectedItems);
     }
 
     public onShowInFolder(): void {
-        const tracks: TrackModel[] = this.selectionWatcher.selectedItems as TrackModel[];
+        const tracks: TrackModel[] = this.selectionWatcher.selectedItems;
 
         if (tracks.length > 0) {
             this.desktop.showFileInDirectory(tracks[0].path);

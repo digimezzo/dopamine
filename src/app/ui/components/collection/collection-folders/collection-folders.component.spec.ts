@@ -51,7 +51,7 @@ describe('CollectionFoldersComponent', () => {
     let hacksMock: IMock<Hacks>;
     let translatorServiceMock: IMock<TranslatorServiceBase>;
     let contextMenuOpenerMock: IMock<ContextMenuOpener>;
-    let selectionWatcherMock: IMock<SelectionWatcher>;
+    let selectionWatcherMock: IMock<SelectionWatcher<TrackModel>>;
     let addToPlaylistMenuMock: IMock<AddToPlaylistMenu>;
     let dateTimeMock: IMock<DateTime>;
     let folderTracksPersisterMock: IMock<FolderTracksPersister>;
@@ -130,7 +130,7 @@ describe('CollectionFoldersComponent', () => {
         schedulerMock = Mock.ofType<Scheduler>();
         translatorServiceMock = Mock.ofType<TranslatorServiceBase>();
         contextMenuOpenerMock = Mock.ofType<ContextMenuOpener>();
-        selectionWatcherMock = Mock.ofType<SelectionWatcher>();
+        selectionWatcherMock = Mock.ofType<SelectionWatcher<TrackModel>>();
         addToPlaylistMenuMock = Mock.ofType<AddToPlaylistMenu>();
         dateTimeMock = Mock.ofType<DateTime>();
         folderTracksPersisterMock = Mock.ofType<FolderTracksPersister>();

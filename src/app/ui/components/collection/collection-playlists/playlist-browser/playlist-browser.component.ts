@@ -52,7 +52,7 @@ export class PlaylistBrowserComponent extends BaseVirtualScrollBrowser implement
         private dialogService: DialogServiceBase,
         private playlistRowsGetter: PlaylistRowsGetter,
         private nativeElementProxy: NativeElementProxy,
-        private selectionWatcher: SelectionWatcher,
+        private selectionWatcher: SelectionWatcher<PlaylistModel>,
         public contextMenuOpener: ContextMenuOpener,
         private desktop: DesktopBase,
         private settings: SettingsBase,
@@ -63,7 +63,7 @@ export class PlaylistBrowserComponent extends BaseVirtualScrollBrowser implement
         super(scrollPositionService, searchService);
 
         this.selectionWatcher.onSelectAll = (): void => {
-            this.playlistsPersister.setSelectedPlaylists(this.selectionWatcher.selectedItems as PlaylistModel[]);
+            this.playlistsPersister.setSelectedPlaylists(this.selectionWatcher.selectedItems);
         };
     }
 
@@ -172,7 +172,7 @@ export class PlaylistBrowserComponent extends BaseVirtualScrollBrowser implement
 
     public setSelectedPlaylists(event: MouseEvent, playlistToSelect: PlaylistModel): void {
         this.selectionWatcher.setSelectedItems(event, playlistToSelect);
-        this.playlistsPersister.setSelectedPlaylists(this.selectionWatcher.selectedItems as PlaylistModel[]);
+        this.playlistsPersister.setSelectedPlaylists(this.selectionWatcher.selectedItems);
     }
 
     public get hasSelectedPlaylists(): boolean {

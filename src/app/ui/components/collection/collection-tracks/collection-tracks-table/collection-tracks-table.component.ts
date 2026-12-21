@@ -44,7 +44,7 @@ export class CollectionTracksTableComponent extends TrackBrowserBase implements 
 
     public constructor(
         public playbackService: PlaybackService,
-        public selectionWatcher: SelectionWatcher,
+        public selectionWatcher: SelectionWatcher<TrackModel>,
         public addToPlaylistMenu: AddToPlaylistMenu,
         public contextMenuOpener: ContextMenuOpener,
         private metadataService: MetadataService,
