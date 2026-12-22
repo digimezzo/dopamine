@@ -54,7 +54,7 @@ export class ArtistBrowserComponent extends BaseVirtualScrollBrowser implements 
         private semanticZoomService: SemanticZoomServiceBase,
         private applicationService: ApplicationServiceBase,
         public addToPlaylistMenu: AddToPlaylistMenu,
-        public selectionWatcher: SelectionWatcher,
+        public selectionWatcher: SelectionWatcher<ArtistModel>,
         public contextMenuOpener: ContextMenuOpener,
         private artistSorter: ArtistSorter,
         private semanticZoomHeaderAdder: SemanticZoomHeaderAdder,
@@ -68,7 +68,7 @@ export class ArtistBrowserComponent extends BaseVirtualScrollBrowser implements 
         super(scrollPositionService, searchService);
 
         this.selectionWatcher.onSelectAll = (): void => {
-            this.artistsPersister.setSelectedArtists(this.selectionWatcher.selectedItems as ArtistModel[]);
+            this.artistsPersister.setSelectedArtists(this.selectionWatcher.selectedItems);
         };
     }
 
@@ -155,7 +155,7 @@ export class ArtistBrowserComponent extends BaseVirtualScrollBrowser implements 
     public setSelectedArtists(event: MouseEvent, artistToSelect: ArtistModel): void {
         if (!artistToSelect.isZoomHeader) {
             this.selectionWatcher.setSelectedItems(event, artistToSelect);
-            this.artistsPersister.setSelectedArtists(this.selectionWatcher.selectedItems as ArtistModel[]);
+            this.artistsPersister.setSelectedArtists(this.selectionWatcher.selectedItems);
         }
     }
 

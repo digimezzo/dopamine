@@ -41,7 +41,7 @@ export class PlaylistFolderBrowserComponent extends BaseVirtualScrollBrowser imp
         private dialogService: DialogServiceBase,
         private translatorService: TranslatorServiceBase,
         public contextMenuOpener: ContextMenuOpener,
-        private selectionWatcher: SelectionWatcher,
+        private selectionWatcher: SelectionWatcher<PlaylistFolderModel>,
         private desktop: DesktopBase,
         private logger: Logger,
         scrollPositionService: ScrollPositionService,
@@ -50,8 +50,8 @@ export class PlaylistFolderBrowserComponent extends BaseVirtualScrollBrowser imp
         super(scrollPositionService, searchService);
 
         this.selectionWatcher.onSelectAll = (): void => {
-            this.playlistFoldersPersister.setSelectedPlaylistFolders(this.selectionWatcher.selectedItems as PlaylistFolderModel[]);
-            this.playlistService.setActivePlaylistFolder(this.selectionWatcher.selectedItems as PlaylistFolderModel[]);
+            this.playlistFoldersPersister.setSelectedPlaylistFolders(this.selectionWatcher.selectedItems);
+            this.playlistService.setActivePlaylistFolder(this.selectionWatcher.selectedItems);
         };
     }
 
@@ -169,8 +169,8 @@ export class PlaylistFolderBrowserComponent extends BaseVirtualScrollBrowser imp
 
     public setSelectedPlaylistFolders(event: MouseEvent, playlistFolderToSelect: PlaylistFolderModel): void {
         this.selectionWatcher.setSelectedItems(event, playlistFolderToSelect);
-        this.playlistFoldersPersister.setSelectedPlaylistFolders(this.selectionWatcher.selectedItems as PlaylistFolderModel[]);
-        this.playlistService.setActivePlaylistFolder(this.selectionWatcher.selectedItems as PlaylistFolderModel[]);
+        this.playlistFoldersPersister.setSelectedPlaylistFolders(this.selectionWatcher.selectedItems);
+        this.playlistService.setActivePlaylistFolder(this.selectionWatcher.selectedItems);
     }
 
     public get hasSelectedPlaylistFolders(): boolean {

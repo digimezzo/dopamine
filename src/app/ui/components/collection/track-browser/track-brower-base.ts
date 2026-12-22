@@ -21,7 +21,7 @@ export class TrackBrowserBase extends BaseVirtualScrollBrowser {
         public dialogService: DialogServiceBase,
         public addToPlaylistMenu: AddToPlaylistMenu,
         public contextMenuOpener: ContextMenuOpener,
-        public selectionWatcher: SelectionWatcher,
+        public selectionWatcher: SelectionWatcher<TrackModel>,
         public logger: Logger,
         private collectionService: CollectionServiceBase,
         private translatorService: TranslatorServiceBase,
@@ -40,11 +40,11 @@ export class TrackBrowserBase extends BaseVirtualScrollBrowser {
     }
 
     public async onAddToQueueAsync(): Promise<void> {
-        await this.playbackService.addTracksToQueueAsync(this.selectionWatcher.selectedItems as TrackModel[]);
+        await this.playbackService.addTracksToQueueAsync(this.selectionWatcher.selectedItems);
     }
 
     public onShowInFolder(): void {
-        const tracks: TrackModel[] = this.selectionWatcher.selectedItems as TrackModel[];
+        const tracks: TrackModel[] = this.selectionWatcher.selectedItems;
 
         if (tracks.length > 0) {
             this.desktop.showFileInDirectory(tracks[0].path);
@@ -52,7 +52,7 @@ export class TrackBrowserBase extends BaseVirtualScrollBrowser {
     }
 
     public async onEdit(): Promise<void> {
-        const tracks: TrackModel[] = this.selectionWatcher.selectedItems as TrackModel[];
+        const tracks: TrackModel[] = this.selectionWatcher.selectedItems;
         const userHasConfirmed: boolean = await this.dialogService.showEditTracksAsync(tracks);
 
         if (userHasConfirmed) {
@@ -70,7 +70,7 @@ export class TrackBrowserBase extends BaseVirtualScrollBrowser {
     }
 
     public async onDeleteAsync(): Promise<void> {
-        const tracks: TrackModel[] = this.selectionWatcher.selectedItems as TrackModel[];
+        const tracks: TrackModel[] = this.selectionWatcher.selectedItems;
 
         let dialogTitle: string = await this.translatorService.getAsync('delete-song');
         let dialogText: string = await this.translatorService.getAsync('confirm-delete-song');

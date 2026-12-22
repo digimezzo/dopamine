@@ -1,9 +1,9 @@
 <app-dialog-header icon="las la-exclamation" title="{{ 'error' | translate }}"></app-dialog-header>
 <mat-dialog-content>
-  @if (!data?.isGlobalError) {
-    <p>{{ data?.errorText }}</p>
+  @if (!data.isGlobalError) {
+    <p>{{ data.errorText }}</p>
   }
-  @if (data?.isGlobalError) {
+  @if (data.isGlobalError) {
     <p>{{ 'global-error' | translate }}</p>
   }
 </mat-dialog-content>

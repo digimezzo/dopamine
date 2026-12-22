@@ -5,7 +5,7 @@
                 <app-genre-browser
                     class="p-3 fill"
                     [genres]="this.genres | genresFilter: this.searchService.delayedSearchText"
-                    [(genresPersister)]="this.genresPersister"
+                    [genresPersister]="this.genresPersister"
                     scrollPositionKey="genres-genres"
                 ></app-genre-browser></div
         ></as-split-area>
@@ -13,7 +13,7 @@
             ><app-album-browser
                 class="p-3 fill"
                 [albums]="this.albums | albumsFilter: this.searchService.delayedSearchText"
-                [(albumsPersister)]="this.albumsPersister"
+                [albumsPersister]="this.albumsPersister"
                 scrollPositionKey="genres-albums"
             ></app-album-browser
         ></as-split-area>
@@ -22,7 +22,7 @@
                 <app-track-browser
                     class="p-3 fill"
                     [tracks]="this.tracks | tracksFilter: this.searchService.delayedSearchText"
-                    [(tracksPersister)]="this.tracksPersister"
+                    [tracksPersister]="this.tracksPersister"
                     [trackOrders]="this.trackOrders"
                     scrollPositionKey="genres-tracks"
                 ></app-track-browser></div

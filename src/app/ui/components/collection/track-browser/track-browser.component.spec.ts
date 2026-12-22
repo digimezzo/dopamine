@@ -32,7 +32,7 @@ describe('TrackBrowserComponent', () => {
     let contextMenuOpenerMock: IMock<ContextMenuOpener>;
     let playbackIndicationServiceMock: IMock<PlaybackIndicationServiceBase>;
     let metadataServiceMock: IMock<MetadataService>;
-    let selectionWatcherMock: IMock<SelectionWatcher>;
+    let selectionWatcherMock: IMock<SelectionWatcher<TrackModel>>;
     let trackSorterMock: IMock<TrackSorter>;
     let trackServiceMock: IMock<TrackServiceBase>;
     let desktopMock: IMock<DesktopBase>;
@@ -78,7 +78,7 @@ describe('TrackBrowserComponent', () => {
         collectionServiceMock = Mock.ofType<CollectionServiceBase>();
         translatorServiceMock = Mock.ofType<TranslatorServiceBase>();
         dialogServiceMock = Mock.ofType<DialogServiceBase>();
-        selectionWatcherMock = Mock.ofType<SelectionWatcher>();
+        selectionWatcherMock = Mock.ofType<SelectionWatcher<TrackModel>>();
         trackSorterMock = Mock.ofType<TrackSorter>();
         trackServiceMock = Mock.ofType<TrackServiceBase>();
         desktopMock = Mock.ofType<DesktopBase>();

@@ -9,6 +9,7 @@ import { PromiseUtils } from '../../../../common/utils/promise-utils';
 import { FolderModel } from '../../../../services/folder/folder-model';
 import { SubfolderModel } from '../../../../services/folder/subfolder-model';
 import { PlaybackStarted } from '../../../../services/playback/playback-started';
+import { TrackModel } from '../../../../services/track/track-model';
 import { TrackModels } from '../../../../services/track/track-models';
 import { AddToPlaylistMenu } from '../../add-to-playlist-menu';
 import { FolderTracksPersister } from './folder-tracks-persister';
@@ -52,7 +53,7 @@ export class CollectionFoldersComponent extends BaseVirtualScrollBrowser impleme
         public playbackService: PlaybackService,
         public tracksPersister: FolderTracksPersister,
         public contextMenuOpener: ContextMenuOpener,
-        public selectionWatcher: SelectionWatcher,
+        public selectionWatcher: SelectionWatcher<TrackModel>,
         public addToPlaylistMenu: AddToPlaylistMenu,
         private indexingService: IndexingService,
         private collectionService: CollectionServiceBase,
