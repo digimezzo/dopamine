@@ -358,7 +358,6 @@
     "newest-first": "最新优先",
     "compact-view": "紧凑视图",
     "expanded-view": "扩展视图",
-    "cannot-play-m4a-file": "M4A 文件无法播放. 请注意 Dopamine 仅支持 AAC 编码的 M4A 文件且不支持苹果 ALAC 编码的 M4A 文件. 请查看日志以获取更多信息.",
     "cannot-play-audio-file": "已选音频文件无法播放. 请查看日志以获取更多信息.",
     "highlights": "强调",
     "composer": "作曲家",

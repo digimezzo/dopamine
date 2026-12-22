@@ -358,7 +358,6 @@
     "newest-first": "Najnovije prvo",
     "compact-view": "Zbijeni prikaz",
     "expanded-view": "Prošireni prikaz",
-    "cannot-play-m4a-file": "M4A datoteka ne može se reproducirati. Dopamine podržava samo M4A datoteke kodirane standardom AAC i ne podržava M4A datoteke kodirane Appleovim kodekom ALAC. Pogledaj zapisnik, ako trebaš više informacija.",
     "cannot-play-audio-file": "Odabrana audio-datoteka ne može se reproducirati. Pogledaj zapisnik, ako trebaš više informacija.",
     "highlights": "Isticanja",
     "composer": "Skladatelj",

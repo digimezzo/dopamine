@@ -4,6 +4,7 @@ import { MathExtensions } from '../../../common/math-extensions';
 import { IAudioPlayer } from './i-audio-player';
 import { TrackModel } from '../../track/track-model';
 import { PathUtils } from '../../../common/utils/path-utils';
+import { AlacSource } from '../alac/alac-source';
 import { AudioEqualizer } from './audio-equalizer';
 import { EqualizerServiceBase } from '../../equalizer/equalizer.service.base';
 import { SettingsBase } from '../../../common/settings/settings.base';
@@ -20,6 +21,8 @@ export class LegacyAudioPlayer implements IAudioPlayer {
     private _isPaused: boolean = false;
     private shouldPauseAfterStarting: boolean = false;
     private skipSecondsAfterStarting: number = 0;
+    private _playRequestId: number = 0;
+    private _isLoading: boolean = false;
 
     public constructor(
         private mathExtensions: MathExtensions,
@@ -98,7 +101,27 @@ export class LegacyAudioPlayer implements IAudioPlayer {
     }
 
     public async playAsync(track: TrackModel): Promise<void> {
-        const playableAudioFilePath: string = PathUtils.createPlayableAudioFilePath(track.path);
+        let playableAudioFilePath: string = PathUtils.createPlayableAudioFilePath(track.path);
+        const playRequestId: number = ++this._playRequestId;
+        this._isPaused = false;
+        this._isLoading = false;
+
+        if (AlacSource.canContainAlac(playableAudioFilePath)) {
+            this._isLoading = true;
+            this._audio.onended = () => {
+                // Intentionally left blank
+            };
+            this._audio.pause();
+
+            playableAudioFilePath = await AlacSource.resolveAsync(playableAudioFilePath);
+
+            if (playRequestId !== this._playRequestId) {
+                // A newer track was requested, or playback was stopped, while this one was decoding.
+                return;
+            }
+
+            this._isLoading = false;
+        }
 
         // This is a workaround to fix flickering of OS media controls when switching track from the media controls
         const tempAudio: HTMLAudioElement = new Audio();
@@ -117,11 +140,22 @@ export class LegacyAudioPlayer implements IAudioPlayer {
 
         this.connectVisualizer();
 
-        this._isPaused = false;
-
         const audio: HTMLAudioElement = this._audio;
 
         try {
+            if (this._isPaused) {
+                // pause() was called while the track was decoding.
+                this._audio.onended = () => this._playbackFinished.next();
+
+                if (this.shouldPauseAfterStarting) {
+                    await this.skipToSecondsAsync(this.skipSecondsAfterStarting);
+                    this.shouldPauseAfterStarting = false;
+                    this.skipSecondsAfterStarting = 0;
+                }
+
+                return;
+            }
+
             await audio.play();
 
             if (audio !== this._audio) {
@@ -171,6 +205,8 @@ export class LegacyAudioPlayer implements IAudioPlayer {
     }
 
     public stop(): void {
+        this._playRequestId++;
+        this._isLoading = false;
         this._audio.currentTime = 0;
         this._audio.pause();
     }
@@ -181,6 +217,12 @@ export class LegacyAudioPlayer implements IAudioPlayer {
     }
 
     public async resumeAsync(): Promise<void> {
+        if (this._isLoading) {
+            // The track will start playing once decoding completes.
+            this._isPaused = false;
+            return;
+        }
+
         await this._audio.play();
         this._isPaused = false;
     }

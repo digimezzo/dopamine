@@ -358,7 +358,6 @@
     "newest-first": "新しい順",
     "compact-view": "コンパクト表示",
     "expanded-view": "拡張表示",
-    "cannot-play-m4a-file": "M4Aファイルを再生できません。DopamineはAAC形式のM4Aファイルのみ対応しており、Apple ALAC形式のM4Aファイルには対応していません。詳細についてはログファイルを確認してください。",
     "cannot-play-audio-file": "選択したオーディオファイルを再生できません。詳細についてはログファイルを確認してください。",
     "highlights": "ハイライト",
     "composer": "作曲者",
