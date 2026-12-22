@@ -4,7 +4,7 @@
             ><app-album-browser
                 class="p-3 fill"
                 [albums]="this.albums | albumsFilter: this.searchService.delayedSearchText"
-                [(albumsPersister)]="this.albumsPersister"
+                [albumsPersister]="this.albumsPersister"
                 scrollPositionKey="albums-albums"
             ></app-album-browser
         ></as-split-area>
@@ -13,7 +13,7 @@
                 <app-track-browser
                     class="p-3 fill"
                     [tracks]="this.tracks | tracksFilter: this.searchService.delayedSearchText"
-                    [(tracksPersister)]="this.tracksPersister"
+                    [tracksPersister]="this.tracksPersister"
                     [trackOrders]="this.trackOrders"
                     scrollPositionKey="albums-tracks"
                 ></app-track-browser></div

@@ -13,7 +13,7 @@
       <app-artist-browser
         class="p-3 fill"
         [artists]="this.artists | artistsFilter: this.searchService.delayedSearchText"
-        [(artistsPersister)]="this.artistsPersister"
+        [artistsPersister]="this.artistsPersister"
         scrollPositionKey="artists-artists"
       ></app-artist-browser></div
     ></as-split-area>
@@ -21,7 +21,7 @@
       ><app-album-browser
       class="p-3 fill"
       [albums]="this.albums | albumsFilter: this.searchService.delayedSearchText"
-      [(albumsPersister)]="this.albumsPersister"
+      [albumsPersister]="this.albumsPersister"
       scrollPositionKey="artists-albums"
       ></app-album-browser
     ></as-split-area>
@@ -30,7 +30,7 @@
       <app-track-browser
         class="p-3 fill"
         [tracks]="this.tracks | tracksFilter: this.searchService.delayedSearchText"
-        [(tracksPersister)]="this.tracksPersister"
+        [tracksPersister]="this.tracksPersister"
         [trackOrders]="this.trackOrders"
         scrollPositionKey="artists-tracks"
       ></app-track-browser></div

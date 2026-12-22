@@ -4,7 +4,7 @@
             ><div class="left-side-pane">
                 <app-playlist-folder-browser
                     class="p-3 fill"
-                    [(playlistFoldersPersister)]="this.playlistFoldersPersister"
+                    [playlistFoldersPersister]="this.playlistFoldersPersister"
                     [playlistFolders]="this.playlistFolders"
                     scrollPositionKey="playlists-folders"
                 ></app-playlist-folder-browser></div
@@ -13,7 +13,7 @@
             <app-playlist-browser
                 class="p-3 fill"
                 [playlists]="this.playlists | playlistsFilter: this.searchService.delayedSearchText"
-                [(playlistsPersister)]="this.playlistsPersister"
+                [playlistsPersister]="this.playlistsPersister"
                 scrollPositionKey="playlists-playlists"
             ></app-playlist-browser>
         </as-split-area>
@@ -22,7 +22,7 @@
                 <app-playlist-track-browser
                     class="p-3 fill"
                     [tracks]="this.tracks | tracksFilter: this.searchService.delayedSearchText"
-                    [(tracksPersister)]="this.tracksPersister"
+                    [tracksPersister]="this.tracksPersister"
                     [canReorder]="!this.searchService.delayedSearchText"
                     [canRemoveFromPlaylist]="this.canRemoveFromPlaylist"
                     scrollPositionKey="playlists-tracks"
