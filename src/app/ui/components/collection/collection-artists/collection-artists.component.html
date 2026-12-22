@@ -2,13 +2,13 @@
   @if (showArtistBackground) {
     <div
       class="app-selected-artist__backgroundimage"
-      [style.left]="'calc(' + leftPaneSize + '% - 8px)'"
-      [style.right]="'calc(' + rightPaneSize + '% - 8px)'"
+      [style.left]="'calc(' + paneLimits.sizes(leftPaneSize, centerPaneSize, rightPaneSize)[0] + '% - 8px)'"
+      [style.right]="'calc(' + paneLimits.sizes(leftPaneSize, centerPaneSize, rightPaneSize)[2] + '% - 8px)'"
       [ngStyle]="{ 'background-image': 'url(' + artistBackground + ')' }"
     ></div>
   }
-  <as-split gutterSize="4" unit="percent" direction="horizontal" (dragEnd)="splitDragEnd($event)">
-    <as-split-area [size]="leftPaneSize" minSize="5" maxSize="95"
+  <as-split [appPaneWidthLimits]="['list', 'content', 'tracks']" #paneLimits="appPaneWidthLimits" gutterSize="4" unit="percent" direction="horizontal" (dragEnd)="splitDragEnd($event)">
+    <as-split-area [size]="paneLimits.sizes(leftPaneSize, centerPaneSize, rightPaneSize)[0]" [minSize]="paneLimits.minSize()" [maxSize]="paneLimits.maxSize(0)"
       ><div class="left-side-pane">
       <app-artist-browser
         class="p-3 fill"
@@ -17,7 +17,7 @@
         scrollPositionKey="artists-artists"
       ></app-artist-browser></div
     ></as-split-area>
-    <as-split-area [size]="centerPaneSize" minSize="5" maxSize="95"
+    <as-split-area [size]="paneLimits.sizes(leftPaneSize, centerPaneSize, rightPaneSize)[1]" [minSize]="paneLimits.minSize()" [maxSize]="paneLimits.maxSize(1)"
       ><app-album-browser
       class="p-3 fill"
       [albums]="this.albums | albumsFilter: this.searchService.delayedSearchText"
@@ -25,7 +25,7 @@
       scrollPositionKey="artists-albums"
       ></app-album-browser
     ></as-split-area>
-    <as-split-area [size]="rightPaneSize" minSize="5" maxSize="95"
+    <as-split-area [size]="paneLimits.sizes(leftPaneSize, centerPaneSize, rightPaneSize)[2]" [minSize]="paneLimits.minSize()" [maxSize]="paneLimits.maxSize(2)"
       ><div class="right-side-pane">
       <app-track-browser
         class="p-3 fill"

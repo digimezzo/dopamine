@@ -4,7 +4,7 @@
   [matMenuTriggerFor]="itemMenu"
   matTooltip="{{ tooltipKey | translate }}"
   >
-  {{ itemKeyFn(currentItem) | translate }}
+  <span class="iterable-menu-label">{{ itemKeyFn(currentItem) | translate }}</span>
   @if (highContrast) {
     <i class="ml-1 las la-angle-down"></i>
   }

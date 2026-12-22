@@ -1,0 +1,40 @@
+// Keeps pane headers on one line. In narrow panes, labels are truncated instead of wrapping.
+.pane-header {
+    white-space: nowrap;
+    overflow: hidden;
+
+    > div {
+        min-width: 0;
+    }
+
+    > div > * {
+        flex-shrink: 0;
+    }
+
+    > div > div:not(.mr-2),
+    > div > app-iterable-menu {
+        flex-shrink: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    > app-icon-button {
+        flex-shrink: 0;
+    }
+
+    .iterable-menu-button {
+        max-width: 100%;
+        box-sizing: border-box;
+
+        > i {
+            flex-shrink: 0;
+        }
+    }
+
+    .iterable-menu-label {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}

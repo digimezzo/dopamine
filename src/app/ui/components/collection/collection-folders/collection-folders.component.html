@@ -1,6 +1,6 @@
 <div class="collection-viewport">
-  <as-split gutterSize="4" unit="percent" direction="horizontal" (dragEnd)="splitDragEnd($event)" #split="asSplit">
-    <as-split-area [size]="leftPaneSize" minSize="5" maxSize="95">
+  <as-split [appPaneWidthLimits]="['list', 'content']" #paneLimits="appPaneWidthLimits" gutterSize="4" unit="percent" direction="horizontal" (dragEnd)="splitDragEnd($event)" #split="asSplit">
+    <as-split-area [size]="paneLimits.sizes(leftPaneSize, rightPaneSize)[0]" [minSize]="paneLimits.minSize()" [maxSize]="paneLimits.maxSize(0)">
       <div class="left-side-pane">
         <div class="h-100 d-flex flex-column p-3">
           @if (this.folderService.collectionHasFolders) {
@@ -75,7 +75,7 @@
         </div>
       </div>
     </as-split-area>
-    <as-split-area [size]="rightPaneSize" minSize="5" maxSize="95">
+    <as-split-area [size]="paneLimits.sizes(leftPaneSize, rightPaneSize)[1]" [minSize]="paneLimits.minSize()" [maxSize]="paneLimits.maxSize(1)">
       <div class="h-100 d-flex flex-column p-3">
         <div class="d-flex flex-row flex-wrap mb-3">
           @for (subfolderBreadcrumb of subfolderBreadcrumbs; track subfolderBreadcrumb) {

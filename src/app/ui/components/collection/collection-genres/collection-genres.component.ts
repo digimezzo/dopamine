@@ -108,6 +108,9 @@ export class CollectionGenresComponent implements OnInit, OnDestroy {
     }
 
     public splitDragEnd(event: SplitGutterInteractionEvent): void {
+        this.leftPaneSize = <number>event.sizes[0];
+        this.centerPaneSize = <number>event.sizes[1];
+        this.rightPaneSize = <number>event.sizes[2];
         this.settings.genresLeftPaneWidthPercent = <number>event.sizes[0];
         this.settings.genresRightPaneWidthPercent = <number>event.sizes[2];
     }
