@@ -246,6 +246,8 @@
     "token": "词元",
     "last-fm": "Last.fm",
     "enable-last-fm-scrobbling": "启用 Last.fm 连接",
+    "scrobble-short-tracks-to-last-fm": "Also scrobble tracks shorter than 30 seconds (when played to the end)",
+    "scrobble-short-tracks-to-listenbrainz": "Also scrobble tracks shorter than 30 seconds (when played to the end)",
     "username": "用户名",
     "password": "密码",
     "log-in": "登录",

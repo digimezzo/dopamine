@@ -1,0 +1,4 @@
+// A toggle which is off already dims its label. Don't dim it a second time inside a disabled section.
+app-online-settings .inactive .inactive-opacity {
+    opacity: 1;
+}

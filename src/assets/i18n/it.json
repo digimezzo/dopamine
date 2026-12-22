@@ -246,6 +246,8 @@
     "token": "Token",
     "last-fm": "Last.fm",
     "enable-last-fm-scrobbling": "Abilita scrobbling Last.fm",
+    "scrobble-short-tracks-to-last-fm": "Also scrobble tracks shorter than 30 seconds (when played to the end)",
+    "scrobble-short-tracks-to-listenbrainz": "Also scrobble tracks shorter than 30 seconds (when played to the end)",
     "username": "Nome utente",
     "password": "Password",
     "log-in": "Accedi",

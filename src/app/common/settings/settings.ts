@@ -549,6 +549,24 @@ export class Settings implements SettingsBase {
         this.set('enableLastFmScrobbling', v);
     }
 
+    // scrobbleShortTracksToLastFm
+    public get scrobbleShortTracksToLastFm(): boolean {
+        return this.get<boolean>('scrobbleShortTracksToLastFm');
+    }
+
+    public set scrobbleShortTracksToLastFm(v: boolean) {
+        this.set('scrobbleShortTracksToLastFm', v);
+    }
+
+    // scrobbleShortTracksToListenbrainz
+    public get scrobbleShortTracksToListenbrainz(): boolean {
+        return this.get<boolean>('scrobbleShortTracksToListenbrainz');
+    }
+
+    public set scrobbleShortTracksToListenbrainz(v: boolean) {
+        this.set('scrobbleShortTracksToListenbrainz', v);
+    }
+
     // enableListenbrainzScrobbling
     public get enableListenbrainzScrobbling(): boolean {
         return this.get<boolean>('enableListenbrainzScrobbling');

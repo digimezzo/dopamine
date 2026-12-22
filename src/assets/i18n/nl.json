@@ -246,6 +246,8 @@
     "token": "Token",
     "last-fm": "Last.fm",
     "enable-last-fm-scrobbling": "Schakel Last.fm-scrobbelen in",
+    "scrobble-short-tracks-to-last-fm": "Ook nummers korter dan 30 seconden scrobbelen (wanneer ze volledig zijn afgespeeld)",
+    "scrobble-short-tracks-to-listenbrainz": "Ook nummers korter dan 30 seconden scrobbelen (wanneer ze volledig zijn afgespeeld)",
     "username": "Gebruikersnaam",
     "password": "Paswoord",
     "log-in": "Log in",

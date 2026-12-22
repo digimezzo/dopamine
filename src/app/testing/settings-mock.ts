@@ -37,6 +37,8 @@ export class SettingsMock implements SettingsBase {
     public showArtistImagesAsBackground: boolean;
     public enableDiscordRichPresence: boolean;
     public enableLastFmScrobbling: boolean;
+    public scrobbleShortTracksToLastFm: boolean;
+    public scrobbleShortTracksToListenbrainz: boolean;
     public enableListenbrainzScrobbling: boolean;
     public foldersLeftPaneWidthPercent: number;
     public foldersTabOpenedFolder: string;

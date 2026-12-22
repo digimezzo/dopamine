@@ -145,6 +145,8 @@ describe('validate i18n', () => {
         'enable-discord-rich-presence',
         'enable-gapless-playback',
         'enable-last-fm-scrobbling',
+        'scrobble-short-tracks-to-last-fm',
+        'scrobble-short-tracks-to-listenbrainz',
         'enable-listenbrainz-scrobbling',
         'error',
         'exit',

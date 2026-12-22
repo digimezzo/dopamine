@@ -246,6 +246,8 @@
     "token": "Token",
     "last-fm": "Last.fm",
     "enable-last-fm-scrobbling": "Erlaube last.fm deinen Musikstil zu analysieren",
+    "scrobble-short-tracks-to-last-fm": "Auch Titel unter 30 Sekunden scrobbeln (wenn sie bis zum Ende abgespielt werden)",
+    "scrobble-short-tracks-to-listenbrainz": "Auch Titel unter 30 Sekunden scrobbeln (wenn sie bis zum Ende abgespielt werden)",
     "username": "Benutzername",
     "password": "Passwort",
     "log-in": "Anmelden",

@@ -77,6 +77,12 @@ export class ScrobblingService {
             ),
         );
 
+        this.subscription.add(
+            this.playbackService.playbackFinished$.subscribe((track: TrackModel) =>
+                PromiseUtils.noAwait(this.handlePlaybackFinishedAsync(track)),
+            ),
+        );
+
         this.subscription.add(this.playbackService.playbackSkipped$.subscribe(() => this.handlePlaybackSkipped()));
     }
 
@@ -164,30 +170,68 @@ export class ScrobblingService {
                 this.canScrobble = false;
 
                 const activeProviders = this.providers.filter((p) => p.signInState === SignInState.SignedIn);
-
-                await Promise.all(
-                    activeProviders.map(async (provider) => {
-                        try {
-                            const isSuccess = await provider.scrobbleAsync(this.currentTrack, this.currentTrackUTCStartTime);
-                            if (!isSuccess) {
-                                this.logger.warn(
-                                    `Could not Scrobble for track '${artist} - ${trackTitle}' to '${provider.id}'`,
-                                    'ScrobblingService',
-                                    'handlePlaybackProgressChangedAsync',
-                                );
-                            }
-                        } catch (e: unknown) {
-                            this.logger.error(
-                                e,
-                                `Could not Scrobble for track '${artist} - ${trackTitle}' to '${provider.id}'`,
-                                'ScrobblingService',
-                                'handlePlaybackProgressChangedAsync',
-                            );
-                        }
-                    }),
-                );
+                await this.scrobbleToProvidersAsync(activeProviders, this.currentTrack, this.currentTrackUTCStartTime);
             }
         }
+    }
+
+    private async handlePlaybackFinishedAsync(track: TrackModel): Promise<void> {
+        // Optionally, short tracks are scrobbled once they have played to completion.
+        // canScrobble is false if the user has skipped, or if the track was already scrobbled.
+        if (!this.canScrobble || track !== this.currentTrack) {
+            return;
+        }
+
+        if (track.durationInMilliseconds > 30000) {
+            return;
+        }
+
+        if (StringUtils.isNullOrWhiteSpace(track.rawFirstArtist) || StringUtils.isNullOrWhiteSpace(track.rawTitle)) {
+            return;
+        }
+
+        const enabledProviders: ScrobbleProvider[] = [];
+
+        if (this.settings.scrobbleShortTracksToLastFm) {
+            enabledProviders.push(this.lastfmProvider);
+        }
+
+        if (this.settings.scrobbleShortTracksToListenbrainz) {
+            enabledProviders.push(this.listenbrainzProvider);
+        }
+
+        const activeProviders = enabledProviders.filter((p) => p.signInState === SignInState.SignedIn);
+
+        this.canScrobble = false;
+
+        await this.scrobbleToProvidersAsync(activeProviders, track, this.currentTrackUTCStartTime);
+    }
+
+    private async scrobbleToProvidersAsync(providers: ScrobbleProvider[], track: TrackModel, startTime: Date): Promise<void> {
+        const artist: string = track.rawFirstArtist;
+        const trackTitle: string = track.rawTitle;
+
+        await Promise.all(
+            providers.map(async (provider) => {
+                try {
+                    const isSuccess = await provider.scrobbleAsync(track, startTime);
+                    if (!isSuccess) {
+                        this.logger.warn(
+                            `Could not Scrobble for track '${artist} - ${trackTitle}' to '${provider.id}'`,
+                            'ScrobblingService',
+                            'scrobbleToProvidersAsync',
+                        );
+                    }
+                } catch (e: unknown) {
+                    this.logger.error(
+                        e,
+                        `Could not Scrobble for track '${artist} - ${trackTitle}' to '${provider.id}'`,
+                        'ScrobblingService',
+                        'scrobbleToProvidersAsync',
+                    );
+                }
+            }),
+        );
     }
 
     private handlePlaybackSkipped(): void {

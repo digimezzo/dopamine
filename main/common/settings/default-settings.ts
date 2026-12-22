@@ -53,6 +53,8 @@ export const DEFAULT_SETTINGS = {
     playlistsTabSelectedPlaylistOrder: '',
     enableDiscordRichPresence: false,
     enableLastFmScrobbling: false,
+    scrobbleShortTracksToLastFm: false,
+    scrobbleShortTracksToListenbrainz: false,
     enableListenbrainzScrobbling: false,
     showIconInNotificationArea: true,
     minimizeToNotificationArea: false,
