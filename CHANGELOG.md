@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Sidebars don't have a minimum and maximum limit for their width
 - Search bar is not themed on Now playing and Highlights screens
 - Crash when trying to play a song from the Songs screen
+- Gapless and crossfade toggles could be enabled together while only crossfade was enabled anyway
 
 ## [3.0.13] - 2026-12-20
 
