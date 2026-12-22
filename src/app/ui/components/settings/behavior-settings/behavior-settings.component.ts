@@ -55,6 +55,22 @@ export class BehaviorSettingsComponent implements OnInit {
         await this.playbackService.audioPlayer.setAudioOutputDeviceAsync(deviceId);
     }
 
+    public onGaplessPlaybackChange(isEnabled: boolean): void {
+        this.settings.useGaplessPlayback = isEnabled;
+
+        if (isEnabled) {
+            this.settings.useCrossfade = false;
+        }
+    }
+
+    public onCrossfadeChange(isEnabled: boolean): void {
+        this.settings.useCrossfade = isEnabled;
+
+        if (isEnabled) {
+            this.settings.useGaplessPlayback = false;
+        }
+    }
+
     public async addSortPrefixAsync(): Promise<void> {
         const dialogTitle: string = await this.translatorService.getAsync('add-prefix');
         const newPrefix: string = await this.dialogService.showInputDialogAsync(dialogTitle, '', '', ['[', ']']);

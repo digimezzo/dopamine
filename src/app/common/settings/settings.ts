@@ -28,6 +28,11 @@ export class Settings implements SettingsBase {
         const all = await ipcRenderer.invoke('settings:getAll');
         Object.entries(all).forEach(([k, v]) => this.cache.set(k, v));
         this.ready = true;
+
+        // Older versions allowed both. Crossfade took precedence, so keep it.
+        if (this.useCrossfade && this.useGaplessPlayback) {
+            this.useGaplessPlayback = false;
+        }
     }
 
     // defaultLanguage
