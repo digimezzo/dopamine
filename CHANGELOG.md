@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Translation updates are not visible when custom translation is available
 - Sidebars don't have a minimum and maximum limit for their width
 - Search bar is not themed on Now playing and Highlights screens
+- Crash when trying to play a song from the Songs screen
 
 ## [3.0.13] - 2026-12-20
 
