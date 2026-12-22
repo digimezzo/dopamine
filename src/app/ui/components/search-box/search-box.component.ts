@@ -8,7 +8,6 @@ import { KeyboardShortcut } from '../../../common/keyboard-shortcut';
     selector: 'app-search-box',
     host: { style: 'display: block' },
     templateUrl: './search-box.component.html',
-    styleUrls: ['./search-box.component.scss'],
     encapsulation: ViewEncapsulation.None,
     standalone: false
 })
