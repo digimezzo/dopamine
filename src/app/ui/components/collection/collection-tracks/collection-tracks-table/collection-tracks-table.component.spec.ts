@@ -78,6 +78,7 @@ describe('CollectionTracksTableComponent', () => {
             selectionWatcherMock.object,
             addToPlaylistMenuMock.object,
             contextMenuOpenerMock.object,
+            settingsMock,
             metadataServiceMock.object,
             playbackIndicationServiceMock.object,
             tracksColumnsServiceMock.object,
