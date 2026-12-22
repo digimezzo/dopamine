@@ -3,12 +3,14 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [3.0.14] - 2026-12-21
+## [3.0.14] - 2026-12-22
 
 ### Fixed
 
 - Translations are not sorted alphabetically
 - Translation updates are not visible when custom translation is available
+- Sidebars don't have a minimum and maximum limit for their width
+- Search bar is not themed on Now playing and Highlights screens
 
 ## [3.0.13] - 2026-12-20
 
