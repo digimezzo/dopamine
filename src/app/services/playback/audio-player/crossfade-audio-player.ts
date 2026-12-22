@@ -92,11 +92,14 @@ export class CrossfadeAudioPlayer implements IAudioPlayer {
         this._currentGain.gain.value = 1;
         this._nextGain.gain.value = 0;
 
-        this._currentAudio.onended = () => {
-            if (!this._isCrossfading) {
-                this._playbackFinished.next();
-            }
-        };
+        // The two elements swap roles after every crossfade, so both need the handler.
+        for (const audio of [this._currentAudio, this._nextAudio]) {
+            audio.onended = () => {
+                if (audio === this._currentAudio && !this._isCrossfading) {
+                    this._playbackFinished.next();
+                }
+            };
+        }
     }
 
     public get analyser(): AnalyserNode {
