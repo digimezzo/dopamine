@@ -5,6 +5,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.0.14] - 2026-12-22
 
+### Added
+
+- Setting that allows scrobbling songs that are shorter than 30 seconds
+
 ### Fixed
 
 - Translations are not sorted alphabetically
