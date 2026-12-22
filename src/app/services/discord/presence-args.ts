@@ -8,4 +8,6 @@ export interface PresenceArgs {
     shouldSendTimestamps?: boolean;
     startTime?: number;
     type?: number;
+    statusDisplayType?: number;
+    name?: string;
 }

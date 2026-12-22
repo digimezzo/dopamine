@@ -10,4 +10,5 @@ export interface PresenceArgs {
     endTime?: number;
     type?: number;
     statusDisplayType?: number;
+    name?: string;
 }
