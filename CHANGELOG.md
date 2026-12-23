@@ -7,14 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- 32 bit ALAC support
-- CAF support
+- 32 bit ALAC support and better handling of damaged ALAC frames (Thank you @Jasco4)
+- CAF support (Thank you @Jasco4)
+- Interactive scrollable rich lyrics, embedded timed lyrics, album browser lyrics view, and mini player lyrics overlay (Thank you @ProfBackend)
 
 ### Fixed
 
-- Numeric-looking names and rule values are converted to numbers when a smart playlist is read
-- Edited tags are shown in the collection even if they could not be saved to the file
-- Songs with a % in their file name cannot be played
+- Numeric-looking names and rule values are converted to numbers when a smart playlist is read (Thank you @vefose)
+- Edited tags are shown in the collection even if they could not be saved to the file (Thank you @Jasco4)
+- Songs with a % in their file name cannot be played (Thank you @Jasco4)
 
 ## [3.0.14] - 2026-12-23
 
