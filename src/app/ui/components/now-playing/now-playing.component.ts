@@ -1,6 +1,6 @@
 import { animate, state, style, transition, trigger } from '@angular/animations';
-import { AfterViewInit, Component, HostListener, OnInit, ViewEncapsulation } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { AfterViewInit, Component, HostListener, OnDestroy, OnInit, ViewEncapsulation } from '@angular/core';
+import { fromEvent, merge, Subscription } from 'rxjs';
 import { PromiseUtils } from '../../../common/utils/promise-utils';
 import { NowPlayingPage } from '../../../services/now-playing-navigation/now-playing-page';
 import { AppearanceServiceBase } from '../../../services/appearance/appearance.service.base';
@@ -66,7 +66,7 @@ import { SettingsBase } from '../../../common/settings/settings.base';
     ],
     standalone: false
 })
-export class NowPlayingComponent extends AnimatedPage implements OnInit, AfterViewInit {
+export class NowPlayingComponent extends AnimatedPage implements OnInit, AfterViewInit, OnDestroy {
     private timerId: number = 0;
     private subscription: Subscription = new Subscription();
 
@@ -120,15 +120,18 @@ export class NowPlayingComponent extends AnimatedPage implements OnInit, AfterVi
             }),
         );
 
-        document.addEventListener('mousemove', () => {
-            this.resetTimer();
-        });
-
-        document.addEventListener('mousedown', () => {
-            this.resetTimer();
-        });
+        this.subscription.add(
+            merge(fromEvent(document, 'mousemove'), fromEvent(document, 'mousedown')).subscribe(() => {
+                this.resetTimer();
+            }),
+        );
 
         this.resetTimer();
+    }
+
+    public ngOnDestroy(): void {
+        this.subscription.unsubscribe();
+        clearTimeout(this.timerId);
     }
 
     public async goBackToCollectionAsync(): Promise<void> {

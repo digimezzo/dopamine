@@ -681,4 +681,34 @@ describe('NowPlayingComponent', () => {
             playbackServiceMock.verify((x) => x.togglePlaybackAsync(), Times.never());
         });
     });
+
+    describe('ngOnDestroy', () => {
+        afterEach(() => {
+            jest.useRealTimers();
+        });
+
+        it('should stop listening to services and the mouse, and stop the timer', () => {
+            // Arrange
+            jest.useFakeTimers();
+            settingsMock.setup((x) => x.keepPlaybackControlsVisibleOnNowPlayingPage).returns(() => false);
+            const component: NowPlayingComponent = createComponent();
+            component.ngOnInit();
+            const timersBefore: number = jest.getTimerCount();
+
+            // Act
+            component.ngOnDestroy();
+            const timersAfter: number = jest.getTimerCount();
+            component.controlsVisibility = 'hidden';
+            document.dispatchEvent(new MouseEvent('mousemove'));
+            document.dispatchEvent(new MouseEvent('mousedown'));
+
+            // Assert
+            expect(timersBefore).toBe(1);
+            expect(timersAfter).toBe(0);
+            expect(component.controlsVisibility).toEqual('hidden');
+            expect(playbackServicePlaybackStartedMock.observed).toBeFalsy();
+            expect(playbackServicePlaybackStoppedMock.observed).toBeFalsy();
+            expect(nowPlayingNavigationServiceNavigatedMock.observed).toBeFalsy();
+        });
+    });
 });
