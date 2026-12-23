@@ -7,6 +7,7 @@ export class FileFormats {
     public static readonly m4a: string = '.m4a';
     public static readonly opus: string = '.opus';
     public static readonly wav: string = '.wav';
+    public static readonly caf: string = '.caf';
 
     public static readonly supportedAudioExtensions: string[] = [
         FileFormats.mp3,
@@ -16,6 +17,7 @@ export class FileFormats {
         FileFormats.m4a,
         FileFormats.opus,
         FileFormats.wav,
+        FileFormats.caf,
     ];
 
     // Playlist extensions

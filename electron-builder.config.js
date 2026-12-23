@@ -67,6 +67,11 @@ const config = {
             ext: 'wav',
             icon: 'build/wav',
         },
+        {
+            name: 'CAF Files',
+            description: 'CAF Files',
+            ext: 'caf',
+        },
     ],
     nsis: {
         shortcutName: 'Dopamine 3',

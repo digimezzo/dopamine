@@ -1,0 +1,72 @@
+import log from 'electron-log';
+import { alacToWavAsync } from './alac/alac-to-wav';
+import { readMp4AlacTrack } from './alac/mp4-alac-reader';
+import { cafToWavPartsAsync } from './caf/caf-to-wav';
+
+// Current, preloaded and previous track
+const MAX_CACHED_SOURCES = 3;
+
+// Chromium can't play ALAC or any CAF file, so these are converted to an in-memory WAV file.
+export class DecodedAudioSource {
+    private static sources: Map<string, Promise<string>> = new Map();
+
+    public static mayNeedDecoding(url: string): boolean {
+        return url.toLowerCase().endsWith('.m4a') || this.isCaf(url);
+    }
+
+    // Returns a playable URL. This is the given URL if the file doesn't need decoding or cannot be decoded.
+    public static resolveAsync(url: string): Promise<string> {
+        const source: Promise<string> = this.sources.get(url) ?? this.createAsync(url);
+
+        // Re-insert to keep the most recently used entry last
+        this.sources.delete(url);
+        this.sources.set(url, source);
+
+        for (const [oldUrl, oldSource] of this.sources) {
+            if (this.sources.size <= MAX_CACHED_SOURCES) {
+                break;
+            }
+
+            this.sources.delete(oldUrl);
+            void oldSource.then((playableUrl) => {
+                if (playableUrl !== oldUrl) {
+                    URL.revokeObjectURL(playableUrl);
+                }
+            });
+        }
+
+        return source;
+    }
+
+    private static isCaf(url: string): boolean {
+        return url.toLowerCase().endsWith('.caf');
+    }
+
+    private static async createAsync(url: string): Promise<string> {
+        try {
+            const response = await fetch(url);
+            const data = new Uint8Array(await response.arrayBuffer());
+            let wavParts: Uint8Array[];
+
+            if (this.isCaf(url)) {
+                wavParts = await cafToWavPartsAsync(data);
+            } else {
+                const track = readMp4AlacTrack(data);
+
+                if (!track) {
+                    return url;
+                }
+
+                wavParts = [await alacToWavAsync(track)];
+            }
+
+            return URL.createObjectURL(new Blob(wavParts as BlobPart[], { type: 'audio/wav' }));
+        } catch (e: unknown) {
+            // The player will fail on the original file and report the error.
+            log.error(`[DecodedAudioSource] [createAsync] Could not decode file '${url}'.`, e);
+            this.sources.delete(url);
+
+            return url;
+        }
+    }
+}

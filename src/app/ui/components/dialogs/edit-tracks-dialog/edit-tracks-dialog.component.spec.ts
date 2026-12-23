@@ -1,4 +1,4 @@
-import { IMock, It, Mock } from 'typemoq';
+import { IMock, It, Mock, Times } from 'typemoq';
 import { TranslatorServiceBase } from '../../../../services/translator/translator.service.base';
 import { EditTracksDialogComponent } from './edit-tracks-dialog.component';
 import { TrackModel } from '../../../../services/track/track-model';
@@ -224,6 +224,17 @@ describe('EditTracksDialogComponent', () => {
             expect(second[field]).toEqual(['One', 'Other']);
             expect(first.save).toHaveBeenCalledTimes(1);
             expect(second.save).toHaveBeenCalledTimes(1);
+        });
+
+        it('only indexes files which were saved', async () => {
+            const first = new MusicFileMetadata('first');
+            const second = new MusicFileMetadata('second');
+            await initialize([first, second]);
+            jest.spyOn(first, 'save').mockRejectedValue(new Error('Unsupported audio format'));
+
+            await component.saveMetadataAsync();
+
+            indexingServiceMock.verify((x) => x.indexAfterTagChangeAsync([second]), Times.once());
         });
 
         it.each(arrayFields)('detects different lengths in %s', async (field) => {

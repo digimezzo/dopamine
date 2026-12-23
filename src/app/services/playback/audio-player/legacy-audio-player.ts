@@ -4,7 +4,7 @@ import { MathExtensions } from '../../../common/math-extensions';
 import { IAudioPlayer } from './i-audio-player';
 import { TrackModel } from '../../track/track-model';
 import { PathUtils } from '../../../common/utils/path-utils';
-import { AlacSource } from '../alac/alac-source';
+import { DecodedAudioSource } from '../decoded-audio-source';
 import { AudioEqualizer } from './audio-equalizer';
 import { EqualizerServiceBase } from '../../equalizer/equalizer.service.base';
 import { SettingsBase } from '../../../common/settings/settings.base';
@@ -106,14 +106,14 @@ export class LegacyAudioPlayer implements IAudioPlayer {
         this._isPaused = false;
         this._isLoading = false;
 
-        if (AlacSource.canContainAlac(playableAudioFilePath)) {
+        if (DecodedAudioSource.mayNeedDecoding(playableAudioFilePath)) {
             this._isLoading = true;
             this._audio.onended = () => {
                 // Intentionally left blank
             };
             this._audio.pause();
 
-            playableAudioFilePath = await AlacSource.resolveAsync(playableAudioFilePath);
+            playableAudioFilePath = await DecodedAudioSource.resolveAsync(playableAudioFilePath);
 
             if (playRequestId !== this._playRequestId) {
                 // A newer track was requested, or playback was stopped, while this one was decoding.

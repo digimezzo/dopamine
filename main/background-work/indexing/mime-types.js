@@ -15,6 +15,8 @@ class MimeTypes {
                 return 'audio/ogg';
             case FileFormats.wav:
                 return 'audio/wav';
+            case FileFormats.caf:
+                return 'audio/x-caf';
             default:
                 return '';
         }
