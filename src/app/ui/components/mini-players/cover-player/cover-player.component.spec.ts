@@ -101,7 +101,7 @@ describe('CoverPlayerComponent', () => {
             component.setLyricsAlignment('left');
             expect(settingsMock.miniPlayerLyricsAlignment).toBe('left');
 
-            component.onBlurAmountChange({ target: { value: '75' } } as unknown as Event);
+            component.onBlurAmountChange(75);
             expect(settingsMock.miniPlayerLyricsBlurAmount).toBe(75);
 
             settingsMock.showFullLyrics = false;

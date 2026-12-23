@@ -264,13 +264,9 @@ export class CoverPlayerComponent implements OnInit, AfterViewInit, OnDestroy {
         this.detectChangesSafely();
     }
 
-    public onBlurAmountChange(event: Event): void {
-        const input = event.target as HTMLInputElement | null;
-
-        if (input != undefined) {
-            this.settings.miniPlayerLyricsBlurAmount = Number(input.value);
-            this.detectChangesSafely();
-        }
+    public onBlurAmountChange(blurAmount: number): void {
+        this.settings.miniPlayerLyricsBlurAmount = blurAmount;
+        this.detectChangesSafely();
     }
 
     private detectChangesSafely(): void {

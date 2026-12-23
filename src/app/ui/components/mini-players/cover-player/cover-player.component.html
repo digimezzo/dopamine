@@ -173,22 +173,19 @@
       <div
         class="px-3 py-2"
         (click)="$event.stopPropagation()"
-        (mousedown)="$event.stopPropagation()"
         style="min-width: 180px"
       >
         <div class="d-flex justify-content-between secondary-text font-12px mb-1">
           <span>{{ 'blur-amount' | translate }}</span>
           <span>{{ settings.miniPlayerLyricsBlurAmount }}%</span>
         </div>
-        <input
-          type="range"
-          min="0"
-          max="100"
-          step="5"
+        <app-slider
+          [maximum]="100"
+          [stepSize]="5"
+          [mouseStepSize]="5"
           [value]="settings.miniPlayerLyricsBlurAmount"
-          (input)="onBlurAmountChange($event)"
-          style="width: 100%; cursor: pointer"
-        />
+          (valueChange)="onBlurAmountChange($event)"
+        ></app-slider>
       </div>
     }
 
