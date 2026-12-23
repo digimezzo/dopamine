@@ -112,7 +112,8 @@
 .cover-player-cover-pane__lyrics {
     position: absolute;
     top: $titlebar-height;
-    bottom: 0;
+    // The progress bar overlaps the bottom of the cover pane, so end the lyrics where it starts.
+    bottom: 4px;
     left: 0;
     width: 350px;
     z-index: 2;
@@ -135,6 +136,11 @@
 .cover-player__cover-pane.wave-progress-enabled .cover-player-cover-pane__cover {
     transform: scaleY(1.012);
     transform-origin: top;
+}
+
+// With wave progress the cover pane is 4px taller, so the overlap is larger.
+.cover-player__cover-pane.wave-progress-enabled .cover-player-cover-pane__lyrics {
+    bottom: 8px;
 }
 
 .cover-player-cover-pane__songinfo {
