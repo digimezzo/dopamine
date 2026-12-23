@@ -83,6 +83,7 @@ const formatLyrics = (entries) => {
         }
     }
     return '';
+}
 
 // Tags which are used in CAF files, but which music-metadata doesn't map because they aren't in Apple's specification
 const readExtraCafTags = (tags) => {
