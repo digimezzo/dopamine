@@ -116,40 +116,39 @@ export class MetadataPatcher {
             return possiblySplitMetadata;
         }
 
-        const cumulativeMetaData: string[] = []; // For ["a", "b", "c", "d"], contains ["a/b", "a/b/c", "a/b/c/d"]
+        const unsplittableLower = new Set<string>(this.unsplittableMetadata.map((x) => x.toLowerCase()));
+        const matchedEntries: string[] = [];
+        const matchedIndices = new Set<number>();
 
-        for (let start = 0; start < possiblySplitMetadata.length; start++) {
-            const current: string[] = [];
+        let start = 0;
+        while (start < possiblySplitMetadata.length) {
+            let bestEnd = -1;
+            let bestJoined = '';
+            const current: string[] = [possiblySplitMetadata[start]];
 
-            for (let end = start; end < possiblySplitMetadata.length; end++) {
+            for (let end = start + 1; end < possiblySplitMetadata.length; end++) {
                 current.push(possiblySplitMetadata[end]);
+                const joined = current.join('/');
 
-                // Only push combinations of length >= 2
-                if (current.length > 1) {
-                    cumulativeMetaData.push(current.join('/'));
+                if (unsplittableLower.has(joined.toLowerCase())) {
+                    bestEnd = end;
+                    bestJoined = joined;
                 }
             }
-        }
 
-        // Keep only those found in the unsplittableMetadata
-        const filteredCumulativeMetaData: string[] = cumulativeMetaData.filter((item) =>
-            this.unsplittableMetadata.map((x) => x.toLowerCase()).includes(item.toLowerCase()),
-        );
-
-        // Collect all items to remove from possiblySplitMetadata
-        const itemsToRemove = new Set<string>();
-
-        for (const item of filteredCumulativeMetaData) {
-            const segments: string[] = item.split('/');
-            for (const segment of segments) {
-                itemsToRemove.add(segment);
+            if (bestEnd !== -1) {
+                matchedEntries.push(bestJoined);
+                for (let idx = start; idx <= bestEnd; idx++) {
+                    matchedIndices.add(idx);
+                }
+                start = bestEnd + 1;
+            } else {
+                start++;
             }
         }
 
-        // Create new array without those items
-        const cleanedPossiblySplitMetadata = possiblySplitMetadata.filter((item) => !itemsToRemove.has(item));
+        const cleanedPossiblySplitMetadata = possiblySplitMetadata.filter((_, index) => !matchedIndices.has(index));
 
-        // Join them
-        return [...cleanedPossiblySplitMetadata, ...filteredCumulativeMetaData];
+        return [...cleanedPossiblySplitMetadata, ...matchedEntries];
     }
 }
