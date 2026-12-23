@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Numeric-looking names and rule values are converted to numbers when a smart playlist is read
 - Edited tags are shown in the collection even if they could not be saved to the file
+- Songs with a % in their file name cannot be played
 
 ## [3.0.14] - 2026-12-23
 
