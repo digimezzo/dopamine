@@ -140,6 +140,16 @@ describe('RichLyricsComponent', () => {
         component.ngOnDestroy();
     });
 
+    it('should consider lines without text as empty', () => {
+        const component = createComponent();
+
+        expect(component.isEmptyLine('')).toBe(true);
+        expect(component.isEmptyLine('   ')).toBe(true);
+        expect(component.isEmptyLine('Line 1')).toBe(false);
+
+        component.ngOnDestroy();
+    });
+
     it('should pause auto-scrolling during user interaction and resume after timeout', () => {
         const component = createComponent();
 

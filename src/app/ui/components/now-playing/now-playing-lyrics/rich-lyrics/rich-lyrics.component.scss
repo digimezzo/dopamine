@@ -151,3 +151,11 @@
         }
     }
 }
+
+// Lines without text get no highlight box. Keep this last, so that it wins over the highlight and hover styles above.
+.rich-lyrics-container .rich-lyric-line.rich-lyric-line--empty {
+    &,
+    &:hover {
+        background-color: transparent;
+    }
+}

@@ -16,6 +16,7 @@ import { SettingsBase } from '../../../../../common/settings/settings.base';
 import { ContextMenuOpener } from '../../../context-menu-opener';
 import { RichLyricsCalculator } from './rich-lyrics-calculator';
 import { Subscription } from 'rxjs';
+import { StringUtils } from '../../../../../common/utils/string-utils';
 
 @Component({
     selector: 'app-rich-lyrics',
@@ -89,6 +90,10 @@ export class RichLyricsComponent implements OnChanges, OnDestroy {
         }
 
         return this.fontSizeInVmin;
+    }
+
+    public isEmptyLine(line: string): boolean {
+        return StringUtils.isNullOrWhiteSpace(line);
     }
 
     public isOutsideLineCountWindow(index: number): boolean {

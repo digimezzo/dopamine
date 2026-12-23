@@ -18,6 +18,7 @@
             [class.rich-lyric-line--active]="i === this.currentIndex"
             [class.rich-lyric-line--inactive]="i !== this.currentIndex"
             [class.rich-lyric-line--distant]="this.isOutsideLineCountWindow(i)"
+            [class.rich-lyric-line--empty]="this.isEmptyLine(line)"
             [class.past]="i < this.currentIndex"
             [class.future]="i > this.currentIndex"
             [style.font-size]="this.resolvedFontSize"
