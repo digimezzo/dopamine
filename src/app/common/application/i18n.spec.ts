@@ -391,7 +391,6 @@ describe('validate i18n', () => {
         'compact-view',
         'expanded-view',
         'cannot-play-audio-file',
-        'cannot-play-m4a-file',
         'highlights',
         'composer',
         'conductor',

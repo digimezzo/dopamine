@@ -358,7 +358,6 @@
     "newest-first": "Mais recentes primeiro",
     "compact-view": "Visualização compacta",
     "expanded-view": "Visualização expandida",
-    "cannot-play-m4a-file": "Não foi possível reproduzir o arquivo M4A. O Dopamine é compatível apenas com arquivos M4A codificados em AAC, não com arquivos M4A codificados em Apple ALAC. Consulte o arquivo de log para mais informações.",
     "cannot-play-audio-file": "Não foi possível reproduzir o arquivo de áudio selecionado. Consulte o arquivo de log para mais informações.",
     "highlights": "Destaques",
     "composer": "Compositor",

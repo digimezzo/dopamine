@@ -358,7 +358,6 @@
     "newest-first": "Nyaste först",
     "compact-view": "Kompakt Vy",
     "expanded-view": "Utökad Vy",
-    "cannot-play-m4a-file": "M4A-filen kan inte spelas. Observera att Dopamine endast stöder AAC-kodade M4A-filer och stöder inte Apple ALAC-kodade M4A-filer. Vänligen granska loggfilen om du behöver mer information.",
     "cannot-play-audio-file": "Den valda ljudfilen kan inte spelas. Vänligen granska loggfilen om du behöver mer information.",
     "highlights": "Höjdpunkter",
     "composer": "Kompositör",

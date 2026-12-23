@@ -41,6 +41,23 @@ Dopamine creates a `CustomTranslations` directory inside its application data di
 
 The menu discovers new files when opened. A user file with the same name as a bundled language overrides the strings it contains. Missing keys fall back to the bundled language, then to English. To test edits to a translation that is already selected, select another language, then switch back to reload the file.
 
+## ALAC playback
+
+Chromium can't play Apple Lossless (ALAC) audio, so Dopamine decodes ALAC `.m4a` files itself. The decoded audio is kept in memory as WAV and handed to the audio players. AAC `.m4a` files are played by Chromium directly.
+
+The decoder is Dopamine's own TypeScript port of the decoder in [Apple's ALAC reference implementation](https://github.com/macosforge/alac), licensed under the [Apache License 2.0](src/app/services/playback/alac/LICENSE-APACHE). It is not an npm dependency. It lives in [src/app/services/playback/alac](src/app/services/playback/alac):
+
+| File | Ported from |
+| --- | --- |
+| `alac-bit-reader.ts` | `ALACBitUtilities.c` |
+| `alac-golomb.ts` | `ag_dec.c` |
+| `alac-predictor.ts` | `dp_dec.c` |
+| `alac-decoder.ts` | `ALACDecoder.cpp` and `matrix_dec.c` |
+
+The MP4 reader, the WAV output and the integration with the players were written for Dopamine. The decoder tests compare its output with that of ffmpeg.
+
+Mono, stereo and 5.1 files with 16, 20 or 24 bits are supported.
+
 ## Debugging
 
 I recommend using JetBrains Rider or WebStorm to debug this project. The **.run** folder contains a debugging configuration **Debug renderer** that allows you to attach to the Dopamine instance that is started when running `npm start`. Most of the code runs in the Electron renderer. That is why only a renderer configuration is provided for now.

@@ -99,6 +99,12 @@ export class Constants {
 
     public static readonly externalComponents: ExternalComponent[] = [
         new ExternalComponent(
+            'Apple Lossless (ALAC)',
+            "Dopamine's ALAC decoder is a TypeScript port of Apple's reference implementation.",
+            'https://github.com/macosforge/alac',
+            'https://github.com/macosforge/alac/blob/master/LICENSE',
+        ),
+        new ExternalComponent(
             'Angular',
             'Angular is a development platform for building mobile and desktop web applications using Typescript/JavaScript and other languages.',
             'https://angular.io/',

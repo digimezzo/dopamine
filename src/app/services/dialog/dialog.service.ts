@@ -173,11 +173,6 @@ export class DialogService implements DialogServiceBase {
         await dialogRef.afterClosed().toPromise();
     }
 
-    public async cannotPlayM4aFileAsync(): Promise<void> {
-        const message: string = await this.translatorService.getAsync('cannot-play-m4a-file');
-        this.showErrorDialog(message);
-    }
-
     public async cannotPlayAudioFileAsync(): Promise<void> {
         const message: string = await this.translatorService.getAsync('cannot-play-audio-file');
         this.showErrorDialog(message);

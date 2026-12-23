@@ -358,7 +358,6 @@
     "newest-first": "Nejnovější první",
     "compact-view": "Kompaktní zobrazení",
     "expanded-view": "Rozšířené zobrazení",
-    "cannot-play-m4a-file": "Soubor M4A nelze přehrát. Upozorňujeme, že Dopamine podporuje pouze soubory M4A s kódováním AAC a nepodporuje soubory M4A s kódováním Apple ALAC. Pro více informací zkontrolujte protokol.",
     "cannot-play-audio-file": "Zvolený audiosoubor nelze přehrát. Pro více informací zkontrolujte protokol.",
     "highlights": "Výběr",
     "composer": "Skladatel",

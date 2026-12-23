@@ -24,10 +24,8 @@ import { AudioPlayerFactory } from './audio-player/audio-player.factory';
 import { IAudioPlayer } from './audio-player/i-audio-player';
 import { MediaSessionService } from '../media-session/media-session.service';
 import { Track } from '../../data/entities/track';
-import { FileFormats } from '../../common/application/file-formats';
 import { Constants } from '../../common/application/constants';
 import { DialogServiceBase } from '../dialog/dialog.service.base';
-import { FileAccessBase } from '../../common/io/file-access.base';
 
 @Injectable({ providedIn: 'root' })
 export class PlaybackService {
@@ -62,7 +60,6 @@ export class PlaybackService {
         private dialogService: DialogServiceBase,
         private mediaSessionService: MediaSessionService,
         private queuePersister: QueuePersister,
-        private fileAccess: FileAccessBase,
         private trackSorter: TrackSorter,
         private queue: Queue,
         private mathExtensions: MathExtensions,
@@ -554,15 +551,8 @@ export class PlaybackService {
         this.stop();
     }
 
-    private async playbackFailedHandlerAsync(audioFilePath: string): Promise<void> {
-        const extension: string = this.fileAccess.getFileExtension(audioFilePath);
-
-        if (extension === FileFormats.m4a) {
-            await this.dialogService.cannotPlayM4aFileAsync();
-        } else {
-            await this.dialogService.cannotPlayAudioFileAsync();
-        }
-
+    private async playbackFailedHandlerAsync(): Promise<void> {
+        await this.dialogService.cannotPlayAudioFileAsync();
         this.stop();
     }
 
@@ -628,8 +618,8 @@ export class PlaybackService {
         );
 
         this.subscription.add(
-            this.audioPlayer.playbackFailed$.subscribe((audioFilePath: string) => {
-                void this.playbackFailedHandlerAsync(audioFilePath);
+            this.audioPlayer.playbackFailed$.subscribe(() => {
+                void this.playbackFailedHandlerAsync();
             }),
         );
         this.subscription.add(

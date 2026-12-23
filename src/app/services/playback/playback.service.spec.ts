@@ -28,7 +28,6 @@ import { IAudioPlayer } from './audio-player/i-audio-player';
 import { MediaSessionService } from '../media-session/media-session.service';
 import { PlaybackProgress } from './playback-progress';
 import { DialogServiceBase } from '../dialog/dialog.service.base';
-import { FileAccessBase } from '../../common/io/file-access.base';
 
 describe('PlaybackService', () => {
     let audioPlayerFactoryMock: IMock<AudioPlayerFactory>;
@@ -39,7 +38,6 @@ describe('PlaybackService', () => {
     let dialogServiceMock: IMock<DialogServiceBase>;
     let mediaSessionServiceMock: IMock<MediaSessionService>;
     let queuePersisterMock: IMock<QueuePersister>;
-    let fileAccessMock: IMock<FileAccessBase>;
     let trackSorterMock: IMock<TrackSorter>;
     let loggerMock: IMock<Logger>;
     let queueMock: IMock<Queue>;
@@ -89,7 +87,6 @@ describe('PlaybackService', () => {
         mediaSessionServiceMock = Mock.ofType<MediaSessionService>();
         dateTimeMock = Mock.ofType<DateTime>();
         translatorServiceMock = Mock.ofType<TranslatorServiceBase>();
-        fileAccessMock = Mock.ofType<FileAccessBase>();
         queuePersisterMock = Mock.ofType<QueuePersister>();
         trackSorterMock = Mock.ofType<TrackSorter>();
         loggerMock = Mock.ofType<Logger>();
@@ -195,7 +192,6 @@ describe('PlaybackService', () => {
             dialogServiceMock.object,
             mediaSessionServiceMock.object,
             queuePersisterMock.object,
-            fileAccessMock.object,
             trackSorterMock.object,
             queueMock.object,
             mathExtensionsMock.object,
