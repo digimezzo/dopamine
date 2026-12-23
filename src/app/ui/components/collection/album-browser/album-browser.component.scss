@@ -1,1 +1,15 @@
+.album-browser__albums {
+    flex: 1 1 0;
+    min-height: 0;
+}
 
+.album-browser__lyrics {
+    flex: 1 1 0;
+    min-height: 0;
+    position: relative;
+}
+
+.album-browser__lyrics--split {
+    border-top: 1px solid rgba(128, 128, 128, 0.2);
+    padding-top: 8px;
+}

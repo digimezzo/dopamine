@@ -55,9 +55,9 @@ async function parse(path, options) {
 }
 const number = (value) => (Number.isFinite(value) ? value : 0);
 const formatLrcTimestamp = (ms) => {
-    const totalSeconds = Math.max(0, ms) / 1000;
-    const minutes = Math.floor(totalSeconds / 60);
-    const seconds = (totalSeconds % 60).toFixed(3).padStart(6, '0');
+    const totalMs = Math.round(Math.max(0, ms));
+    const minutes = Math.floor(totalMs / 60000);
+    const seconds = ((totalMs % 60000) / 1000).toFixed(3).padStart(6, '0');
     return `[${String(minutes).padStart(2, '0')}:${seconds}]`;
 };
 const isTimedLyricsEntry = (value) =>
@@ -72,11 +72,11 @@ const formatLyrics = (entries) => {
     if (timedEntry) {
         return timedEntry.syncText
             .filter((line) => typeof line.timestamp === 'number')
-            .map((line) => `${formatLrcTimestamp(line.timestamp)}${line.text.replace(/\r?\n/g, ' ')}`)
+            .map((line) => `${formatLrcTimestamp(line.timestamp)}${(line.text ?? '').replace(/\r?\n/g, ' ')}`)
             .join('\n');
     }
     for (const value of entries) {
-        const text = value.text || value.syncText?.map((line) => line.text).join('\n') || '';
+        const text = value.text || value.syncText?.map((line) => line.text ?? '').join('\n') || '';
         if (text.length > 0) {
             return text;
         }

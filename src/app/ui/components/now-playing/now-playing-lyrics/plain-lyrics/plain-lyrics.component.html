@@ -1,7 +1,7 @@
 <div
     class="app-plain-lyrics break-on-newline"
     [class.white-color-important]="this.forceWhiteText"
-    [style.font-size]="this.fontSizeInVmin"
+    [style.font-size]="this.resolvedFontSize"
     [style.text-align]="this.currentAlignment"
 >
     {{ this.lyrics?.plainText }}

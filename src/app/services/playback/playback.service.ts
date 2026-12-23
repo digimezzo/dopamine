@@ -393,6 +393,10 @@ export class PlaybackService {
     }
 
     public async skipToSecondsAsync(seconds: number): Promise<void> {
+        if (!Number.isFinite(seconds)) {
+            return;
+        }
+
         const maxSeconds: number = this.audioPlayer.totalSeconds > 0 ? this.audioPlayer.totalSeconds : seconds;
         const targetSeconds: number = Math.max(0, Math.min(seconds, maxSeconds));
         await this.audioPlayer.skipToSecondsAsync(targetSeconds);

@@ -487,6 +487,7 @@ describe('validate i18n', () => {
         'align-left',
         'align-center',
         'align-right',
+        'smart',
     ].sort();
 
     const translationsDirectory = path.resolve(__dirname, '../../../assets/i18n');

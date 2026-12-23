@@ -125,6 +125,7 @@ describe('LrcLyricsGetter', () => {
             const lyrics: LyricsModel = await instance.getLyricsAsync(track);
 
             // Assert
+            expect(lyrics.plainText).toEqual('Line 1\nLine 2');
             expect(lyrics.textLines).toEqual(['Line 1', 'Line 2']);
             expect(lyrics.startTimeStamps).toEqual([10, 20]);
         });

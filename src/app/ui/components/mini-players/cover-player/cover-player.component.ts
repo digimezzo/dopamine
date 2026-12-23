@@ -72,6 +72,8 @@ import { takeUntil } from 'rxjs/operators';
 export class CoverPlayerComponent implements OnInit, AfterViewInit, OnDestroy {
     private timerId: number = 0;
     private destroy$: Subject<void> = new Subject<void>();
+    private isDestroyed: boolean = false;
+    private lyricsRequestId: number = 0;
     private readonly onPointerActivity = (): void => {
         this.resetTimer();
     };
@@ -147,8 +149,9 @@ export class CoverPlayerComponent implements OnInit, AfterViewInit, OnDestroy {
         });
 
         this.playbackInformationService.playingNoTrack$.pipe(takeUntil(this.destroy$)).subscribe(() => {
+            this.lyricsRequestId++;
             this.currentLyrics = undefined;
-            this.cd.detectChanges();
+            this.detectChangesSafely();
         });
     }
 
@@ -157,6 +160,7 @@ export class CoverPlayerComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     public ngOnDestroy(): void {
+        this.isDestroyed = true;
         clearTimeout(this.timerId);
         document.removeEventListener('mousemove', this.onPointerActivity);
         document.removeEventListener('mousedown', this.onPointerActivity);
@@ -165,27 +169,48 @@ export class CoverPlayerComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     public async loadLyricsForCurrentTrackAsync(track?: TrackModel): Promise<void> {
+        const requestId: number = ++this.lyricsRequestId;
         let targetTrack: TrackModel | undefined = track ?? this.playbackService.currentTrack;
 
         if (targetTrack == undefined) {
             const currentInfo: PlaybackInformation | undefined = await this.playbackInformationService.getCurrentPlaybackInformationAsync();
+
+            if (this.isDestroyed || requestId !== this.lyricsRequestId) {
+                return;
+            }
+
             targetTrack = currentInfo?.track;
         }
 
         if (targetTrack == undefined) {
             this.currentLyrics = undefined;
-            this.cd.detectChanges();
+            this.detectChangesSafely();
             return;
         }
 
+        if (this.currentLyrics?.track?.path !== targetTrack.path) {
+            this.currentLyrics = undefined;
+            this.detectChangesSafely();
+        }
+
         try {
-            this.currentLyrics = await this.lyricsService.getLyricsAsync(targetTrack);
+            const lyrics: LyricsModel = await this.lyricsService.getLyricsAsync(targetTrack);
+
+            if (this.isDestroyed || requestId !== this.lyricsRequestId) {
+                return;
+            }
+
+            this.currentLyrics = lyrics;
         } catch (e: unknown) {
+            if (this.isDestroyed || requestId !== this.lyricsRequestId) {
+                return;
+            }
+
             this.logger.error(e, 'Could not load lyrics for mini player', 'CoverPlayerComponent', 'loadLyricsForCurrentTrackAsync');
             this.currentLyrics = undefined;
         }
 
-        this.cd.detectChanges();
+        this.detectChangesSafely();
     }
 
     public onCoverPaneClick(event: MouseEvent): void {
@@ -193,35 +218,50 @@ export class CoverPlayerComponent implements OnInit, AfterViewInit, OnDestroy {
             return;
         }
 
+        const selection: Selection | null = typeof window !== 'undefined' ? window.getSelection() : null;
+        if (selection != undefined && selection.toString().length > 0) {
+            return;
+        }
+
+        const target = event.target as HTMLElement | null;
+        if (target != undefined && target.scrollHeight > target.clientHeight && event.offsetX >= target.clientWidth) {
+            return;
+        }
+
         if (this.hasLyrics) {
             this.showLyrics = !this.showLyrics;
             this.settings.miniPlayerShowLyrics = this.showLyrics;
-            this.cd.detectChanges();
+            this.detectChangesSafely();
         }
     }
 
     public onShowCoverArt(): void {
         this.showLyrics = false;
         this.settings.miniPlayerShowLyrics = false;
-        this.cd.detectChanges();
+        this.detectChangesSafely();
     }
 
     public onShowLyrics(): void {
         if (this.hasLyrics) {
             this.showLyrics = true;
             this.settings.miniPlayerShowLyrics = true;
-            this.cd.detectChanges();
+            this.detectChangesSafely();
         }
+    }
+
+    public toggleFullLyrics(): void {
+        this.settings.showFullLyrics = !this.settings.showFullLyrics;
+        this.detectChangesSafely();
     }
 
     public setLyricsBackgroundType(type: string): void {
         this.settings.miniPlayerLyricsBackgroundType = type;
-        this.cd.detectChanges();
+        this.detectChangesSafely();
     }
 
     public setLyricsAlignment(alignment: string): void {
         this.settings.miniPlayerLyricsAlignment = alignment;
-        this.cd.detectChanges();
+        this.detectChangesSafely();
     }
 
     public onBlurAmountChange(event: Event): void {
@@ -229,6 +269,12 @@ export class CoverPlayerComponent implements OnInit, AfterViewInit, OnDestroy {
 
         if (input != undefined) {
             this.settings.miniPlayerLyricsBlurAmount = Number(input.value);
+            this.detectChangesSafely();
+        }
+    }
+
+    private detectChangesSafely(): void {
+        if (!this.isDestroyed) {
             this.cd.detectChanges();
         }
     }

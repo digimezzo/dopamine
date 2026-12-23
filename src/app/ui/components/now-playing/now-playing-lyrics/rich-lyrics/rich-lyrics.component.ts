@@ -30,13 +30,13 @@ export class RichLyricsComponent implements OnChanges, OnDestroy {
     @Input() public lyrics!: LyricsModel;
     @Input() public alignment: string = '';
     @Input() public forceWhiteText: boolean = false;
+    @Input() public minFontSizePx: number = 0;
 
     @ViewChild('lyricsContainer') public lyricsContainer: ElementRef<HTMLElement> | undefined;
     @ViewChild('lyricContextMenuAnchor', { read: MatMenuTrigger, static: false }) public lyricContextMenu!: MatMenuTrigger;
 
     public currentIndex: number = -1;
     public lyricsLines: string[] = [];
-    public lyricFontSize: number = 2;
     public isUserScrolling: boolean = false;
     public selectedContextMenuIndex: number = -1;
     public selectedContextMenuText: string = '';
@@ -45,6 +45,7 @@ export class RichLyricsComponent implements OnChanges, OnDestroy {
     private seekDebounceTimer: ReturnType<typeof setTimeout> | undefined;
     private scrollTimeout: ReturnType<typeof setTimeout> | undefined;
     private isSeeking: boolean = false;
+    private isDestroyed: boolean = false;
     private previousLyricIndex: number = -2;
     private calculator: RichLyricsCalculator = new RichLyricsCalculator();
     private lyricInterval: ReturnType<typeof setInterval> | undefined;
@@ -63,11 +64,11 @@ export class RichLyricsComponent implements OnChanges, OnDestroy {
             return this.alignment;
         }
 
-        if (this.settings.miniPlayerLyricsAlignment !== '') {
-            return this.settings.miniPlayerLyricsAlignment;
-        }
-
         return 'center';
+    }
+
+    public get lyricFontSize(): number {
+        return this.settings.richLyricsFontSize > 0 ? this.settings.richLyricsFontSize : 2;
     }
 
     public get percentage(): string {
@@ -79,19 +80,24 @@ export class RichLyricsComponent implements OnChanges, OnDestroy {
     }
 
     public get fontSizeInVmin(): string {
-        return `${this.lyricFontSize * 1.5}vmin`;
+        return `${Math.round(this.lyricFontSize * 1.5 * 100) / 100}vmin`;
     }
 
-    public get cText(): string {
-        return this.calculator.getCurrentText(this.lyrics);
+    public get resolvedFontSize(): string {
+        if (this.minFontSizePx > 0) {
+            return `max(${this.minFontSizePx}px, ${this.fontSizeInVmin})`;
+        }
+
+        return this.fontSizeInVmin;
     }
 
-    public get pText(): string {
-        return this.calculator.getPreviousLines(this.lyrics, 3);
-    }
+    public isOutsideLineCountWindow(index: number): boolean {
+        if (this.isUserScrolling || this.currentIndex < 0) {
+            return false;
+        }
 
-    public get nText(): string {
-        return this.calculator.getNextLines(this.lyrics, 3);
+        const radius: number = this.settings.richLyricsLineCount > 0 ? this.settings.richLyricsLineCount : 2;
+        return Math.abs(index - this.currentIndex) > radius;
     }
 
     public ngOnChanges(changes: SimpleChanges): void {
@@ -104,13 +110,13 @@ export class RichLyricsComponent implements OnChanges, OnDestroy {
             this.previousLyricIndex = -2;
             this.isSeeking = false;
             this.lyricsLines = this.lyrics?.textLines ?? [];
-            this.setRichLyricSize();
             this.startTimers();
             this.updateLyricProgress(true);
         }
     }
 
     public ngOnDestroy(): void {
+        this.isDestroyed = true;
         this.stopTimers();
         this.clearTimeouts();
         this.subscription.unsubscribe();
@@ -141,25 +147,34 @@ export class RichLyricsComponent implements OnChanges, OnDestroy {
         }
 
         this.scrollToCurrentLyric(true);
-        this.cd.detectChanges();
+        this.detectChangesSafely();
 
         try {
+            const wasStopped: boolean = !this.playbackService.isPlaying;
+
+            // When stopped, start playback first so stopAndPlayAsync does not reset the seeked position back to 0:00
+            if (wasStopped) {
+                await this.playbackService.resumeAsync();
+            }
+
             // Seek slightly inside the line (+0.05s) to guarantee audio decoder starts cleanly within this timestamp
             await this.playbackService.skipToSecondsAsync(timestamp + 0.05);
 
-            // If playback is paused or not active, immediately resume/play from this timestamp
-            if (this.playbackService.canResume || !this.playbackService.isPlaying) {
+            // When paused (already playing), resume immediately from the seeked timestamp
+            if (!wasStopped && this.playbackService.canResume) {
                 await this.playbackService.resumeAsync();
             }
         } catch {
             // Ignore seek errors
         } finally {
-            this.seekDebounceTimer = setTimeout(() => {
-                this.isSeeking = false;
-            }, 700);
+            if (!this.isDestroyed) {
+                this.seekDebounceTimer = setTimeout(() => {
+                    this.isSeeking = false;
+                }, 700);
+            }
         }
 
-        this.cd.detectChanges();
+        this.detectChangesSafely();
     }
 
     public onLineContextMenu(event: MouseEvent, index: number, text: string): void {
@@ -178,13 +193,13 @@ export class RichLyricsComponent implements OnChanges, OnDestroy {
 
     public onCopyLine(): void {
         if (this.selectedContextMenuText !== '') {
-            void navigator.clipboard.writeText(this.selectedContextMenuText);
+            this.copyTextToClipboard(this.selectedContextMenuText);
         }
     }
 
     public onCopyAllLyrics(): void {
         if (this.lyrics?.plainText != undefined && this.lyrics.plainText !== '') {
-            void navigator.clipboard.writeText(this.lyrics.plainText);
+            this.copyTextToClipboard(this.lyrics.plainText);
         }
     }
 
@@ -198,6 +213,7 @@ export class RichLyricsComponent implements OnChanges, OnDestroy {
         this.userScrollTimeout = setTimeout(() => {
             this.isUserScrolling = false;
             this.scrollToCurrentLyric();
+            this.detectChangesSafely();
         }, 3500);
     }
 
@@ -225,18 +241,24 @@ export class RichLyricsComponent implements OnChanges, OnDestroy {
         );
 
         this.lyricInterval = setInterval(() => {
-            this.updateLyricProgress();
-        }, 150);
-
-        this.percentInterval = setInterval(() => {
-            if (this.lyrics == undefined || !this.hasEndTimes) {
+            if (this.playbackService.isPlaying === false || this.playbackService.canResume === true) {
                 return;
             }
 
-            const currentTime = this.playbackService.getCurrentProgress().progressSeconds;
-            this.calculator.calculatePercentage(this.lyrics, currentTime);
-            this.cd.detectChanges();
-        }, 50);
+            this.updateLyricProgress();
+        }, 150);
+
+        if (this.hasEndTimes) {
+            this.percentInterval = setInterval(() => {
+                if (this.lyrics == undefined || this.playbackService.isPlaying === false || this.playbackService.canResume === true) {
+                    return;
+                }
+
+                const currentTime = this.playbackService.getCurrentProgress().progressSeconds;
+                this.calculator.calculatePercentage(this.lyrics, currentTime);
+                this.detectChangesSafely();
+            }, 50);
+        }
     }
 
     private updateLyricProgress(forceScroll: boolean = false): void {
@@ -256,7 +278,7 @@ export class RichLyricsComponent implements OnChanges, OnDestroy {
             this.currentIndex = newIndex;
             this.previousLyricIndex = newIndex;
             this.scrollToCurrentLyric(forceScroll);
-            this.cd.detectChanges();
+            this.detectChangesSafely();
         }
     }
 
@@ -284,10 +306,14 @@ export class RichLyricsComponent implements OnChanges, OnDestroy {
             const element = container.querySelector<HTMLElement>(`[data-lyric-index="${this.currentIndex}"]`);
 
             if (element) {
-                element.scrollIntoView({
+                const containerRect = container.getBoundingClientRect();
+                const elementRect = element.getBoundingClientRect();
+                const targetTop =
+                    elementRect.top - containerRect.top + container.scrollTop - container.clientHeight / 2 + elementRect.height / 2;
+
+                container.scrollTo({
+                    top: Math.max(0, targetTop),
                     behavior: 'smooth',
-                    block: 'center',
-                    inline: 'nearest',
                 });
             }
         }, 30);
@@ -322,7 +348,15 @@ export class RichLyricsComponent implements OnChanges, OnDestroy {
         }
     }
 
-    private setRichLyricSize(): void {
-        this.lyricFontSize = this.settings.richLyricsFontSize > 0 ? this.settings.richLyricsFontSize : 2;
+    private copyTextToClipboard(text: string): void {
+        if (typeof navigator !== 'undefined' && navigator.clipboard != undefined) {
+            void navigator.clipboard.writeText(text).catch(() => undefined);
+        }
+    }
+
+    private detectChangesSafely(): void {
+        if (!this.isDestroyed) {
+            this.cd.detectChanges();
+        }
     }
 }

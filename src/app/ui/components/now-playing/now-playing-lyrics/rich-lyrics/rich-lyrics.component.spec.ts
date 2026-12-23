@@ -62,11 +62,22 @@ describe('RichLyricsComponent', () => {
         component.ngOnDestroy();
     });
 
-    it('should seek to clicked lyric timestamp and resume when paused', async () => {
+    it('should resume before seeking when clicked while playback is stopped', async () => {
+        const callOrder: string[] = [];
         playbackServiceMock.setup((x) => x.canResume).returns(() => true);
         playbackServiceMock.setup((x) => x.isPlaying).returns(() => false);
-        playbackServiceMock.setup((x) => x.skipToSecondsAsync(10.05)).returns(() => Promise.resolve());
-        playbackServiceMock.setup((x) => x.resumeAsync()).returns(() => Promise.resolve());
+        playbackServiceMock
+            .setup((x) => x.resumeAsync())
+            .returns(() => {
+                callOrder.push('resume');
+                return Promise.resolve();
+            });
+        playbackServiceMock
+            .setup((x) => x.skipToSecondsAsync(10.05))
+            .returns(() => {
+                callOrder.push('skip');
+                return Promise.resolve();
+            });
 
         const component = createComponent();
         component.lyrics = LyricsModel.timed(undefined, '', LyricsSourceType.lrc, 'Line 1\nLine 2', ['Line 1', 'Line 2'], [2, 10]);
@@ -74,8 +85,57 @@ describe('RichLyricsComponent', () => {
         await component.onLineClick(1);
 
         expect(component.currentIndex).toEqual(1);
+        expect(callOrder).toEqual(['resume', 'skip']);
         playbackServiceMock.verify((x) => x.skipToSecondsAsync(10.05), Times.once());
         playbackServiceMock.verify((x) => x.resumeAsync(), Times.once());
+
+        component.ngOnDestroy();
+    });
+
+    it('should seek before resuming when clicked while playback is paused', async () => {
+        const callOrder: string[] = [];
+        playbackServiceMock.setup((x) => x.canResume).returns(() => true);
+        playbackServiceMock.setup((x) => x.isPlaying).returns(() => true);
+        playbackServiceMock
+            .setup((x) => x.skipToSecondsAsync(10.05))
+            .returns(() => {
+                callOrder.push('skip');
+                return Promise.resolve();
+            });
+        playbackServiceMock
+            .setup((x) => x.resumeAsync())
+            .returns(() => {
+                callOrder.push('resume');
+                return Promise.resolve();
+            });
+
+        const component = createComponent();
+        component.lyrics = LyricsModel.timed(undefined, '', LyricsSourceType.lrc, 'Line 1\nLine 2', ['Line 1', 'Line 2'], [2, 10]);
+
+        await component.onLineClick(1);
+
+        expect(callOrder).toEqual(['skip', 'resume']);
+        component.ngOnDestroy();
+    });
+
+    it('should respect richLyricsLineCount window and minFontSizePx and default alignment to center', () => {
+        settingsMock.miniPlayerLyricsAlignment = 'left';
+        settingsMock.richLyricsFontSize = 1;
+        settingsMock.richLyricsLineCount = 1;
+
+        const component = createComponent();
+        component.currentIndex = 2;
+        component.minFontSizePx = 15;
+
+        expect(component.currentAlignment).toEqual('center');
+        expect(component.resolvedFontSize).toEqual('max(15px, 1.5vmin)');
+        expect(component.isOutsideLineCountWindow(0)).toBe(true);
+        expect(component.isOutsideLineCountWindow(1)).toBe(false);
+        expect(component.isOutsideLineCountWindow(3)).toBe(false);
+        expect(component.isOutsideLineCountWindow(4)).toBe(true);
+
+        component.isUserScrolling = true;
+        expect(component.isOutsideLineCountWindow(0)).toBe(false);
 
         component.ngOnDestroy();
     });

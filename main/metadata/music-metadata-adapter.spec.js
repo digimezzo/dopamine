@@ -144,4 +144,26 @@ describe('metadata read policies', () => {
         const metadata = await readMetadata('track.flac', { duration: false, skipCovers: true });
         expect(metadata.lyrics).toBe('Plain line 1\nPlain line 2');
     });
+
+    it('handles missing syncText text safely and rounds timestamps near 60 seconds without producing 60.000', async () => {
+        parseFile.mockResolvedValue({
+            common: {
+                lyrics: [
+                    {
+                        contentType: 1,
+                        timeStampFormat: 2,
+                        syncText: [
+                            { timestamp: 59999.9, text: 'Boundary line' },
+                            { timestamp: 61000, text: undefined },
+                        ],
+                    },
+                ],
+            },
+            format: {},
+            native: {},
+        });
+
+        const metadata = await readMetadata('track.flac', { duration: false, skipCovers: true });
+        expect(metadata.lyrics).toBe('[01:00.000]Boundary line\n[01:01.000]');
+    });
 });

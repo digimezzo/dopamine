@@ -482,5 +482,6 @@
     "lyrics-alignment": "Lyrics alignment",
     "align-left": "Left",
     "align-center": "Center",
-    "align-right": "Right"
+    "align-right": "Right",
+    "smart": "Smart"
 }

@@ -4,20 +4,14 @@ import { PlainLyricsComponent } from './plain-lyrics.component';
 import { LyricsModel } from '../../../../../services/lyrics/lyrics-model';
 import { LyricsSourceType } from '../../../../../common/api/lyrics/lyrics-source-type';
 import { MockCreator } from '../../../../../testing/mock-creator';
-import { SettingsBase } from '../../../../../common/settings/settings.base';
-import { SettingsMock } from '../../../../../testing/settings-mock';
 
 describe('PlainLyricsComponent', () => {
     let component: PlainLyricsComponent;
     let fixture: ComponentFixture<PlainLyricsComponent>;
-    let settingsMock: SettingsMock;
 
     beforeEach(() => {
-        settingsMock = new SettingsMock();
-
         TestBed.configureTestingModule({
             declarations: [PlainLyricsComponent],
-            providers: [{ provide: SettingsBase, useValue: settingsMock }],
         });
 
         fixture = TestBed.createComponent(PlainLyricsComponent);
@@ -40,11 +34,18 @@ describe('PlainLyricsComponent', () => {
         const lyricsElement: HTMLDivElement = fixture.nativeElement.querySelector('.app-plain-lyrics');
 
         expect(component.fontSizeInVmin).toEqual('3vmin');
+        expect(component.resolvedFontSize).toEqual('3vmin');
         expect(lyricsElement.textContent?.trim()).toEqual('line one\nline two');
     });
 
-    it('should use explicit alignment input or fall back to settings alignment', () => {
-        settingsMock.miniPlayerLyricsAlignment = 'left';
+    it('should apply minimum pixel font size when minFontSizePx is configured', () => {
+        component.fontSize = 1.4;
+        component.minFontSizePx = 13;
+
+        expect(component.resolvedFontSize).toEqual('max(13px, 2.1vmin)');
+    });
+
+    it('should default alignment to left and respect explicit alignment input', () => {
         expect(component.currentAlignment).toEqual('left');
 
         component.alignment = 'right';

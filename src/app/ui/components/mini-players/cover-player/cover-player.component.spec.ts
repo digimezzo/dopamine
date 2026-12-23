@@ -94,7 +94,7 @@ describe('CoverPlayerComponent', () => {
             expect(settingsMock.miniPlayerShowLyrics).toBe(false);
         });
 
-        it('should update lyrics background, alignment, and blur settings', () => {
+        it('should update lyrics background, alignment, blur, and full-lyrics settings', () => {
             component.setLyricsBackgroundType('coverless');
             expect(settingsMock.miniPlayerLyricsBackgroundType).toBe('coverless');
 
@@ -103,6 +103,48 @@ describe('CoverPlayerComponent', () => {
 
             component.onBlurAmountChange({ target: { value: '75' } } as unknown as Event);
             expect(settingsMock.miniPlayerLyricsBlurAmount).toBe(75);
+
+            settingsMock.showFullLyrics = false;
+            component.toggleFullLyrics();
+            expect(settingsMock.showFullLyrics).toBe(true);
+        });
+
+        it('should not toggle lyrics when clicking on a vertical scrollbar', () => {
+            component.currentLyrics = LyricsModel.plain(undefined, '', LyricsSourceType.embedded, 'Hello world');
+            component.showLyrics = true;
+
+            component.onCoverPaneClick({
+                button: 0,
+                offsetX: 345,
+                target: { scrollHeight: 500, clientHeight: 300, clientWidth: 340 },
+            } as unknown as MouseEvent);
+
+            expect(component.showLyrics).toBe(true);
+        });
+
+        it('should ignore stale lyrics responses when tracks change rapidly', async () => {
+            let resolveFirst!: (value: LyricsModel) => void;
+            const firstPromise = new Promise<LyricsModel>((resolve) => {
+                resolveFirst = resolve;
+            });
+
+            const track1 = { path: 'track1.mp3' } as any;
+            const track2 = { path: 'track2.mp3' } as any;
+            const lyrics1 = LyricsModel.plain(track1, '', LyricsSourceType.online, 'Track 1 lyrics');
+            const lyrics2 = LyricsModel.plain(track2, '', LyricsSourceType.embedded, 'Track 2 lyrics');
+
+            lyricsServiceMock.setup((x) => x.getLyricsAsync(track1)).returns(() => firstPromise);
+            lyricsServiceMock.setup((x) => x.getLyricsAsync(track2)).returns(() => Promise.resolve(lyrics2));
+
+            const load1 = component.loadLyricsForCurrentTrackAsync(track1);
+            const load2 = component.loadLyricsForCurrentTrackAsync(track2);
+
+            await load2;
+            expect(component.currentLyrics).toBe(lyrics2);
+
+            resolveFirst(lyrics1);
+            await load1;
+            expect(component.currentLyrics).toBe(lyrics2);
         });
     });
 });

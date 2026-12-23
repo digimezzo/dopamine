@@ -52,6 +52,7 @@ export class LrcLyricsGetter implements ILyricsGetter {
     ): LyricsModel {
         let lyricsText: string = '';
         const timedEntries: Array<{ text: string; timestamp: number }> = [];
+        const seenEntries: Set<string> = new Set<string>();
 
         for (const rawLine of lines) {
             const line: string = rawLine.replace(/^\uFEFF/, '');
@@ -62,12 +63,20 @@ export class LrcLyricsGetter implements ILyricsGetter {
             }
 
             const textContent: string = line.replace(LrcLyricsGetter.timestampRegex, '');
+            const trimmedText: string = textContent.trim();
+            let addedUniqueEntry: boolean = false;
 
             for (const ts of timestamps) {
-                timedEntries.push({ text: textContent, timestamp: ts });
+                const entryKey: string = `${ts}\0${trimmedText}`;
+
+                if (!seenEntries.has(entryKey)) {
+                    seenEntries.add(entryKey);
+                    timedEntries.push({ text: textContent, timestamp: ts });
+                    addedUniqueEntry = true;
+                }
             }
 
-            if (!StringUtils.isNullOrWhiteSpace(textContent)) {
+            if (addedUniqueEntry && !StringUtils.isNullOrWhiteSpace(textContent)) {
                 if (lyricsText.length > 0) {
                     lyricsText += '\n';
                 }
@@ -81,14 +90,8 @@ export class LrcLyricsGetter implements ILyricsGetter {
         }
 
         timedEntries.sort((a, b) => a.timestamp - b.timestamp);
-        const uniqueEntries = timedEntries.filter(
-            (entry, index) =>
-                index === 0 ||
-                entry.timestamp !== timedEntries[index - 1].timestamp ||
-                entry.text.trim() !== timedEntries[index - 1].text.trim(),
-        );
-        const lyricLines: string[] = uniqueEntries.map((entry) => entry.text);
-        const timeStamps: number[] = uniqueEntries.map((entry) => entry.timestamp);
+        const lyricLines: string[] = timedEntries.map((entry) => entry.text);
+        const timeStamps: number[] = timedEntries.map((entry) => entry.timestamp);
 
         return LyricsModel.timed(track, sourceName, sourceType, lyricsText, lyricLines, timeStamps);
     }

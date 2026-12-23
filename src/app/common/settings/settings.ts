@@ -1253,7 +1253,7 @@ export class Settings implements SettingsBase {
 
     // albumBrowserViewType
     public get albumBrowserViewType(): number {
-        return this.get<number>('albumBrowserViewType') ?? 0;
+        return this.get<number>('albumBrowserViewType') ?? 2;
     }
 
     public set albumBrowserViewType(v: number) {

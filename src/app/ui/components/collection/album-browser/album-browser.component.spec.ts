@@ -24,6 +24,8 @@ import { SearchServiceBase } from '../../../../services/search/search.service.ba
 import { IndexingService } from '../../../../services/indexing/indexing.service';
 import { AlbumArtworkChange } from '../../../../services/indexing/online-album-artwork-indexer';
 import { LyricsServiceBase } from '../../../../services/lyrics/lyrics.service.base';
+import { LyricsModel } from '../../../../services/lyrics/lyrics-model';
+import { LyricsSourceType } from '../../../../common/api/lyrics/lyrics-source-type';
 import { PlaybackInformationService } from '../../../../services/playback-information/playback-information.service';
 import { PlaybackInformation } from '../../../../services/playback-information/playback-information';
 
@@ -929,23 +931,79 @@ describe('AlbumBrowserComponent', () => {
     });
 
     describe('applyViewType', () => {
-        it('should switch to lyrics view and persist setting', () => {
+        it('should switch to lyrics and smart views and persist setting', () => {
             const component: AlbumBrowserComponent = createComponent();
 
             component.applyViewType(AlbumBrowserViewType.Lyrics);
 
             expect(component.selectedViewType).toBe(AlbumBrowserViewType.Lyrics);
+            expect(component.isAlbumsViewVisible).toBe(false);
+            expect(component.isLyricsViewVisible).toBe(true);
             expect(settingsMock.albumBrowserViewType).toBe(AlbumBrowserViewType.Lyrics);
+
+            component.applyViewType(AlbumBrowserViewType.Smart);
+
+            expect(component.selectedViewType).toBe(AlbumBrowserViewType.Smart);
+            expect(component.isAlbumsViewVisible).toBe(true);
+            // No lyrics loaded yet -> Smart mode shows Albums full-height without lyrics pane
+            expect(component.isLyricsViewVisible).toBe(false);
+            expect(settingsMock.albumBrowserViewType).toBe(AlbumBrowserViewType.Smart);
+
+            // Once lyrics exist -> Smart mode shows split view (Albums + Lyrics)
+            component.currentLyrics = LyricsModel.plain(undefined, '', LyricsSourceType.embedded, 'Hello world');
+            expect(component.isAlbumsViewVisible).toBe(true);
+            expect(component.isLyricsViewVisible).toBe(true);
         });
 
-        it('should restore persisted view type on init', () => {
-            settingsMock.albumBrowserViewType = AlbumBrowserViewType.Lyrics;
+        it('should default to smart view and restore persisted view types on init', () => {
+            const defaultComponent: AlbumBrowserComponent = createComponent();
+            defaultComponent.ngOnInit();
+
+            expect(defaultComponent.selectedViewType).toBe(AlbumBrowserViewType.Smart);
+            expect(defaultComponent.isAlbumsViewVisible).toBe(true);
+            expect(defaultComponent.isLyricsViewVisible).toBe(false);
+            defaultComponent.ngOnDestroy();
+
+            settingsMock.albumBrowserViewType = AlbumBrowserViewType.Albums;
+            const albumsComponent: AlbumBrowserComponent = createComponent();
+            albumsComponent.ngOnInit();
+
+            expect(albumsComponent.selectedViewType).toBe(AlbumBrowserViewType.Albums);
+            albumsComponent.ngOnDestroy();
+        });
+
+        it('should toggle full lyrics setting', () => {
+            settingsMock.showFullLyrics = false;
             const component: AlbumBrowserComponent = createComponent();
 
-            component.ngOnInit();
+            component.toggleFullLyrics();
+            expect(settingsMock.showFullLyrics).toBe(true);
+        });
 
-            expect(component.selectedViewType).toBe(AlbumBrowserViewType.Lyrics);
-            component.ngOnDestroy();
+        it('should ignore stale lyrics responses when tracks change rapidly', async () => {
+            let resolveFirst!: (value: LyricsModel) => void;
+            const firstPromise = new Promise<LyricsModel>((resolve) => {
+                resolveFirst = resolve;
+            });
+
+            const track1 = { path: 'track1.mp3' } as any;
+            const track2 = { path: 'track2.mp3' } as any;
+            const lyrics1 = LyricsModel.plain(track1, '', LyricsSourceType.online, 'Track 1 lyrics');
+            const lyrics2 = LyricsModel.plain(track2, '', LyricsSourceType.embedded, 'Track 2 lyrics');
+
+            lyricsServiceMock.setup((x) => x.getLyricsAsync(track1)).returns(() => firstPromise);
+            lyricsServiceMock.setup((x) => x.getLyricsAsync(track2)).returns(() => Promise.resolve(lyrics2));
+
+            const component: AlbumBrowserComponent = createComponent();
+            const load1 = component.loadLyricsForCurrentTrackAsync(track1);
+            const load2 = component.loadLyricsForCurrentTrackAsync(track2);
+
+            await load2;
+            expect(component.currentLyrics).toBe(lyrics2);
+
+            resolveFirst(lyrics1);
+            await load1;
+            expect(component.currentLyrics).toBe(lyrics2);
         });
     });
 });

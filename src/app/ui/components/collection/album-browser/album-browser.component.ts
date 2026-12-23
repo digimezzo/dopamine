@@ -36,6 +36,7 @@ import { PromiseUtils } from '../../../../common/utils/promise-utils';
 export enum AlbumBrowserViewType {
     Albums = 0,
     Lyrics = 1,
+    Smart = 2,
 }
 
 @Component({
@@ -51,6 +52,8 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
     private _albumsPersister: BaseAlbumsPersister;
     private availableWidthInPixels: number = 0;
     private destroy$ = new Subject<void>();
+    private isDestroyed: boolean = false;
+    private lyricsRequestId: number = 0;
 
     public constructor(
         public trackService: TrackServiceBase,
@@ -82,8 +85,12 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
 
     public albumOrderEnum: typeof AlbumOrder = AlbumOrder;
     public albumBrowserViewTypeEnum: typeof AlbumBrowserViewType = AlbumBrowserViewType;
-    public selectedViewType: AlbumBrowserViewType = AlbumBrowserViewType.Albums;
-    public readonly viewTypes: AlbumBrowserViewType[] = [AlbumBrowserViewType.Albums, AlbumBrowserViewType.Lyrics];
+    public selectedViewType: AlbumBrowserViewType = AlbumBrowserViewType.Smart;
+    public readonly viewTypes: AlbumBrowserViewType[] = [
+        AlbumBrowserViewType.Albums,
+        AlbumBrowserViewType.Lyrics,
+        AlbumBrowserViewType.Smart,
+    ];
     public currentLyrics: LyricsModel | undefined;
     public useCompactYearView: boolean = false;
 
@@ -95,23 +102,36 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
                 return 'albums';
             case AlbumBrowserViewType.Lyrics:
                 return 'lyrics';
+            case AlbumBrowserViewType.Smart:
+                return 'smart';
         }
     };
+
+    public get isAlbumsViewVisible(): boolean {
+        return this.selectedViewType === AlbumBrowserViewType.Albums || this.selectedViewType === AlbumBrowserViewType.Smart;
+    }
+
+    public get isLyricsViewVisible(): boolean {
+        return (
+            this.selectedViewType === AlbumBrowserViewType.Lyrics ||
+            (this.selectedViewType === AlbumBrowserViewType.Smart && this.hasLyrics)
+        );
+    }
+
+    private get shouldLoadLyrics(): boolean {
+        return this.selectedViewType === AlbumBrowserViewType.Lyrics || this.selectedViewType === AlbumBrowserViewType.Smart;
+    }
 
     public applyViewType = (type: AlbumBrowserViewType): void => {
         this.selectedViewType = type;
         this.settings.albumBrowserViewType = type;
 
-        if (type === AlbumBrowserViewType.Lyrics) {
+        if (this.shouldLoadLyrics) {
             PromiseUtils.noAwait(this.loadLyricsForCurrentTrackAsync());
-        } else {
-            setTimeout(() => {
-                this.viewPort?.checkViewportSize();
+        }
 
-                if (this.hasAvailableWidthChanged() && this.albumsPersister != undefined) {
-                    this.orderAlbums();
-                }
-            }, 0);
+        if (this.isAlbumsViewVisible) {
+            this.refreshAlbumsViewport();
         }
     };
 
@@ -133,25 +153,73 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
         return this.hasRichLyrics && !this.settings.showFullLyrics;
     }
 
+    public toggleFullLyrics(): void {
+        this.settings.showFullLyrics = !this.settings.showFullLyrics;
+    }
+
     public async loadLyricsForCurrentTrackAsync(track?: TrackModel): Promise<void> {
+        const requestId: number = ++this.lyricsRequestId;
         let targetTrack: TrackModel | undefined = track ?? this.playbackService.currentTrack;
 
         if (targetTrack == undefined) {
             const currentInfo: PlaybackInformation | undefined = await this.playbackInformationService.getCurrentPlaybackInformationAsync();
+
+            if (this.isDestroyed || requestId !== this.lyricsRequestId) {
+                return;
+            }
+
             targetTrack = currentInfo?.track;
         }
 
         if (targetTrack == undefined) {
             this.currentLyrics = undefined;
+            this.refreshAlbumsViewportIfSmart();
             return;
         }
 
+        if (this.currentLyrics?.track?.path !== targetTrack.path) {
+            this.currentLyrics = undefined;
+            this.refreshAlbumsViewportIfSmart();
+        }
+
         try {
-            this.currentLyrics = await this.lyricsService.getLyricsAsync(targetTrack);
+            const lyrics: LyricsModel = await this.lyricsService.getLyricsAsync(targetTrack);
+
+            if (this.isDestroyed || requestId !== this.lyricsRequestId) {
+                return;
+            }
+
+            this.currentLyrics = lyrics;
         } catch (e: unknown) {
+            if (this.isDestroyed || requestId !== this.lyricsRequestId) {
+                return;
+            }
+
             this.logger.error(e, 'Could not load lyrics for current track', 'AlbumBrowserComponent', 'loadLyricsForCurrentTrackAsync');
             this.currentLyrics = undefined;
         }
+
+        this.refreshAlbumsViewportIfSmart();
+    }
+
+    private refreshAlbumsViewportIfSmart(): void {
+        if (this.selectedViewType === AlbumBrowserViewType.Smart) {
+            this.refreshAlbumsViewport();
+        }
+    }
+
+    private refreshAlbumsViewport(): void {
+        setTimeout(() => {
+            if (this.isDestroyed) {
+                return;
+            }
+
+            this.viewPort?.checkViewportSize();
+
+            if (this.hasAvailableWidthChanged() && this.albumsPersister != undefined) {
+                this.orderAlbums();
+            }
+        }, 0);
     }
 
     public setAlbumCoverSize(size: number): void {
@@ -166,6 +234,7 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
     }
 
     public ngOnDestroy(): void {
+        this.isDestroyed = true;
         this.disposeScrollPosition(this.scrollPositionKey);
 
         this.destroy$.next();
@@ -228,11 +297,13 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
         this.useCompactYearView = this.settings.useCompactYearView;
         this.albumCoverSize = this.settings.albumCoverSize;
         this.selectedViewType =
-            this.settings.albumBrowserViewType === AlbumBrowserViewType.Lyrics
-                ? AlbumBrowserViewType.Lyrics
-                : AlbumBrowserViewType.Albums;
+            this.settings.albumBrowserViewType === AlbumBrowserViewType.Albums
+                ? AlbumBrowserViewType.Albums
+                : this.settings.albumBrowserViewType === AlbumBrowserViewType.Lyrics
+                  ? AlbumBrowserViewType.Lyrics
+                  : AlbumBrowserViewType.Smart;
 
-        if (this.selectedViewType === AlbumBrowserViewType.Lyrics) {
+        if (this.shouldLoadLyrics) {
             PromiseUtils.noAwait(this.loadLyricsForCurrentTrackAsync());
         }
 
@@ -243,19 +314,21 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
         });
 
         this.playbackInformationService.playingNextTrack$.pipe(takeUntil(this.destroy$)).subscribe((info: PlaybackInformation) => {
-            if (this.selectedViewType === AlbumBrowserViewType.Lyrics) {
+            if (this.shouldLoadLyrics) {
                 PromiseUtils.noAwait(this.loadLyricsForCurrentTrackAsync(info?.track));
             }
         });
 
         this.playbackInformationService.playingPreviousTrack$.pipe(takeUntil(this.destroy$)).subscribe((info: PlaybackInformation) => {
-            if (this.selectedViewType === AlbumBrowserViewType.Lyrics) {
+            if (this.shouldLoadLyrics) {
                 PromiseUtils.noAwait(this.loadLyricsForCurrentTrackAsync(info?.track));
             }
         });
 
         this.playbackInformationService.playingNoTrack$.pipe(takeUntil(this.destroy$)).subscribe(() => {
+            this.lyricsRequestId++;
             this.currentLyrics = undefined;
+            this.refreshAlbumsViewportIfSmart();
         });
     }
 

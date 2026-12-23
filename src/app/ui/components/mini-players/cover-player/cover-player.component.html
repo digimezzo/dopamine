@@ -44,6 +44,8 @@
         @if (showSyncedLyrics) {
           <app-rich-lyrics
             [lyrics]="currentLyrics!"
+            [alignment]="settings.miniPlayerLyricsAlignment"
+            [minFontSizePx]="15"
             [forceWhiteText]="true"
           ></app-rich-lyrics>
         }
@@ -51,6 +53,8 @@
           <app-plain-lyrics
             [lyrics]="currentLyrics"
             [fontSize]="1.4"
+            [minFontSizePx]="13"
+            [alignment]="settings.miniPlayerLyricsAlignment"
             [forceWhiteText]="true"
           ></app-plain-lyrics>
         }
@@ -142,6 +146,13 @@
 
 <mat-menu #lyricsViewMenu="matMenu">
   <ng-template matMenuContent>
+    @if (hasRichLyrics) {
+      <button mat-menu-item (click)="toggleFullLyrics()">
+        <i class="las mr-2" [ngClass]="showSyncedLyrics ? 'la-align-left' : 'la-stream'"></i>
+        <span>{{ (showSyncedLyrics ? 'show-full-lyrics' : 'show-synced-lyrics') | translate }}</span>
+      </button>
+      <mat-divider></mat-divider>
+    }
     <div class="menu-section-header px-3 py-1 font-12px secondary-text">
       {{ 'lyrics-background' | translate }}
     </div>

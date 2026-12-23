@@ -85,6 +85,7 @@
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
+            text-shadow: none;
         }
     }
 
@@ -93,6 +94,10 @@
         opacity: 0.7;
         font-weight: 500;
         transform: scale(0.97);
+
+        &.rich-lyric-line--distant {
+            opacity: 0.28;
+        }
 
         &:hover {
             opacity: 0.95;
