@@ -447,11 +447,14 @@ describe('PlaybackService', () => {
             audioPlayerMock.verify((x) => x.setPlaybackRate(0.5), Times.once());
         });
 
-        it('should stop playback on playback finished if a next track is not found', () => {
+        it('should stop playback on playback finished if a next track is not found', async () => {
             // Arrange
             const service: PlaybackService = createService();
 
+            queueMock.setup((x) => x.getFirstTrack()).returns(() => trackModel1);
             queueMock.setup((x) => x.getNextTrack(It.isAny(), false)).returns(() => undefined);
+            await service.enqueueAndPlayTracksAsync([trackModel1]);
+            audioPlayerMock.reset();
 
             // Act
             playbackFinished.next();
@@ -466,11 +469,13 @@ describe('PlaybackService', () => {
             expect(service.currentTrack).toBeUndefined();
         });
 
-        it('should raise an event that playback is stopped on playback finished if a next track is not found', () => {
+        it('should raise an event that playback is stopped on playback finished if a next track is not found', async () => {
             // Arrange
             const service: PlaybackService = createService();
 
+            queueMock.setup((x) => x.getFirstTrack()).returns(() => trackModel1);
             queueMock.setup((x) => x.getNextTrack(It.isAny(), false)).returns(() => undefined);
+            await service.enqueueAndPlayTracksAsync([trackModel1]);
             let playbackIsStopped: boolean = false;
 
             subscription.add(
@@ -627,6 +632,26 @@ describe('PlaybackService', () => {
 
             // Assert
             trackServiceMock.verify((x) => x.savePlayCountAndDateLastPlayed(trackModelMock.object), Times.once());
+        });
+
+        it('should not restart the queue when an empty track finishes again while it is being stopped', async () => {
+            // Arrange
+            const service: PlaybackService = createService();
+            trackModels = [trackModel1];
+            queueMock.setup((x) => x.getFirstTrack()).returns(() => trackModel1);
+            queueMock.setup((x) => x.getNextTrack(trackModel1, false)).returns(() => undefined);
+            queueMock.setup((x) => x.getNextTrack(undefined, false)).returns(() => trackModel1);
+            await service.enqueueAndPlayTracksAsync(trackModels);
+            audioPlayerMock.reset();
+
+            // Act
+            playbackFinished.next();
+            playbackFinished.next();
+
+            // Assert
+            audioPlayerMock.verify((x) => x.stop(), Times.once());
+            audioPlayerMock.verify((x) => x.playAsync(It.isAny()), Times.never());
+            expect(service.isPlaying).toBeFalsy();
         });
     });
 
