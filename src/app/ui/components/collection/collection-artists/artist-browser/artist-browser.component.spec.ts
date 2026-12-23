@@ -54,7 +54,7 @@ describe('ArtistBrowserComponent', () => {
     let semanticZoomServiceMock: IMock<SemanticZoomServiceBase>;
     let applicationServiceMock: IMock<ApplicationServiceBase>;
     let addToPlaylistMenuMock: IMock<AddToPlaylistMenu>;
-    let selectionWatcherMock: IMock<SelectionWatcher>;
+    let selectionWatcherMock: IMock<SelectionWatcher<ArtistModel>>;
     let contextMenuOpenerMock: IMock<ContextMenuOpener>;
     let artistSorterMock: IMock<ArtistSorter>;
     let guidFactoryMock: IMock<GuidFactory>;
@@ -125,7 +125,7 @@ describe('ArtistBrowserComponent', () => {
         semanticZoomServiceMock = Mock.ofType<SemanticZoomServiceBase>();
         applicationServiceMock = Mock.ofType<ApplicationServiceBase>();
         addToPlaylistMenuMock = Mock.ofType<AddToPlaylistMenu>();
-        selectionWatcherMock = Mock.ofType<SelectionWatcher>();
+        selectionWatcherMock = Mock.ofType<SelectionWatcher<ArtistModel>>();
         contextMenuOpenerMock = Mock.ofType<ContextMenuOpener>();
         artistSorterMock = Mock.ofType<ArtistSorter>();
         semanticZoomHeaderAdderMock = Mock.ofType<SemanticZoomHeaderAdder>();

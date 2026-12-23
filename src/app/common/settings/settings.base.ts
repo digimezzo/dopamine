@@ -20,6 +20,10 @@ export abstract class SettingsBase {
     public abstract showArtistImagesAsBackground: boolean;
     public abstract showAllFoldersInCollection: boolean;
     public abstract refreshCollectionAutomatically: boolean;
+    public abstract searchShortcut: string;
+    public abstract refreshCollectionShortcut: string;
+    public abstract skipBackwardShortcut: string;
+    public abstract skipForwardShortcut: string;
     public abstract albumsRightPaneWidthPercent: number;
     public abstract foldersLeftPaneWidthPercent: number;
     public abstract artistsLeftPaneWidthPercent: number;
@@ -49,6 +53,8 @@ export abstract class SettingsBase {
     public abstract genresTabSelectedTrackOrder: string;
     public abstract enableDiscordRichPresence: boolean;
     public abstract enableLastFmScrobbling: boolean;
+    public abstract scrobbleShortTracksToLastFm: boolean;
+    public abstract scrobbleShortTracksToListenbrainz: boolean;
     public abstract enableListenbrainzScrobbling: boolean;
     public abstract playlistsTabSelectedPlaylistFolder: string;
     public abstract playlistsTabSelectedPlaylist: string;
@@ -123,7 +129,7 @@ export abstract class SettingsBase {
     public abstract miniPlayerAlwaysOnTop: boolean;
     public abstract miniPlayerLockPosition: boolean;
     public abstract miniPlayerAlwaysShowSong: boolean;
-    public abstract showRichLyrics: boolean;
+    public abstract showFullLyrics: boolean;
     public abstract richLyricsLineCount: number;
     public abstract richLyricsFontSize: number;
     public abstract showRefreshNotificationAtStartup: boolean;

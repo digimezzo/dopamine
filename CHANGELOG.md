@@ -3,13 +3,48 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [3.0.13] - 2026-12-18
+## [3.0.15] - 2026-12-24
+
+### Fixed
+
+- Numeric-looking names and rule values are converted to numbers when a smart playlist is read
+
+## [3.0.14] - 2026-12-23
+
+### Added
+
+- Setting that allows scrobbling songs that are shorter than 30 seconds
+- ALAC support
+- Button on the lyrics screen to switch between synced lyrics and full text
+
+### Changed
+
+- Timed lyrics are now always shown synced, so the "Show rich lyrics" setting has been removed
+
+### Fixed
+
+- Translations are not sorted alphabetically
+- Translation updates are not visible when custom translation is available
+- Sidebars don't have a minimum and maximum limit for their width
+- Search bar is not themed on Now playing and Highlights screens
+- Crash when trying to play a song from the Songs screen
+- Plain lyrics are as large as the highlighted line of synced lyrics
+- LRC and SRT lyrics files are ignored when rich lyrics are disabled
+- Timestamps in embedded and online lyrics are not always used to sync lyrics
+- Gapless and crossfade toggles could be enabled together while only crossfade was enabled anyway
+
+## [3.0.13] - 2026-12-20
 
 ### Added
 
 - Downloaded lyrics are now cached to disk to avoid downloading again
 - It is now possible to pin artists to the top of the artist list (Thank you @JeongJongMun)
 - The progress bar now flows more smoothly
+- LRCLIB synced lyrics provider with .lrc caching (Thank you @dbqp01)
+- Replace discord-rpc with native IPC client (Thank you @dbqp01)
+- Settings screen to configure keyboard shortcuts
+- Pressing arrow keys skips song 10 seconds forward or backward
+- Click or double-click on tray icon in Windows shows the main window
 
 ### Changed
 
@@ -23,7 +58,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Smart playlist text rules now correctly match values with uppercase accented letters (Thank you @vefose)
 - Multiple critical security vulnerabilities
+- Duplicate tracks caused by differences in file path capitalization on Windows
+- Out of order timed lyrics are not shown chronologically
+- Some Album Images not displaying
 
 ## [3.0.12] - 2026-11-07
 
@@ -44,7 +83,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated the German translation (Thank you @mgfirewater)
 - Updated the Portuguese (Brazil) translation (Thank you @henrique-coder)
 - Updated the Turkish translation (Thank you @mertssmnoglu)
- 
+
 ### Fixed
 
 - Wave progress bar glitches
@@ -104,7 +143,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added an equalizer
 - Added a clear selection button on artists, genres, albums, playlist folders and playlists screens.
 - Added an option to show a more compact total duration in songs lists
-
 
 ### Changed
 

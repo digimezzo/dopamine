@@ -37,6 +37,8 @@ export class SettingsMock implements SettingsBase {
     public showArtistImagesAsBackground: boolean;
     public enableDiscordRichPresence: boolean;
     public enableLastFmScrobbling: boolean;
+    public scrobbleShortTracksToLastFm: boolean;
+    public scrobbleShortTracksToListenbrainz: boolean;
     public enableListenbrainzScrobbling: boolean;
     public foldersLeftPaneWidthPercent: number;
     public foldersTabOpenedFolder: string;
@@ -70,6 +72,10 @@ export class SettingsMock implements SettingsBase {
     public playlistsTabSelectedPlaylistOrder: string;
     public playlistsTabSelectedTrackOrder: string;
     public refreshCollectionAutomatically: boolean;
+    public searchShortcut: string = 'Ctrl+KeyF';
+    public refreshCollectionShortcut: string = 'F5';
+    public skipBackwardShortcut: string = 'ArrowLeft';
+    public skipForwardShortcut: string = 'ArrowRight';
     public saveRatingToAudioFiles: boolean;
     public selectedCollectionPage: number;
     public showAlbumsPage: boolean;
@@ -127,7 +133,7 @@ export class SettingsMock implements SettingsBase {
     public miniPlayerAlwaysOnTop: boolean;
     public miniPlayerLockPosition: boolean;
     public miniPlayerAlwaysShowSong: boolean;
-    public showRichLyrics: boolean;
+    public showFullLyrics: boolean;
     public richLyricsLineCount: number;
     public richLyricsFontSize: number;
     public showRefreshNotificationAtStartup: boolean;

@@ -24,10 +24,8 @@ import { AudioPlayerFactory } from './audio-player/audio-player.factory';
 import { IAudioPlayer } from './audio-player/i-audio-player';
 import { MediaSessionService } from '../media-session/media-session.service';
 import { Track } from '../../data/entities/track';
-import { FileFormats } from '../../common/application/file-formats';
 import { Constants } from '../../common/application/constants';
 import { DialogServiceBase } from '../dialog/dialog.service.base';
-import { FileAccessBase } from '../../common/io/file-access.base';
 
 @Injectable({ providedIn: 'root' })
 export class PlaybackService {
@@ -37,6 +35,7 @@ export class PlaybackService {
     private playbackResumed: Subject<void> = new Subject();
     private playbackStopped: Subject<void> = new Subject();
     private playbackSkipped: Subject<void> = new Subject();
+    private playbackFinished: Subject<TrackModel> = new Subject();
     private _progress: PlaybackProgress = new PlaybackProgress(0, 0);
     private _volume: number = 0;
     private _loopMode: LoopMode = LoopMode.None;
@@ -61,7 +60,6 @@ export class PlaybackService {
         private dialogService: DialogServiceBase,
         private mediaSessionService: MediaSessionService,
         private queuePersister: QueuePersister,
-        private fileAccess: FileAccessBase,
         private trackSorter: TrackSorter,
         private queue: Queue,
         private mathExtensions: MathExtensions,
@@ -143,6 +141,7 @@ export class PlaybackService {
     public playbackResumed$: Observable<void> = this.playbackResumed.asObservable();
     public playbackStopped$: Observable<void> = this.playbackStopped.asObservable();
     public playbackSkipped$: Observable<void> = this.playbackSkipped.asObservable();
+    public playbackFinished$: Observable<TrackModel> = this.playbackFinished.asObservable();
 
     public async enqueueAndPlayTracksAsync(tracksToEnqueue: TrackModel[]): Promise<void> {
         if (tracksToEnqueue.length === 0) {
@@ -383,6 +382,16 @@ export class PlaybackService {
         await this.skipToSecondsAsync(seconds);
     }
 
+    public async skipBySecondsAsync(seconds: number): Promise<void> {
+        const progress: PlaybackProgress = this.getCurrentProgress();
+        if (!Number.isFinite(progress.totalSeconds) || progress.totalSeconds <= 0 || !Number.isFinite(progress.progressSeconds)) {
+            return;
+        }
+
+        const targetSeconds: number = Math.min(Math.max(progress.progressSeconds + seconds, 0), progress.totalSeconds);
+        await this.skipToSecondsAsync(targetSeconds);
+    }
+
     public async skipToSecondsAsync(seconds: number): Promise<void> {
         const maxSeconds: number = this.audioPlayer.totalSeconds > 0 ? this.audioPlayer.totalSeconds : seconds;
         const targetSeconds: number = Math.max(0, Math.min(seconds, maxSeconds));
@@ -522,6 +531,7 @@ export class PlaybackService {
         }
 
         this.increasePlayCountAndDateLastPlayedForCurrentTrack();
+        this.notifyOfCurrentTrackFinished();
 
         if (this.loopMode === LoopMode.One) {
             if (this.currentTrack != undefined) {
@@ -543,20 +553,14 @@ export class PlaybackService {
         this.stop();
     }
 
-    private async playbackFailedHandlerAsync(audioFilePath: string): Promise<void> {
-        const extension: string = this.fileAccess.getFileExtension(audioFilePath);
-
-        if (extension === FileFormats.m4a) {
-            await this.dialogService.cannotPlayM4aFileAsync();
-        } else {
-            await this.dialogService.cannotPlayAudioFileAsync();
-        }
-
+    private async playbackFailedHandlerAsync(): Promise<void> {
+        await this.dialogService.cannotPlayAudioFileAsync();
         this.stop();
     }
 
     private async playingPreloadedTrackHandler(preloadedTrack: TrackModel): Promise<void> {
         this.increasePlayCountAndDateLastPlayedForCurrentTrack();
+        this.notifyOfCurrentTrackFinished();
 
         if (this.loopMode === LoopMode.One && this.currentTrack != undefined) {
             await this.playAsync(this.currentTrack, false);
@@ -564,6 +568,12 @@ export class PlaybackService {
         }
 
         this.postPlay(preloadedTrack, false);
+    }
+
+    private notifyOfCurrentTrackFinished(): void {
+        if (this.currentTrack != undefined) {
+            this.playbackFinished.next(this.currentTrack);
+        }
     }
 
     private increaseCountersForCurrentTrackBasedOnProgress(): void {
@@ -610,8 +620,8 @@ export class PlaybackService {
         );
 
         this.subscription.add(
-            this.audioPlayer.playbackFailed$.subscribe((audioFilePath: string) => {
-                void this.playbackFailedHandlerAsync(audioFilePath);
+            this.audioPlayer.playbackFailed$.subscribe(() => {
+                void this.playbackFailedHandlerAsync();
             }),
         );
         this.subscription.add(

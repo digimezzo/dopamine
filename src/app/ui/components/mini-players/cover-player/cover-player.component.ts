@@ -119,8 +119,8 @@ export class CoverPlayerComponent implements OnInit, AfterViewInit, OnDestroy {
         );
     }
 
-    public get showRichLyrics(): boolean {
-        return this.settings.showRichLyrics;
+    public get showSyncedLyrics(): boolean {
+        return this.hasRichLyrics && !this.settings.showFullLyrics;
     }
 
     public get isLyricsActive(): boolean {

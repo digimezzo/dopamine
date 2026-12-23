@@ -2,19 +2,19 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { ISelectable } from '../interfaces/i-selectable';
 
 @Injectable()
-export class SelectionWatcher implements OnDestroy {
-    private static activeWatcher: SelectionWatcher | undefined;
-    private static liveWatchers: SelectionWatcher[] = [];
+export class SelectionWatcher<T extends ISelectable = ISelectable> implements OnDestroy {
+    private static activeWatcher: SelectionWatcher<ISelectable> | undefined;
+    private static liveWatchers: SelectionWatcher<ISelectable>[] = [];
     private static isKeyListenerRegistered: boolean = false;
 
     // Called after CTRL/CMD+A selected all items, so that owners can persist the selection
     public onSelectAll: (() => void) | undefined;
 
-    private items: ISelectable[] = [];
-    private lastSelectedItem: ISelectable;
+    private items: T[] = [];
+    private lastSelectedItem: T;
 
     public constructor() {
-        SelectionWatcher.liveWatchers.push(this);
+        SelectionWatcher.liveWatchers.push(this as unknown as SelectionWatcher<ISelectable>);
 
         if (!SelectionWatcher.isKeyListenerRegistered && typeof document !== 'undefined') {
             SelectionWatcher.isKeyListenerRegistered = true;
@@ -22,14 +22,14 @@ export class SelectionWatcher implements OnDestroy {
         }
     }
 
-    public get selectedItems(): ISelectable[] {
+    public get selectedItems(): T[] {
         return this.items.filter((x) => x.isSelected);
     }
 
     public ngOnDestroy(): void {
-        SelectionWatcher.liveWatchers = SelectionWatcher.liveWatchers.filter((x) => x !== this);
+        SelectionWatcher.liveWatchers = SelectionWatcher.liveWatchers.filter((x) => (x as unknown) !== this);
 
-        if (SelectionWatcher.activeWatcher === this) {
+        if ((SelectionWatcher.activeWatcher as unknown) === this) {
             SelectionWatcher.activeWatcher = undefined;
         }
     }
@@ -68,13 +68,13 @@ export class SelectionWatcher implements OnDestroy {
         watcher.selectAll();
     }
 
-    public initialize(items: ISelectable[] | undefined, selectFirstItem: boolean = false): void {
+    public initialize(items: T[] | undefined, selectFirstItem: boolean = false): void {
         if (items == undefined) {
             return;
         }
 
         this.items = items;
-        this.lastSelectedItem = undefined as unknown as ISelectable;
+        this.lastSelectedItem = undefined as unknown as T;
 
         if (this.items.length > 0) {
             this.items.forEach((x) => (x.isSelected = false));
@@ -86,11 +86,11 @@ export class SelectionWatcher implements OnDestroy {
     }
 
     // Sets the items in the order in which they are displayed, preserving the current selection
-    public setDisplayedItems(items: ISelectable[]): void {
+    public setDisplayedItems(items: T[]): void {
         this.items = items;
     }
 
-    public setSelectedItems(event: MouseEvent | undefined, item: ISelectable | undefined): void {
+    public setSelectedItems(event: MouseEvent | undefined, item: T | undefined): void {
         if (event == undefined) {
             return;
         }
@@ -99,7 +99,7 @@ export class SelectionWatcher implements OnDestroy {
             return;
         }
 
-        SelectionWatcher.activeWatcher = this;
+        SelectionWatcher.activeWatcher = this as unknown as SelectionWatcher<ISelectable>;
 
         if (event != undefined && event.ctrlKey) {
             // CTRL is pressed: add item to, or remove item from selection
@@ -116,7 +116,7 @@ export class SelectionWatcher implements OnDestroy {
         }
     }
 
-    private toggleItemSelection(item: ISelectable): void {
+    private toggleItemSelection(item: T): void {
         item.isSelected = !item.isSelected;
 
         if (item.isSelected) {
@@ -124,7 +124,7 @@ export class SelectionWatcher implements OnDestroy {
         }
     }
 
-    private selectItemsRange(item: ISelectable): void {
+    private selectItemsRange(item: T): void {
         const currentItemIndex: number = this.items.indexOf(item);
         let lastSelectedItemIndex: number = this.items.indexOf(item);
 
@@ -148,7 +148,7 @@ export class SelectionWatcher implements OnDestroy {
         }
     }
 
-    private selectSingleItem(item: ISelectable): void {
+    private selectSingleItem(item: T): void {
         const currentItemIndex: number = this.items.indexOf(item);
 
         for (let i = 0; i < this.items.length; i++) {

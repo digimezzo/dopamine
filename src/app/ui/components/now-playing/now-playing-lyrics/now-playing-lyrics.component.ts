@@ -19,7 +19,7 @@ import { SettingsBase } from '../../../../common/settings/settings.base';
     templateUrl: './now-playing-lyrics.component.html',
     styleUrls: ['./now-playing-lyrics.component.scss'],
     encapsulation: ViewEncapsulation.None,
-    standalone: false
+    standalone: false,
 })
 export class NowPlayingLyricsComponent implements OnInit, OnDestroy {
     private subscription: Subscription = new Subscription();
@@ -64,8 +64,12 @@ export class NowPlayingLyricsComponent implements OnInit, OnDestroy {
         );
     }
 
-    public get showRichLyrics(): boolean {
-        return this.settings.showRichLyrics;
+    public get showSyncedLyrics(): boolean {
+        return this.hasRichLyrics && !this.settings.showFullLyrics;
+    }
+
+    public toggleFullLyrics(): void {
+        this.settings.showFullLyrics = !this.settings.showFullLyrics;
     }
 
     public get lyrics(): LyricsModel | undefined {

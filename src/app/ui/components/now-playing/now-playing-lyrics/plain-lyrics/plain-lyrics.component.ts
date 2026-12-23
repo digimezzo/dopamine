@@ -19,7 +19,7 @@ export class PlainLyricsComponent {
     public constructor(private settings: SettingsBase) {}
 
     public get fontSizeInVmin(): string {
-        return `${this.fontSize * 2}vmin`;
+        return `${this.fontSize * 1.5}vmin`;
     }
 
     public get currentAlignment(): string {

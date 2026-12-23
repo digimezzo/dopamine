@@ -49,7 +49,7 @@ export class GenreBrowserComponent extends BaseVirtualScrollBrowser implements O
         private applicationService: ApplicationServiceBase,
         public addToPlaylistMenu: AddToPlaylistMenu,
         public contextMenuOpener: ContextMenuOpener,
-        public selectionWatcher: SelectionWatcher,
+        public selectionWatcher: SelectionWatcher<GenreModel>,
         private genreSorter: GenreSorter,
         private semanticZoomHeaderAdder: SemanticZoomHeaderAdder,
         private scheduler: SchedulerBase,
@@ -60,7 +60,7 @@ export class GenreBrowserComponent extends BaseVirtualScrollBrowser implements O
         super(scrollPositionService, searchService);
 
         this.selectionWatcher.onSelectAll = (): void => {
-            this.genresPersister.setSelectedGenres(this.selectionWatcher.selectedItems as GenreModel[]);
+            this.genresPersister.setSelectedGenres(this.selectionWatcher.selectedItems);
         };
     }
 
@@ -136,7 +136,7 @@ export class GenreBrowserComponent extends BaseVirtualScrollBrowser implements O
     public setSelectedGenres(event: MouseEvent, genreToSelect: GenreModel): void {
         if (!genreToSelect.isZoomHeader) {
             this.selectionWatcher.setSelectedItems(event, genreToSelect);
-            this.genresPersister.setSelectedGenres(this.selectionWatcher.selectedItems as GenreModel[]);
+            this.genresPersister.setSelectedGenres(this.selectionWatcher.selectedItems);
         }
     }
 

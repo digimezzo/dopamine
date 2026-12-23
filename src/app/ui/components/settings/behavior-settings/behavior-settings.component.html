@@ -120,12 +120,12 @@
                             <mat-divider class="my-4"></mat-divider>
                             <div class="title">{{ 'gapless-playback' | translate }}</div>
                             <div>
-                              <app-toggle-switch [(isChecked)]="this.settings.useGaplessPlayback"> {{ 'enable-gapless-playback' | translate }}</app-toggle-switch>
+                              <app-toggle-switch [isChecked]="this.settings.useGaplessPlayback" (isCheckedChange)="this.onGaplessPlaybackChange($event)"> {{ 'enable-gapless-playback' | translate }}</app-toggle-switch>
                             </div>
                             <mat-divider class="my-4"></mat-divider>
                             <div class="title">{{ 'crossfade' | translate }}</div>
                             <div>
-                              <app-toggle-switch [(isChecked)]="this.settings.useCrossfade"> {{ 'use-crossfade' | translate }}</app-toggle-switch>
+                              <app-toggle-switch [isChecked]="this.settings.useCrossfade" (isCheckedChange)="this.onCrossfadeChange($event)"> {{ 'use-crossfade' | translate }}</app-toggle-switch>
                             </div>
                             @if (this.settings.useCrossfade) {
                               <div class="mt-3">

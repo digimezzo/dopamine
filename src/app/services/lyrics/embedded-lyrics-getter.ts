@@ -10,7 +10,10 @@ import { LrcLyricsGetter } from './lrc-lyrics-getter';
 
 @Injectable()
 export class EmbeddedLyricsGetter implements ILyricsGetter {
-    public constructor(private fileMetadataFactory: FileMetadataFactoryBase) {}
+    public constructor(
+        private fileMetadataFactory: FileMetadataFactoryBase,
+        private lrcLyricsGetter: LrcLyricsGetter,
+    ) {}
 
     public async getLyricsAsync(track: TrackModel): Promise<LyricsModel> {
         const fileMetadata: IFileMetadata = await this.fileMetadataFactory.createAsync(track.path, { duration: false, skipCovers: true });
@@ -23,16 +26,6 @@ export class EmbeddedLyricsGetter implements ILyricsGetter {
         // so normalize all line endings to '\n' to ensure the lyrics are displayed across multiple lines.
         const normalizedLyrics: string = fileMetadata.lyrics.replace(/\r\n?/g, '\n');
 
-        LrcLyricsGetter.timestampRegex.lastIndex = 0;
-
-        if (LrcLyricsGetter.timestampRegex.test(normalizedLyrics)) {
-            const { plainText, lyricLines, timeStamps } = LrcLyricsGetter.parseTimedLyrics(normalizedLyrics.split('\n'));
-
-            if (lyricLines.length > 0 && !StringUtils.isNullOrWhiteSpace(plainText)) {
-                return LyricsModel.timed(track, '', LyricsSourceType.embedded, plainText, lyricLines, timeStamps);
-            }
-        }
-
-        return LyricsModel.plain(track, '', LyricsSourceType.embedded, normalizedLyrics);
+        return this.lrcLyricsGetter.parseText(track, normalizedLyrics, '', LyricsSourceType.embedded);
     }
 }

@@ -5,7 +5,7 @@
       [size]="coverArtSize"
       [borderRadius]="this.settings.showSquareImages ? 0 : 10"
     ></app-playback-cover-art>
-    <div class="mt-3 mx-1">
+    <div class="app-now-playing-lyrics__source mt-3 mx-1">
       @if (this.lyrics?.sourceType === lyricsSourceTypeEnum.none) {
         <div class="secondary-text d-flex align-items-center">
           {{ 'no-lyrics' | translate }}<i class="secondary-text las la-frown ml-1"></i>
@@ -31,10 +31,18 @@
           {{ this.lyrics?.sourceName }}<i class="secondary-text las la-globe ml-1"></i>
         </div>
       }
+      @if (!this.isBusy && this.hasRichLyrics) {
+        <app-icon-button
+          class="app-now-playing-lyrics__toggle secondary-text"
+          [icon]="this.showSyncedLyrics ? 'las la-align-left' : 'las la-stream'"
+          matTooltip="{{ (this.showSyncedLyrics ? 'show-full-lyrics' : 'show-synced-lyrics') | translate }}"
+          (click)="this.toggleFullLyrics()"
+        ></app-icon-button>
+      }
     </div>
     <app-playback-information
       class="app-now-playing-lyrics__playback-info"
-      height="120"
+      [height]="120"
       position="top"
       [largeFontSize]="this.largeFontSize"
       [smallFontSize]="this.smallFontSize"
@@ -47,10 +55,10 @@
   }
   @if (!this.isBusy) {
     <div class="app-now-playing-lyrics__text">
-      @if (this.hasRichLyrics && this.showRichLyrics) {
+      @if (this.showSyncedLyrics) {
         <app-rich-lyrics [lyrics]="this.lyrics!"></app-rich-lyrics>
       }
-      @if (this.hasLyrics && (!this.hasRichLyrics || !this.showRichLyrics)) {
+      @if (this.hasLyrics && !this.showSyncedLyrics) {
         <app-plain-lyrics
           [lyrics]="this.lyrics"
           [fontSize]="this.settings.richLyricsFontSize"

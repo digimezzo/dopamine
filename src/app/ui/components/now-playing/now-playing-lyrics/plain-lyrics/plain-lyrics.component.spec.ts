@@ -39,7 +39,7 @@ describe('PlainLyricsComponent', () => {
 
         const lyricsElement: HTMLDivElement = fixture.nativeElement.querySelector('.app-plain-lyrics');
 
-        expect(component.fontSizeInVmin).toEqual('4vmin');
+        expect(component.fontSizeInVmin).toEqual('3vmin');
         expect(lyricsElement.textContent?.trim()).toEqual('line one\nline two');
     });
 

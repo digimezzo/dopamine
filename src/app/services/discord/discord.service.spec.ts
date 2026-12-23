@@ -140,6 +140,8 @@ describe('DiscordService', () => {
                 shouldSendTimestamps: true,
                 startTime: 3000,
                 type: 2,
+                statusDisplayType: 1,
+                name: 'artist1, artist2',
             };
 
             jest.useFakeTimers();
@@ -172,6 +174,8 @@ describe('DiscordService', () => {
                 shouldSendTimestamps: true,
                 startTime: 3000,
                 type: 2,
+                statusDisplayType: 1,
+                name: 'artist1, artist2',
             };
 
             jest.useFakeTimers();
@@ -207,6 +211,8 @@ describe('DiscordService', () => {
                 shouldSendTimestamps: false,
                 startTime: 0,
                 type: 2,
+                statusDisplayType: 1,
+                name: 'artist1, artist2',
             };
 
             jest.useFakeTimers();
@@ -242,6 +248,8 @@ describe('DiscordService', () => {
                 shouldSendTimestamps: true,
                 startTime: 3000,
                 type: 2,
+                statusDisplayType: 1,
+                name: 'artist1, artist2',
             };
 
             jest.useFakeTimers();
@@ -277,6 +285,8 @@ describe('DiscordService', () => {
                 shouldSendTimestamps: true,
                 startTime: 3000,
                 type: 2,
+                statusDisplayType: 1,
+                name: 'artist1, artist2',
             };
 
             jest.useFakeTimers();
@@ -312,6 +322,8 @@ describe('DiscordService', () => {
                 shouldSendTimestamps: false,
                 startTime: 0,
                 type: 2,
+                statusDisplayType: 1,
+                name: 'artist1, artist2',
             };
 
             jest.useFakeTimers();
@@ -506,6 +518,8 @@ describe('DiscordService', () => {
                 shouldSendTimestamps: true,
                 startTime: 3000,
                 type: 2,
+                statusDisplayType: 1,
+                name: 'artist1, artist2',
             };
 
             jest.useFakeTimers();
@@ -537,6 +551,8 @@ describe('DiscordService', () => {
                 shouldSendTimestamps: true,
                 startTime: 3000,
                 type: 2,
+                statusDisplayType: 1,
+                name: 'artist1, artist2',
             };
 
             jest.useFakeTimers();
@@ -571,6 +587,8 @@ describe('DiscordService', () => {
                 shouldSendTimestamps: false,
                 startTime: 0,
                 type: 2,
+                statusDisplayType: 1,
+                name: 'artist1, artist2',
             };
 
             jest.useFakeTimers();
@@ -605,6 +623,8 @@ describe('DiscordService', () => {
                 shouldSendTimestamps: true,
                 startTime: 3000,
                 type: 2,
+                statusDisplayType: 1,
+                name: 'artist1, artist2',
             };
 
             jest.useFakeTimers();
@@ -639,6 +659,8 @@ describe('DiscordService', () => {
                 shouldSendTimestamps: true,
                 startTime: 3000,
                 type: 2,
+                statusDisplayType: 1,
+                name: 'artist1, artist2',
             };
 
             jest.useFakeTimers();
@@ -673,6 +695,8 @@ describe('DiscordService', () => {
                 shouldSendTimestamps: false,
                 startTime: 0,
                 type: 2,
+                statusDisplayType: 1,
+                name: 'artist1, artist2',
             };
 
             jest.useFakeTimers();

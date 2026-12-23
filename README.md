@@ -29,7 +29,7 @@ Dopamine icons created by <a href="https://www.itssharl.ee/">Sharlee</a>.
 
 ## Custom translations
 
-Dopamine creates a `Translations` directory inside its application data directory, next to `Dopamine.db`, and copies all bundled translations there. You can copy one of those JSON files to a new language code (such as `xx.json`) or edit an existing one. Dopamine adds missing bundled files again when the language menu opens, but never overwrites your edits. Use the same flat key/value format; include `language-name-english` and `language-name-localized` to label a new language in the welcome and appearance language menus. For example:
+Dopamine creates a `CustomTranslations` directory inside its application data directory, next to `Dopamine.db`. Add a JSON file there with a new language code (such as `xx.json`) to add a language, or with the code of a bundled language to override that language. The file in this directory takes precedence over the bundled one. You can start from one of the [bundled translations](src/assets/i18n). Earlier versions used a directory named `Translations`, which is no longer read. If you made your own translation there, move that file to `CustomTranslations`. Use the same flat key/value format; include `language-name-english` and `language-name-localized` to label a new language in the welcome and appearance language menus. For example:
 
 ```json
 {
@@ -39,7 +39,24 @@ Dopamine creates a `Translations` directory inside its application data director
 }
 ```
 
-The menu discovers new files when opened. A user file with the same name as a bundled language overrides that language's translations. Missing keys fall back to the default English translation (unless the file overrides English itself). To test edits to a translation that is already selected, select another language, then switch back to reload the file.
+The menu discovers new files when opened. A user file with the same name as a bundled language overrides the strings it contains. Missing keys fall back to the bundled language, then to English. To test edits to a translation that is already selected, select another language, then switch back to reload the file.
+
+## ALAC playback
+
+Chromium can't play Apple Lossless (ALAC) audio, so Dopamine decodes ALAC `.m4a` files itself. The decoded audio is kept in memory as WAV and handed to the audio players. AAC `.m4a` files are played by Chromium directly.
+
+The decoder is Dopamine's own TypeScript port of the decoder in [Apple's ALAC reference implementation](https://github.com/macosforge/alac), licensed under the [Apache License 2.0](src/app/services/playback/alac/LICENSE-APACHE). It is not an npm dependency. It lives in [src/app/services/playback/alac](src/app/services/playback/alac):
+
+| File | Ported from |
+| --- | --- |
+| `alac-bit-reader.ts` | `ALACBitUtilities.c` |
+| `alac-golomb.ts` | `ag_dec.c` |
+| `alac-predictor.ts` | `dp_dec.c` |
+| `alac-decoder.ts` | `ALACDecoder.cpp` and `matrix_dec.c` |
+
+The MP4 reader, the WAV output and the integration with the players were written for Dopamine. The decoder tests compare its output with that of ffmpeg.
+
+Mono, stereo and 5.1 files with 16, 20 or 24 bits are supported.
 
 ## Debugging
 

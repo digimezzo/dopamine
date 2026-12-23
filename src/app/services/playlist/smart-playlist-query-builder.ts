@@ -39,7 +39,7 @@ export class SmartPlaylistQueryBuilder {
         'playcount',
         'skipcount',
     ]);
-    private readonly accentReplacements: Array<[string, string]> = [
+    private readonly lowercaseAccentReplacements: Array<[string, string]> = [
         ['à', 'a'],
         ['á', 'a'],
         ['â', 'a'],
@@ -67,6 +67,13 @@ export class SmartPlaylistQueryBuilder {
         ['ü', 'u'],
         ['ý', 'y'],
         ['ÿ', 'y'],
+    ];
+
+    // SQLite's LOWER() only folds ASCII letters ('É' stays 'É'), so the uppercase
+    // accented letters need their own replacements.
+    private readonly accentReplacements: Array<[string, string]> = [
+        ...this.lowercaseAccentReplacements,
+        ...this.lowercaseAccentReplacements.map(([accented, plain]): [string, string] => [accented.toUpperCase(), plain]),
     ];
 
     public buildWhereClause(definition: SmartPlaylistDefinition): string {

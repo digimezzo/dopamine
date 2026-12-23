@@ -31,7 +31,7 @@ describe('PlaylistBrowserComponent', () => {
     let dialogServiceBaseMock: IMock<DialogServiceBase>;
     let playlistRowsGetterMock: IMock<PlaylistRowsGetter>;
     let nativeElementProxyMock: IMock<NativeElementProxy>;
-    let selectionWatcherMock: IMock<SelectionWatcher>;
+    let selectionWatcherMock: IMock<SelectionWatcher<PlaylistModel>>;
     let contextMenuOpenerMock: IMock<ContextMenuOpener>;
     let desktopMock: IMock<DesktopBase>;
     let searchServiceMock: IMock<SearchServiceBase>;
@@ -79,7 +79,7 @@ describe('PlaylistBrowserComponent', () => {
         dialogServiceBaseMock = Mock.ofType<DialogServiceBase>();
         playlistRowsGetterMock = Mock.ofType<PlaylistRowsGetter>();
         nativeElementProxyMock = Mock.ofType<NativeElementProxy>();
-        selectionWatcherMock = Mock.ofType<SelectionWatcher>();
+        selectionWatcherMock = Mock.ofType<SelectionWatcher<PlaylistModel>>();
         contextMenuOpenerMock = Mock.ofType<ContextMenuOpener>();
         desktopMock = Mock.ofType<DesktopBase>();
         searchServiceMock = Mock.ofType<SearchServiceBase>();

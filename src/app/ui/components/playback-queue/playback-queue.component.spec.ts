@@ -21,7 +21,7 @@ describe('PlaybackQueueComponent', () => {
     let playbackServiceMock: IMock<PlaybackService>;
     let addToPlaylistMenuMock: IMock<AddToPlaylistMenu>;
     let contextMenuOpenerMock: IMock<ContextMenuOpener>;
-    let selectionWatcherMock: IMock<SelectionWatcher>;
+    let selectionWatcherMock: IMock<SelectionWatcher<TrackModel>>;
     let playbackIndicationServiceMock: IMock<PlaybackIndicationServiceBase>;
     let navigationServiceMock: IMock<NavigationServiceBase>;
     let searchServiceMock: IMock<SearchServiceBase>;
@@ -50,7 +50,7 @@ describe('PlaybackQueueComponent', () => {
         playbackServiceMock = Mock.ofType<PlaybackService>();
         addToPlaylistMenuMock = Mock.ofType<AddToPlaylistMenu>();
         contextMenuOpenerMock = Mock.ofType<ContextMenuOpener>();
-        selectionWatcherMock = Mock.ofType<SelectionWatcher>();
+        selectionWatcherMock = Mock.ofType<SelectionWatcher<TrackModel>>();
         playbackIndicationServiceMock = Mock.ofType<PlaybackIndicationServiceBase>();
         navigationServiceMock = Mock.ofType<NavigationServiceBase>();
         searchServiceMock = Mock.ofType<SearchServiceBase>();

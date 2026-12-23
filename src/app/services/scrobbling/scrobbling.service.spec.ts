@@ -33,6 +33,8 @@ describe('ScrobblingService', () => {
     let playbackService_playbackSkipped: Subject<void>;
     let playbackService_playbackSkipped$: Observable<void>;
 
+    let playbackService_playbackFinished: Subject<TrackModel>;
+
     const flushPromises = () => new Promise(process.nextTick);
 
     beforeEach(() => {
@@ -58,6 +60,9 @@ describe('ScrobblingService', () => {
         playbackService_playbackSkipped = new Subject();
         playbackService_playbackSkipped$ = playbackService_playbackSkipped.asObservable();
         playbackServiceMock.setup((x) => x.playbackSkipped$).returns(() => playbackService_playbackSkipped$);
+
+        playbackService_playbackFinished = new Subject();
+        playbackServiceMock.setup((x) => x.playbackFinished$).returns(() => playbackService_playbackFinished.asObservable());
     });
 
     function createService(): ScrobblingService {
@@ -468,6 +473,60 @@ describe('ScrobblingService', () => {
             lastfmProviderMock.verify((x) => x.scrobbleAsync(It.isAny(), It.isAny()), Times.never());
             listenbrainzProviderMock.verify((x) => x.scrobbleAsync(It.isAny(), It.isAny()), Times.never());
         });
+    });
+
+    describe('PlaybackService.playbackFinished', () => {
+        async function finishTrackAsync(
+            isLastFmEnabled: boolean,
+            isListenbrainzEnabled: boolean,
+            duration: number,
+            isSkipped: boolean,
+        ): Promise<void> {
+            settingsMock.setup((x) => x.scrobbleShortTracksToLastFm).returns(() => isLastFmEnabled);
+            settingsMock.setup((x) => x.scrobbleShortTracksToListenbrainz).returns(() => isListenbrainzEnabled);
+            lastfmProviderMock.setup((x) => x.isProviderEnabled).returns(() => true);
+            lastfmProviderMock.setup((x) => x.signInState).returns(() => SignInState.SignedIn);
+            listenbrainzProviderMock.setup((x) => x.signInState).returns(() => SignInState.SignedIn);
+            lastfmProviderMock.setup((x) => x.scrobbleAsync(It.isAny(), It.isAny())).returns(() => Promise.resolve(true));
+            listenbrainzProviderMock.setup((x) => x.scrobbleAsync(It.isAny(), It.isAny())).returns(() => Promise.resolve(true));
+
+            const service: ScrobblingService = createService();
+            service.initialize();
+
+            const track: TrackModel = createTrackModel('path1', ';artist1;', 'title1', 'albumTitle1', duration);
+            playbackService_playbackStarted.next(new PlaybackStarted(track, false));
+
+            if (isSkipped) {
+                playbackService_playbackSkipped.next();
+            }
+
+            playbackService_playbackFinished.next(track);
+            await flushPromises();
+        }
+
+        it.each([
+            [true, false, 20000, false, 1, 0],
+            [false, true, 20000, false, 0, 1],
+            [true, true, 30000, false, 1, 1],
+            [false, false, 20000, false, 0, 0],
+            [true, true, 20000, true, 0, 0],
+            [true, true, 300000, false, 0, 0],
+        ])(
+            'should scrobble when expected (Last.fm: %s, ListenBrainz: %s, duration: %s, skipped: %s)',
+            async (
+                isLastFmEnabled: boolean,
+                isListenbrainzEnabled: boolean,
+                duration: number,
+                isSkipped: boolean,
+                lastFmScrobbles: number,
+                listenbrainzScrobbles: number,
+            ) => {
+                await finishTrackAsync(isLastFmEnabled, isListenbrainzEnabled, duration, isSkipped);
+
+                lastfmProviderMock.verify((x) => x.scrobbleAsync(It.isAny(), It.isAny()), Times.exactly(lastFmScrobbles));
+                listenbrainzProviderMock.verify((x) => x.scrobbleAsync(It.isAny(), It.isAny()), Times.exactly(listenbrainzScrobbles));
+            },
+        );
     });
 
     describe('sendTrackLoveAsync', () => {

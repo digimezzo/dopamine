@@ -30,7 +30,7 @@ import { SearchServiceBase } from '../../../../../services/search/search.service
 
 describe('CollectionTracksTableComponent', () => {
     let playbackServiceMock: IMock<PlaybackService>;
-    let selectionWatcherMock: IMock<SelectionWatcher>;
+    let selectionWatcherMock: IMock<SelectionWatcher<TrackModel>>;
     let addToPlaylistMenuMock: IMock<AddToPlaylistMenu>;
     let contextMenuOpenerMock: IMock<ContextMenuOpener>;
     let metadataServiceMock: IMock<MetadataService>;
@@ -78,6 +78,7 @@ describe('CollectionTracksTableComponent', () => {
             selectionWatcherMock.object,
             addToPlaylistMenuMock.object,
             contextMenuOpenerMock.object,
+            settingsMock,
             metadataServiceMock.object,
             playbackIndicationServiceMock.object,
             tracksColumnsServiceMock.object,
@@ -97,7 +98,7 @@ describe('CollectionTracksTableComponent', () => {
 
     beforeEach(() => {
         playbackServiceMock = Mock.ofType<PlaybackService>();
-        selectionWatcherMock = Mock.ofType<SelectionWatcher>();
+        selectionWatcherMock = Mock.ofType<SelectionWatcher<TrackModel>>();
         addToPlaylistMenuMock = Mock.ofType<AddToPlaylistMenu>();
         contextMenuOpenerMock = Mock.ofType<ContextMenuOpener>();
         metadataServiceMock = Mock.ofType<MetadataService>();

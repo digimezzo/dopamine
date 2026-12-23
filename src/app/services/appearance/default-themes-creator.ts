@@ -9,6 +9,7 @@ import { DraculaTheme } from './themes/dracula-theme';
 import { KadburyTheme } from './themes/kadbury-theme';
 import { ManjaroTheme } from './themes/manjaro-theme';
 import { NaughtyTheme } from './themes/naughty-theme';
+import { NeonTheme } from './themes/neon-theme';
 import { PalenightTheme } from './themes/palenight-theme';
 import { UbuntuTheme } from './themes/ubuntu-theme';
 import { ZuneTheme } from './themes/zune-theme';
@@ -18,6 +19,7 @@ export class DefaultThemesCreator {
     private author: ThemeAuthor = new ThemeAuthor('Digimezzo', 'digimezzo@outlook.com');
     private blackSpiritsAuthor: ThemeAuthor = new ThemeAuthor('BlackSpirits', 'blackspirits@gmail.com');
     private fennyWorksAuthor: ThemeAuthor = new ThemeAuthor('FennyWorks', 'hello@fennyworks.com');
+    private johnnyScumbagAuthor: ThemeAuthor = new ThemeAuthor('Johnny Scumbag', '');
 
     public createAllThemes(): Theme[] {
         return [
@@ -32,6 +34,7 @@ export class DefaultThemesCreator {
             CatppuccinTheme.create(this.blackSpiritsAuthor),
             DraculaTheme.create(this.blackSpiritsAuthor),
             KadburyTheme.create(this.fennyWorksAuthor),
+            NeonTheme.create(this.johnnyScumbagAuthor),
         ];
     }
 }

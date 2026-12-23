@@ -2,9 +2,11 @@ import { createHash } from 'crypto';
 import * as fs from 'fs-extra';
 import * as os from 'os';
 import * as path from 'path';
+import { DateTime } from '../../common/date-time';
 import { IMock, Mock } from 'typemoq';
 import { LyricsSourceType } from '../../common/api/lyrics/lyrics-source-type';
 import { DesktopBase } from '../../common/io/desktop.base';
+import { FileAccess } from '../../common/io/file-access';
 import { Logger } from '../../common/logger';
 import { TextSanitizer } from '../../common/text-sanitizer';
 import { TrackModel } from '../track/track-model';
@@ -34,7 +36,7 @@ describe('LyricsCache', () => {
         desktop = Mock.ofType<DesktopBase>();
         desktop.setup((x) => x.getMusicDirectory()).returns(() => directory);
         logger = Mock.ofType<Logger>();
-        cache = new LyricsCache(new TextSanitizer(), desktop.object, logger.object);
+        cache = new LyricsCache(new TextSanitizer(), desktop.object, logger.object, new FileAccess(new DateTime()));
     });
 
     afterEach(async () => {

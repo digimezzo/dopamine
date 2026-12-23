@@ -13,7 +13,7 @@
         [style.font-size.px]="smallFontSize * 0.75"
         [style.line-height]="1.5"
         >
-        {{ this.topContentTrack.albumTitle }}
+        {{ this.topContentTrack?.albumTitle }}
       </div>
     }
     @if (this.showAlbum && this.showYear && this.topContentTrack?.rawAlbumTitle && this.topContentTrack?.year) {
@@ -23,7 +23,7 @@
         [style.font-size.px]="smallFontSize * 0.75"
         [style.line-height]="1.5"
         >
-        {{ this.topContentTrack.year }}
+        {{ this.topContentTrack?.year }}
       </div>
     }
     <div class="d-flex flex-row align-items-center">
@@ -59,7 +59,7 @@
         [style.font-size.px]="smallFontSize * 0.75"
         [style.line-height]="1.5"
         >
-        {{ this.bottomContentTrack.albumTitle }}
+        {{ this.bottomContentTrack?.albumTitle }}
       </div>
     }
     @if (this.showAlbum && this.showYear && this.bottomContentTrack?.rawAlbumTitle && this.bottomContentTrack?.year) {
@@ -69,7 +69,7 @@
         [style.font-size.px]="smallFontSize * 0.75"
         [style.line-height]="1.5"
         >
-        {{ this.bottomContentTrack.year }}
+        {{ this.bottomContentTrack?.year }}
       </div>
     }
     <div class="d-flex flex-row align-items-center">

@@ -39,5 +39,26 @@ describe('SmartPlaylistParser', () => {
             expect(definition.rules[1]).toEqual({ field: 'genre', operator: 'contains', value: 'Rock' });
             fileAccessMock.verify((x) => x.getFileContentAsString(playlistPath), Times.once());
         });
+
+        it('should preserve numeric-looking rule values and playlist names verbatim', () => {
+            const playlistPath = '/home/user/Music/Playlists/007.dspl';
+            const dsplContent = `<?xml version="1.0" encoding="utf-8"?>
+<smartplaylist>
+  <name>007</name>
+  <match>any</match>
+  <limit type="songs">10</limit>
+  <rule field="title" operator="is">007</rule>
+  <rule field="title" operator="contains">1e5</rule>
+</smartplaylist>`;
+
+            fileAccessMock.setup((x) => x.getFileContentAsString(playlistPath)).returns(() => dsplContent);
+
+            const definition: SmartPlaylistDefinition = parser.parse(playlistPath);
+
+            expect(definition.name).toBe('007');
+            expect(definition.limitValue).toBe(10);
+            expect(definition.rules[0]).toEqual({ field: 'title', operator: 'is', value: '007' });
+            expect(definition.rules[1]).toEqual({ field: 'title', operator: 'contains', value: '1e5' });
+        });
     });
 });

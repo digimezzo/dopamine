@@ -1,5 +1,5 @@
 <div class="h-100 w-100 d-flex flex-column" #albumBrowserElement>
-  <div class="h-24px align-items-center justify-content-between d-flex flex-row m-1">
+  <div class="pane-header h-24px align-items-center justify-content-between d-flex flex-row m-1">
     <div class="d-flex flex-row align-items-center">
       @if (this.selectedViewType === albumBrowserViewTypeEnum.Albums) {
         <div class="mr-2 accent-color">{{ this.albums.length }}</div>
@@ -99,10 +99,10 @@
   </cdk-virtual-scroll-viewport>
   @if (this.selectedViewType === albumBrowserViewTypeEnum.Lyrics) {
     <div class="flex-grow mt-2 overflow-hidden h-100 position-relative">
-      @if (this.hasRichLyrics && this.showRichLyrics) {
+      @if (this.showSyncedLyrics) {
         <app-rich-lyrics [lyrics]="this.currentLyrics!"></app-rich-lyrics>
       }
-      @if (this.hasLyrics && (!this.hasRichLyrics || !this.showRichLyrics)) {
+      @if (this.hasLyrics && !this.showSyncedLyrics) {
         <app-plain-lyrics
           [lyrics]="this.currentLyrics"
           [fontSize]="this.settings.richLyricsFontSize"

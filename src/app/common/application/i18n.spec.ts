@@ -1,4 +1,3 @@
-import { Constants } from './constants';
 import * as fs from 'node:fs';
 import path from 'node:path';
 
@@ -44,6 +43,13 @@ describe('validate i18n', () => {
         'back',
         'bars',
         'behavior',
+        'keyboard-shortcuts',
+        'shortcut-instructions',
+        'shortcut-search',
+        'shortcut-skip-back-10-seconds',
+        'shortcut-skip-forward-10-seconds',
+        'shortcut-invalid',
+        'shortcut-conflict',
         'broken',
         'by',
         'by-album',
@@ -139,6 +145,8 @@ describe('validate i18n', () => {
         'enable-discord-rich-presence',
         'enable-gapless-playback',
         'enable-last-fm-scrobbling',
+        'scrobble-short-tracks-to-last-fm',
+        'scrobble-short-tracks-to-listenbrainz',
         'enable-listenbrainz-scrobbling',
         'error',
         'exit',
@@ -383,7 +391,6 @@ describe('validate i18n', () => {
         'compact-view',
         'expanded-view',
         'cannot-play-audio-file',
-        'cannot-play-m4a-file',
         'highlights',
         'composer',
         'conductor',
@@ -410,8 +417,9 @@ describe('validate i18n', () => {
         'lock-position',
         'always-show-song',
         'rich-lyrics',
-        'show-rich-lyrics',
         'srt-lyrics',
+        'show-full-lyrics',
+        'show-synced-lyrics',
         'rich-lyric-count',
         'rich-lyric-size',
         'small-size',
@@ -427,87 +435,95 @@ describe('validate i18n', () => {
         'compact-tracklist-view',
         'tracklist',
         'show-artist-images-as-background',
-        "enable-equalizer",
-        "equalizer",
-        "equalizer-preset-acoustic",
-        "equalizer-preset-bass-boost",
-        "equalizer-preset-bass-reducer",
-        "equalizer-preset-classical",
-        "equalizer-preset-dance",
-        "equalizer-preset-electronic",
-        "equalizer-preset-flat",
-        "equalizer-preset-hip-hop",
-        "equalizer-preset-jazz",
-        "equalizer-preset-manual",
-        "equalizer-preset-pop",
-        "equalizer-preset-rock",
-        "equalizer-preset-treble-boost",
-        "equalizer-preset-treble-reducer",
-        "equalizer-preset-vocal",
-        "clear-queue",
-        "clear-selection",
-        "reset",
-        "compact-total-duration",
-        "by-file-name-ascending",
-        "by-file-name-descending",
-        "show-wave-progress",
+        'enable-equalizer',
+        'equalizer',
+        'equalizer-preset-acoustic',
+        'equalizer-preset-bass-boost',
+        'equalizer-preset-bass-reducer',
+        'equalizer-preset-classical',
+        'equalizer-preset-dance',
+        'equalizer-preset-electronic',
+        'equalizer-preset-flat',
+        'equalizer-preset-hip-hop',
+        'equalizer-preset-jazz',
+        'equalizer-preset-manual',
+        'equalizer-preset-pop',
+        'equalizer-preset-rock',
+        'equalizer-preset-treble-boost',
+        'equalizer-preset-treble-reducer',
+        'equalizer-preset-vocal',
+        'clear-queue',
+        'clear-selection',
+        'reset',
+        'compact-total-duration',
+        'by-file-name-ascending',
+        'by-file-name-descending',
+        'show-wave-progress',
         'smooth-playback-progress',
-        "playback-controls",
-        "show-stop-button",
-        "stop",
-        "progress-bar",
-        "use-thick-progress-and-volume-bars",
-        "album-size",
-        "playlist-size",
-        "audio-output-device",
-        "audio-output-device-system-default",
-        "resume-session",
-        "playlist-session-available",
-        "playlist-changed-since-last-session",
-        "play-here",
-        "copy-this-line",
-        "copy-all-lyrics",
-        "show-cover-art",
-        "show-lyrics",
-        "lyrics-view",
-        "lyrics-background",
-        "blurred-cover",
-        "normal-cover",
-        "coverless",
-        "blur-amount",
-        "lyrics-alignment",
-        "align-left",
-        "align-center",
-        "align-right"
+        'playback-controls',
+        'show-stop-button',
+        'stop',
+        'progress-bar',
+        'use-thick-progress-and-volume-bars',
+        'album-size',
+        'playlist-size',
+        'audio-output-device',
+        'audio-output-device-system-default',
+        'resume-session',
+        'playlist-session-available',
+        'playlist-changed-since-last-session',
+        'play-here',
+        'copy-this-line',
+        'copy-all-lyrics',
+        'show-cover-art',
+        'show-lyrics',
+        'lyrics-view',
+        'lyrics-background',
+        'blurred-cover',
+        'normal-cover',
+        'coverless',
+        'blur-amount',
+        'lyrics-alignment',
+        'align-left',
+        'align-center',
+        'align-right',
     ].sort();
 
-    Constants.languages.forEach((language) => {
-        const fileName = `${language.code}.json`;
+    const translationsDirectory = path.resolve(__dirname, '../../../assets/i18n');
+    fs.readdirSync(translationsDirectory)
+        .filter((fileName) => fileName.endsWith('.json'))
+        .forEach((fileName) => {
+            it(`"${fileName}" should contain only valid keys`, () => {
+                // Arrange
+                const filePath = path.resolve(__dirname, `../../../assets/i18n/${fileName}`);
+                const fileContent = fs.readFileSync(filePath, 'utf-8');
+                const jsonData = JSON.parse(fileContent);
 
-        it(`"${fileName}" should contain only valid keys`, () => {
-            // Arrange
-            const filePath = path.resolve(__dirname, `../../../assets/i18n/${fileName}`);
-            const fileContent = fs.readFileSync(filePath, 'utf-8');
-            const jsonData = JSON.parse(fileContent);
+                // Act
+                const result = Object.keys(jsonData).sort();
 
-            // Act
-            const result = Object.keys(jsonData).sort();
+                // Assert
+                expect(result).toEqual(validKeys);
+            });
 
-            // Assert
-            expect(result).toEqual(validKeys);
+            it(`"${fileName}" should contain language names`, () => {
+                const jsonData = JSON.parse(fs.readFileSync(path.join(translationsDirectory, fileName), 'utf-8'));
+
+                expect(jsonData['language-name-english']).toBeTruthy();
+                expect(jsonData['language-name-localized']).toBeTruthy();
+            });
+
+            it(`"${fileName}" should not contain empty values`, () => {
+                // Arrange
+                const filePath = path.resolve(__dirname, `../../../assets/i18n/${fileName}`);
+                const fileContent = fs.readFileSync(filePath, 'utf-8');
+                const jsonData = JSON.parse(fileContent);
+
+                // Act
+                const emptyKeys = Object.keys(jsonData).filter((key) => typeof jsonData[key] !== 'string' || jsonData[key].trim() === '');
+
+                // Assert
+                expect(emptyKeys).toEqual([]);
+            });
         });
-
-        it(`"${fileName}" should not contain empty values`, () => {
-            // Arrange
-            const filePath = path.resolve(__dirname, `../../../assets/i18n/${fileName}`);
-            const fileContent = fs.readFileSync(filePath, 'utf-8');
-            const jsonData = JSON.parse(fileContent);
-
-            // Act
-            const emptyKeys = Object.keys(jsonData).filter((key) => typeof jsonData[key] !== 'string' || jsonData[key].trim() === '');
-
-            // Assert
-            expect(emptyKeys).toEqual([]);
-        });
-    });
 });

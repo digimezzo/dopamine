@@ -7,6 +7,7 @@ jest.mock('fs-extra', () => ({
 }));
 
 import * as fs from 'fs-extra';
+const { FileAccess }: typeof import('../../../../main/common/io/file-access') = require('../../../../main/common/io/file-access.ts');
 const { SettingsStore }: typeof import('../../../../main/common/settings/settings-store') = require('../../../../main/common/settings/settings-store.ts');
 
 describe('SettingsStore artist image preferences', () => {
@@ -19,10 +20,35 @@ describe('SettingsStore artist image preferences', () => {
         existsSync.mockReturnValue(true);
     });
 
+    describe('SettingsStore keyboard shortcuts', () => {
+        it('adds defaults to existing settings and preserves configured shortcuts on reload', () => {
+            jest.mocked(fs.existsSync).mockReturnValue(true);
+            jest.mocked(fs.readFileSync).mockReturnValue('{}');
+            const store = new SettingsStore(new FileAccess());
+            expect(store.get('searchShortcut')).toBe('Ctrl+KeyF');
+            expect(store.get('refreshCollectionShortcut')).toBe('F5');
+            expect(store.get('skipBackwardShortcut')).toBe('ArrowLeft');
+            expect(store.get('skipForwardShortcut')).toBe('ArrowRight');
+
+            store.set('searchShortcut', 'Alt+KeyS');
+            store.set('refreshCollectionShortcut', 'Ctrl+KeyR');
+            store.set('skipBackwardShortcut', 'Ctrl+ArrowLeft');
+            store.set('skipForwardShortcut', 'Ctrl+ArrowRight');
+            const writes = jest.mocked(fs.writeFileSync).mock.calls;
+            const saved = String(writes[writes.length - 1][1]);
+            jest.mocked(fs.readFileSync).mockReturnValue(saved);
+            const reloaded = new SettingsStore(new FileAccess());
+            expect(reloaded.get('searchShortcut')).toBe('Alt+KeyS');
+            expect(reloaded.get('refreshCollectionShortcut')).toBe('Ctrl+KeyR');
+            expect(reloaded.get('skipBackwardShortcut')).toBe('Ctrl+ArrowLeft');
+            expect(reloaded.get('skipForwardShortcut')).toBe('Ctrl+ArrowRight');
+        });
+    });
+
     it.each([true, false])('migrates and persists the previous artist image preference %s', (showArtistImages) => {
         readFileSync.mockReturnValue(JSON.stringify({ showArtistImages }));
 
-        const store = new SettingsStore();
+        const store = new SettingsStore(new FileAccess());
 
         expect(store.get('downloadArtistImages')).toBe(showArtistImages);
         expect(JSON.parse(String(writeFileSync.mock.calls[0][1])).downloadArtistImages).toBe(showArtistImages);
@@ -31,7 +57,7 @@ describe('SettingsStore artist image preferences', () => {
     it('preserves independent download and display preferences', () => {
         readFileSync.mockReturnValue(JSON.stringify({ showArtistImages: true, downloadArtistImages: false }));
 
-        const store = new SettingsStore();
+        const store = new SettingsStore(new FileAccess());
 
         expect(store.get('showArtistImages')).toBe(true);
         expect(store.get('downloadArtistImages')).toBe(false);
@@ -40,7 +66,7 @@ describe('SettingsStore artist image preferences', () => {
     it('defaults downloading and display to disabled for new settings', () => {
         readFileSync.mockReturnValue('{}');
 
-        const store = new SettingsStore();
+        const store = new SettingsStore(new FileAccess());
 
         expect(store.get('showArtistImages')).toBe(false);
         expect(store.get('downloadArtistImages')).toBe(false);

@@ -1,5 +1,6 @@
 export abstract class FileAccessBase {
     public abstract combinePath(pathPieces: string[]): string;
+    public abstract joinPath(pathPieces: string[]): string;
     public abstract getFilesInDirectoryAsync(directoryPath: string, continueOnError?: boolean, errors?: Error[]): Promise<string[]>;
     public abstract getFilesInDirectory(directoryPath: string, continueOnError?: boolean, errors?: Error[]): string[];
     public abstract getDirectoriesInDirectoryAsync(directoryPath: string, continueOnError?: boolean, errors?: Error[]): Promise<string[]>;
@@ -10,8 +11,10 @@ export abstract class FileAccessBase {
     public abstract getDateModifiedInTicks(fileOrDirectory: string): number;
     public abstract getDateCreatedInTicks(fileOrDirectory: string): number;
     public abstract pathExists(pathToCheck: string): boolean;
+    public abstract pathExistsAsync(pathToCheck: string): Promise<boolean>;
     public abstract getFileSizeInBytes(filePath: string): number;
     public abstract createFullDirectoryPathIfDoesNotExist(directoryPath: string): void;
+    public abstract createFullDirectoryPathIfDoesNotExistAsync(directoryPath: string): Promise<void>;
     public abstract createFile(filePath: string): void;
     public abstract getDirectoryPath(directoryOrFilePath: string): string;
     public abstract deleteFileIfExistsAsync(filePath: string): Promise<void>;
@@ -20,12 +23,16 @@ export abstract class FileAccessBase {
     public abstract getDirectoryOrFileName(directoryOrFilePath: string): string;
     public abstract getFileContentAsString(filePath: string): string;
     public abstract getFileContentAsBufferAsync(filePath: string): Promise<Buffer>;
+    public abstract getFileContentAsJsonAsync<T>(filePath: string): Promise<T>;
     public abstract writeToFile(filePath: string, textToWrite: string): void;
+    public abstract writeBufferToFileAsync(filePath: string, buffer: Buffer): Promise<void>;
+    public abstract writeJsonToFileAsync(filePath: string, value: unknown): Promise<void>;
     public abstract copyFile(oldPath: string, newPath: string): void;
     public abstract changeFileName(filePath: string, newFileName: string): string;
     public abstract changeFolderName(folderPath: string, newFolderName: string): string;
     public abstract isAbsolutePath(directoryOrFilePath: string): boolean;
     public abstract generateFullPath(baseDirectoryPath: string, directoryOrFilePath: string): string;
+    public abstract getRelativePath(fromPath: string, toPath: string): string;
     public abstract readLinesAsync(filePath: string): Promise<string[]>;
     public abstract appendTextToFileAsync(filePath: string, text: string): Promise<void>;
     public abstract replaceMultiLineTextInFileAsync(filePath: string, textLines: string[]): Promise<void>;

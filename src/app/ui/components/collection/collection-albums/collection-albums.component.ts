@@ -93,6 +93,8 @@ export class CollectionAlbumsComponent implements OnInit, OnDestroy {
     }
 
     public splitDragEnd(event: SplitGutterInteractionEvent): void {
+        this.leftPaneSize = <number>event.sizes[0];
+        this.rightPaneSize = <number>event.sizes[1];
         this.settings.albumsRightPaneWidthPercent = <number>event.sizes[1];
     }
 

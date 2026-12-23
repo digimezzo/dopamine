@@ -1,5 +1,7 @@
 import * as remote from '@electron/remote';
 import * as os from 'os';
+import { DateTime } from '../date-time';
+import { FileAccess } from './file-access';
 import { Desktop } from './desktop';
 
 jest.mock('@electron/remote', () => ({
@@ -25,7 +27,9 @@ describe('Desktop', () => {
     const originalHome = process.env.HOME;
 
     function createDesktop(): Desktop {
-        return Object.create(Desktop.prototype) as Desktop;
+        const desktop = Object.create(Desktop.prototype) as Desktop;
+        Object.defineProperty(desktop, 'fileAccess', { value: new FileAccess(new DateTime()) });
+        return desktop;
     }
 
     function setPlatform(platform: NodeJS.Platform): void {

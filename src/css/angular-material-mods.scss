@@ -142,6 +142,15 @@
     font-size: var(--fontsize) !important;
 }
 
+.mat-mdc-floating-label {
+    color: var(--theme-secondary-text) !important;
+}
+
+// The global element reset otherwise overrides the label's inherited color.
+.mat-mdc-floating-label mat-label {
+    color: inherit;
+}
+
 .mat-mdc-option {
     font-size: var(--fontsize) !important;
     min-height: unset !important;
@@ -153,6 +162,12 @@
     padding-top: 4px !important;
     padding-bottom: 4px !important;
     min-height: unset !important;
+}
+
+.mat-mdc-text-field-wrapper:not(.mdc-text-field--no-label) .mat-mdc-form-field-infix {
+    padding-top: 20px !important;
+    padding-bottom: 6px !important;
+    min-height: 48px !important;
 }
 
 .mat-pseudo-checkbox-minimal.mat-pseudo-checkbox-checked::after {

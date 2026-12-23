@@ -142,6 +142,7 @@ import { SearchBoxComponent } from './ui/components/search-box/search-box.compon
 import { AdvancedSettingsComponent } from './ui/components/settings/advanced-settings/advanced-settings.component';
 import { AppearanceSettingsComponent } from './ui/components/settings/appearance-settings/appearance-settings.component';
 import { BehaviorSettingsComponent } from './ui/components/settings/behavior-settings/behavior-settings.component';
+import { ShortcutSettingsComponent } from './ui/components/settings/shortcut-settings/shortcut-settings.component';
 import { OnlineSettingsComponent } from './ui/components/settings/online-settings/online-settings.component';
 import { SettingsComponent } from './ui/components/settings/settings.component';
 import { SliderComponent } from './ui/components/slider/slider.component';
@@ -239,6 +240,7 @@ import { NavigationServiceBase } from './services/navigation/navigation.service.
 import { ApplicationServiceBase } from './services/application/application.service.base';
 import { AZLyricsApi } from './common/api/lyrics/a-z-lyrics.api';
 import { ChartLyricsApi } from './common/api/lyrics/chart-lyrics.api';
+import { LrcLibApi } from './common/api/lyrics/lrclib.api';
 import { ArtistsFilterPipe } from './ui/pipes/artists-filter.pipe';
 import { TrackRepositoryBase } from './data/repositories/track-repository.base';
 import { FolderRepositoryBase } from './data/repositories/folder-repository.base';
@@ -313,6 +315,7 @@ import { EditSmartPlaylistDialogComponent } from './ui/components/dialogs/edit-s
 import { HighlightsPlaybackPaneComponent } from './ui/components/highlights/highlights-playback-pane/highlights-playback-pane.component';
 import { WindowDraggableDirective } from './ui/directives/window-draggable.directive';
 import { ControlsVisibilityDirective, ControlTooltipDirective } from './ui/directives/controls-visibility.directive';
+import { PaneWidthLimitsDirective } from './ui/directives/pane-width-limits.directive';
 import { EditAlbumDialogComponent } from './ui/components/dialogs/edit-album-dialog/edit-album-dialog.component';
 import { ListenbrainzApi } from './common/api/listenbrainz/listenbrainz.api';
 import { ArtistArtworkRepositoryBase } from './data/repositories/artist-artwork-repository.base';
@@ -366,6 +369,7 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         AppComponent,
         WebviewDirective,
         WindowDraggableDirective,
+        PaneWidthLimitsDirective,
         ControlsVisibilityDirective,
         ControlTooltipDirective,
         CdkVirtualScrollViewportPatchDirective,
@@ -398,6 +402,7 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         AdvancedSettingsComponent,
         OnlineSettingsComponent,
         BehaviorSettingsComponent,
+        ShortcutSettingsComponent,
         AboutComponent,
         ComponentsComponent,
         CollectionFoldersComponent,
@@ -552,6 +557,7 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         DocumentProxy,
         GitHubApi,
         FanartApi,
+        LrcLibApi,
         ChartLyricsApi,
         AZLyricsApi,
         MusicBrainzApi,

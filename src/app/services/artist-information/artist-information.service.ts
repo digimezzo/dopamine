@@ -70,7 +70,9 @@ export class ArtistInformationService implements ArtistInformationServiceBase {
         let artistImageUrl: string = '';
 
         try {
-            artistImageUrl = await this.onlineArtistImageGetter.getResizedArtistImageAsync(lastfmArtist.musicBrainzId, 300);
+            if (!StringUtils.isNullOrWhiteSpace(lastfmArtist.musicBrainzId)) {
+                artistImageUrl = (await this.onlineArtistImageGetter.getResizedArtistImageAsync(lastfmArtist.musicBrainzId, 300)) ?? '';
+            }
         } catch (e: unknown) {
             this.logger.error(e, 'Could not get artistImageUrl', 'ArtistInformationService', 'getArtistInformationAsync');
         }
@@ -90,8 +92,19 @@ export class ArtistInformationService implements ArtistInformationServiceBase {
                     const lastfmArtist: LastfmArtist = await this.lastfmApi.getArtistInfoAsync(similarArtist.name, true, 'EN');
 
                     // Last.fm was so nice to break their artist image API. So we need to get images from elsewhere.
-                    const artistImageUrl: string = await this.onlineArtistImageGetter.getArtistImageAsync(lastfmArtist.musicBrainzId);
-                    artistInformation.addSimilarArtist(lastfmArtist.name, lastfmArtist.url, artistImageUrl);
+                    let similarArtistImageUrl: string = '';
+                    try {
+                        if (!StringUtils.isNullOrWhiteSpace(lastfmArtist.musicBrainzId)) {
+                            similarArtistImageUrl = (await this.onlineArtistImageGetter.getArtistImageAsync(lastfmArtist.musicBrainzId)) ?? '';
+                        }
+                    } catch (e: unknown) {
+                        this.logger.warn(
+                            `Could not get image for similar artist '${similarArtist.name}': ${String(e)}`,
+                            'ArtistInformationService',
+                            'getArtistInformationAsync',
+                        );
+                    }
+                    artistInformation.addSimilarArtist(lastfmArtist.name, lastfmArtist.url, similarArtistImageUrl);
                 } catch (e: unknown) {
                     this.logger.error(
                         e,

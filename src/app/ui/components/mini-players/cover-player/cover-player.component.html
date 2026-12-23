@@ -41,13 +41,13 @@
 
     @if (isLyricsActive) {
       <div class="cover-player-cover-pane__lyrics">
-        @if (hasRichLyrics && showRichLyrics) {
+        @if (showSyncedLyrics) {
           <app-rich-lyrics
             [lyrics]="currentLyrics!"
             [forceWhiteText]="true"
           ></app-rich-lyrics>
         }
-        @if (!hasRichLyrics || !showRichLyrics) {
+        @if (!showSyncedLyrics) {
           <app-plain-lyrics
             [lyrics]="currentLyrics"
             [fontSize]="1.4"

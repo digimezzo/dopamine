@@ -45,7 +45,7 @@ export class TrackBrowserComponent extends TrackBrowserBase implements OnInit, A
         public playbackService: PlaybackService,
         public addToPlaylistMenu: AddToPlaylistMenu,
         public contextMenuOpener: ContextMenuOpener,
-        public selectionWatcher: SelectionWatcher,
+        public selectionWatcher: SelectionWatcher<TrackModel>,
         private metadataService: MetadataService,
         private playbackIndicationService: PlaybackIndicationServiceBase,
         private guidFactory: GuidFactory,

@@ -2,7 +2,6 @@ import { Component, HostListener, OnInit, ViewChild } from '@angular/core';
 import { MatDrawer } from '@angular/material/sidenav';
 import log from 'electron-log';
 import * as os from 'os';
-import * as path from 'path';
 import { Subscription } from 'rxjs';
 import { ProductInformation } from './common/application/product-information';
 import { Logger } from './common/logger';
@@ -18,6 +17,7 @@ import { MediaSessionService } from './services/media-session/media-session.serv
 import { EventListenerServiceBase } from './services/event-listener/event-listener.service.base';
 import { AddToPlaylistMenu } from './ui/components/add-to-playlist-menu';
 import { DesktopBase } from './common/io/desktop.base';
+import { FileAccessBase } from './common/io/file-access.base';
 import { LifetimeService } from './services/lifetime/lifetime.service';
 import { AudioVisualizer } from './services/playback/audio-visualizer';
 import { DiscordService } from './services/discord/discord.service';
@@ -27,6 +27,9 @@ import { RatingBackupService } from './services/rating-backup/rating-backup.serv
 import { TrackRepositoryBase } from './data/repositories/track-repository.base';
 import { IndexingService } from './services/indexing/indexing.service';
 import { FolderServiceBase } from './services/folder/folder.service.base';
+import { SettingsBase } from './common/settings/settings.base';
+import { KeyboardShortcut } from './common/keyboard-shortcut';
+import { PlaybackService } from './services/playback/playback.service';
 
 @Component({
     selector: 'app-root',
@@ -58,15 +61,44 @@ export class AppComponent implements OnInit {
         private trackRepository: TrackRepositoryBase,
         private indexingService: IndexingService,
         private folderService: FolderServiceBase,
+        private fileAccess: FileAccessBase,
+        private settings: SettingsBase,
+        private playbackService: PlaybackService,
     ) {
         log.create('renderer');
-        log.transports.file.resolvePath = () => path.join(this.desktop.getApplicationDataDirectory(), 'logs', 'Dopamine.log');
+        log.transports.file.resolvePath = () =>
+            this.fileAccess.joinPath([this.desktop.getApplicationDataDirectory(), 'logs', 'Dopamine.log']);
     }
 
     @ViewChild('playbackQueueDrawer') public playbackQueueDrawer: MatDrawer | undefined = undefined;
 
     @HostListener('document:keydown', ['$event'])
     public handleKeyboardEvent(event: KeyboardEvent): void {
+        if (KeyboardShortcut.matches(event, this.settings.refreshCollectionShortcut)) {
+            event.preventDefault();
+            if (!event.repeat) {
+                void this.indexingService.indexCollectionAlwaysAsync().catch((error: unknown) => {
+                    this.logger.error(error, 'Could not refresh collection', 'AppComponent', 'handleKeyboardEvent');
+                });
+            }
+            return;
+        }
+        if (this.playbackService.isPlaying && !this.isInteractiveTarget(event.target)) {
+            let skipSeconds: number | undefined;
+            if (KeyboardShortcut.matches(event, this.settings.skipBackwardShortcut)) {
+                skipSeconds = -10;
+            } else if (KeyboardShortcut.matches(event, this.settings.skipForwardShortcut)) {
+                skipSeconds = 10;
+            }
+
+            if (skipSeconds != undefined) {
+                event.preventDefault();
+                void this.playbackService.skipBySecondsAsync(skipSeconds).catch((error: unknown) => {
+                    this.logger.error(error, 'Could not skip playback', 'AppComponent', 'handleKeyboardEvent');
+                });
+                return;
+            }
+        }
         if (event.key === ' ' && !(event.target instanceof HTMLInputElement)) {
             // Prevents scrolling when pressing SPACE
             event.preventDefault();
@@ -152,5 +184,14 @@ export class AppComponent implements OnInit {
     private async resetGuardAndRetryRatingsRestoreAsync(): Promise<void> {
         await this.ratingBackupService.resetAutoRestoreGuardAsync();
         await this.createInitialRatingsBackupAndAutoRestoreIfNeededAsync();
+    }
+
+    private isInteractiveTarget(target: EventTarget | null): boolean {
+        return (
+            target instanceof HTMLElement &&
+            target.closest(
+                'input, textarea, select, button, a[href], [role="combobox"], [role="listbox"], [role="option"], [role="slider"], [role="tab"], [role="radio"], [contenteditable]:not([contenteditable="false"])',
+            ) != null
+        );
     }
 }

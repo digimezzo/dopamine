@@ -1,36 +1,7 @@
 import { ExternalComponent } from './external-component';
-import { Language } from './language';
 
 export class Constants {
     public static readonly logFileName: string = 'Dopamine.log';
-
-    public static readonly languages: Language[] = [
-        new Language('ar', 'Arabic', 'العربية', true),
-        new Language('bg', 'Bulgarian', 'Български', true),
-        new Language('cs', 'Czech', 'Čeština', false),
-        new Language('de', 'German', 'Deutsch', false),
-        new Language('el', 'Greek', 'Ελληνικά', true),
-        new Language('en', 'English', 'English', false),
-        new Language('es', 'Spanish', 'Español', false),
-        new Language('fa', 'Farsi', 'فارسی', true),
-        new Language('fr', 'French', 'Français', false),
-        new Language('he', 'Hebrew', 'עברית', true),
-        new Language('hr', 'Croatian', 'Hrvatski', false),
-        new Language('it', 'Italian', 'Italiano', false),
-        new Language('nl', 'Dutch', 'Nederlands', false),
-        new Language('pl', 'Polish', 'Polski', false),
-        new Language('pt-PT', 'Portuguese (Portugal)', 'Português (Portugal)', false),
-        new Language('pt-BR', 'Portuguese (Brazil)', 'Português (Brasil)', false),
-        new Language('ja-JP', 'Japanese', '日本語', true),
-        new Language('ko', 'Korean', '한국어', true),
-        new Language('ku', 'Kurdish', 'Kurdî', false),
-        new Language('ru', 'Russian', 'Русский', true),
-        new Language('sv', 'Swedish', 'Svenska', false),
-        new Language('tr', 'Turkish', 'Türkçe', false),
-        new Language('vi', 'Vietnamese', 'Tiếng Việt', false),
-        new Language('zh-CN', 'Simplified Chinese', '简体中文', true),
-        new Language('zh-TW', 'Traditional Chinese', '繁體中文', true),
-    ];
 
     public static readonly previewApplicationTag: string = 'preview';
     public static readonly releaseCandidateApplicationTag: string = 'rc';
@@ -128,6 +99,12 @@ export class Constants {
 
     public static readonly externalComponents: ExternalComponent[] = [
         new ExternalComponent(
+            'Apple Lossless (ALAC)',
+            "Dopamine's ALAC decoder is a TypeScript port of Apple's reference implementation.",
+            'https://github.com/macosforge/alac',
+            'https://github.com/macosforge/alac/blob/master/LICENSE',
+        ),
+        new ExternalComponent(
             'Angular',
             'Angular is a development platform for building mobile and desktop web applications using Typescript/JavaScript and other languages.',
             'https://angular.io/',
@@ -150,12 +127,6 @@ export class Constants {
             'The fast, flexible, and elegant library for parsing and manipulating HTML and XML.',
             'https://github.com/cheeriojs/cheerio',
             'https://github.com/cheeriojs/cheerio/blob/main/LICENSE',
-        ),
-        new ExternalComponent(
-            'Discord.js RPC Extension',
-            'A simple RPC client for Discord.',
-            'https://github.com/discordjs/RPC',
-            'https://github.com/discordjs/RPC/blob/master/LICENSE',
         ),
         new ExternalComponent(
             'electron-log',

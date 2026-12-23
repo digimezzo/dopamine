@@ -117,6 +117,8 @@ export class DiscordService {
                 smallImageText = this.translatorService.get('playing');
             }
 
+            const hasArtist: boolean = this.playbackService.currentTrack.rawArtists.length > 0;
+
             const args: PresenceArgs = {
                 title: this.playbackService.currentTrack.title,
                 artists: this.playbackService.currentTrack.artists,
@@ -127,6 +129,8 @@ export class DiscordService {
                 shouldSendTimestamps: shouldSendTimestamps,
                 startTime: startTime,
                 type: 2,
+                statusDisplayType: hasArtist ? 1 : 0,
+                name: hasArtist ? this.playbackService.currentTrack.artists : undefined,
             };
 
             this.ipcProxy.sendToMainProcess('discord-api-command', new DiscordApiCommand(DiscordApiCommandType.SetPresence, args));
