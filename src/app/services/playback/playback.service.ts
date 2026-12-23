@@ -524,9 +524,12 @@ export class PlaybackService {
     }
 
     private async playbackFinishedHandlerAsync(): Promise<void> {
-        if (this.currentTrack != undefined) {
-            this.logger.info(`Track finished: '${this.currentTrack.path}'`, 'PlaybackService', 'playbackFinishedHandler');
+        if (this.currentTrack == undefined) {
+            // Stopping an empty audio file makes it report again that it finished. Without this check, the queue would restart.
+            return;
         }
+
+        this.logger.info(`Track finished: '${this.currentTrack.path}'`, 'PlaybackService', 'playbackFinishedHandler');
 
         this.increasePlayCountAndDateLastPlayedForCurrentTrack();
         this.notifyOfCurrentTrackFinished();
