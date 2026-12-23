@@ -54,6 +54,26 @@ async function parse(path, options) {
     return parseFile(path, duration ? { ...other, duration: true, estimateCbrDuration: true } : { ...other, duration: false });
 }
 const number = (value) => (Number.isFinite(value) ? value : 0);
+const isTimed = (value) => value.timeStampFormat === 2 && value.syncText?.length > 0;
+const timeTag = (milliseconds) => {
+    const minutes = String(Math.floor(milliseconds / 60000)).padStart(2, '0');
+    const seconds = ((milliseconds % 60000) / 1000).toFixed(3).padStart(6, '0');
+    return `[${minutes}:${seconds}]`;
+};
+// music-metadata splits embedded LRC into plain text and timestamps. Rebuild the LRC, so that the lyrics can be synced.
+function lyricsToText(value) {
+    const lines = value.syncText ?? [];
+    // Untimed lines are in text but not in syncText: keep the plain text, so that they don't get lost.
+    if (isTimed(value) && (!value.text || value.text.split('\n').length === lines.length)) {
+        return lines.map((line) => timeTag(line.timestamp) + line.text.replace(/^\n/, '')).join('\n');
+    }
+    return value.text || lines.map((line) => line.text).join('\n');
+}
+function readLyrics(lyrics = []) {
+    // Prefer a synced entry, so that plain and timed copies are not concatenated.
+    const synced = lyrics.find(isTimed);
+    return (synced ? [synced] : lyrics).map(lyricsToText).join('\n');
+}
 exports.readMetadata = async (path, options) => {
     const { common: c, format: f, native } = await parse(path, options);
     const frames = Object.entries(native)
@@ -82,7 +102,7 @@ exports.readMetadata = async (path, options) => {
         trackCount: number(c.trackTotal),
         discNumber: number(c.discNumber),
         discCount: number(c.discTotal),
-        lyrics: c.lyrics?.map((value) => value.text || value.syncText?.map((line) => line.text).join('\n') || '').join('\n') || '',
+        lyrics: readLyrics(c.lyrics),
         picture: picture ? Buffer.from(picture.data) : undefined,
         composers: c.composers || [],
         conductor: c.conductors?.join('; ') || '',

@@ -23,6 +23,25 @@ describe('metadata read policies', () => {
         expect(metadata.bitRate).toBe(171);
     });
 
+    const syncText = [
+        { timestamp: 21700, text: 'first line' },
+        { timestamp: 67005, text: 'second line' },
+    ];
+    const timed = { timeStampFormat: 2, text: 'first line\nsecond line', syncText };
+    const plain = { timeStampFormat: 1, text: 'plain lyrics', syncText: [] };
+    const lrc = '[00:21.700]first line\n[01:07.005]second line';
+
+    it.each([
+        ['embedded LRC', [timed], lrc],
+        ['a SYLT frame without text', [{ timeStampFormat: 2, syncText }], lrc],
+        ['a synced entry next to a plain one', [plain, timed], lrc],
+        ['plain lyrics', [plain], 'plain lyrics'],
+        ['partly timed lyrics', [{ ...timed, text: 'first line\nuntimed\nsecond line' }], 'first line\nuntimed\nsecond line'],
+    ])('reads %s', async (_, lyrics, expected) => {
+        parseFile.mockResolvedValue({ common: { lyrics }, format: {}, native: {} });
+        expect((await readMetadata('track.flac')).lyrics).toBe(expected);
+    });
+
     it('can read artwork without duration analysis', async () => {
         await readMetadata('track.mp3', { duration: false });
         expect(parseFile.mock.calls).toEqual([['track.mp3', { duration: false }]]);
