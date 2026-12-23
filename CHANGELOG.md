@@ -8,9 +8,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - 32 bit ALAC support
-
-### Added
-
 - CAF support
 
 ### Fixed
