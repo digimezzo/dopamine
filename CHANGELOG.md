@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Edited tags are shown in the collection even if they could not be saved to the file (Thank you @Jasco4)
 - Songs with a % in their file name cannot be played (Thank you @Jasco4)
 - Memory leak caused by Now playing and Highlights screens (Thank you @Jasco4)
+- Queue restarts endlessly when an empty audio file is played (Thank you @Jasco4)
 
 ## [3.0.14] - 2026-12-23
 
