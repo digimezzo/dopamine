@@ -1,5 +1,5 @@
 import { animate, state, style, transition, trigger } from '@angular/animations';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { DocumentProxy } from '../../../common/io/document-proxy';
 import { NotificationData } from '../../../services/notification/notification-data';
@@ -19,7 +19,7 @@ import { NotificationServiceBase } from '../../../services/notification/notifica
     ],
     standalone: false
 })
-export class NotificationBarComponent implements OnInit {
+export class NotificationBarComponent implements OnInit, OnDestroy {
     private subscription: Subscription = new Subscription();
 
     public constructor(
@@ -45,6 +45,13 @@ export class NotificationBarComponent implements OnInit {
         if (this.notificationService.hasNotificationData) {
             this.showNotification(this.notificationService.notificationData!);
         }
+    }
+
+    public ngOnDestroy(): void {
+        this.subscription.unsubscribe();
+
+        // The notification can be dismissed while no notification bar exists, so don't leave its space reserved.
+        this.documentProxy.getDocumentElement().style.setProperty('--notification-bar-correction', '0px');
     }
 
     public isExpanded = false;

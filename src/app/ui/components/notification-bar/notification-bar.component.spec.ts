@@ -156,4 +156,24 @@ describe('NotificationBarComponent', () => {
             expect(divElementMock.style.getPropertyValue('--notification-bar-correction')).toBe('0px');
         });
     });
+
+    describe('ngOnDestroy', () => {
+        it('should stop listening to notifications and release the reserved space', () => {
+            // Arrange
+            const notificationData: NotificationData = new NotificationData('icon', 'message', true, true);
+            notificationServiceMock.setup((x) => x.notificationData).returns(() => notificationData);
+            notificationServiceMock.setup((x) => x.hasNotificationData).returns(() => true);
+
+            const sut: NotificationBarComponent = createSut();
+            sut.ngOnInit();
+
+            // Act
+            sut.ngOnDestroy();
+
+            // Assert
+            expect(notificationService_showNotification.observed).toBeFalsy();
+            expect(notificationService_dismissNotification.observed).toBeFalsy();
+            expect(divElementMock.style.getPropertyValue('--notification-bar-correction')).toBe('0px');
+        });
+    });
 });

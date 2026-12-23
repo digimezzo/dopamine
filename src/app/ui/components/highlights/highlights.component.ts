@@ -11,7 +11,7 @@ import { PlaybackService } from '../../../services/playback/playback.service';
 import { AudioVisualizer } from '../../../services/playback/audio-visualizer';
 import { AudioVisualizerServiceBase } from '../../../services/audio-visualizer/audio-visualizer.service.base';
 import { DocumentProxy } from '../../../common/io/document-proxy';
-import { Subscription } from 'rxjs';
+import { fromEvent, merge, Subscription } from 'rxjs';
 import { IndexingService } from '../../../services/indexing/indexing.service';
 
 @Component({
@@ -64,13 +64,11 @@ export class HighlightsComponent extends AnimatedPage implements OnInit, AfterVi
         this.loadMostPlayedAlbums();
         this.generateRandomDelays();
 
-        document.addEventListener('mousemove', () => {
-            this.resetTimer();
-        });
-
-        document.addEventListener('mousedown', () => {
-            this.resetTimer();
-        });
+        this.subscription.add(
+            merge(fromEvent(document, 'mousemove'), fromEvent(document, 'mousedown')).subscribe(() => {
+                this.resetTimer();
+            }),
+        );
 
         this.subscription.add(
             this.playbackService.playbackStarted$.subscribe(() => {
@@ -90,6 +88,7 @@ export class HighlightsComponent extends AnimatedPage implements OnInit, AfterVi
 
     public ngOnDestroy(): void {
         this.subscription.unsubscribe();
+        clearTimeout(this.timerId);
     }
 
     private onPlaybackStarted(): void {
