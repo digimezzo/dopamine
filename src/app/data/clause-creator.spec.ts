@@ -12,6 +12,17 @@ describe('ClauseCreator', () => {
             // Assert
             expect(returnString).toEqual(`A string ''with'' single ''quotes''`);
         });
+
+        it('should not put null characters in the query', () => {
+            // Arrange
+            const sourceString: string = 'Rock\0Punk';
+
+            // Act
+            const returnString: string = ClauseCreator.escapeQuotes(sourceString);
+
+            // Assert
+            expect(returnString).toEqual(`Rock' || char(0) || 'Punk`);
+        });
     });
 
     describe('createTextInClause', () => {
@@ -56,6 +67,14 @@ describe('ClauseCreator', () => {
             expect(orLikeClause).toEqual(
                 ` ((LOWER(TheColumn) LIKE LOWER('%;Item1;%')) OR (TheColumn IS NULL OR TheColumn='') OR (LOWER(TheColumn) LIKE LOWER('%;Item3;%')))`
             );
+        });
+
+        it('should escape quotes and null characters', () => {
+            // Arrange, Act
+            const orLikeClause: string = ClauseCreator.createOrLikeClause('TheColumn', [`Rock 'n' Roll\0`], ';');
+
+            // Assert
+            expect(orLikeClause).toEqual(` ((LOWER(TheColumn) LIKE LOWER('%;Rock ''n'' Roll' || char(0) || ';%')))`);
         });
     });
 });
