@@ -135,6 +135,7 @@ export abstract class SettingsBase {
     public abstract showRefreshNotificationAtStartup: boolean;
     public abstract playOnSingleClick: boolean;
     public abstract albumBrowserViewType: number;
+    public abstract albumBrowserShowLyrics: boolean;
     public abstract miniPlayerShowLyrics: boolean;
     public abstract miniPlayerLyricsBackgroundType: string;
     public abstract miniPlayerLyricsBlurAmount: number;

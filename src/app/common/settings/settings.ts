@@ -1260,6 +1260,15 @@ export class Settings implements SettingsBase {
         this.set('albumBrowserViewType', v);
     }
 
+    // albumBrowserShowLyrics
+    public get albumBrowserShowLyrics(): boolean {
+        return this.get<boolean>('albumBrowserShowLyrics') ?? true;
+    }
+
+    public set albumBrowserShowLyrics(v: boolean) {
+        this.set('albumBrowserShowLyrics', v);
+    }
+
     // miniPlayerShowLyrics
     public get miniPlayerShowLyrics(): boolean {
         return this.get<boolean>('miniPlayerShowLyrics') ?? false;

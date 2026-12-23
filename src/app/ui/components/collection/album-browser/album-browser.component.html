@@ -19,6 +19,15 @@
       </i>
     </div>
     <div class="d-flex flex-row align-items-center">
+      @if (this.canToggleLyrics) {
+        <app-icon-button
+          class="mr-2"
+          [ngClass]="this.settings.albumBrowserShowLyrics ? 'accent-color' : 'secondary-text'"
+          icon="las la-microphone"
+          matTooltip="{{ 'show-lyrics' | translate }}"
+          (click)="this.toggleLyrics()"
+        ></app-icon-button>
+      }
       @if (this.isLyricsViewVisible && this.hasRichLyrics) {
         <app-icon-button
           class="secondary-text"

@@ -130,6 +130,7 @@ export const DEFAULT_SETTINGS = {
     showRefreshNotificationAtStartup: true,
     playOnSingleClick: false,
     albumBrowserViewType: 2,
+    albumBrowserShowLyrics: true,
     miniPlayerShowLyrics: false,
     miniPlayerLyricsBackgroundType: 'blurred',
     miniPlayerLyricsBlurAmount: 50,

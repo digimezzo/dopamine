@@ -114,8 +114,13 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
     public get isLyricsViewVisible(): boolean {
         return (
             this.selectedViewType === AlbumBrowserViewType.Lyrics ||
-            (this.selectedViewType === AlbumBrowserViewType.Smart && this.hasLyrics)
+            (this.selectedViewType === AlbumBrowserViewType.Smart && this.hasLyrics && this.settings.albumBrowserShowLyrics)
         );
+    }
+
+    // Only the smart view can do without lyrics. The lyrics view would be left empty.
+    public get canToggleLyrics(): boolean {
+        return this.selectedViewType === AlbumBrowserViewType.Smart && this.hasLyrics;
     }
 
     private get shouldLoadLyrics(): boolean {
@@ -151,6 +156,11 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
 
     public get showSyncedLyrics(): boolean {
         return this.hasRichLyrics && !this.settings.showFullLyrics;
+    }
+
+    public toggleLyrics(): void {
+        this.settings.albumBrowserShowLyrics = !this.settings.albumBrowserShowLyrics;
+        this.refreshAlbumsViewport();
     }
 
     public toggleFullLyrics(): void {
