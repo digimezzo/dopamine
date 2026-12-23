@@ -17,6 +17,21 @@ export class AlbumModel implements ISelectable {
     public showYear: boolean = false;
     public yearHeader: string = '';
 
+    public get folderPath(): string {
+        const path = this.albumData.representativeTrackPath ?? '';
+        const separator = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\'));
+        if (separator <= 0 || separator === path.length - 1 || (separator === 2 && path[1] === ':')) {
+            return '';
+        }
+
+        return path.slice(0, separator);
+    }
+
+    public get folderName(): string {
+        const folder = this.folderPath;
+        return folder.slice(Math.max(folder.lastIndexOf('/'), folder.lastIndexOf('\\')) + 1);
+    }
+
     public get artworkPath(): string {
         if (StringUtils.isNullOrWhiteSpace(this.albumData.artworkId)) {
             return Constants.emptyImage;

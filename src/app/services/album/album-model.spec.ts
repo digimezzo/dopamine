@@ -31,6 +31,22 @@ describe('AlbumModel', () => {
         albumModel = new AlbumModel(albumData, translatorServiceMock.object, applicationPathsMock.object);
     });
 
+    it.each([
+        ['C:\\Music\\Jazz\\song.mp3', 'C:\\Music\\Jazz', 'Jazz'],
+        ['/music/Rock/song.flac', '/music/Rock', 'Rock'],
+        ['song.mp3', '', ''],
+        ['/song.mp3', '', ''],
+        ['C:\\song.mp3', '', ''],
+        ['', '', ''],
+        [null, '', ''],
+        [undefined, '', ''],
+    ])('should extract the album folder from %p', (path, folderPath, folderName) => {
+        albumData.representativeTrackPath = path;
+
+        expect(albumModel.folderPath).toBe(folderPath);
+        expect(albumModel.folderName).toBe(folderName);
+    });
+
     describe('constructor', () => {
         it('should create', () => {
             // Arrange

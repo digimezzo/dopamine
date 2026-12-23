@@ -2,6 +2,7 @@ import { Observable, Subject } from 'rxjs';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { AddToPlaylistMenu } from '../../add-to-playlist-menu';
 import { AlbumOrder, albumOrderKey } from '../album-order';
+import { AlbumsAlbumsPersister } from '../collection-albums/albums-albums-persister';
 import { BaseAlbumsPersister } from '../base-albums-persister';
 import { AlbumBrowserComponent, AlbumBrowserViewType } from './album-browser.component';
 import { AlbumRowsGetter } from './album-rows-getter';
@@ -254,6 +255,7 @@ describe('AlbumBrowserComponent', () => {
                 AlbumOrder.byYearDescending,
                 AlbumOrder.byLastPlayed,
                 AlbumOrder.random,
+                AlbumOrder.byFolder,
             ]);
         });
     });
@@ -613,6 +615,23 @@ describe('AlbumBrowserComponent', () => {
             // Assert
             expect(albums[0].isSelected).toBeFalsy();
             expect(albums[1].isSelected).toBeTruthy();
+        });
+
+        it('should restore folder order on reopening and allow switching back to title order', () => {
+            albumRowsGetterMock.setup((x) => x.getAlbumRows(It.isAny(), It.isAny(), It.isAny(), It.isAny(), It.isAny())).returns(() => []);
+            const component = createComponent();
+            component.albums = [];
+            component.albumsPersister = new AlbumsAlbumsPersister(settingsMock, loggerMock.object);
+            component.applyAlbumOrder(AlbumOrder.byFolder);
+
+            const reopened = createComponent();
+            reopened.albums = [];
+            reopened.albumsPersister = new AlbumsAlbumsPersister(settingsMock, loggerMock.object);
+            expect(reopened.selectedAlbumOrder).toBe(AlbumOrder.byFolder);
+
+            reopened.applyAlbumOrder(AlbumOrder.byAlbumTitleAscending);
+            expect(reopened.selectedAlbumOrder).toBe(AlbumOrder.byAlbumTitleAscending);
+            expect(settingsMock.albumsTabSelectedAlbumOrder).toBe('byAlbumTitleAscending');
         });
 
         it('should persist the selected album order', () => {

@@ -1,4 +1,5 @@
 export class AlbumData {
+    public representativeTrackPath?: string | null;
     public albumTitle: string | undefined;
     public albumArtists: string | undefined;
     public artists: string | undefined;
