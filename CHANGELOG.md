@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Setting that allows scrobbling songs that are shorter than 30 seconds
 - ALAC support
+- Button on the lyrics screen to switch between synced lyrics and full text
+
+### Changed
+
+- Timed lyrics are now always shown synced, so the "Show rich lyrics" setting has been removed
 
 ### Fixed
 
@@ -17,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Sidebars don't have a minimum and maximum limit for their width
 - Search bar is not themed on Now playing and Highlights screens
 - Crash when trying to play a song from the Songs screen
+- Plain lyrics are as large as the highlighted line of synced lyrics
+- LRC and SRT lyrics files are ignored when rich lyrics are disabled
+- Timestamps in embedded and online lyrics are not always used to sync lyrics
 - Gapless and crossfade toggles could be enabled together while only crossfade was enabled anyway
 
 ## [3.0.13] - 2026-12-20

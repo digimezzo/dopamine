@@ -14,6 +14,6 @@ export class PlainLyricsComponent {
     @Input() public fontSize: number = 1.5;
 
     public get fontSizeInVmin(): string {
-        return `${this.fontSize * 2}vmin`;
+        return `${this.fontSize * 1.5}vmin`;
     }
 }

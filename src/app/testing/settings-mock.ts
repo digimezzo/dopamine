@@ -133,7 +133,7 @@ export class SettingsMock implements SettingsBase {
     public miniPlayerAlwaysOnTop: boolean;
     public miniPlayerLockPosition: boolean;
     public miniPlayerAlwaysShowSong: boolean;
-    public showRichLyrics: boolean;
+    public showFullLyrics: boolean;
     public richLyricsLineCount: number;
     public richLyricsFontSize: number;
     public showRefreshNotificationAtStartup: boolean;

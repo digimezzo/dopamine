@@ -12,6 +12,8 @@ import { LyricsModel } from './lyrics-model';
 interface CachedLyrics {
     sourceName: string;
     text: string;
+    textLines?: string[];
+    startTimeStamps?: number[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -41,6 +43,17 @@ export class LyricsCache {
                 }
 
                 if (this.isCachedLyrics(entry) && !StringUtils.isNullOrWhiteSpace(entry.text)) {
+                    if (Array.isArray(entry.textLines) && Array.isArray(entry.startTimeStamps)) {
+                        return LyricsModel.timed(
+                            track,
+                            entry.sourceName,
+                            LyricsSourceType.online,
+                            entry.text,
+                            entry.textLines,
+                            entry.startTimeStamps,
+                        );
+                    }
+
                     return LyricsModel.plain(track, entry.sourceName, LyricsSourceType.online, entry.text);
                 }
             }
@@ -68,7 +81,12 @@ export class LyricsCache {
             const cachePath = paths.readable;
             await this.fileAccess.createFullDirectoryPathIfDoesNotExistAsync(this.fileAccess.getDirectoryPath(cachePath));
             const tempPath = `${cachePath}.${randomBytes(8).toString('hex')}.tmp`;
-            const entry: CachedLyrics = { sourceName: lyrics.sourceName, text: lyrics.plainText };
+            const entry: CachedLyrics = {
+                sourceName: lyrics.sourceName,
+                text: lyrics.plainText,
+                textLines: lyrics.textLines,
+                startTimeStamps: lyrics.startTimeStamps,
+            };
 
             try {
                 await this.fileAccess.writeJsonToFileAsync(tempPath, entry);

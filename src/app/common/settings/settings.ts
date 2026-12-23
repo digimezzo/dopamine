@@ -1206,13 +1206,13 @@ export class Settings implements SettingsBase {
         this.set('miniPlayerAlwaysShowSong', v);
     }
 
-    // showRichLyrics
-    public get showRichLyrics(): boolean {
-        return this.get<boolean>('showRichLyrics');
+    // showFullLyrics
+    public get showFullLyrics(): boolean {
+        return this.get<boolean>('showFullLyrics');
     }
 
-    public set showRichLyrics(v: boolean) {
-        this.set('showRichLyrics', v);
+    public set showFullLyrics(v: boolean) {
+        this.set('showFullLyrics', v);
     }
 
     // richLyricsLineCount

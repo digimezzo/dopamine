@@ -1,5 +1,7 @@
 import { IMock, Mock } from 'typemoq';
 import { EmbeddedLyricsGetter } from './embedded-lyrics-getter';
+import { LrcLyricsGetter } from './lrc-lyrics-getter';
+import { FileAccessBase } from '../../common/io/file-access.base';
 import { MockCreator } from '../../testing/mock-creator';
 import { IFileMetadata } from '../../common/metadata/i-file-metadata';
 import { LyricsModel } from './lyrics-model';
@@ -14,7 +16,7 @@ describe('EmbeddedLyricsGetter', () => {
     });
 
     function createInstance(): EmbeddedLyricsGetter {
-        return new EmbeddedLyricsGetter(fileMetadataFactoryMock.object);
+        return new EmbeddedLyricsGetter(fileMetadataFactoryMock.object, new LrcLyricsGetter(Mock.ofType<FileAccessBase>().object));
     }
 
     describe('constructor', () => {
@@ -61,6 +63,29 @@ describe('EmbeddedLyricsGetter', () => {
 
             // Assert
             expect(lyrics.plainText).toEqual('line 1\nline 2\nline 3\nline 4');
+        });
+
+        it.each([
+            ['[00:01.50]line 1\r\n[00:03.00]line 2', ['line 1', 'line 2'], [1.5, 3]],
+            ['[ar:Artist]\n[00:01]line 1\n\n[00:03]line 2', ['line 1', 'line 2'], [1, 3]],
+            ['[Verse]\n[00:01.00]line 1', [], []],
+            ['line 1\n[00:03.00]line 2', [], []],
+        ])('should only return timed lyrics if every line has a timestamp: %j', async (text, textLines, startTimeStamps) => {
+            // Arrange
+            const track = MockCreator.createTrackModel('path', 'title', 'artists');
+            const metadataMock: IFileMetadata = { lyrics: text } as IFileMetadata;
+            fileMetadataFactoryMock
+                .setup((x) => x.createAsync(track.path, { duration: false, skipCovers: true }))
+                .returns(() => Promise.resolve(metadataMock));
+            const instance: EmbeddedLyricsGetter = createInstance();
+
+            // Act
+            const lyrics: LyricsModel = await instance.getLyricsAsync(track);
+
+            // Assert
+            expect(lyrics.sourceType).toEqual(LyricsSourceType.embedded);
+            expect(lyrics.textLines).toEqual(textLines);
+            expect(lyrics.startTimeStamps).toEqual(startTimeStamps);
         });
 
         it('should return empty lyrics if there are no metadata lyrics', async () => {

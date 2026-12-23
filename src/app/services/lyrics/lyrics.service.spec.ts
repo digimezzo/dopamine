@@ -79,7 +79,6 @@ describe('LyricsService', () => {
         lrcLyricsGetterMock.setup((x) => x.getLyricsAsync(It.isAny())).returns(() => Promise.resolve(emptyLrcLyricsMock));
         embeddedLyricsGetterMock.setup((x) => x.getLyricsAsync(It.isAny())).returns(() => Promise.resolve(emptyEmbeddedLyricsMock));
         onlineLyricsGetterMock.setup((x) => x.getLyricsAsync(It.isAny())).returns(() => Promise.resolve(emptyOnlineLyricsMock));
-        settingsMock.setup((x) => x.showRichLyrics).returns(() => true);
         settingsMock.setup((x) => x.downloadLyricsOnline).returns(() => false);
     });
 
@@ -112,7 +111,7 @@ describe('LyricsService', () => {
     describe('getLyricsAsync', () => {
         // --- Priority chain tests ---
 
-        it('should return SRT lyrics when showRichLyrics is enabled and SRT has content', async () => {
+        it('should return SRT lyrics when SRT has content', async () => {
             // Arrange
             srtLyricsGetterMock.reset();
             srtLyricsGetterMock.setup((x) => x.getLyricsAsync(trackMock)).returns(() => Promise.resolve(fullSrtLyricsMock));
@@ -175,7 +174,6 @@ describe('LyricsService', () => {
             embeddedLyricsGetterMock.reset();
             embeddedLyricsGetterMock.setup((x) => x.getLyricsAsync(trackMock)).returns(() => Promise.resolve(fullEmbeddedLyricsMock));
             settingsMock.reset();
-            settingsMock.setup((x) => x.showRichLyrics).returns(() => true);
             settingsMock.setup((x) => x.downloadLyricsOnline).returns(() => true);
             const sut: LyricsServiceBase = createSut();
 
@@ -190,7 +188,6 @@ describe('LyricsService', () => {
         it('should return online lyrics when all local sources are empty and online download is enabled', async () => {
             // Arrange
             settingsMock.reset();
-            settingsMock.setup((x) => x.showRichLyrics).returns(() => true);
             settingsMock.setup((x) => x.downloadLyricsOnline).returns(() => true);
             onlineLyricsGetterMock.reset();
             onlineLyricsGetterMock.setup((x) => x.getLyricsAsync(trackMock)).returns(() => Promise.resolve(fullOnlineLyricsMock));
@@ -207,7 +204,6 @@ describe('LyricsService', () => {
         it('should return empty lyrics when all sources are empty', async () => {
             // Arrange
             settingsMock.reset();
-            settingsMock.setup((x) => x.showRichLyrics).returns(() => true);
             settingsMock.setup((x) => x.downloadLyricsOnline).returns(() => true);
             const sut: LyricsServiceBase = createSut();
 
@@ -232,27 +228,55 @@ describe('LyricsService', () => {
             onlineLyricsGetterMock.verify((x) => x.getLyricsAsync(It.isAny()), Times.never());
         });
 
-        // --- showRichLyrics toggle ---
-
-        it('should skip SRT and LRC when showRichLyrics is disabled', async () => {
+        it('should return SRT lyrics when there is a local file', async () => {
             // Arrange
             settingsMock.reset();
-            settingsMock.setup((x) => x.showRichLyrics).returns(() => false);
-            settingsMock.setup((x) => x.downloadLyricsOnline).returns(() => false);
-            embeddedLyricsGetterMock.reset();
-            embeddedLyricsGetterMock.setup((x) => x.getLyricsAsync(trackMock)).returns(() => Promise.resolve(fullEmbeddedLyricsMock));
+            settingsMock.setup((x) => x.downloadLyricsOnline).returns(() => true);
+            srtLyricsGetterMock.reset();
+            srtLyricsGetterMock.setup((x) => x.getLyricsAsync(trackMock)).returns(() => Promise.resolve(fullSrtLyricsMock));
             const sut: LyricsServiceBase = createSut();
 
             // Act
             const lyrics: LyricsModel = await sut.getLyricsAsync(trackMock);
 
             // Assert
-            srtLyricsGetterMock.verify((x) => x.getLyricsAsync(It.isAny()), Times.never());
-            lrcLyricsGetterMock.verify((x) => x.getLyricsAsync(It.isAny()), Times.never());
-            expect(lyrics.sourceType).toEqual(LyricsSourceType.embedded);
+            expect(lyrics.sourceType).toEqual(LyricsSourceType.srt);
+            onlineLyricsGetterMock.verify((x) => x.getLyricsAsync(It.isAny()), Times.never());
+        });
+
+        it('should return LRC lyrics when there is a local file', async () => {
+            // Arrange
+            settingsMock.reset();
+            settingsMock.setup((x) => x.downloadLyricsOnline).returns(() => true);
+            lrcLyricsGetterMock.reset();
+            lrcLyricsGetterMock.setup((x) => x.getLyricsAsync(trackMock)).returns(() => Promise.resolve(fullLrcLyricsMock));
+            const sut: LyricsServiceBase = createSut();
+
+            // Act
+            const lyrics: LyricsModel = await sut.getLyricsAsync(trackMock);
+
+            // Assert
+            expect(lyrics.sourceType).toEqual(LyricsSourceType.lrc);
+            onlineLyricsGetterMock.verify((x) => x.getLyricsAsync(It.isAny()), Times.never());
         });
 
         // --- Cache behavior ---
+        it('should keep the timestamps of cached online lyrics', async () => {
+            const timedLyrics = LyricsModel.timed(trackMock, 'online source', LyricsSourceType.online, 'timed text', ['timed text'], [1.5]);
+            settingsMock.reset();
+            settingsMock.setup((x) => x.downloadLyricsOnline).returns(() => true);
+            onlineLyricsGetterMock.reset();
+            onlineLyricsGetterMock.setup((x) => x.getLyricsAsync(trackMock)).returns(() => Promise.resolve(timedLyrics));
+            const sut = createSut();
+            await sut.getLyricsAsync(trackMock);
+
+            const lyrics = await sut.getLyricsAsync(trackMock);
+
+            expect(lyrics.textLines).toEqual(['timed text']);
+            expect(lyrics.startTimeStamps).toEqual([1.5]);
+            onlineLyricsGetterMock.verify((x) => x.getLyricsAsync(trackMock), Times.once());
+        });
+
         it('should reuse downloaded lyrics after the library database is reset and the track is reindexed', async () => {
             const databaseFile = path.join(applicationDataDirectory, 'Dopamine.db');
             await fs.outputFile(databaseFile, '');
@@ -329,16 +353,12 @@ describe('LyricsService', () => {
         it('should return cached online lyrics and not re-download for the same track', async () => {
             // Arrange
             settingsMock.reset();
-            settingsMock.setup((x) => x.showRichLyrics).returns(() => true);
             settingsMock.setup((x) => x.downloadLyricsOnline).returns(() => true);
             onlineLyricsGetterMock.reset();
             onlineLyricsGetterMock.setup((x) => x.getLyricsAsync(trackMock)).returns(() => Promise.resolve(fullOnlineLyricsMock));
             const sut: LyricsServiceBase = createSut();
             await sut.getLyricsAsync(trackMock);
-            loggerMock.verify(
-                (x) => x.info(`Using cached lyrics for 'path'`, 'LyricsService', 'getLyricsAsync'),
-                Times.never(),
-            );
+            loggerMock.verify((x) => x.info(`Using cached lyrics for 'path'`, 'LyricsService', 'getLyricsAsync'), Times.never());
             onlineLyricsGetterMock.reset();
             onlineLyricsGetterMock.setup((x) => x.getLyricsAsync(It.isAny())).returns(() => Promise.resolve(emptyOnlineLyricsMock));
 
@@ -347,10 +367,7 @@ describe('LyricsService', () => {
 
             // Assert
             onlineLyricsGetterMock.verify((x) => x.getLyricsAsync(It.isAny()), Times.never());
-            loggerMock.verify(
-                (x) => x.info(`Using cached lyrics for 'path'`, 'LyricsService', 'getLyricsAsync'),
-                Times.once(),
-            );
+            loggerMock.verify((x) => x.info(`Using cached lyrics for 'path'`, 'LyricsService', 'getLyricsAsync'), Times.once());
             expect(lyrics.sourceType).toEqual(LyricsSourceType.online);
             expect(lyrics.plainText).toEqual('online text');
         });
@@ -361,7 +378,6 @@ describe('LyricsService', () => {
             const fullOnlineLyricsMock2 = LyricsModel.plain(trackMock2, 'online source 2', LyricsSourceType.online, 'online text 2');
 
             settingsMock.reset();
-            settingsMock.setup((x) => x.showRichLyrics).returns(() => true);
             settingsMock.setup((x) => x.downloadLyricsOnline).returns(() => true);
             onlineLyricsGetterMock.reset();
             onlineLyricsGetterMock.setup((x) => x.getLyricsAsync(trackMock)).returns(() => Promise.resolve(fullOnlineLyricsMock));
@@ -380,7 +396,6 @@ describe('LyricsService', () => {
         it('should always re-check local sources even when cache exists', async () => {
             // Arrange
             settingsMock.reset();
-            settingsMock.setup((x) => x.showRichLyrics).returns(() => true);
             settingsMock.setup((x) => x.downloadLyricsOnline).returns(() => true);
             onlineLyricsGetterMock.reset();
             onlineLyricsGetterMock.setup((x) => x.getLyricsAsync(trackMock)).returns(() => Promise.resolve(fullOnlineLyricsMock));
@@ -435,7 +450,6 @@ describe('LyricsService', () => {
         it('should log error and continue when embedded getter throws', async () => {
             // Arrange
             settingsMock.reset();
-            settingsMock.setup((x) => x.showRichLyrics).returns(() => false);
             settingsMock.setup((x) => x.downloadLyricsOnline).returns(() => true);
             embeddedLyricsGetterMock.reset();
             embeddedLyricsGetterMock
@@ -456,7 +470,6 @@ describe('LyricsService', () => {
         it('should log error and return empty when online getter throws', async () => {
             // Arrange
             settingsMock.reset();
-            settingsMock.setup((x) => x.showRichLyrics).returns(() => true);
             settingsMock.setup((x) => x.downloadLyricsOnline).returns(() => true);
             onlineLyricsGetterMock.reset();
             onlineLyricsGetterMock.setup((x) => x.getLyricsAsync(trackMock)).returns(() => Promise.reject(new Error('network error')));

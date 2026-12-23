@@ -56,7 +56,7 @@ export class OnlineLyricsGetter implements ILyricsGetter {
                 }
             }
 
-            return LyricsModel.plain(track, lyrics.sourceName, LyricsSourceType.online, lyrics.text);
+            return this.lrcLyricsGetter.parseText(track, lyrics.text, lyrics.sourceName, LyricsSourceType.online);
         }
 
         try {
@@ -77,7 +77,7 @@ export class OnlineLyricsGetter implements ILyricsGetter {
             return LyricsModel.empty(track);
         }
 
-        return LyricsModel.plain(track, lyrics.sourceName, LyricsSourceType.online, lyrics.text);
+        return this.lrcLyricsGetter.parseText(track, lyrics.text, lyrics.sourceName, LyricsSourceType.online);
     }
 
     private trySaveLrcFile(trackPath: string, lrcContent: string): void {
