@@ -467,5 +467,21 @@
     "remove-prefix-error": "Impossible de supprimer le préfixe",
     "resume-session": "Reprendre la session",
     "playlist-session-available": "Une session de lecture a été lancée pour cette playlist.",
-    "playlist-changed-since-last-session": "Cette playlist a été modifiée depuis la dernière session. La lecture reprendra depuis le début."
+    "playlist-changed-since-last-session": "Cette playlist a été modifiée depuis la dernière session. La lecture reprendra depuis le début.",
+    "play-here": "Lire à partir d’ici",
+    "copy-this-line": "Copier cette ligne",
+    "copy-all-lyrics": "Copier toutes les paroles",
+    "show-cover-art": "Afficher la pochette",
+    "show-lyrics": "Afficher les paroles",
+    "lyrics-view": "Affichage des paroles",
+    "lyrics-background": "Arrière-plan des paroles",
+    "blurred-cover": "Pochette floutée",
+    "normal-cover": "Pochette normale",
+    "coverless": "Sans pochette",
+    "blur-amount": "Intensité du flou",
+    "lyrics-alignment": "Alignement des paroles",
+    "align-left": "Gauche",
+    "align-center": "Centré",
+    "align-right": "Droite",
+    "smart": "Intelligent"
 }

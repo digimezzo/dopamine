@@ -467,5 +467,21 @@
     "remove-prefix-error": "Impossibile rimuovere il prefisso",
     "resume-session": "Riprendi sessione",
     "playlist-session-available": "Una sessione di riproduzione è stata cominciata per questa playlist",
-    "playlist-changed-since-last-session": "Questa playlist è cambiata dall'ultima sessione. La riproduzione comincera dall'inizio."
+    "playlist-changed-since-last-session": "Questa playlist è cambiata dall'ultima sessione. La riproduzione comincera dall'inizio.",
+    "play-here": "Riproduci da qui",
+    "copy-this-line": "Copia questa riga",
+    "copy-all-lyrics": "Copia tutto il testo",
+    "show-cover-art": "Mostra copertina",
+    "show-lyrics": "Mostra testo",
+    "lyrics-view": "Vista testo",
+    "lyrics-background": "Sfondo testo",
+    "blurred-cover": "Copertina sfocata",
+    "normal-cover": "Copertina normale",
+    "coverless": "Senza copertina",
+    "blur-amount": "Intensità sfocatura",
+    "lyrics-alignment": "Allineamento testo",
+    "align-left": "Sinistra",
+    "align-center": "Centro",
+    "align-right": "Destra",
+    "smart": "Smart"
 }

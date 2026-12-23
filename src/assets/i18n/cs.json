@@ -467,5 +467,21 @@
     "remove-prefix-error": "Could not remove the prefix",
     "resume-session": "Resume session",
     "playlist-session-available": "A playback session was started for this playlist",
-    "playlist-changed-since-last-session": "This playlist has changed since the last session. Playback will start from the beginning."
+    "playlist-changed-since-last-session": "This playlist has changed since the last session. Playback will start from the beginning.",
+    "play-here": "Přehrát odsud",
+    "copy-this-line": "Kopírovat tento řádek",
+    "copy-all-lyrics": "Kopírovat celý text",
+    "show-cover-art": "Zobrazit obal alba",
+    "show-lyrics": "Zobrazit text písně",
+    "lyrics-view": "Zobrazení textu",
+    "lyrics-background": "Pozadí textu",
+    "blurred-cover": "Rozmazaný obal alba",
+    "normal-cover": "Normální obal alba",
+    "coverless": "Bez obalu",
+    "blur-amount": "Intenzita rozmazání",
+    "lyrics-alignment": "Zarovnání textu",
+    "align-left": "Vlevo",
+    "align-center": "Na střed",
+    "align-right": "Vpravo",
+    "smart": "Chytrý"
 }

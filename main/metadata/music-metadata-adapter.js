@@ -54,6 +54,36 @@ async function parse(path, options) {
     return parseFile(path, duration ? { ...other, duration: true, estimateCbrDuration: true } : { ...other, duration: false });
 }
 const number = (value) => (Number.isFinite(value) ? value : 0);
+
+const formatLrcTimestamp = (ms) => {
+    const totalMs = Math.round(Math.max(0, ms));
+    const minutes = Math.floor(totalMs / 60000);
+    const seconds = ((totalMs % 60000) / 1000).toFixed(3).padStart(6, '0');
+    return `[${String(minutes).padStart(2, '0')}:${seconds}]`;
+};
+const isTimedLyricsEntry = (value) =>
+    (value.timeStampFormat ?? 2) === 2 &&
+    Boolean(value.syncText?.length) &&
+    value.syncText.some((line) => typeof line.timestamp === 'number');
+const formatLyrics = (entries) => {
+    if (!entries?.length) {
+        return '';
+    }
+    const timedEntry = entries.find(isTimedLyricsEntry);
+    if (timedEntry) {
+        return timedEntry.syncText
+            .filter((line) => typeof line.timestamp === 'number')
+            .map((line) => `${formatLrcTimestamp(line.timestamp)}${(line.text ?? '').replace(/\r?\n/g, ' ')}`)
+            .join('\n');
+    }
+    for (const value of entries) {
+        const text = value.text || value.syncText?.map((line) => line.text ?? '').join('\n') || '';
+        if (text.length > 0) {
+            return text;
+        }
+    }
+    return '';
+
 // Tags which are used in CAF files, but which music-metadata doesn't map because they aren't in Apple's specification
 const readExtraCafTags = (tags) => {
     const get = (key) => tags.find((tag) => tag.id.toLowerCase() === key)?.value;
@@ -97,7 +127,7 @@ exports.readMetadata = async (path, options) => {
         trackCount: number(c.trackTotal),
         discNumber: number(c.discNumber),
         discCount: number(c.discTotal),
-        lyrics: c.lyrics?.map((value) => value.text || value.syncText?.map((line) => line.text).join('\n') || '').join('\n') || '',
+        lyrics: formatLyrics(c.lyrics),
         picture: picture ? Buffer.from(picture.data) : undefined,
         composers: c.composers || [],
         conductor: c.conductors?.join('; ') || '',

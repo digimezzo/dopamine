@@ -1,7 +1,7 @@
 import { LyricsModel } from '../../../../../services/lyrics/lyrics-model';
 
 export class RichLyricsCalculator {
-    private currentLyricIndex: number = 0;
+    private currentLyricIndex: number = -1;
     private widthPercent: number = 0;
 
     public get currentIndex(): number {
@@ -13,38 +13,48 @@ export class RichLyricsCalculator {
     }
 
     public reset(): void {
-        this.currentLyricIndex = 0;
+        this.currentLyricIndex = -1;
         this.widthPercent = 0;
     }
 
     public updateCurrentLyric(lyrics: LyricsModel, currentTimeSeconds: number): void {
-        if (lyrics.textLines == undefined || lyrics.startTimeStamps == undefined) {
+        if (lyrics.textLines == undefined || lyrics.startTimeStamps == undefined || lyrics.startTimeStamps.length === 0) {
+            this.currentLyricIndex = -1;
             return;
         }
 
-        if (this.currentLyricIndex + 1 >= lyrics.textLines.length) {
+        // Small 0.05s buffer to prevent playback jitter/rounding issues right at timestamp boundaries
+        const effectiveTime = currentTimeSeconds + 0.05;
+
+        if (effectiveTime < lyrics.startTimeStamps[0]) {
+            this.currentLyricIndex = -1;
             return;
         }
 
-        let nextTime = lyrics.startTimeStamps[this.currentLyricIndex + 1];
+        let targetIndex = -1;
 
-        while (currentTimeSeconds >= nextTime) {
-            this.currentLyricIndex += 1;
-
-            if (this.currentLyricIndex + 1 < lyrics.textLines.length) {
-                nextTime = lyrics.startTimeStamps[this.currentLyricIndex + 1];
+        for (let i = 0; i < lyrics.startTimeStamps.length; i++) {
+            if (lyrics.startTimeStamps[i] <= effectiveTime) {
+                targetIndex = i;
             } else {
                 break;
             }
         }
+
+        if (targetIndex >= lyrics.textLines.length) {
+            targetIndex = lyrics.textLines.length - 1;
+        }
+
+        this.currentLyricIndex = targetIndex;
     }
 
     public calculatePercentage(lyrics: LyricsModel, currentTimeSeconds: number): void {
-        if (lyrics.startTimeStamps == undefined || lyrics.endTimeStamps == undefined) {
+        if (this.currentLyricIndex < 0 || lyrics.startTimeStamps == undefined || lyrics.endTimeStamps == undefined) {
+            this.widthPercent = 0;
             return;
         }
 
-        if (lyrics.endTimeStamps.length === 0) {
+        if (lyrics.endTimeStamps.length === 0 || this.currentLyricIndex >= lyrics.endTimeStamps.length) {
             this.widthPercent = 0;
             return;
         }
@@ -64,7 +74,7 @@ export class RichLyricsCalculator {
     }
 
     public getCurrentText(lyrics: LyricsModel): string {
-        if (lyrics.textLines == undefined || lyrics.textLines.length === 0) {
+        if (this.currentLyricIndex < 0 || lyrics.textLines == undefined || lyrics.textLines.length === 0) {
             return '';
         }
 
@@ -72,11 +82,11 @@ export class RichLyricsCalculator {
     }
 
     public getPreviousLines(lyrics: LyricsModel, count: number): string {
-        if (lyrics.textLines == undefined) {
+        if (this.currentLyricIndex < 0 || lyrics.textLines == undefined) {
             return '';
         }
 
-        let back = Math.min(count, this.currentLyricIndex);
+        const back = Math.min(count, this.currentLyricIndex);
 
         if (back < 1) {
             return '';
@@ -96,8 +106,19 @@ export class RichLyricsCalculator {
             return '';
         }
 
+        if (this.currentLyricIndex < 0) {
+            const forward = Math.min(count, lyrics.textLines.length);
+            let result = '';
+
+            for (let i = 0; i < forward; i++) {
+                result += lyrics.textLines[i] + '\n';
+            }
+
+            return result;
+        }
+
         const remaining = lyrics.textLines.length - 1 - this.currentLyricIndex;
-        let forward = Math.min(count, remaining);
+        const forward = Math.min(count, remaining);
 
         if (forward < 1) {
             return '';

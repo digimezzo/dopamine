@@ -467,5 +467,21 @@
     "remove-prefix-error": "Could not remove the prefix",
     "resume-session": "Resume session",
     "playlist-session-available": "A playback session was started for this playlist",
-    "playlist-changed-since-last-session": "This playlist has changed since the last session. Playback will start from the beginning."
+    "playlist-changed-since-last-session": "This playlist has changed since the last session. Playback will start from the beginning.",
+    "play-here": "Ji vir lêde",
+    "copy-this-line": "Vê rêzê kopî bike",
+    "copy-all-lyrics": "Hemû gotinan kopî bike",
+    "show-cover-art": "Bergê nîşan bide",
+    "show-lyrics": "Gotinan nîşan bide",
+    "lyrics-view": "Dîtina gotinan",
+    "lyrics-background": "Paşxaneya gotinan",
+    "blurred-cover": "Bergê nezelal",
+    "normal-cover": "Bergê asayî",
+    "coverless": "Bê berg",
+    "blur-amount": "Rêjeya nezelaliyê",
+    "lyrics-alignment": "Rêzkirina gotinan",
+    "align-left": "Çep",
+    "align-center": "Navîn",
+    "align-right": "Rast",
+    "smart": "Jîr"
 }

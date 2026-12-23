@@ -34,6 +34,21 @@ describe('PlainLyricsComponent', () => {
         const lyricsElement: HTMLDivElement = fixture.nativeElement.querySelector('.app-plain-lyrics');
 
         expect(component.fontSizeInVmin).toEqual('3vmin');
-        expect(lyricsElement.textContent).toEqual('line one\nline two');
+        expect(component.resolvedFontSize).toEqual('3vmin');
+        expect(lyricsElement.textContent?.trim()).toEqual('line one\nline two');
+    });
+
+    it('should apply minimum pixel font size when minFontSizePx is configured', () => {
+        component.fontSize = 1.4;
+        component.minFontSizePx = 13;
+
+        expect(component.resolvedFontSize).toEqual('max(13px, 2.1vmin)');
+    });
+
+    it('should default alignment to left and respect explicit alignment input', () => {
+        expect(component.currentAlignment).toEqual('left');
+
+        component.alignment = 'right';
+        expect(component.currentAlignment).toEqual('right');
     });
 });

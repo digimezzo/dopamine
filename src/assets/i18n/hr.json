@@ -467,5 +467,21 @@
     "remove-prefix-error": "Could not remove the prefix",
     "resume-session": "Resume session",
     "playlist-session-available": "A playback session was started for this playlist",
-    "playlist-changed-since-last-session": "This playlist has changed since the last session. Playback will start from the beginning."
+    "playlist-changed-since-last-session": "This playlist has changed since the last session. Playback will start from the beginning.",
+    "play-here": "Reproduciraj odavde",
+    "copy-this-line": "Kopiraj ovaj redak",
+    "copy-all-lyrics": "Kopiraj cijeli tekst",
+    "show-cover-art": "Prikaži omot albuma",
+    "show-lyrics": "Prikaži tekst pjesme",
+    "lyrics-view": "Prikaz teksta",
+    "lyrics-background": "Pozadina teksta",
+    "blurred-cover": "Zamućeni omot albuma",
+    "normal-cover": "Normalni omot albuma",
+    "coverless": "Bez omota",
+    "blur-amount": "Intenzitet zamućenja",
+    "lyrics-alignment": "Poravnanje teksta",
+    "align-left": "Lijevo",
+    "align-center": "Sredina",
+    "align-right": "Desno",
+    "smart": "Pametno"
 }

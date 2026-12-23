@@ -467,5 +467,21 @@
     "remove-prefix-error": "Could not remove the prefix",
     "resume-session": "Resume session",
     "playlist-session-available": "A playback session was started for this playlist",
-    "playlist-changed-since-last-session": "This playlist has changed since the last session. Playback will start from the beginning."
+    "playlist-changed-since-last-session": "This playlist has changed since the last session. Playback will start from the beginning.",
+    "play-here": "ここから再生",
+    "copy-this-line": "この行をコピー",
+    "copy-all-lyrics": "すべての歌詞をコピー",
+    "show-cover-art": "カバーアートを表示",
+    "show-lyrics": "歌詞を表示",
+    "lyrics-view": "歌詞の表示",
+    "lyrics-background": "歌詞の背景",
+    "blurred-cover": "ぼかしたカバーアート",
+    "normal-cover": "通常のカバーアート",
+    "coverless": "カバーなし",
+    "blur-amount": "ぼかし強度",
+    "lyrics-alignment": "歌詞の配置",
+    "align-left": "左揃え",
+    "align-center": "中央揃え",
+    "align-right": "右揃え",
+    "smart": "スマート"
 }

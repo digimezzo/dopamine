@@ -467,5 +467,21 @@
     "remove-prefix-error": "Could not remove the prefix",
     "resume-session": "Resume session",
     "playlist-session-available": "A playback session was started for this playlist",
-    "playlist-changed-since-last-session": "This playlist has changed since the last session. Playback will start from the beginning."
+    "playlist-changed-since-last-session": "This playlist has changed since the last session. Playback will start from the beginning.",
+    "play-here": "從此處播放",
+    "copy-this-line": "複製此行",
+    "copy-all-lyrics": "複製全部歌詞",
+    "show-cover-art": "顯示封面",
+    "show-lyrics": "顯示歌詞",
+    "lyrics-view": "歌詞檢視",
+    "lyrics-background": "歌詞背景",
+    "blurred-cover": "模糊封面",
+    "normal-cover": "一般封面",
+    "coverless": "無封面",
+    "blur-amount": "模糊強度",
+    "lyrics-alignment": "歌詞對齊方式",
+    "align-left": "靠左",
+    "align-center": "置中",
+    "align-right": "靠右",
+    "smart": "智慧"
 }

@@ -392,8 +392,14 @@ export class PlaybackService {
         await this.skipToSecondsAsync(targetSeconds);
     }
 
-    private async skipToSecondsAsync(seconds: number): Promise<void> {
-        await this.audioPlayer.skipToSecondsAsync(seconds);
+    public async skipToSecondsAsync(seconds: number): Promise<void> {
+        if (!Number.isFinite(seconds)) {
+            return;
+        }
+
+        const maxSeconds: number = this.audioPlayer.totalSeconds > 0 ? this.audioPlayer.totalSeconds : seconds;
+        const targetSeconds: number = Math.max(0, Math.min(seconds, maxSeconds));
+        await this.audioPlayer.skipToSecondsAsync(targetSeconds);
         this._progress = this.getCurrentProgress();
         this.updateMediaSessionPlaybackState();
         this.progressChanged.next(this._progress);

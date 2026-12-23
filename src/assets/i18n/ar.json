@@ -467,5 +467,21 @@
     "remove-prefix-error": "Could not remove the prefix",
     "resume-session": "Resume session",
     "playlist-session-available": "A playback session was started for this playlist",
-    "playlist-changed-since-last-session": "This playlist has changed since the last session. Playback will start from the beginning."
+    "playlist-changed-since-last-session": "This playlist has changed since the last session. Playback will start from the beginning.",
+    "play-here": "تشغيل من هنا",
+    "copy-this-line": "نسخ هذا السطر",
+    "copy-all-lyrics": "نسخ كل الكلمات",
+    "show-cover-art": "إظهار الغلاف",
+    "show-lyrics": "إظهار الكلمات",
+    "lyrics-view": "عرض الكلمات",
+    "lyrics-background": "خلفية الكلمات",
+    "blurred-cover": "غلاف ضبابي",
+    "normal-cover": "غلاف عادي",
+    "coverless": "بدون غلاف",
+    "blur-amount": "شدة الضبابية",
+    "lyrics-alignment": "محاذاة الكلمات",
+    "align-left": "يسار",
+    "align-center": "وسط",
+    "align-right": "يمين",
+    "smart": "ذكي"
 }

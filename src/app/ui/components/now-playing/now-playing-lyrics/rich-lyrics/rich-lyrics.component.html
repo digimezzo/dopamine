@@ -1,21 +1,70 @@
-<div class="rich-contain">
-  @if (this.pText) {
-    <div class="rich-side secondary-text" [style.font-size]="this.sideRichLyricSize * 1.5 + 'vmin'">
-      {{ this.pText }}
-    </div>
-  }
-  <div
-    class="rich-main"
-    [style.font-size]="this.mainRichLyricSize * 2 + 'vmin'"
-        [style.background-image]="
-            'linear-gradient(to right, var(--theme-accent-color) ' + this.percentage + '%, var(--theme-highlight-foreground) 1%)'
-        "
-    >
-    {{ this.cText }}
-  </div>
-  @if (this.nText) {
-    <div class="rich-side secondary-text" [style.font-size]="this.sideRichLyricSize * 1.5 + 'vmin'">
-      {{ this.nText }}
-    </div>
-  }
+<div
+    class="rich-lyrics-container"
+    [class.rich-lyrics-container--force-white]="this.forceWhiteText"
+    [ngClass]="{
+        'align-left': this.currentAlignment === 'left',
+        'align-center': this.currentAlignment === 'center',
+        'align-right': this.currentAlignment === 'right',
+    }"
+    #lyricsContainer
+    (wheel)="onUserInteraction()"
+    (touchmove)="onUserInteraction()"
+>
+    <div class="rich-lyrics-padding top-padding"></div>
+    @for (line of this.lyricsLines; track i; let i = $index) {
+        <div
+            class="rich-lyric-line"
+            [attr.data-lyric-index]="i"
+            [class.rich-lyric-line--active]="i === this.currentIndex"
+            [class.rich-lyric-line--inactive]="i !== this.currentIndex"
+            [class.rich-lyric-line--distant]="this.isOutsideLineCountWindow(i)"
+            [class.past]="i < this.currentIndex"
+            [class.future]="i > this.currentIndex"
+            [style.font-size]="this.resolvedFontSize"
+            (mousedown)="$event.stopPropagation()"
+            (click)="onLineClick(i, $event)"
+            (contextmenu)="onLineContextMenu($event, i, line)"
+        >
+            <span
+                class="rich-lyric-line__text"
+                [class.rich-lyric-line__text--karaoke]="i === this.currentIndex && this.hasEndTimes"
+                [style.background-image]="
+                    i === this.currentIndex && this.hasEndTimes
+                        ? 'linear-gradient(to right, var(--theme-accent-color) ' +
+                          this.percentage +
+                          '%, ' +
+                          (this.forceWhiteText ? '#ffffff' : 'var(--theme-highlight-foreground)') +
+                          ' ' +
+                          this.percentage +
+                          '%)'
+                        : null
+                "
+                >{{ line }}</span
+            >
+        </div>
+    }
+    <div class="rich-lyrics-padding bottom-padding"></div>
 </div>
+
+<div
+    #lyricContextMenuAnchor
+    style="visibility: hidden; position: fixed"
+    [style.left]="contextMenuOpener.positionX"
+    [style.top]="contextMenuOpener.positionY"
+    [matMenuTriggerFor]="lyricContextMenu"
+></div>
+
+<mat-menu #lyricContextMenu="matMenu">
+    <button mat-menu-item (click)="onPlayHere()">
+        <i class="las la-play font-18px mr-2"></i>
+        <span>{{ 'play-here' | translate }}</span>
+    </button>
+    <button mat-menu-item (click)="onCopyLine()">
+        <i class="las la-copy font-18px mr-2"></i>
+        <span>{{ 'copy-this-line' | translate }}</span>
+    </button>
+    <button mat-menu-item (click)="onCopyAllLyrics()">
+        <i class="las la-clone font-18px mr-2"></i>
+        <span>{{ 'copy-all-lyrics' | translate }}</span>
+    </button>
+</mat-menu>

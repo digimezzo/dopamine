@@ -467,5 +467,21 @@
     "remove-prefix-error": "Could not remove the prefix",
     "resume-session": "Resume session",
     "playlist-session-available": "A playback session was started for this playlist",
-    "playlist-changed-since-last-session": "This playlist has changed since the last session. Playback will start from the beginning."
+    "playlist-changed-since-last-session": "This playlist has changed since the last session. Playback will start from the beginning.",
+    "play-here": "Reproduzir a partir daqui",
+    "copy-this-line": "Copiar esta linha",
+    "copy-all-lyrics": "Copiar toda a letra",
+    "show-cover-art": "Mostrar capa do álbum",
+    "show-lyrics": "Mostrar letra",
+    "lyrics-view": "Vista da letra",
+    "lyrics-background": "Fundo da letra",
+    "blurred-cover": "Capa desfocada",
+    "normal-cover": "Capa normal",
+    "coverless": "Sem capa",
+    "blur-amount": "Intensidade da desfocagem",
+    "lyrics-alignment": "Alinhamento da letra",
+    "align-left": "Esquerda",
+    "align-center": "Centro",
+    "align-right": "Direita",
+    "smart": "Inteligente"
 }

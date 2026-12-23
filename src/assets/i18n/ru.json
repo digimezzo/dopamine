@@ -467,5 +467,21 @@
     "remove-prefix-error": "Could not remove the prefix",
     "resume-session": "Resume session",
     "playlist-session-available": "A playback session was started for this playlist",
-    "playlist-changed-since-last-session": "This playlist has changed since the last session. Playback will start from the beginning."
+    "playlist-changed-since-last-session": "This playlist has changed since the last session. Playback will start from the beginning.",
+    "play-here": "Воспроизвести отсюда",
+    "copy-this-line": "Копировать эту строку",
+    "copy-all-lyrics": "Копировать весь текст",
+    "show-cover-art": "Показать обложку",
+    "show-lyrics": "Показать текст",
+    "lyrics-view": "Вид текста",
+    "lyrics-background": "Фон текста",
+    "blurred-cover": "Размытая обложка",
+    "normal-cover": "Обычная обложка",
+    "coverless": "Без обложки",
+    "blur-amount": "Интенсивность размытия",
+    "lyrics-alignment": "Выравнивание текста",
+    "align-left": "По левому краю",
+    "align-center": "По центру",
+    "align-right": "По правому краю",
+    "smart": "Умный"
 }

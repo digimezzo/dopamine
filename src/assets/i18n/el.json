@@ -467,5 +467,21 @@
     "remove-prefix-error": "Could not remove the prefix",
     "resume-session": "Resume session",
     "playlist-session-available": "A playback session was started for this playlist",
-    "playlist-changed-since-last-session": "This playlist has changed since the last session. Playback will start from the beginning."
+    "playlist-changed-since-last-session": "This playlist has changed since the last session. Playback will start from the beginning.",
+    "play-here": "Αναπαραγωγή από εδώ",
+    "copy-this-line": "Αντιγραφή αυτής της γραμμής",
+    "copy-all-lyrics": "Αντιγραφή όλων των στίχων",
+    "show-cover-art": "Εμφάνιση εξωφύλλου",
+    "show-lyrics": "Εμφάνιση στίχων",
+    "lyrics-view": "Προβολή στίχων",
+    "lyrics-background": "Φόντο στίχων",
+    "blurred-cover": "Θολό εξώφυλλο",
+    "normal-cover": "Κανονικό εξώφυλλο",
+    "coverless": "Χωρίς εξώφυλλο",
+    "blur-amount": "Ένταση θαμπώματος",
+    "lyrics-alignment": "Στοίχιση στίχων",
+    "align-left": "Αριστερά",
+    "align-center": "Κέντρο",
+    "align-right": "Δεξιά",
+    "smart": "Έξυπνη"
 }

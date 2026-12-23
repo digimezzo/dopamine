@@ -467,5 +467,21 @@
     "remove-prefix-error": "Could not remove the prefix",
     "resume-session": "Resume session",
     "playlist-session-available": "A playback session was started for this playlist",
-    "playlist-changed-since-last-session": "This playlist has changed since the last session. Playback will start from the beginning."
+    "playlist-changed-since-last-session": "This playlist has changed since the last session. Playback will start from the beginning.",
+    "play-here": "여기부터 재생",
+    "copy-this-line": "이 줄 복사",
+    "copy-all-lyrics": "전체 가사 복사",
+    "show-cover-art": "앨범 아트 표시",
+    "show-lyrics": "가사 표시",
+    "lyrics-view": "가사 보기",
+    "lyrics-background": "가사 배경",
+    "blurred-cover": "흐린 앨범 아트",
+    "normal-cover": "기본 앨범 아트",
+    "coverless": "커버 없음",
+    "blur-amount": "흐림 강도",
+    "lyrics-alignment": "가사 정렬",
+    "align-left": "왼쪽",
+    "align-center": "가운데",
+    "align-right": "오른쪽",
+    "smart": "스마트"
 }

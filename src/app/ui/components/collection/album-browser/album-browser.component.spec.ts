@@ -3,7 +3,7 @@ import { IMock, It, Mock, Times } from 'typemoq';
 import { AddToPlaylistMenu } from '../../add-to-playlist-menu';
 import { AlbumOrder, albumOrderKey } from '../album-order';
 import { BaseAlbumsPersister } from '../base-albums-persister';
-import { AlbumBrowserComponent } from './album-browser.component';
+import { AlbumBrowserComponent, AlbumBrowserViewType } from './album-browser.component';
 import { AlbumRowsGetter } from './album-rows-getter';
 import { ApplicationServiceBase } from '../../../../services/application/application.service.base';
 import { NativeElementProxy } from '../../../../common/native-element-proxy';
@@ -23,6 +23,11 @@ import { ScrollPositionService } from '../../../../services/scroll-position/scro
 import { SearchServiceBase } from '../../../../services/search/search.service.base';
 import { IndexingService } from '../../../../services/indexing/indexing.service';
 import { AlbumArtworkChange } from '../../../../services/indexing/online-album-artwork-indexer';
+import { LyricsServiceBase } from '../../../../services/lyrics/lyrics.service.base';
+import { LyricsModel } from '../../../../services/lyrics/lyrics-model';
+import { LyricsSourceType } from '../../../../common/api/lyrics/lyrics-source-type';
+import { PlaybackInformationService } from '../../../../services/playback-information/playback-information.service';
+import { PlaybackInformation } from '../../../../services/playback-information/playback-information';
 
 describe('AlbumBrowserComponent', () => {
     let trackServiceMock: IMock<TrackServiceBase>;
@@ -38,6 +43,8 @@ describe('AlbumBrowserComponent', () => {
     let albumsPersisterMock: IMock<BaseAlbumsPersister>;
     let contextMenuOpenerMock: IMock<ContextMenuOpener>;
     let addToPlaylistMenuMock: IMock<AddToPlaylistMenu>;
+    let lyricsServiceMock: IMock<LyricsServiceBase>;
+    let playbackInformationServiceMock: IMock<PlaybackInformationService>;
     let settingsMock: SettingsMock;
     let scrollPositionServiceMock: IMock<ScrollPositionService>;
     let searchServiceMock: IMock<SearchServiceBase>;
@@ -47,6 +54,9 @@ describe('AlbumBrowserComponent', () => {
     let mouseButtonReleased: Subject<void>;
     let windowSizeChanged$: Observable<void>;
     let mouseButtonReleased$: Observable<void>;
+    let playingNextTrack$: Subject<PlaybackInformation>;
+    let playingPreviousTrack$: Subject<PlaybackInformation>;
+    let playingNoTrack$: Subject<PlaybackInformation>;
 
     function createComponent(): AlbumBrowserComponent {
         return new AlbumBrowserComponent(
@@ -60,6 +70,8 @@ describe('AlbumBrowserComponent', () => {
             contextMenuOpenerMock.object,
             addToPlaylistMenuMock.object,
             settingsMock,
+            lyricsServiceMock.object,
+            playbackInformationServiceMock.object,
             loggerMock.object,
             scrollPositionServiceMock.object,
             searchServiceMock.object,
@@ -81,6 +93,8 @@ describe('AlbumBrowserComponent', () => {
         albumsPersisterMock = Mock.ofType<BaseAlbumsPersister>();
         contextMenuOpenerMock = Mock.ofType<ContextMenuOpener>();
         addToPlaylistMenuMock = Mock.ofType<AddToPlaylistMenu>();
+        lyricsServiceMock = Mock.ofType<LyricsServiceBase>();
+        playbackInformationServiceMock = Mock.ofType<PlaybackInformationService>();
         settingsMock = new SettingsMock();
         scrollPositionServiceMock = Mock.ofType<ScrollPositionService>();
         searchServiceMock = Mock.ofType<SearchServiceBase>();
@@ -92,8 +106,14 @@ describe('AlbumBrowserComponent', () => {
         mouseButtonReleased = new Subject();
         windowSizeChanged$ = windowSizeChanged.asObservable();
         mouseButtonReleased$ = mouseButtonReleased.asObservable();
+        playingNextTrack$ = new Subject();
+        playingPreviousTrack$ = new Subject();
+        playingNoTrack$ = new Subject();
         applicationServiceMock.setup((x) => x.windowSizeChanged$).returns(() => windowSizeChanged$);
         applicationServiceMock.setup((x) => x.mouseButtonReleased$).returns(() => mouseButtonReleased$);
+        playbackInformationServiceMock.setup((x) => x.playingNextTrack$).returns(() => playingNextTrack$.asObservable());
+        playbackInformationServiceMock.setup((x) => x.playingPreviousTrack$).returns(() => playingPreviousTrack$.asObservable());
+        playbackInformationServiceMock.setup((x) => x.playingNoTrack$).returns(() => playingNoTrack$.asObservable());
     });
 
     describe('constructor', () => {
@@ -907,6 +927,83 @@ describe('AlbumBrowserComponent', () => {
             // Assert
             playbackServiceMock.verify((x) => x.forceShuffled(), Times.once());
             playbackServiceMock.verify((x) => x.enqueueAndPlayTracksAsync(tracks.tracks), Times.once());
+        });
+    });
+
+    describe('applyViewType', () => {
+        it('should switch to lyrics and smart views and persist setting', () => {
+            const component: AlbumBrowserComponent = createComponent();
+
+            component.applyViewType(AlbumBrowserViewType.Lyrics);
+
+            expect(component.selectedViewType).toBe(AlbumBrowserViewType.Lyrics);
+            expect(component.isAlbumsViewVisible).toBe(false);
+            expect(component.isLyricsViewVisible).toBe(true);
+            expect(settingsMock.albumBrowserViewType).toBe(AlbumBrowserViewType.Lyrics);
+
+            component.applyViewType(AlbumBrowserViewType.Smart);
+
+            expect(component.selectedViewType).toBe(AlbumBrowserViewType.Smart);
+            expect(component.isAlbumsViewVisible).toBe(true);
+            // No lyrics loaded yet -> Smart mode shows Albums full-height without lyrics pane
+            expect(component.isLyricsViewVisible).toBe(false);
+            expect(settingsMock.albumBrowserViewType).toBe(AlbumBrowserViewType.Smart);
+
+            // Once lyrics exist -> Smart mode shows split view (Albums + Lyrics)
+            component.currentLyrics = LyricsModel.plain(undefined, '', LyricsSourceType.embedded, 'Hello world');
+            expect(component.isAlbumsViewVisible).toBe(true);
+            expect(component.isLyricsViewVisible).toBe(true);
+        });
+
+        it('should default to smart view and restore persisted view types on init', () => {
+            const defaultComponent: AlbumBrowserComponent = createComponent();
+            defaultComponent.ngOnInit();
+
+            expect(defaultComponent.selectedViewType).toBe(AlbumBrowserViewType.Smart);
+            expect(defaultComponent.isAlbumsViewVisible).toBe(true);
+            expect(defaultComponent.isLyricsViewVisible).toBe(false);
+            defaultComponent.ngOnDestroy();
+
+            settingsMock.albumBrowserViewType = AlbumBrowserViewType.Albums;
+            const albumsComponent: AlbumBrowserComponent = createComponent();
+            albumsComponent.ngOnInit();
+
+            expect(albumsComponent.selectedViewType).toBe(AlbumBrowserViewType.Albums);
+            albumsComponent.ngOnDestroy();
+        });
+
+        it('should toggle full lyrics setting', () => {
+            settingsMock.showFullLyrics = false;
+            const component: AlbumBrowserComponent = createComponent();
+
+            component.toggleFullLyrics();
+            expect(settingsMock.showFullLyrics).toBe(true);
+        });
+
+        it('should ignore stale lyrics responses when tracks change rapidly', async () => {
+            let resolveFirst!: (value: LyricsModel) => void;
+            const firstPromise = new Promise<LyricsModel>((resolve) => {
+                resolveFirst = resolve;
+            });
+
+            const track1 = { path: 'track1.mp3' } as any;
+            const track2 = { path: 'track2.mp3' } as any;
+            const lyrics1 = LyricsModel.plain(track1, '', LyricsSourceType.online, 'Track 1 lyrics');
+            const lyrics2 = LyricsModel.plain(track2, '', LyricsSourceType.embedded, 'Track 2 lyrics');
+
+            lyricsServiceMock.setup((x) => x.getLyricsAsync(track1)).returns(() => firstPromise);
+            lyricsServiceMock.setup((x) => x.getLyricsAsync(track2)).returns(() => Promise.resolve(lyrics2));
+
+            const component: AlbumBrowserComponent = createComponent();
+            const load1 = component.loadLyricsForCurrentTrackAsync(track1);
+            const load2 = component.loadLyricsForCurrentTrackAsync(track2);
+
+            await load2;
+            expect(component.currentLyrics).toBe(lyrics2);
+
+            resolveFirst(lyrics1);
+            await load1;
+            expect(component.currentLyrics).toBe(lyrics2);
         });
     });
 });

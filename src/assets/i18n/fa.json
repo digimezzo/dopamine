@@ -467,5 +467,21 @@
     "remove-prefix-error": "Could not remove the prefix",
     "resume-session": "Resume session",
     "playlist-session-available": "A playback session was started for this playlist",
-    "playlist-changed-since-last-session": "This playlist has changed since the last session. Playback will start from the beginning."
+    "playlist-changed-since-last-session": "This playlist has changed since the last session. Playback will start from the beginning.",
+    "play-here": "پخش از اینجا",
+    "copy-this-line": "کپی کردن این خط",
+    "copy-all-lyrics": "کپی کردن همه متن ترانه",
+    "show-cover-art": "نمایش کاور آلبوم",
+    "show-lyrics": "نمایش متن ترانه",
+    "lyrics-view": "نمای متن ترانه",
+    "lyrics-background": "پس‌زمینه متن ترانه",
+    "blurred-cover": "کاور محو شده",
+    "normal-cover": "کاور معمولی",
+    "coverless": "بدون کاور",
+    "blur-amount": "شدت محو شدگی",
+    "lyrics-alignment": "تراز متن ترانه",
+    "align-left": "چپ",
+    "align-center": "وسط",
+    "align-right": "راست",
+    "smart": "هوشمند"
 }

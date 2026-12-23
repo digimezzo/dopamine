@@ -129,4 +129,9 @@ export const DEFAULT_SETTINGS = {
     richLyricsFontSize: 1,
     showRefreshNotificationAtStartup: true,
     playOnSingleClick: false,
+    albumBrowserViewType: 2,
+    miniPlayerShowLyrics: false,
+    miniPlayerLyricsBackgroundType: 'blurred',
+    miniPlayerLyricsBlurAmount: 50,
+    miniPlayerLyricsAlignment: 'center',
 } as const;

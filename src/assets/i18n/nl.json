@@ -467,5 +467,21 @@
     "remove-prefix-error": "Het voorvoegsel kon niet worden verwijderd",
     "resume-session": "Sessie hervatten",
     "playlist-session-available": "Er is een afspeelsessie gestart voor deze afspeellijst",
-    "playlist-changed-since-last-session": "Deze afspeellijst is gewijzigd sinds de laatste sessie. De weergave begint vanaf het begin."
+    "playlist-changed-since-last-session": "Deze afspeellijst is gewijzigd sinds de laatste sessie. De weergave begint vanaf het begin.",
+    "play-here": "Vanaf hier afspelen",
+    "copy-this-line": "Deze regel kopiëren",
+    "copy-all-lyrics": "Alle songteksten kopiëren",
+    "show-cover-art": "Albumhoes tonen",
+    "show-lyrics": "Songtekst tonen",
+    "lyrics-view": "Songtekstweergave",
+    "lyrics-background": "Songtekstachtergrond",
+    "blurred-cover": "Vervagende albumhoes",
+    "normal-cover": "Normale albumhoes",
+    "coverless": "Zonder albumhoes",
+    "blur-amount": "Vervagingsintensiteit",
+    "lyrics-alignment": "Uitlijning van songtekst",
+    "align-left": "Links",
+    "align-center": "Gecentreerd",
+    "align-right": "Rechts",
+    "smart": "Slim"
 }

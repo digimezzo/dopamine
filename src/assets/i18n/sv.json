@@ -467,5 +467,21 @@
     "remove-prefix-error": "Could not remove the prefix",
     "resume-session": "Resume session",
     "playlist-session-available": "A playback session was started for this playlist",
-    "playlist-changed-since-last-session": "This playlist has changed since the last session. Playback will start from the beginning."
+    "playlist-changed-since-last-session": "This playlist has changed since the last session. Playback will start from the beginning.",
+    "play-here": "Spela härifrån",
+    "copy-this-line": "Kopiera denna rad",
+    "copy-all-lyrics": "Kopiera hela låttexten",
+    "show-cover-art": "Visa omslagsbild",
+    "show-lyrics": "Visa låttext",
+    "lyrics-view": "Låttextvy",
+    "lyrics-background": "Låttextbakgrund",
+    "blurred-cover": "Suddig omslagsbild",
+    "normal-cover": "Normal omslagsbild",
+    "coverless": "Utan omslag",
+    "blur-amount": "Oskärpeintensitet",
+    "lyrics-alignment": "Textjustering",
+    "align-left": "Vänster",
+    "align-center": "Centrerad",
+    "align-right": "Höger",
+    "smart": "Smart"
 }

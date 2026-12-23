@@ -52,6 +52,7 @@ export class LrcLyricsGetter implements ILyricsGetter {
     ): LyricsModel {
         let lyricsText: string = '';
         const timedEntries: Array<{ text: string; timestamp: number }> = [];
+        const seenEntries: Set<string> = new Set<string>();
 
         for (const rawLine of lines) {
             const line: string = rawLine.replace(/^\uFEFF/, '');
@@ -62,12 +63,20 @@ export class LrcLyricsGetter implements ILyricsGetter {
             }
 
             const textContent: string = line.replace(LrcLyricsGetter.timestampRegex, '');
+            const trimmedText: string = textContent.trim();
+            let addedUniqueEntry: boolean = false;
 
             for (const ts of timestamps) {
-                timedEntries.push({ text: textContent, timestamp: ts });
+                const entryKey: string = `${ts}\0${trimmedText}`;
+
+                if (!seenEntries.has(entryKey)) {
+                    seenEntries.add(entryKey);
+                    timedEntries.push({ text: textContent, timestamp: ts });
+                    addedUniqueEntry = true;
+                }
             }
 
-            if (!StringUtils.isNullOrWhiteSpace(textContent)) {
+            if (addedUniqueEntry && !StringUtils.isNullOrWhiteSpace(textContent)) {
                 if (lyricsText.length > 0) {
                     lyricsText += '\n';
                 }

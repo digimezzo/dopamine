@@ -65,6 +65,27 @@ describe('EmbeddedLyricsGetter', () => {
             expect(lyrics.plainText).toEqual('line 1\nline 2\nline 3\nline 4');
         });
 
+        it('should parse timed LRC-style embedded lyrics and sort timestamps chronologically', async () => {
+            // Arrange
+            const track = MockCreator.createTrackModel('path', 'title', 'artists');
+            const metadataMock: IFileMetadata = {
+                lyrics: '[00:10.00][00:30.00]Chorus\r\n[00:20.50]Verse',
+            } as IFileMetadata;
+            fileMetadataFactoryMock
+                .setup((x) => x.createAsync(track.path, { duration: false, skipCovers: true }))
+                .returns(() => Promise.resolve(metadataMock));
+            const instance: EmbeddedLyricsGetter = createInstance();
+
+            // Act
+            const lyrics: LyricsModel = await instance.getLyricsAsync(track);
+
+            // Assert
+            expect(lyrics.sourceType).toEqual(LyricsSourceType.embedded);
+            expect(lyrics.plainText).toEqual('Chorus\nVerse');
+            expect(lyrics.textLines).toEqual(['Chorus', 'Verse', 'Chorus']);
+            expect(lyrics.startTimeStamps).toEqual([10, 20.5, 30]);
+        });
+
         it.each([
             ['[00:01.50]line 1\r\n[00:03.00]line 2', ['line 1', 'line 2'], [1.5, 3]],
             ['[ar:Artist]\n[00:01]line 1\n\n[00:03]line 2', ['line 1', 'line 2'], [1, 3]],

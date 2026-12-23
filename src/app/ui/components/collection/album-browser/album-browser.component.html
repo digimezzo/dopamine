@@ -2,70 +2,85 @@
   <div class="pane-header h-24px align-items-center justify-content-between d-flex flex-row m-1">
     <div class="d-flex flex-row align-items-center">
       <div class="mr-2 accent-color">{{ this.albums.length }}</div>
-      @if (this.albums.length === 1) {
-        <div>{{ 'album' | translate }}</div>
-      }
-      @if (this.albums.length !== 1) {
-        <div>{{ 'albums' | translate }}</div>
-      }
+      <app-iterable-menu
+        [highContrast]="true"
+        [tooltipKey]="'choose-type'"
+        [currentItem]="selectedViewType"
+        [items]="viewTypes"
+        [itemKeyFn]="viewTypeKey"
+        [applyItemFn]="applyViewType"
+      >
+      </app-iterable-menu>
       <i
         class="las la-random secondary-text font-16px pointer ml-2"
         matTooltip="{{ 'shuffle-all' | translate }}"
         (click)="this.shuffleAllAsync()"
-        >
+      >
       </i>
     </div>
     <div class="d-flex flex-row align-items-center">
-      @if (this.hasSelectedAlbums) {
+      @if (this.isLyricsViewVisible && this.hasRichLyrics) {
         <app-icon-button
-          class="mr-2"
-          icon="las la-eraser"
-          matTooltip="{{ 'clear-selection' | translate }}"
-          (click)="this.clearSelectedAlbums()"
+          class="secondary-text"
+          [class.mr-2]="this.isAlbumsViewVisible"
+          [icon]="this.showSyncedLyrics ? 'las la-align-left' : 'las la-stream'"
+          matTooltip="{{ (this.showSyncedLyrics ? 'show-full-lyrics' : 'show-synced-lyrics') | translate }}"
+          (click)="this.toggleFullLyrics()"
         ></app-icon-button>
       }
-      @if (
-        this.selectedAlbumOrder === albumOrderEnum.byYearAscending ||
-        this.selectedAlbumOrder === albumOrderEnum.byYearDescending
-        ) {
-        <div
-          class="d-flex mr-2"
-          style="margin-top: 1px"
+      @if (this.isAlbumsViewVisible) {
+        @if (this.hasSelectedAlbums) {
+          <app-icon-button
+            class="mr-2"
+            icon="las la-eraser"
+            matTooltip="{{ 'clear-selection' | translate }}"
+            (click)="this.clearSelectedAlbums()"
+          ></app-icon-button>
+        }
+        @if (
+          this.selectedAlbumOrder === albumOrderEnum.byYearAscending ||
+          this.selectedAlbumOrder === albumOrderEnum.byYearDescending
+          ) {
+          <div
+            class="d-flex mr-2"
+            style="margin-top: 1px"
+            >
+            @if (!this.useCompactYearView) {
+              <app-icon-button
+                icon="las la-compress-arrows-alt"
+                matTooltip="{{ 'compact-view' | translate }}"
+                (click)="this.toggleYearView()"
+              ></app-icon-button>
+            }
+            @if (this.useCompactYearView) {
+              <app-icon-button
+                icon="las la-expand-arrows-alt"
+                matTooltip="{{ 'expanded-view' | translate }}"
+                (click)="this.toggleYearView()"
+              ></app-icon-button>
+            }
+          </div>
+        }
+        <app-cover-size-control
+          class="mr-2"
+          titleKey="album-size"
+          [size]="this.albumCoverSize"
+          (sizeChange)="this.setAlbumCoverSize($event)"
+        ></app-cover-size-control>
+        <app-iterable-menu
+          [tooltipKey]="'choose-order'"
+          [currentItem]="selectedAlbumOrder"
+          [items]="albumOrders"
+          [itemKeyFn]="albumOrderKey"
+          [applyItemFn]="applyAlbumOrder"
           >
-          @if (!this.useCompactYearView) {
-            <app-icon-button
-              icon="las la-compress-arrows-alt"
-              matTooltip="{{ 'compact-view' | translate }}"
-              (click)="this.toggleYearView()"
-            ></app-icon-button>
-          }
-          @if (this.useCompactYearView) {
-            <app-icon-button
-              icon="las la-expand-arrows-alt"
-              matTooltip="{{ 'expanded-view' | translate }}"
-              (click)="this.toggleYearView()"
-            ></app-icon-button>
-          }
-        </div>
+        </app-iterable-menu>
       }
-      <app-cover-size-control
-        class="mr-2"
-        titleKey="album-size"
-        [size]="this.albumCoverSize"
-        (sizeChange)="this.setAlbumCoverSize($event)"
-      ></app-cover-size-control>
-      <app-iterable-menu
-        [tooltipKey]="'choose-order'"
-        [currentItem]="selectedAlbumOrder"
-        [items]="albumOrders"
-        [itemKeyFn]="albumOrderKey"
-        [applyItemFn]="applyAlbumOrder"
-        >
-      </app-iterable-menu>
     </div>
   </div>
   <cdk-virtual-scroll-viewport
-    class="flex-grow mt-3"
+    class="album-browser__albums mt-3"
+    [style.display]="this.isAlbumsViewVisible ? null : 'none'"
     [itemSize]="this.albumRowHeight"
     [minBufferPx]="this.albumRowHeight"
     [maxBufferPx]="this.albumRowHeight * 2"
@@ -87,6 +102,28 @@
       </div>
     </div>
   </cdk-virtual-scroll-viewport>
+  @if (this.isLyricsViewVisible) {
+    <div
+      class="album-browser__lyrics mt-2 overflow-hidden"
+      [class.album-browser__lyrics--split]="this.selectedViewType === albumBrowserViewTypeEnum.Smart"
+    >
+      @if (this.showSyncedLyrics) {
+        <app-rich-lyrics [lyrics]="this.currentLyrics!"></app-rich-lyrics>
+      }
+      @if (this.hasLyrics && !this.showSyncedLyrics) {
+        <app-plain-lyrics
+          [lyrics]="this.currentLyrics"
+          [fontSize]="this.settings.richLyricsFontSize"
+        ></app-plain-lyrics>
+      }
+      @if (!this.hasLyrics) {
+        <div class="secondary-text p-4 d-flex flex-column align-items-center justify-content-center h-100">
+          <i class="las la-music font-32px mb-2"></i>
+          <div>{{ 'no-lyrics-found' | translate }}</div>
+        </div>
+      }
+    </div>
+  }
 </div>
 
 <div

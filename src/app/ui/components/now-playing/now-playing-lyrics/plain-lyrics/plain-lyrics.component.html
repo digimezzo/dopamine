@@ -1,1 +1,8 @@
-<div class="app-plain-lyrics break-on-newline" [style.font-size]="this.fontSizeInVmin">{{ this.lyrics?.plainText }}</div>
+<div
+    class="app-plain-lyrics break-on-newline"
+    [class.white-color-important]="this.forceWhiteText"
+    [style.font-size]="this.resolvedFontSize"
+    [style.text-align]="this.currentAlignment"
+>
+    {{ this.lyrics?.plainText }}
+</div>
