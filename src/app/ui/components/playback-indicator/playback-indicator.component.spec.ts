@@ -1,14 +1,17 @@
 import { IMock, Mock } from 'typemoq';
 import { PlaybackIndicatorComponent } from './playback-indicator.component';
 import { AppearanceServiceBase } from '../../../services/appearance/appearance.service.base';
+import { PlaybackService } from '../../../services/playback/playback.service';
 
 describe('PlaybackControlsComponent', () => {
     let appearanceServiceMock: IMock<AppearanceServiceBase>;
+    let playbackServiceMock: IMock<PlaybackService>;
     let component: PlaybackIndicatorComponent;
 
     beforeEach(() => {
         appearanceServiceMock = Mock.ofType<AppearanceServiceBase>();
-        component = new PlaybackIndicatorComponent(appearanceServiceMock.object);
+        playbackServiceMock = Mock.ofType<PlaybackService>();
+        component = new PlaybackIndicatorComponent(appearanceServiceMock.object, playbackServiceMock.object);
     });
 
     describe('constructor', () => {
@@ -37,6 +40,24 @@ describe('PlaybackControlsComponent', () => {
 
             // Assert
             expect(component.appearanceService).toBeDefined();
+        });
+    });
+
+    describe('isPaused', () => {
+        it('should return false while playing', () => {
+            // Arrange
+            playbackServiceMock.setup((x) => x.canPause).returns(() => true);
+
+            // Act, Assert
+            expect(component.isPaused).toBeFalsy();
+        });
+
+        it('should return true while paused', () => {
+            // Arrange
+            playbackServiceMock.setup((x) => x.canPause).returns(() => false);
+
+            // Act, Assert
+            expect(component.isPaused).toBeTruthy();
         });
     });
 });
