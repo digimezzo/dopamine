@@ -33,6 +33,24 @@ describe('metadata read policies', () => {
         expect(parseFile).toHaveBeenLastCalledWith('track.mp3', { duration: true, estimateCbrDuration: true, skipCovers: true });
     });
 
+    it('reads the CAF tags which music-metadata does not map', async () => {
+        const native = {
+            CAF: Object.entries({ 'album artist': 'Someone', 'Disc Number': '1/2', lyrics: 'La la', comment: 'Nice' }).map(([id, value]) => ({
+                id,
+                value,
+            })),
+        };
+        parseFile.mockResolvedValue({ common: { title: 'Title' }, format: {}, native });
+        expect(await readMetadata('track.caf')).toMatchObject({
+            title: 'Title',
+            albumArtists: ['Someone'],
+            discNumber: 1,
+            discCount: 2,
+            lyrics: 'La la',
+            comment: 'Nice',
+        });
+    });
+
     it('does not mutate caller options or leak tag-only options into later reads', async () => {
         const options = Object.freeze({ duration: false, skipCovers: true });
         await readMetadata('tags.mp3', options);

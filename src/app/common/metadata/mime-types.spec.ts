@@ -68,6 +68,17 @@ describe('MimeTypes', () => {
             expect(mimeType).toEqual('audio/wav');
         });
 
+        it('should return audio/x-caf for file extension .caf', () => {
+            // Arrange
+            const mimeTypes: MimeTypes = new MimeTypes();
+
+            // Act
+            const mimeType: string = mimeTypes.getMimeTypeForFileExtension('.caf');
+
+            // Assert
+            expect(mimeType).toEqual('audio/x-caf');
+        });
+
         it('should return an empty string for an unknown file extension', () => {
             // Arrange
             const mimeTypes: MimeTypes = new MimeTypes();

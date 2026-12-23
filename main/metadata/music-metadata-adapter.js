@@ -54,6 +54,7 @@ async function parse(path, options) {
     return parseFile(path, duration ? { ...other, duration: true, estimateCbrDuration: true } : { ...other, duration: false });
 }
 const number = (value) => (Number.isFinite(value) ? value : 0);
+
 const formatLrcTimestamp = (ms) => {
     const totalMs = Math.round(Math.max(0, ms));
     const minutes = Math.floor(totalMs / 60000);
@@ -82,9 +83,24 @@ const formatLyrics = (entries) => {
         }
     }
     return '';
+
+// Tags which are used in CAF files, but which music-metadata doesn't map because they aren't in Apple's specification
+const readExtraCafTags = (tags) => {
+    const get = (key) => tags.find((tag) => tag.id.toLowerCase() === key)?.value;
+    const [discNumber, discTotal] = (get('disc number') || '').split('/').map(Number);
+    const comment = get('comment');
+    const lyrics = get('lyrics');
+    return {
+        albumArtist: get('album artist'),
+        discNumber,
+        discTotal,
+        comments: comment ? [{ text: comment }] : undefined,
+        lyrics: lyrics ? [{ text: lyrics }] : undefined,
+    };
 };
 exports.readMetadata = async (path, options) => {
-    const { common: c, format: f, native } = await parse(path, options);
+    const { common, format: f, native } = await parse(path, options);
+    const c = native.CAF ? { ...readExtraCafTags(native.CAF), ...common } : common;
     const frames = Object.entries(native)
         .filter(([key]) => key.startsWith('ID3v2'))
         .flatMap(([, tags]) => tags.filter((tag) => tag.id === 'POPM').map((tag) => tag.value));

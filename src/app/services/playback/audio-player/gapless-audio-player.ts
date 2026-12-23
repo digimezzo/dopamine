@@ -5,7 +5,7 @@ import { MathExtensions } from '../../../common/math-extensions';
 import { Logger } from '../../../common/logger';
 import { TrackModel } from '../../track/track-model';
 import { PathUtils } from '../../../common/utils/path-utils';
-import { AlacSource } from '../alac/alac-source';
+import { DecodedAudioSource } from '../decoded-audio-source';
 import { AudioEqualizer } from './audio-equalizer';
 import { EqualizerServiceBase } from '../../equalizer/equalizer.service.base';
 import { SettingsBase } from '../../../common/settings/settings.base';
@@ -316,8 +316,8 @@ export class GaplessAudioPlayer implements IAudioPlayer {
             this._isLoading = true;
         }
 
-        const source: Promise<string> = AlacSource.canContainAlac(audioFilePath)
-            ? AlacSource.resolveAsync(audioFilePath).then((playablePath) => {
+        const source: Promise<string> = DecodedAudioSource.mayNeedDecoding(audioFilePath)
+            ? DecodedAudioSource.resolveAsync(audioFilePath).then((playablePath) => {
                   // The HTML5 Audio element, used for media session integration, can't play ALAC either.
                   if (!preload && loadRequestId === this._loadRequestId) {
                       this._tempAudio.src = playablePath;

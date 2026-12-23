@@ -56,7 +56,11 @@ The decoder is Dopamine's own TypeScript port of the decoder in [Apple's ALAC re
 
 The MP4 reader, the WAV output and the integration with the players were written for Dopamine. The decoder tests compare its output with that of ffmpeg.
 
-Mono, stereo and 5.1 files with 16, 20 or 24 bits are supported.
+Mono, stereo and 5.1 files with 16, 20, 24 or 32 bits are supported.
+
+## CAF playback
+
+Chromium can't open Core Audio Format (`.caf`) files, so Dopamine converts them to an in-memory WAV file, like ALAC. Uncompressed (PCM), ALAC, AAC-LC, IMA4, A-law and µ-law audio is supported. Other formats inside CAF files, such as HE-AAC and Opus, are not. Tags are read, but can't be edited. The code lives in [src/app/services/playback/caf](src/app/services/playback/caf).
 
 ## Debugging
 
