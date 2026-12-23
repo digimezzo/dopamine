@@ -58,6 +58,10 @@ The MP4 reader, the WAV output and the integration with the players were written
 
 Mono, stereo and 5.1 files with 16, 20, 24 or 32 bits are supported.
 
+## CAF playback
+
+Chromium can't open Core Audio Format (`.caf`) files, so Dopamine converts them to an in-memory WAV file, like ALAC. Uncompressed (PCM), ALAC, AAC-LC, IMA4, A-law and µ-law audio is supported. Other formats inside CAF files, such as HE-AAC and Opus, are not. Tags are read, but can't be edited. The code lives in [src/app/services/playback/caf](src/app/services/playback/caf).
+
 ## Debugging
 
 I recommend using JetBrains Rider or WebStorm to debug this project. The **.run** folder contains a debugging configuration **Debug renderer** that allows you to attach to the Dopamine instance that is started when running `npm start`. Most of the code runs in the Electron renderer. That is why only a renderer configuration is provided for now.

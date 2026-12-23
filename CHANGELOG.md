@@ -9,9 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - 32 bit ALAC support
 
+### Added
+
+- CAF support
+
 ### Fixed
 
 - Numeric-looking names and rule values are converted to numbers when a smart playlist is read
+- Edited tags are shown in the collection even if they could not be saved to the file
 
 ## [3.0.14] - 2026-12-23
 

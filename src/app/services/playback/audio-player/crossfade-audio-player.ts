@@ -4,7 +4,7 @@ import { MathExtensions } from '../../../common/math-extensions';
 import { IAudioPlayer } from './i-audio-player';
 import { TrackModel } from '../../track/track-model';
 import { PathUtils } from '../../../common/utils/path-utils';
-import { AlacSource } from '../alac/alac-source';
+import { DecodedAudioSource } from '../decoded-audio-source';
 import { SettingsBase } from '../../../common/settings/settings.base';
 import { AudioEqualizer } from './audio-equalizer';
 import { EqualizerServiceBase } from '../../equalizer/equalizer.service.base';
@@ -128,9 +128,9 @@ export class CrossfadeAudioPlayer implements IAudioPlayer {
         let path = PathUtils.createPlayableAudioFilePath(track.path);
         this._isPaused = false;
 
-        if (AlacSource.canContainAlac(path)) {
+        if (DecodedAudioSource.mayNeedDecoding(path)) {
             this._isLoading = true;
-            path = await AlacSource.resolveAsync(path);
+            path = await DecodedAudioSource.resolveAsync(path);
 
             if (playRequestId !== this._playRequestId) {
                 // A newer track was requested, or playback was stopped, while this one was decoding.
@@ -246,7 +246,7 @@ export class CrossfadeAudioPlayer implements IAudioPlayer {
             this._nextAudio.load();
         };
 
-        if (!AlacSource.canContainAlac(path)) {
+        if (!DecodedAudioSource.mayNeedDecoding(path)) {
             load(path);
             return;
         }
@@ -254,7 +254,7 @@ export class CrossfadeAudioPlayer implements IAudioPlayer {
         // Only mark the track as preloaded once it's decoded, so we don't crossfade into the previous source.
         this._preloadedTrack = undefined;
 
-        void AlacSource.resolveAsync(path).then((playablePath) => {
+        void DecodedAudioSource.resolveAsync(path).then((playablePath) => {
             if (preloadRequestId === this._preloadRequestId) {
                 load(playablePath);
             }

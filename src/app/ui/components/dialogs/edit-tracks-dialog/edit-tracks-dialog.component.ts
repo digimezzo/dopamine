@@ -262,6 +262,7 @@ export class EditTracksDialogComponent implements OnInit {
 
     public async saveMetadataAsync(): Promise<void> {
         let numberOfErrors: number = 0;
+        const savedFileMetaDatas: IFileMetadata[] = [];
 
         for (const fileMetaData of this._fileMetaDatas) {
             try {
@@ -318,6 +319,7 @@ export class EditTracksDialogComponent implements OnInit {
                 }
 
                 await fileMetaData.save();
+                savedFileMetaDatas.push(fileMetaData);
             } catch (e: unknown) {
                 numberOfErrors++;
                 this.logger.error(
@@ -338,7 +340,7 @@ export class EditTracksDialogComponent implements OnInit {
         }
 
         try {
-            await this.indexingService.indexAfterTagChangeAsync(this._fileMetaDatas);
+            await this.indexingService.indexAfterTagChangeAsync(savedFileMetaDatas);
         } catch (e: unknown) {
             if (e instanceof Error) {
                 this.logger.error(e, 'Failed to index', 'EditTracksDialogComponent', 'saveMetadata');
