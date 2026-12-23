@@ -1,4 +1,5 @@
-import { AlacDecoder } from './alac-decoder';
+import log from 'electron-log';
+import { AlacDecoder, AlacFrame } from './alac-decoder';
 import { Mp4AlacTrack } from './mp4-alac-reader';
 
 const HEADER_SIZE = 44;
@@ -12,11 +13,11 @@ export async function alacToWavAsync(track: Mp4AlacTrack): Promise<Uint8Array> {
     const { bitDepth, numChannels, sampleRate, frameLength } = decoder.config;
     const order = CHANNEL_ORDER[numChannels];
 
-    if (!order || ![16, 20, 24].includes(bitDepth)) {
+    if (!order || ![16, 20, 24, 32].includes(bitDepth)) {
         throw new Error(`Unsupported ALAC format: ${numChannels} channels, ${bitDepth} bits`);
     }
 
-    const bytesPerSample = bitDepth === 16 ? 2 : 3;
+    const bytesPerSample = Math.ceil(bitDepth / 8);
     // 20 bit samples are stored in the upper bits of 24
     const padding = bytesPerSample * 8 - bitDepth;
     const blockAlign = numChannels * bytesPerSample;
@@ -25,8 +26,26 @@ export async function alacToWavAsync(track: Mp4AlacTrack): Promise<Uint8Array> {
     const words = new Int16Array(wav.buffer, HEADER_SIZE, bytesPerSample === 2 ? (wav.length - HEADER_SIZE) / 2 : 0);
     let offset = HEADER_SIZE;
 
+    let damagedFrames = 0;
+
     for (let index = 0; index < track.frames.length; index++) {
-        const { channels, numSamples } = decoder.decodeFrame(track.frames[index]);
+        let frame: AlacFrame;
+
+        try {
+            frame = decoder.decodeFrame(track.frames[index]);
+        } catch (e: unknown) {
+            damagedFrames++;
+
+            if (damagedFrames === track.frames.length) {
+                throw e;
+            }
+
+            // The WAV data is still zero here, so a damaged frame plays as silence
+            offset += frameLength * blockAlign;
+            continue;
+        }
+
+        const { channels, numSamples } = frame;
 
         for (let c = 0; c < numChannels; c++) {
             const samples = channels[order[c]];
@@ -38,13 +57,17 @@ export async function alacToWavAsync(track: Mp4AlacTrack): Promise<Uint8Array> {
                     words[word] = samples[i];
                 }
             } else {
-                let byte = offset + c * 3;
+                let byte = offset + c * bytesPerSample;
 
                 for (let i = 0; i < numSamples; i++, byte += blockAlign) {
                     const value = samples[i] << padding;
                     wav[byte] = value;
                     wav[byte + 1] = value >> 8;
                     wav[byte + 2] = value >> 16;
+
+                    if (bytesPerSample === 4) {
+                        wav[byte + 3] = value >> 24;
+                    }
                 }
             }
         }
@@ -57,6 +80,10 @@ export async function alacToWavAsync(track: Mp4AlacTrack): Promise<Uint8Array> {
     }
 
     writeHeader(wav, offset - HEADER_SIZE, numChannels, sampleRate, bytesPerSample);
+
+    if (damagedFrames > 0) {
+        log.warn(`[alacToWavAsync] ${damagedFrames} of ${track.frames.length} ALAC frames are damaged and play as silence.`);
+    }
 
     return wav.subarray(0, offset);
 }

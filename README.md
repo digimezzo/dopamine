@@ -56,7 +56,7 @@ The decoder is Dopamine's own TypeScript port of the decoder in [Apple's ALAC re
 
 The MP4 reader, the WAV output and the integration with the players were written for Dopamine. The decoder tests compare its output with that of ffmpeg.
 
-Mono, stereo and 5.1 files with 16, 20 or 24 bits are supported.
+Mono, stereo and 5.1 files with 16, 20, 24 or 32 bits are supported.
 
 ## Debugging
 
