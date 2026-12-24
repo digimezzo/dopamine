@@ -1,4 +1,15 @@
-﻿; The installer makes these associations the default, but the uninstaller doesn't undo that.
+﻿!ifdef BUILD_UNINSTALLER
+  ; To uninstall for all users, the uninstaller starts itself again as administrator and waits.
+  ; Both have to be outside the installation folder, otherwise that folder can't be removed.
+  !include UAC.nsh
+  !macroundef UAC_RunElevated
+  !macro UAC_RunElevated
+    SetOutPath $TEMP
+    UAC::_ 0
+  !macroend
+!endif
+
+; The installer makes these associations the default, but the uninstaller doesn't undo that.
 ; Older installers saved the previous default in a "_backup" value.
 !macro restoreFileAssociation EXT FILECLASS
   ReadRegStr $R0 SHELL_CONTEXT "Software\Classes\.${EXT}" ""
