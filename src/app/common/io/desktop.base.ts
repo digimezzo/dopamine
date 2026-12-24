@@ -5,7 +5,7 @@ export abstract class DesktopBase {
     public abstract nativeThemeUpdated$: Observable<void>;
 
     public abstract showSelectFolderDialogAsync(dialogTitle: string): Promise<string>;
-    public abstract showSelectFileDialogAsync(dialogTitle: string): Promise<string>;
+    public abstract showSelectFileDialogAsync(dialogTitle: string, imageExtensions?: string[]): Promise<string>;
     public abstract showSaveFileDialogAsync(dialogTitle: string, defaultPath: string): Promise<string>;
 
     public abstract openLinkAsync(url: string): Promise<void>;
