@@ -50,6 +50,7 @@ export class PlaybackService {
     private subscription: Subscription = new Subscription();
     private _audioPlayer: IAudioPlayer;
     private _preloadTimeoutId: NodeJS.Timeout | number | undefined;
+    private _trackToPreload: TrackModel | undefined;
     private _queueSaveTimeoutId: NodeJS.Timeout | number | undefined;
 
     public constructor(
@@ -204,6 +205,7 @@ export class PlaybackService {
 
         this.queue.addTracks(tracksToAdd);
         this.scheduleQueueSave();
+        this.updatePreloadedTrack();
         await this.notifyOfTracksAddedToPlaybackQueueAsync(tracksToAdd.length);
     }
 
@@ -245,16 +247,19 @@ export class PlaybackService {
 
         this.queue.removeTracks(tracksToRemove);
         this.scheduleQueueSave();
+        this.updatePreloadedTrack();
     }
 
     public clearQueue(): void {
         this.queue.removeTracks(this.queue.tracks);
         this.scheduleQueueSave();
+        this.updatePreloadedTrack();
     }
 
     public reorderQueue(previousIndex: number, currentIndex: number): void {
         this.queue.moveTrackInPlaybackOrder(previousIndex, currentIndex);
         this.scheduleQueueSave();
+        this.updatePreloadedTrack();
     }
 
     public async playQueuedTrackAsync(trackToPlay: TrackModel): Promise<void> {
@@ -275,6 +280,8 @@ export class PlaybackService {
             this.settings.playbackControlsLoop = 0;
         }
 
+        this.updatePreloadedTrack();
+
         this.logger.info(`Toggled loopMode from ${oldLoopMode} to ${this._loopMode}`, 'PlaybackService', 'toggleLoopMode');
     }
 
@@ -290,6 +297,7 @@ export class PlaybackService {
         }
 
         this.scheduleQueueSave();
+        this.updatePreloadedTrack();
 
         this.logger.info(`Toggled isShuffled from ${!this._isShuffled} to ${this._isShuffled}`, 'PlaybackService', 'toggleIsShuffled');
     }
@@ -298,6 +306,7 @@ export class PlaybackService {
         this._isShuffled = true;
         this.queue.shuffle();
         this.scheduleQueueSave();
+        this.updatePreloadedTrack();
 
         this.logger.info(`Forced isShuffled`, 'PlaybackService', 'forceShuffled');
     }
@@ -469,17 +478,31 @@ export class PlaybackService {
         this.preloadNextTrackAfterDelay();
     }
 
-    private preloadNextTrackAfterDelay(): void {
+    private getTrackToPreload(): TrackModel | undefined {
         if (this.loopMode === LoopMode.One) {
+            return undefined;
+        }
+
+        return this.queue.getNextTrack(this.currentTrack, this.loopMode === LoopMode.All);
+    }
+
+    // Without this, the wrong track would play next after changing the queue, shuffle or loop mode.
+    private updatePreloadedTrack(): void {
+        if (this.currentTrack == undefined || this.getTrackToPreload() === this._trackToPreload) {
             return;
         }
 
-        const nextTrack: TrackModel | undefined = this.queue.getNextTrack(this.currentTrack, this.loopMode === LoopMode.All);
+        this.audioPlayer.preloadNext(undefined);
+        this.preloadNextTrackAfterDelay();
+    }
+
+    private preloadNextTrackAfterDelay(): void {
+        clearTimeout(this._preloadTimeoutId);
+
+        const nextTrack: TrackModel | undefined = this.getTrackToPreload();
+        this._trackToPreload = nextTrack;
 
         if (nextTrack) {
-            if (this._preloadTimeoutId !== undefined && this._preloadTimeoutId !== null) {
-                clearTimeout(this._preloadTimeoutId);
-            }
             this._preloadTimeoutId = setTimeout(
                 () => {
                     if (this.currentTrack === undefined) {

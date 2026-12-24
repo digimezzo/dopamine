@@ -82,7 +82,7 @@ describe('GaplessAudioPlayer', () => {
         await preloadAsync(2);
 
         audioContext.currentTime = startTime(1) + 1;
-        await sourceNodes[0].onended();
+        sourceNodes[0].onended();
 
         expect(sourceNodes.length).toEqual(2);
         expect(sourceNodes[1].stop).not.toHaveBeenCalled();
@@ -127,6 +127,7 @@ describe('GaplessAudioPlayer', () => {
         ['stopping', (): void => player.stop()],
         ['playing another track', (): void => void player.playAsync(createTrack(7))],
         ['preloading another track', (): void => player.preloadNext(createTrack(7))],
+        ['forgetting the preloaded track', (): void => player.preloadNext(undefined)],
     ])('should cancel the scheduled track when %s', async (_, action) => {
         await preloadAsync(2);
 
@@ -136,9 +137,22 @@ describe('GaplessAudioPlayer', () => {
         await flushAsync();
     });
 
-    it('should not schedule a preloaded track which does not follow the current track', async () => {
-        await preloadAsync(5);
+    it('should ignore a track which is no longer preloaded when its decoding finishes', async () => {
+        player.preloadNext(createTrack(2));
+        player.preloadNext(undefined);
+        await flushAsync();
 
         expect(sourceNodes.length).toEqual(1);
+    });
+
+    it('should report that playback finished when there is no preloaded track', async () => {
+        let finishedCount = 0;
+        player.playbackFinished$.subscribe(() => finishedCount++);
+        await preloadAsync(2);
+        player.preloadNext(undefined);
+
+        sourceNodes[0].onended();
+
+        expect(finishedCount).toEqual(1);
     });
 });

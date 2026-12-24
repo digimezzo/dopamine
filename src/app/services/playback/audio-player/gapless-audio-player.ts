@@ -32,7 +32,6 @@ export class GaplessAudioPlayer implements IAudioPlayer {
     private _nextSourceNode: AudioBufferSourceNode | undefined;
     private _nextStartTime: number = 0;
     private _gainNode: GainNode;
-    private _currentTrack: TrackModel | undefined;
     private _preloadedTrack: TrackModel | undefined;
     private _isPlaying: boolean = false;
     private _isPaused: boolean = false;
@@ -121,8 +120,7 @@ export class GaplessAudioPlayer implements IAudioPlayer {
 
     // eslint-disable-next-line @typescript-eslint/require-await
     public async playAsync(track: TrackModel): Promise<void> {
-        this.cancelNextSourceNode();
-        this._currentTrack = track;
+        this.preloadNext(undefined);
         this._isPaused = false;
         const playableAudioFilePath: string = PathUtils.createPlayableAudioFilePath(track.path);
 
@@ -212,10 +210,15 @@ export class GaplessAudioPlayer implements IAudioPlayer {
         }
     }
 
-    public preloadNext(track: TrackModel): void {
+    public preloadNext(track: TrackModel | undefined): void {
         this.cancelNextSourceNode();
         this._nextBuffer = undefined;
         this._preloadedTrack = track;
+
+        if (track == undefined) {
+            return;
+        }
+
         const playableAudioFilePath: string = PathUtils.createPlayableAudioFilePath(track.path);
         this.loadAudioWithWebAudio(playableAudioFilePath, true);
     }
@@ -273,12 +276,13 @@ export class GaplessAudioPlayer implements IAudioPlayer {
         sourceNode.connect(this._analyser);
         sourceNode.connect(this._gainNode);
 
-        sourceNode.onended = async () => {
-            if (this.canPlayPreloadedTrack()) {
-                await this.transitionToNextBufferAsync();
-                this._playingPreloadedTrack.next(this._preloadedTrack!);
-                this._currentTrack = this._preloadedTrack;
+        sourceNode.onended = () => {
+            const preloadedTrack: TrackModel | undefined = this._preloadedTrack;
+
+            if (this._nextBuffer && preloadedTrack) {
                 this._preloadedTrack = undefined;
+                void this.transitionToNextBufferAsync();
+                this._playingPreloadedTrack.next(preloadedTrack);
             } else {
                 this._playbackFinished.next();
             }
@@ -287,25 +291,16 @@ export class GaplessAudioPlayer implements IAudioPlayer {
         return sourceNode;
     }
 
-    private canPlayPreloadedTrack(): boolean {
-        return (
-            this._nextBuffer != undefined &&
-            this._preloadedTrack != undefined &&
-            this._currentTrack != undefined &&
-            this._preloadedTrack.number === this._currentTrack.number + 1
-        );
-    }
-
     // Lets the preloaded track start at the exact time at which the current track ends. Waiting for "onended" causes an audible gap.
     private scheduleNextSourceNode(): void {
         this.cancelNextSourceNode();
 
-        if (!this._isPlaying || this._isPaused || this._isLoading || !this._currentBuffer || !this.canPlayPreloadedTrack()) {
+        if (!this._isPlaying || this._isPaused || this._isLoading || !this._currentBuffer || !this._nextBuffer) {
             return;
         }
 
         this._nextStartTime = this._audioStartTime + this._currentBuffer.duration / this._playbackRate;
-        this._nextSourceNode = this.createSourceNode(this._nextBuffer!);
+        this._nextSourceNode = this.createSourceNode(this._nextBuffer);
         this._nextSourceNode.start(this._nextStartTime);
     }
 
@@ -354,6 +349,7 @@ export class GaplessAudioPlayer implements IAudioPlayer {
 
     private loadAudioWithWebAudio(audioFilePath: string, preload: boolean): void {
         const loadRequestId: number = preload ? this._loadRequestId : ++this._loadRequestId;
+        const preloadedTrack: TrackModel | undefined = this._preloadedTrack;
 
         if (!preload) {
             this._isLoading = true;
@@ -380,8 +376,12 @@ export class GaplessAudioPlayer implements IAudioPlayer {
 
                     try {
                         if (preload) {
-                            this._nextBuffer = await this._audioContext.decodeAudioData(arrayBuffer);
-                            this.scheduleNextSourceNode();
+                            const decodedBuffer: AudioBuffer = await this._audioContext.decodeAudioData(arrayBuffer);
+
+                            if (preloadedTrack === this._preloadedTrack) {
+                                this._nextBuffer = decodedBuffer;
+                                this.scheduleNextSourceNode();
+                            }
                         } else {
                             const decodedBuffer: AudioBuffer = await this._audioContext.decodeAudioData(arrayBuffer);
 
