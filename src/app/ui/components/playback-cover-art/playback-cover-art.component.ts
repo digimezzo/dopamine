@@ -60,22 +60,6 @@ export class PlaybackCoverArtComponent implements OnInit, OnDestroy {
         return this.currentImageUrl !== '' && this.currentImageUrl !== Constants.emptyImage;
     }
 
-    public get topImageBackgroundClass(): string {
-        if (this.topImageUrl !== Constants.emptyImage) {
-            return 'app-playback-cover-art__content-background';
-        }
-
-        return '';
-    }
-
-    public get bottomImageBackgroundClass(): string {
-        if (this.bottomImageUrl !== Constants.emptyImage) {
-            return 'app-playback-cover-art__content-background';
-        }
-
-        return '';
-    }
-
     public ngOnDestroy(): void {
         this.subscription.unsubscribe();
     }

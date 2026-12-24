@@ -170,7 +170,11 @@
     object-fit: contain;
 }
 
-/* Hides the placeholder next to covers which aren't square. The empty image is a GIF, and must keep showing the placeholder. */
-.cover-image:not([src^='data:image/gif']) {
-    background: var(--theme-album-cover-background);
+/* The placeholder must not be visible next to covers which aren't square. The empty image is a GIF, and doesn't hide the placeholder. */
+[class*='__placeholder']:has(~ * .cover-image:not([src^='data:image/gif'])) {
+    visibility: hidden;
+}
+
+:has(> [class*='__placeholder'] ~ * .cover-image:not([src^='data:image/gif'])) {
+    background: transparent;
 }
