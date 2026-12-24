@@ -223,9 +223,11 @@ export class PlaybackInformationComponent implements OnInit, OnDestroy {
 
         if (this.contentAnimation !== 'down') {
             this.topContentTrack = this.currentTrack;
+            this.currentTrack = newTrack;
 
             this.contentAnimation = 'down';
             await this.scheduler.sleepAsync(100);
+            newTrack = this.currentTrack; // Another track may have started in the meantime
         }
 
         this.bottomContentTrack = newTrack;
@@ -245,9 +247,11 @@ export class PlaybackInformationComponent implements OnInit, OnDestroy {
         if (performAnimation) {
             if (this.contentAnimation !== 'up') {
                 this.bottomContentTrack = this.currentTrack;
+                this.currentTrack = newTrack;
 
                 this.contentAnimation = 'up';
                 await this.scheduler.sleepAsync(100);
+                newTrack = this.currentTrack; // Another track may have started in the meantime
             }
         }
 

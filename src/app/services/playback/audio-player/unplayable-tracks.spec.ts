@@ -95,6 +95,22 @@ describe('Unplayable tracks', () => {
             expect(failedPaths).toEqual([]);
         });
 
+        it('should fail immediately, but only once, if preloading the track to play already failed', async () => {
+            await player.playAsync(track);
+            await flushAsync();
+            failures[0][1]();
+            player.preloadNext(unplayableTrack);
+            await flushAsync();
+
+            void player.playAsync(unplayableTrack);
+            expect(failedPaths).toEqual(['file:////2.mp4']);
+
+            void player.playAsync(unplayableTrack);
+            expect(failedPaths).toEqual(['file:////2.mp4']);
+            await flushAsync();
+            expect(failedPaths).toEqual(['file:////2.mp4', 'file:////2.mp4']);
+        });
+
         it.each(failures)('should fail if the track to play %s', async (_, fail) => {
             fail();
             await player.playAsync(unplayableTrack);

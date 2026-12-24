@@ -135,9 +135,11 @@ export class PlaybackCoverArtComponent implements OnInit, OnDestroy {
     private async switchUp(newImage: string): Promise<void> {
         if (this.contentAnimation !== 'down') {
             this.topImageUrl = this.currentImageUrl;
+            this.currentImageUrl = newImage;
 
             this.contentAnimation = 'down';
             await this.scheduler.sleepAsync(100);
+            newImage = this.currentImageUrl; // Another track may have started in the meantime
         }
 
         this.bottomImageUrl = newImage;
@@ -150,9 +152,11 @@ export class PlaybackCoverArtComponent implements OnInit, OnDestroy {
         if (performAnimation) {
             if (this.contentAnimation !== 'up') {
                 this.bottomImageUrl = this.currentImageUrl;
+                this.currentImageUrl = newImage;
 
                 this.contentAnimation = 'up';
                 await this.scheduler.sleepAsync(100);
+                newImage = this.currentImageUrl; // Another track may have started in the meantime
             }
         }
 

@@ -41,6 +41,11 @@ export class PlaybackInformationService {
     private async handlePlaybackStartedAsync(playbackStarted: PlaybackStarted): Promise<void> {
         const playbackInformation: PlaybackInformation = await this.playbackInformationFactory.createAsync(playbackStarted.currentTrack);
 
+        if (playbackStarted.currentTrack.path !== this.playbackService.currentTrack?.path) {
+            // Another track started, or playback stopped, while the information was loading.
+            return;
+        }
+
         if (playbackStarted.isPlayingPreviousTrack) {
             this.playingPreviousTrack.next(playbackInformation);
         } else {
