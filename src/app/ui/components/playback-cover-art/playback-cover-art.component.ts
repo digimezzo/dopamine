@@ -23,10 +23,10 @@ import { PlaybackService } from '../../../services/playback/playback.service';
                 transform: 'translateY(0px)',
             })),
             state('up', style({
-                transform: 'translateY(-100%)',
+                transform: 'translateY(calc(-100% - 2px))',
             })),
             state('animated-up', style({
-                transform: 'translateY(-100%)',
+                transform: 'translateY(calc(-100% - 2px))',
             })),
             transition('down => animated-up', animate(`${Constants.playbackInfoSwitchAnimationMilliseconds}ms ease-out`)),
             transition('up => animated-down', animate(`${Constants.playbackInfoSwitchAnimationMilliseconds}ms ease-out`)),

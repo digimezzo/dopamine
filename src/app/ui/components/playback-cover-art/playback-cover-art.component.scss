@@ -29,4 +29,6 @@
 .app-playback-cover-art__content {
     display: flex;
     flex-direction: column;
+    // Must match the animation. Without a gap, the edge of the other cover is visible when the display is scaled.
+    row-gap: 2px;
 }
