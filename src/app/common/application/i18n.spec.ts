@@ -113,6 +113,7 @@ describe('validate i18n', () => {
         'delete-folder-error',
         'delete-playlist-error',
         'delete-playlist-folder-error',
+        'playlist-folder-not-empty',
         'delete-song',
         'delete-songs',
         'delete-songs-error',

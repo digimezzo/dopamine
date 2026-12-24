@@ -176,6 +176,7 @@
     "confirm-delete-playlist-folder": "Delete playlist folder?",
     "confirm-delete-playlist-folder-long": "Are you sure you want to delete the playlist folder '{{playlistFolderName}}'? All its playlists will be lost.",
     "delete-playlist-folder-error": "An error occurred while deleting the playlist folder. Please verify the log if you need more information.",
+    "playlist-folder-not-empty": "The playlist folder '{{playlistFolderName}}' was not deleted because other files were found in it.",
     "rename-playlist-folder": "Rename playlist folder",
     "rename-playlist-folder-placeholder": "Playlist folder name",
     "rename-playlist-folder-error": "An error occurred while renaming the playlist folder. Please verify the log if you need more information.",

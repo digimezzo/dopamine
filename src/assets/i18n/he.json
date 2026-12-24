@@ -176,6 +176,7 @@
     "confirm-delete-playlist-folder": "למחוק את תיקיית רשימות ההשמעה?",
     "confirm-delete-playlist-folder-long": "למחוק את תיקיית רשימות ההשמעה '{{playlistFolderName}}'? כל הפלייליסטים שבתוכה יימחקו.",
     "delete-playlist-folder-error": "אירעה שגיאה במחיקת תיקיית רשימות ההשמעה. נא לעיין ביומן למידע נוסף.",
+    "playlist-folder-not-empty": "תיקיית רשימות ההשמעה '{{playlistFolderName}}' לא נמחקה כי נמצאו בה קבצים אחרים.",
     "rename-playlist-folder": "שינוי שם תיקיית רשימות ההשמעה",
     "rename-playlist-folder-placeholder": "שם תיקיית רשימות ההשמעה",
     "rename-playlist-folder-error": "אירעה שגיאה בעת שינוי שם תיקיית רשימות ההשמעה. נא לעיין ביומן למידע נוסף.",

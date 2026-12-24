@@ -176,6 +176,7 @@
     "confirm-delete-playlist-folder": "删除播放列表文件夹？",
     "confirm-delete-playlist-folder-long": "确定删除播放列表文件夹 '{{playlistFolderName}}'？ 其下的所有播放列表将丢失。",
     "delete-playlist-folder-error": "删除播放列表文件夹时发生错误。请查看日志以获取更多信息。",
+    "playlist-folder-not-empty": "未删除播放列表文件夹 '{{playlistFolderName}}'，因为在其中发现了其他文件。",
     "rename-playlist-folder": "重命名播放列表文件夹",
     "rename-playlist-folder-placeholder": "播放列表文件夹名称",
     "rename-playlist-folder-error": "重命名播放列表文件夹时发生错误。请查看日志以获取更多信息。",

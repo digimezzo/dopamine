@@ -114,7 +114,12 @@ export class PlaylistFolderBrowserComponent extends BaseVirtualScrollBrowser imp
 
         if (userHasConfirmed) {
             try {
-                this.playlistFolderService.deletePlaylistFolder(playlistFolder);
+                if (!(await this.playlistFolderService.deletePlaylistFolderAsync(playlistFolder))) {
+                    const infoText: string = await this.translatorService.getAsync('playlist-folder-not-empty', {
+                        playlistFolderName: playlistFolder.name,
+                    });
+                    this.dialogService.showInfoDialog(infoText);
+                }
             } catch (e: unknown) {
                 this.logger.error(e, 'Could not delete playlist folder', 'CollectionPlaylistsComponent', 'onDeletePlaylistFolderAsync');
 
