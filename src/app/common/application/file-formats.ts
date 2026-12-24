@@ -31,6 +31,12 @@ export class FileFormats {
     public static readonly png: string = '.png';
     public static readonly jpg: string = '.jpg';
     public static readonly jpeg: string = '.jpeg';
+    public static readonly bmp: string = '.bmp';
 
-    public static readonly supportedPlaylistImageExtensions: string[] = [FileFormats.png, FileFormats.jpg, FileFormats.jpeg];
+    public static readonly supportedPlaylistImageExtensions: string[] = [
+        FileFormats.png,
+        FileFormats.jpg,
+        FileFormats.jpeg,
+        FileFormats.bmp,
+    ];
 }

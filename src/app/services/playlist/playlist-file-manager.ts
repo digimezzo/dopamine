@@ -8,7 +8,6 @@ import { PlaylistFolderModel } from '../playlist-folder/playlist-folder-model';
 import { PlaylistModel } from './playlist-model';
 import { PlaylistModelFactory } from './playlist-model-factory';
 import { FileAccessBase } from '../../common/io/file-access.base';
-import { CollectionUtils } from '../../common/utils/collections-utils';
 import { FileValidator } from '../../common/validation/file-validator';
 import { DesktopBase } from '../../common/io/desktop.base';
 import { StringUtils } from '../../common/utils/string-utils';
@@ -69,46 +68,35 @@ export class PlaylistFileManager {
 
     public async getPlaylistsInPathAsync(path: string): Promise<PlaylistModel[]> {
         const filePathsInPath: string[] = await this.fileAccess.getFilesInDirectoryAsync(path);
-        const sortedFilePathsInPath: string[] = filePathsInPath.sort();
-        const playlists: PlaylistModel[] = [];
+        const playlistPaths: string[] = filePathsInPath.filter((x) => this.fileValidator.isSupportedPlaylistFile(x)).sort();
 
-        for (let index = 0; index < sortedFilePathsInPath.length; index++) {
-            const currentPath: string = sortedFilePathsInPath[index];
-
-            if (this.fileValidator.isSupportedPlaylistFile(currentPath)) {
-                const playlistPath: string = currentPath;
-                const previousPath: string | undefined = CollectionUtils.getPreviousItem<string>(sortedFilePathsInPath, index);
-                const nextPath: string | undefined = CollectionUtils.getNextItem<string>(sortedFilePathsInPath, index);
-
-                let playlistImagePath: string = '';
-
-                if (previousPath != undefined && this.isProposedPlaylistImagePathValid(playlistPath, previousPath)) {
-                    playlistImagePath = previousPath;
-                } else if (nextPath != undefined && this.isProposedPlaylistImagePathValid(playlistPath, nextPath)) {
-                    playlistImagePath = nextPath;
-                }
-
-                let isSmartPlaylist: boolean = false;
-
-                if (this.fileAccess.getFileExtension(playlistPath) === FileFormats.dspl) {
-                    isSmartPlaylist = true;
-                }
-                playlists.push(
-                    this.playlistModelFactory.create(this._playlistsParentFolderPath, playlistPath, playlistImagePath, isSmartPlaylist),
-                );
-            }
-        }
-
-        return playlists;
+        return playlistPaths.map((playlistPath) =>
+            this.playlistModelFactory.create(
+                this._playlistsParentFolderPath,
+                playlistPath,
+                this.getPlaylistImagePaths(playlistPath, filePathsInPath)[0] ?? '',
+                this.fileAccess.getFileExtension(playlistPath) === FileFormats.dspl,
+            ),
+        );
     }
 
-    private isProposedPlaylistImagePathValid(playlistPath: string, proposedPlaylistImagePath: string): boolean {
-        const playlistPathWithoutExtension: string = this.fileAccess.getPathWithoutExtension(playlistPath);
+    private getPlaylistImagePaths(playlistPath: string, filePaths: string[]): string[] {
+        return filePaths
+            .filter((x) => this.fileValidator.isSupportedPlaylistImageFile(x) && this.isPlaylistImageName(playlistPath, x))
+            .sort((a, b) => this.fileAccess.getDateModifiedInTicks(b) - this.fileAccess.getDateModifiedInTicks(a));
+    }
 
-        return (
-            proposedPlaylistImagePath != undefined &&
-            this.fileValidator.isSupportedPlaylistImageFile(proposedPlaylistImagePath) &&
-            proposedPlaylistImagePath.startsWith(playlistPathWithoutExtension)
+    private isPlaylistImageName(playlistPath: string, imagePath: string): boolean {
+        const playlistPathWithoutExtension: string = this.fileAccess.getPathWithoutExtension(playlistPath);
+        const imagePathWithoutExtension: string = this.fileAccess.getPathWithoutExtension(imagePath);
+
+        if (!imagePathWithoutExtension.startsWith(playlistPathWithoutExtension)) {
+            return false;
+        }
+
+        // Either the name of the playlist, or a name which is created by createPlaylistImage()
+        return /^(-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}-)?$/i.test(
+            imagePathWithoutExtension.substring(playlistPathWithoutExtension.length),
         );
     }
 
@@ -121,8 +109,11 @@ export class PlaylistFileManager {
     }
 
     public async deletePlaylistAsync(playlist: PlaylistModel): Promise<void> {
-        await this.fileAccess.deleteFileIfExistsAsync(playlist.path);
-        await this.fileAccess.deleteFileIfExistsAsync(playlist.imagePath);
+        const imagePaths: string[] = await this.getPlaylistImagePathsAsync(playlist.path);
+
+        for (const path of [playlist.path, ...imagePaths]) {
+            await this.fileAccess.deleteFileIfExistsAsync(path);
+        }
     }
 
     public async updatePlaylistAsync(playlist: PlaylistModel, newName: string, newImagePath: string): Promise<void> {
@@ -132,11 +123,30 @@ export class PlaylistFileManager {
             playlistPath = this.updatePlaylistPath(playlist, newName);
         }
 
-        await this.fileAccess.deleteFileIfExistsAsync(playlist.imagePath);
+        await this.updatePlaylistImageAsync(playlist.path, playlistPath, newImagePath);
+    }
 
-        if (newImagePath !== Constants.emptyImage) {
-            this.createPlaylistImage(playlistPath, newImagePath);
+    public async updatePlaylistImageAsync(oldPlaylistPath: string, newPlaylistPath: string, newImagePath: string): Promise<void> {
+        const oldImagePaths: string[] = await this.getPlaylistImagePathsAsync(oldPlaylistPath);
+
+        if (newPlaylistPath === oldPlaylistPath && newImagePath === oldImagePaths[0]) {
+            return;
         }
+
+        // The new image can be one of the old images, for example if the playlist is renamed. So it must be copied before these are deleted.
+        if (newImagePath !== Constants.emptyImage) {
+            this.createPlaylistImage(newPlaylistPath, newImagePath);
+        }
+
+        for (const oldImagePath of oldImagePaths) {
+            await this.fileAccess.deleteFileIfExistsAsync(oldImagePath);
+        }
+    }
+
+    private async getPlaylistImagePathsAsync(playlistPath: string): Promise<string[]> {
+        const filePaths: string[] = await this.fileAccess.getFilesInDirectoryAsync(this.fileAccess.getDirectoryPath(playlistPath));
+
+        return this.getPlaylistImagePaths(playlistPath, filePaths);
     }
 
     private updatePlaylistPath(playlist: PlaylistModel, newName: string): string {

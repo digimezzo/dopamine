@@ -1,6 +1,7 @@
 import { Component, Inject, OnInit } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Constants } from '../../../../common/application/constants';
+import { FileFormats } from '../../../../common/application/file-formats';
 import { StringUtils } from '../../../../common/utils/string-utils';
 import { PlaylistData } from '../../../../services/dialog/playlist-data';
 import { PlaylistServiceBase } from '../../../../services/playlist/playlist.service.base';
@@ -61,7 +62,10 @@ export class EditPlaylistDialogComponent implements OnInit {
     }
 
     public async changeImageAsync(): Promise<void> {
-        const selectedFile: string = await this.desktop.showSelectFileDialogAsync(this.translatorService.get('choose-image'));
+        const selectedFile: string = await this.desktop.showSelectFileDialogAsync(
+            this.translatorService.get('choose-image'),
+            FileFormats.supportedPlaylistImageExtensions,
+        );
 
         if (!StringUtils.isNullOrWhiteSpace(selectedFile)) {
             this.playlistImagePath = selectedFile;
