@@ -72,6 +72,21 @@ const config = {
             description: 'CAF Files',
             ext: 'caf',
         },
+        {
+            name: 'AAC Files',
+            description: 'AAC Files',
+            ext: 'aac',
+        },
+        {
+            name: 'M4R Files',
+            description: 'M4R Files',
+            ext: 'm4r',
+        },
+        {
+            name: 'OGA Files',
+            description: 'OGA Files',
+            ext: 'oga',
+        },
     ],
     nsis: {
         shortcutName: 'Dopamine 3',
