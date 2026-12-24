@@ -176,7 +176,7 @@
     "confirm-delete-playlist-folder": "¿Eliminar carpeta de lista de reproducción?",
     "confirm-delete-playlist-folder-long": "¿Está seguro de que desea eliminar la carpeta de la lista de reproducción '{{playlistFolderName}}'? Todas sus listas de reproducción se perderán.",
     "delete-playlist-folder-error": "Se produjo un error al eliminar la carpeta de la lista de reproducción. Verifique el registro si necesita más información.",
-    "playlist-folder-not-empty": "The playlist folder '{{playlistFolderName}}' was not deleted because other files were found in it.",
+    "playlist-folder-not-empty": "La carpeta de la lista de reproducción '{{playlistFolderName}}' no se eliminó porque se encontraron otros archivos en ella.",
     "rename-playlist-folder": "Cambiar el nombre de la carpeta de la lista de reproducción",
     "rename-playlist-folder-placeholder": "Nombre de la carpeta de la lista de reproducción",
     "rename-playlist-folder-error": "Se produjo un error al cambiar el nombre de la carpeta de la lista de reproducción. Verifique el registro si necesita más información.",

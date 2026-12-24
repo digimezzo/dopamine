@@ -176,7 +176,7 @@
     "confirm-delete-playlist-folder": "Supprimer dossier de playlists?",
     "confirm-delete-playlist-folder-long": "Voulez-vous vraiment supprimer le dossier de playlists '{{playlistFolderName}}'? Toutes ses playlists seront perdues.",
     "delete-playlist-folder-error": "Une erreur s'est produite lors de la suppression du dossier de playlists. Le fichier audio sélectionné ne peut pas être lu. Veuillez consulter le fichier journal pour plus d'informations.",
-    "playlist-folder-not-empty": "The playlist folder '{{playlistFolderName}}' was not deleted because other files were found in it.",
+    "playlist-folder-not-empty": "Le dossier de playlists '{{playlistFolderName}}' n'a pas été supprimé, car d'autres fichiers y ont été trouvés.",
     "rename-playlist-folder": "Renommer le dossier de playlists",
     "rename-playlist-folder-placeholder": "Nom du dossier dossier de playlists",
     "rename-playlist-folder-error": "Une erreur s'est produite lors du renommage du dossier de playlists. Le fichier audio sélectionné ne peut pas être lu. Veuillez consulter le fichier journal pour plus d'informations.",

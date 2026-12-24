@@ -176,7 +176,7 @@
     "confirm-delete-playlist-folder": "Eliminare cartella playlist?",
     "confirm-delete-playlist-folder-long": "Sei sicuro di voler eliminare la cartella playlist '{{playlistFolderName}}'? Tutte le playlist in essa contenute verranno perse.",
     "delete-playlist-folder-error": "C'è stato un errore durante l'eliminazione della cartella playlist. Verifica il log per maggiori informazioni.",
-    "playlist-folder-not-empty": "The playlist folder '{{playlistFolderName}}' was not deleted because other files were found in it.",
+    "playlist-folder-not-empty": "La cartella playlist '{{playlistFolderName}}' non è stata eliminata perché contiene altri file.",
     "rename-playlist-folder": "Rinomina cartella playlist",
     "rename-playlist-folder-placeholder": "Nome cartella playlist",
     "rename-playlist-folder-error": "C'è stato un errore durante la rinomina della cartella playlist. Verifica il log per maggiori informazioni.",

@@ -176,7 +176,7 @@
     "confirm-delete-playlist-folder": "プレイリストフォルダーを削除しますか?",
     "confirm-delete-playlist-folder-long": "プレイリストフォルダー '{{playlistFolderName}}' を削除してもよろしいですか? その中のプレイリストはすべて削除されます!",
     "delete-playlist-folder-error": "プレイリストフォルダーの削除中にエラーが発生しました。詳細についてはログを確認してください。",
-    "playlist-folder-not-empty": "The playlist folder '{{playlistFolderName}}' was not deleted because other files were found in it.",
+    "playlist-folder-not-empty": "プレイリストフォルダー '{{playlistFolderName}}' 内に他のファイルが見つかったため、フォルダーは削除されませんでした。",
     "rename-playlist-folder": "プレイリストフォルダーの名前を編集",
     "rename-playlist-folder-placeholder": "プレイリストフォルダーの名前",
     "rename-playlist-folder-error": "プレイリストフォルダーの名前変更中にエラーが発生しました。詳細についてはログを確認してください。",
