@@ -1,3 +1,7 @@
+import { TrackModel } from '../track/track-model';
+import { PlaylistEntry } from './playlist-entry';
+import { PlaylistService } from './playlist.service';
+
 // import { Observable, Subject, Subscription } from 'rxjs';
 // import { IMock, Mock, Times } from 'typemoq';
 // import { FileSystem } from '../../common/io/file-system';
@@ -11,7 +15,83 @@
 // import { PlaylistService } from './playlist.service';
 
 describe('PlaylistService', () => {
-    test.todo('should write tests');
+    const playlistPath: string = '/playlists/p.m3u';
+    let playlistLines: string[];
+    let service: PlaylistService;
+
+    beforeEach(() => {
+        jest.useFakeTimers();
+
+        // '/usb/2.flac' is on an unplugged drive, so it is in the playlist, but not in the tracks
+        playlistLines = ['/music/1.flac', '/usb/2.flac', '/music/3.flac', '/music/4.flac'];
+
+        const playlistDecoder: any = { decodePlaylistAsync: async () => playlistLines.map((x) => new PlaylistEntry(x, x)) };
+        const fileAccess: any = {
+            getFileExtension: () => '.m3u',
+            replaceMultiLineTextInFileAsync: async (_: string, lines: string[]) => {
+                playlistLines = lines;
+            },
+        };
+
+        service = new PlaylistService(
+            {} as any,
+            {} as any,
+            { createDefault: () => undefined } as any,
+            { playlistsParentFolderPath: '/playlists', ensurePlaylistsParentFolderExists: () => {} } as any,
+            playlistDecoder,
+            {} as any,
+            { isPlayableAudioFile: (path: string) => !path.startsWith('/usb') } as any,
+            fileAccess,
+            {} as any,
+            { info: () => {}, warn: () => {}, error: () => {} } as any,
+            {} as any,
+            {} as any,
+            {} as any,
+        );
+    });
+
+    afterEach(() => {
+        jest.useRealTimers();
+    });
+
+    function createTracks(...paths: string[]): TrackModel[] {
+        return paths.map((path) => ({ path, playlistPath }) as TrackModel);
+    }
+
+    async function updateOrderAsync(...paths: string[]): Promise<void> {
+        await service.updatePlaylistOrderAsync(createTracks(...paths));
+        await jest.runAllTimersAsync();
+    }
+
+    describe('removeTracksFromPlaylistsAsync', () => {
+        it('should keep unavailable tracks in the playlist', async () => {
+            await service.removeTracksFromPlaylistsAsync(createTracks('/music/3.flac'));
+
+            expect(playlistLines).toEqual(['/music/1.flac', '/usb/2.flac', '/music/4.flac']);
+        });
+
+        it('should remove tracks which have another casing in the playlist', async () => {
+            await service.removeTracksFromPlaylistsAsync(createTracks('/Music/3.FLAC'));
+
+            expect(playlistLines).toEqual(['/music/1.flac', '/usb/2.flac', '/music/4.flac']);
+        });
+    });
+
+    describe('updatePlaylistOrderAsync', () => {
+        it('should keep unavailable tracks at their position in the playlist', async () => {
+            await updateOrderAsync('/music/4.flac', '/music/1.flac', '/music/3.flac');
+
+            expect(playlistLines).toEqual(['/music/4.flac', '/usb/2.flac', '/music/1.flac', '/music/3.flac']);
+        });
+
+        it('should reorder tracks which are in the playlist more than once', async () => {
+            playlistLines = ['/music/1.flac', '/music/1.flac', '/usb/2.flac', '/music/3.flac'];
+
+            await updateOrderAsync('/music/1.flac', '/music/3.flac', '/music/1.flac');
+
+            expect(playlistLines).toEqual(['/music/1.flac', '/music/3.flac', '/usb/2.flac', '/music/1.flac']);
+        });
+    });
 });
 
 // describe('PlaylistService', () => {
