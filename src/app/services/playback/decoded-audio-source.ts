@@ -3,17 +3,19 @@ import { alacToWavAsync } from './alac/alac-to-wav';
 import { readMp4AlacTrack } from './alac/mp4-alac-reader';
 import { cafToWavPartsAsync } from './caf/caf-to-wav';
 import { readFlacWithoutInvalidPicturesAsync } from './flac/flac-pictures';
+import { repairMp3 } from './mp3/mp3-repair';
 
 // Current, preloaded and previous track
 const MAX_CACHED_SOURCES = 3;
 
 // Chromium can't play ALAC or any CAF file, so these are converted to an in-memory WAV file.
 // It also can't play FLAC files with an invalid picture, so these are played from memory without that picture.
+// It stops in the middle of some damaged MP3 files, so these are played from memory without the damaged data.
 export class DecodedAudioSource {
     private static sources: Map<string, Promise<string>> = new Map();
 
     public static mayNeedDecoding(url: string): boolean {
-        return url.toLowerCase().endsWith('.m4a') || this.isCaf(url) || this.isFlac(url);
+        return url.toLowerCase().endsWith('.m4a') || this.isCaf(url) || this.isFlac(url) || this.isMp3(url);
     }
 
     // Returns a playable URL. This is the given URL if the file doesn't need decoding or cannot be decoded.
@@ -48,6 +50,10 @@ export class DecodedAudioSource {
         return url.toLowerCase().endsWith('.flac');
     }
 
+    private static isMp3(url: string): boolean {
+        return url.toLowerCase().endsWith('.mp3');
+    }
+
     private static async createAsync(url: string): Promise<string> {
         try {
             if (this.isFlac(url)) {
@@ -59,6 +65,13 @@ export class DecodedAudioSource {
 
             const response = await fetch(url);
             const data = new Uint8Array(await response.arrayBuffer());
+
+            if (this.isMp3(url)) {
+                const mp3Parts: Uint8Array[] | undefined = repairMp3(data);
+
+                return mp3Parts == undefined ? url : URL.createObjectURL(new Blob(mp3Parts as BlobPart[], { type: 'audio/mpeg' }));
+            }
+
             let wavParts: Uint8Array[];
 
             if (this.isCaf(url)) {
