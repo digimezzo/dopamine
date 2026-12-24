@@ -9,7 +9,8 @@ class TrackRepositoryMock {
     addTrackCalls = [];
     getTrackByPathReturnCalls = [];
     getTrackByPathReturnValues = {};
-    updateTrackCalls = [];
+    updateTracksCalls = [];
+    updateTracksReturnValue = [];
     getNumberOfTracksThatNeedIndexingReturnValue = 0;
     getNumberOfTracksReturnValue = 0;
     getMaximumDateFileModifiedReturnValue = 0;
@@ -45,8 +46,9 @@ class TrackRepositoryMock {
         this.deleteTrackCalls.push(trackId);
     }
 
-    updateTrack(track) {
-        this.updateTrackCalls.push(track.path);
+    updateTracks(tracks) {
+        this.updateTracksCalls.push(tracks.map((x) => x.path));
+        return this.updateTracksReturnValue;
     }
 
     addTrack(track) {

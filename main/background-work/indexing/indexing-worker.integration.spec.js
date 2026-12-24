@@ -97,6 +97,23 @@ describe('indexing worker integration', () => {
                 { NewRating: 8, Love: 1, PlayCount: 3, IndexingSuccess: 1 },
                 { NewRating: 8, Love: 1, PlayCount: 3, IndexingSuccess: 1 },
             ]);
+
+            const getSampleRates = () => database.prepare('SELECT SampleRate FROM Track ORDER BY Path').pluck().all();
+            database.exec(`
+                UPDATE Track SET SampleRate = 1;
+                CREATE TRIGGER reject_update BEFORE UPDATE ON Track WHEN NEW.Path LIKE '%track2.wav'
+                BEGIN SELECT RAISE(ROLLBACK, 'batch failure'); END;
+            `);
+            await runWorker('always');
+            expect(getSampleRates()).toEqual([1, 1]);
+
+            database.exec(`
+                DROP TRIGGER reject_update;
+                CREATE TRIGGER reject_update BEFORE UPDATE ON Track WHEN NEW.Path LIKE '%track2.wav'
+                BEGIN SELECT RAISE(ABORT, 'individual failure'); END;
+            `);
+            await runWorker('always');
+            expect(getSampleRates()).toEqual([8000, 1]);
         } finally {
             database.close();
             fs.unlinkSync(file);
