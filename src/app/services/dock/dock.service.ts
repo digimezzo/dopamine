@@ -124,7 +124,7 @@ export class DockService {
         const n = 5;
 
         const artwork = await Jimp.read(artworkBuffer);
-        artwork.resize({ w: contentSize, h: contentSize });
+        artwork.cover({ w: contentSize, h: contentSize });
 
         const result = new Jimp({ width: iconSize, height: iconSize, color: 0x00000000 });
 

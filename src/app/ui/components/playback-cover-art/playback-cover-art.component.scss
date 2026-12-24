@@ -10,6 +10,10 @@
     grid-column-start: 1;
 }
 
+.app-playback-cover-art img {
+    object-fit: contain;
+}
+
 .app-playback-cover-art__logo {
     display: flex;
     justify-content: center;

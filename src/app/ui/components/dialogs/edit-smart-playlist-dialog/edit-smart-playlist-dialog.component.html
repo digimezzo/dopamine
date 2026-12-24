@@ -23,7 +23,7 @@
           </svg>
         </div>
         <div matTooltip="{{ 'change-image' | translate }}" (click)="this.changeImageAsync()">
-          <img [attr.src]="this.playlistImagePath | imageToFilePath" width="120" height="120" loading="lazy" draggable="false" />
+          <img class="cover-image" [attr.src]="this.playlistImagePath | imageToFilePath" width="120" height="120" loading="lazy" draggable="false" />
         </div>
         @if (this.hasPlaylistImagePath) {
           <div
