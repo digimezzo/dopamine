@@ -203,6 +203,11 @@ export class PlaybackService {
         }
 
         this.queue.addTracks(tracksToAdd);
+
+        if (!this._isPlaying) {
+            this.mediaSessionService.keepAlive();
+        }
+
         this.scheduleQueueSave();
         await this.notifyOfTracksAddedToPlaybackQueueAsync(tracksToAdd.length);
     }
@@ -563,6 +568,7 @@ export class PlaybackService {
     private async playbackFailedHandlerAsync(): Promise<void> {
         await this.dialogService.cannotPlayAudioFileAsync();
         this.stop();
+        this.mediaSessionService.keepAlive();
     }
 
     private async playingPreloadedTrackHandler(preloadedTrack: TrackModel): Promise<void> {
@@ -871,6 +877,8 @@ export class PlaybackService {
                 'restoreQueue',
             );
             await this.startPausedAsync(info.playingTrack, info.progressSeconds);
+        } else if (info.tracks.length > 0) {
+            this.mediaSessionService.keepAlive();
         }
     }
 
