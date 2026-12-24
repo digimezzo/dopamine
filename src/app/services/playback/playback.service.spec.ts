@@ -29,6 +29,7 @@ import { IAudioPlayer } from './audio-player/i-audio-player';
 import { MediaSessionService } from '../media-session/media-session.service';
 import { PlaybackProgress } from './playback-progress';
 import { DialogServiceBase } from '../dialog/dialog.service.base';
+import { AudioOutputDeviceService } from '../audio-output-device/audio-output-device.service';
 
 describe('PlaybackService', () => {
     let audioPlayerFactoryMock: IMock<AudioPlayerFactory>;
@@ -38,6 +39,7 @@ describe('PlaybackService', () => {
     let notificationServiceMock: IMock<NotificationServiceBase>;
     let dialogServiceMock: IMock<DialogServiceBase>;
     let mediaSessionServiceMock: IMock<MediaSessionService>;
+    let audioOutputDeviceServiceMock: IMock<AudioOutputDeviceService>;
     let queuePersisterMock: IMock<QueuePersister>;
     let trackSorterMock: IMock<TrackSorter>;
     let loggerMock: IMock<Logger>;
@@ -51,6 +53,7 @@ describe('PlaybackService', () => {
     let pauseEvent: Subject<void>;
     let previousTrackEvent: Subject<void>;
     let nextTrackEvent: Subject<void>;
+    let usedDeviceRemoved: Subject<void>;
     let subscription: Subscription;
     let dateTimeMock: IMock<DateTime>;
     let translatorServiceMock: IMock<TranslatorServiceBase>;
@@ -86,6 +89,7 @@ describe('PlaybackService', () => {
         notificationServiceMock = Mock.ofType<NotificationServiceBase>();
         dialogServiceMock = Mock.ofType<DialogServiceBase>();
         mediaSessionServiceMock = Mock.ofType<MediaSessionService>();
+        audioOutputDeviceServiceMock = Mock.ofType<AudioOutputDeviceService>();
         dateTimeMock = Mock.ofType<DateTime>();
         translatorServiceMock = Mock.ofType<TranslatorServiceBase>();
         queuePersisterMock = Mock.ofType<QueuePersister>();
@@ -106,6 +110,7 @@ describe('PlaybackService', () => {
         pauseEvent = new Subject();
         previousTrackEvent = new Subject();
         nextTrackEvent = new Subject();
+        usedDeviceRemoved = new Subject();
 
         const playbackFinished$: Observable<void> = playbackFinished.asObservable();
         audioPlayerMock.setup((x) => x.playbackFinished$).returns(() => playbackFinished$);
@@ -123,6 +128,8 @@ describe('PlaybackService', () => {
         mediaSessionServiceMock.setup((x) => x.previousTrackEvent$).returns(() => previousTrackEvent$);
         const nextTrackEvent$: Observable<void> = nextTrackEvent.asObservable();
         mediaSessionServiceMock.setup((x) => x.nextTrackEvent$).returns(() => nextTrackEvent$);
+        const usedDeviceRemoved$: Observable<void> = usedDeviceRemoved.asObservable();
+        audioOutputDeviceServiceMock.setup((x) => x.usedDeviceRemoved$).returns(() => usedDeviceRemoved$);
 
         subscription = new Subscription();
 
@@ -192,6 +199,7 @@ describe('PlaybackService', () => {
             notificationServiceMock.object,
             dialogServiceMock.object,
             mediaSessionServiceMock.object,
+            audioOutputDeviceServiceMock.object,
             queuePersisterMock.object,
             trackSorterMock.object,
             queueMock.object,
@@ -3137,6 +3145,35 @@ describe('PlaybackService', () => {
             expect(service.volume).toEqual(0.5);
             audioPlayerMock.verify((x) => x.setVolume(0.5, It.isAny()), Times.once());
             expect(settingsStub.volume).toEqual(0.5);
+        });
+    });
+
+    describe('when the used audio output device is removed', () => {
+        it('should pause when playing, and not resume when already paused', async () => {
+            // Arrange
+            const service: PlaybackService = createService();
+            await service.playQueuedTrackAsync(trackModel1);
+
+            // Act
+            usedDeviceRemoved.next();
+            usedDeviceRemoved.next();
+
+            // Assert
+            audioPlayerMock.verify((x) => x.pause(), Times.once());
+            audioPlayerMock.verify((x) => x.resumeAsync(), Times.never());
+            expect(service.canPause).toBeFalsy();
+            expect(service.canResume).toBeTruthy();
+        });
+
+        it('should do nothing when nothing is playing', () => {
+            // Arrange
+            createService();
+
+            // Act
+            usedDeviceRemoved.next();
+
+            // Assert
+            audioPlayerMock.verify((x) => x.pause(), Times.never());
         });
     });
 });
