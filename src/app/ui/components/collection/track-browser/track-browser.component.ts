@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild, ViewEncapsulation, AfterViewInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, ViewEncapsulation, AfterViewInit } from '@angular/core';
 import { MatMenuTrigger } from '@angular/material/menu';
 import { Subscription } from 'rxjs';
 import { GuidFactory } from '../../../../common/guid.factory';
@@ -83,6 +83,9 @@ export class TrackBrowserComponent extends TrackBrowserBase implements OnInit, A
     @Input()
     public readonly trackOrders: TrackOrder[] = [];
     public readonly trackOrderKey = trackOrderKey;
+
+    @Output()
+    public playingTrackNotFound: EventEmitter<void> = new EventEmitter<void>();
 
     @ViewChild('trackContextMenuAnchor', { read: MatMenuTrigger, static: false })
     public trackContextMenu: MatMenuTrigger;
@@ -184,14 +187,22 @@ export class TrackBrowserComponent extends TrackBrowserBase implements OnInit, A
         this.selectionWatcher.setSelectedItems(event, trackToSelect);
     }
 
-    public scrollToPlayingTrack(): void {
+    public jumpToPlayingTrack(): void {
+        if (!this.scrollToPlayingTrack()) {
+            this.playingTrackNotFound.emit();
+        }
+    }
+
+    public scrollToPlayingTrack(): boolean {
         const playingTrackIndex: number = this.orderedTracks.findIndex((t) => t.isPlaying);
 
         if (playingTrackIndex < 0 || this.viewPort == undefined) {
-            return;
+            return false;
         }
 
         setTimeout(() => this.viewPort.scrollToIndex(Math.max(playingTrackIndex - 1, 0), 'smooth'));
+
+        return true;
     }
 
     public applyTrackOrder = (trackOrder: TrackOrder): void => {
