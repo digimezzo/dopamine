@@ -493,10 +493,11 @@ export class PlaybackService {
         }
 
         this.audioPlayer.preloadNext(undefined);
-        this.preloadNextTrackAfterDelay();
+        this.preloadNextTrackAfterDelay(200); // The current track may end soon. The delay prevents loading on every click.
     }
 
-    private preloadNextTrackAfterDelay(): void {
+    // Preload sooner when using crossfade to ensure crossfade is ready
+    private preloadNextTrackAfterDelay(delayMilliseconds: number = this.settings.useCrossfade ? 500 : 2000): void {
         clearTimeout(this._preloadTimeoutId);
 
         const nextTrack: TrackModel | undefined = this.getTrackToPreload();
@@ -511,8 +512,8 @@ export class PlaybackService {
                     this._audioPlayer.preloadNext(nextTrack);
                     this.logger.info(`Preloaded '${nextTrack.path}'`, 'PlaybackService', 'preloadNextTrackAfterDelay');
                 },
-                this.settings.useCrossfade ? 500 : 2000,
-            ); // Preload sooner when using crossfade to ensure crossfade is ready
+                delayMilliseconds,
+            );
         }
     }
 

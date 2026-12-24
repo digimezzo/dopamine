@@ -318,7 +318,7 @@ describe('PlaybackService', () => {
             action();
 
             audioPlayerMock.verify((x) => x.preloadNext(undefined), Times.once());
-            jest.advanceTimersByTime(2000);
+            jest.advanceTimersByTime(200);
             audioPlayerMock.verify((x) => x.preloadNext(trackModel3), Times.once());
         });
 
