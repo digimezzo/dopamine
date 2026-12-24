@@ -28,6 +28,11 @@ export class PathValidator {
         const parentParts = parentPath!.split(pathSeparator);
         const childParts = childPath!.split(pathSeparator);
 
+        // The path of a drive ends with a separator, for example D:\
+        if (parentParts[parentParts.length - 1] === '') {
+            parentParts.pop();
+        }
+
         return parentParts.every((parentPartValue, parentPartIndex) => childParts[parentPartIndex] === parentPartValue);
     }
 }

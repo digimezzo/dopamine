@@ -217,5 +217,15 @@ describe('PathValidator', () => {
             expect(isParentPathForLinux).toBeFalsy();
             expect(isParentPathForWindows).toBeFalsy();
         });
+
+        it('should return true if parentPath ends with a separator', () => {
+            // Arrange
+            const pathValidator: PathValidator = new PathValidator();
+
+            // Act, Assert
+            expect(pathValidator.isParentPath('D:\\', 'D:\\Music\\track1.mp3')).toBeTruthy();
+            expect(pathValidator.isParentPath('/media/usb/', '/media/usb/track1.mp3')).toBeTruthy();
+            expect(pathValidator.isParentPath('/media/usb/', '/media/usb2/track1.mp3')).toBeFalsy();
+        });
     });
 });

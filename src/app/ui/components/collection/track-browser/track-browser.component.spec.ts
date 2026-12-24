@@ -1,3 +1,4 @@
+import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { Observable, Subject } from 'rxjs';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { Track } from '../../../../data/entities/track';
@@ -412,6 +413,32 @@ describe('TrackBrowserComponent', () => {
             expect(track2.love).toEqual(0);
             expect(track3.love).toEqual(0);
             expect(track4.love).toEqual(0);
+        });
+    });
+
+    describe('jumpToPlayingTrack', () => {
+        it.each([
+            [true, 0],
+            [false, 1],
+        ])('should only report that the playing track was not found if it is not in the list (in list: %s)', (isInList, timesReported) => {
+            // Arrange
+            const component: TrackBrowserComponent = createComponent();
+            const viewPortMock: IMock<CdkVirtualScrollViewport> = Mock.ofType<CdkVirtualScrollViewport>();
+            component.viewPort = viewPortMock.object;
+            component.orderedTracks = [trackModel1, trackModel2, trackModel3];
+            trackModel3.isPlaying = isInList;
+            const listener = jest.fn();
+            component.playingTrackNotFound.subscribe(listener);
+            jest.useFakeTimers();
+
+            // Act
+            component.jumpToPlayingTrack();
+            jest.runAllTimers();
+            jest.useRealTimers();
+
+            // Assert
+            expect(listener).toHaveBeenCalledTimes(timesReported);
+            viewPortMock.verify((x) => x.scrollToIndex(1, 'smooth'), Times.exactly(1 - timesReported));
         });
     });
 

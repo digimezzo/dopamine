@@ -28,6 +28,8 @@ import { SelectionWatcher } from '../../selection-watcher';
 import { ContextMenuOpener } from '../../context-menu-opener';
 import { SchedulerBase } from '../../../../common/scheduling/scheduler.base';
 import { MatMenuTrigger } from '@angular/material/menu';
+import { PathValidator } from '../../../../common/validation/path-validator';
+import { TrackBrowserComponent } from '../track-browser/track-browser.component';
 import { DesktopBase } from '../../../../common/io/desktop.base';
 import { TrackOrder } from '../track-order';
 import { ScrollPositionService } from '../../../../services/scroll-position/scroll-position.service';
@@ -66,6 +68,7 @@ export class CollectionFoldersComponent extends BaseVirtualScrollBrowser impleme
         private logger: Logger,
         private hacks: Hacks,
         private desktop: DesktopBase,
+        private pathValidator: PathValidator,
         scrollPositionService: ScrollPositionService,
     ) {
         super(scrollPositionService, searchService);
@@ -85,6 +88,8 @@ export class CollectionFoldersComponent extends BaseVirtualScrollBrowser impleme
     public subfolderContextMenu: MatMenuTrigger;
 
     @ViewChild(CdkVirtualScrollViewport) public viewPort: CdkVirtualScrollViewport;
+
+    @ViewChild(TrackBrowserComponent) public trackBrowser: TrackBrowserComponent;
 
     public leftPaneSize: number = this.settings.foldersLeftPaneWidthPercent;
     public rightPaneSize: number = 100 - this.settings.foldersLeftPaneWidthPercent;
@@ -184,6 +189,28 @@ export class CollectionFoldersComponent extends BaseVirtualScrollBrowser impleme
 
         const persistedOpenedSubfolder: SubfolderModel | undefined = this.foldersPersister.getOpenedSubfolder();
         await this.setOpenedSubfolderAsync(persistedOpenedSubfolder);
+    }
+
+    public async jumpToPlayingTrackAsync(): Promise<void> {
+        const playingTrack: TrackModel | undefined = this.playbackService.currentTrack;
+
+        // Folders can contain each other, so the opened folder comes first.
+        const folder: FolderModel | undefined = [this.openedFolder, ...this.folders].find((x) =>
+            this.pathValidator.isParentPath(x?.path, playingTrack?.path),
+        );
+
+        if (playingTrack == undefined || folder == undefined) {
+            return;
+        }
+
+        this.openedFolder = folder;
+        this.foldersPersister.setOpenedFolder(folder);
+
+        // Going to the parent of the track opens the subfolder which contains it.
+        await this.setOpenedSubfolderAsync(new SubfolderModel(playingTrack.path, true));
+
+        // Wait until the track browser has received the tracks
+        setTimeout(() => this.trackBrowser.scrollToPlayingTrack());
     }
 
     public setSelectedSubfolder(subfolder: SubfolderModel): void {

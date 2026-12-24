@@ -32,6 +32,8 @@ import { Constants } from '../../../../common/application/constants';
 import { DesktopBase } from '../../../../common/io/desktop.base';
 import { MetadataService } from '../../../../services/metadata/metadata.service';
 import { ScrollPositionService } from '../../../../services/scroll-position/scroll-position.service';
+import { PathValidator } from '../../../../common/validation/path-validator';
+import { TrackBrowserComponent } from '../track-browser/track-browser.component';
 
 describe('CollectionFoldersComponent', () => {
     let settingsStub: any;
@@ -106,6 +108,7 @@ describe('CollectionFoldersComponent', () => {
             loggerMock.object,
             hacksMock.object,
             desktopMock.object,
+            new PathValidator(),
             scrollPositionServiceMock.object,
         );
     }
@@ -334,6 +337,54 @@ describe('CollectionFoldersComponent', () => {
 
             // Assert
             expect(component.subfolderContextMenu).toBeUndefined();
+        });
+    });
+
+    describe('jumpToPlayingTrackAsync', () => {
+        let component: CollectionFoldersComponent;
+        let trackBrowserMock: IMock<TrackBrowserComponent>;
+
+        beforeEach(() => {
+            trackBrowserMock = Mock.ofType<TrackBrowserComponent>();
+            component = createComponent();
+            component.trackBrowser = trackBrowserMock.object;
+            component.folders = folders;
+            component.openedFolder = folder1;
+        });
+
+        it.each([
+            ['another folder', '/home/user/Downloads/Album/song.mp3', () => folder2],
+            ['another subfolder of the opened folder', '/home/user/Music/Album/song.mp3', () => folder1],
+        ])('should open the folder of the playing track and scroll to the track if it is in %s', async (_, path, getFolder) => {
+            // Arrange
+            track1.path = path;
+
+            // Act
+            await component.jumpToPlayingTrackAsync();
+            await new Promise((resolve) => setTimeout(resolve));
+
+            // Assert
+            expect(component.openedFolder).toBe(getFolder());
+            foldersPersisterMock.verify((x) => x.setOpenedFolder(getFolder()), Times.once());
+            folderServiceMock.verify(
+                (x) => x.getSubfoldersAsync(getFolder(), It.isObjectWith<SubfolderModel>({ path: path, isGoToParent: true })),
+                Times.once(),
+            );
+            trackBrowserMock.verify((x) => x.scrollToPlayingTrack(), Times.once());
+        });
+
+        it('should do nothing if the playing track is not in a folder of the collection', async () => {
+            // Arrange
+            track1.path = '/home/user/Music2/song.mp3';
+
+            // Act
+            await component.jumpToPlayingTrackAsync();
+            await new Promise((resolve) => setTimeout(resolve));
+
+            // Assert
+            expect(component.openedFolder).toBe(folder1);
+            folderServiceMock.verify((x) => x.getSubfoldersAsync(It.isAny(), It.isAny()), Times.never());
+            trackBrowserMock.verify((x) => x.scrollToPlayingTrack(), Times.never());
         });
     });
 

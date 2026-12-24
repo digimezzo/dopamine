@@ -93,6 +93,7 @@
           [tracksPersister]="this.tracksPersister"
           [trackOrders]="this.trackOrders"
           scrollPositionKey="folders-tracks"
+          (playingTrackNotFound)="jumpToPlayingTrackAsync()"
         ></app-track-browser>
       </div>
     </as-split-area>
