@@ -18,7 +18,7 @@ export abstract class FileAccessBase {
     public abstract createFile(filePath: string): void;
     public abstract getDirectoryPath(directoryOrFilePath: string): string;
     public abstract deleteFileIfExistsAsync(filePath: string): Promise<void>;
-    public abstract deleteDirectoryRecursively(directoryPath: string): void;
+    public abstract deleteDirectoryIfEmptyAsync(directoryPath: string): Promise<boolean>;
     public abstract renameFileOrDirectory(oldPath: string, newPath: string): void;
     public abstract getDirectoryOrFileName(directoryOrFilePath: string): string;
     public abstract getFileContentAsString(filePath: string): string;

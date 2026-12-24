@@ -176,6 +176,7 @@
     "confirm-delete-playlist-folder": "재생 목록 폴더를 삭제 하시겠습니까?",
     "confirm-delete-playlist-folder-long": "재생 목록 폴더 '{{playlistFolderName}}' 를 삭제 하시겠습니까? 모든 재생 목록이 삭제됩니다.",
     "delete-playlist-folder-error": "재생 목록 폴더를 삭제하는 동안 오류가 발생했습니다. 더 많은 정보가 필요한 경우 로그를 확인하십시오.",
+    "playlist-folder-not-empty": "The playlist folder '{{playlistFolderName}}' was not deleted because other files were found in it.",
     "rename-playlist-folder": "재생 목록 폴더 이름을 바꿉니다",
     "rename-playlist-folder-placeholder": "재생 목록 폴더 이름",
     "rename-playlist-folder-error": "재생 목록 폴더를 바꾸는 동안 오류가 발생했습니다. 더 많은 정보가 필요한 경우 로그를 확인하십시오.",

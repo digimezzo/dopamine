@@ -176,6 +176,7 @@
     "confirm-delete-playlist-folder": "Izbrisati mapu popisa?",
     "confirm-delete-playlist-folder-long": "Sigurno želiš izbrisati mapu popisa '{{playlistFolderName}}'? Izgubit ćeš sve popise u toj mapi.",
     "delete-playlist-folder-error": "Dogodila se greška prilikom brisanja mape popisa. Pogledaj zapisnik, ako trebaš više informacija.",
+    "playlist-folder-not-empty": "The playlist folder '{{playlistFolderName}}' was not deleted because other files were found in it.",
     "rename-playlist-folder": "Preimenuj mapu popisa",
     "rename-playlist-folder-placeholder": "Naziv mape popisa",
     "rename-playlist-folder-error": "Dogodila se greška prilikom preimenovanja mape popisa. Pogledaj zapisnik, ako trebaš više informacija.",

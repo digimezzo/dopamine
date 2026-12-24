@@ -176,6 +176,7 @@
     "confirm-delete-playlist-folder": "Lîsteya lîstinê jê bibe?",
     "confirm-delete-playlist-folder-long": "Tu dixwazî peldanka lîsteya lîstinê '{{playlistFolderName}}' jê bibî? hemû lîsteya lîstinê ya wê wê werin jêbirin.",
     "delete-playlist-folder-error": "Di dema jêbirina peldanka lîsteya lîstinê de şaşetî derket. Ji bo bêtir zanyarî li pelê têketinê binêre.",
+    "playlist-folder-not-empty": "The playlist folder '{{playlistFolderName}}' was not deleted because other files were found in it.",
     "rename-playlist-folder": "Peldanka lîsteya lîstinê ji nû ve bi nav bike",
     "rename-playlist-folder-placeholder": "Navê peldanka lîsteya lîstinê",
     "rename-playlist-folder-error": "Di dema ji nû ve binavkirina peldanka lîsteya lîstinê de şaşetî derket. Ji bo bêtir zanyarî li pelê têketinê binêre.",

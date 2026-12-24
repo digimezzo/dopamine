@@ -176,6 +176,7 @@
     "confirm-delete-playlist-folder": "Wiedergabelisten-Ordner löschen?",
     "confirm-delete-playlist-folder-long": "Bist du dir sicher, dass du den Wiedergabelisten-Ordner '{{playlistFolderName}}' löschen willst? Alle Wiedergabelisten gehen verloren.",
     "delete-playlist-folder-error": "Fehler beim Löschen des Wiedergabelisten-Ordners. Details kannst du im Logbuch nachsehen.",
+    "playlist-folder-not-empty": "The playlist folder '{{playlistFolderName}}' was not deleted because other files were found in it.",
     "rename-playlist-folder": "Wiedergabelisten-Ordner umbenennen",
     "rename-playlist-folder-placeholder": "Wiedergabelisten-Ordner-Name",
     "rename-playlist-folder-error": "Ein Fehler ist beim Umbenennen des Wiedergabelisten-Ordners aufgetreten. Details kannst du im Logbuch nachsehen.",

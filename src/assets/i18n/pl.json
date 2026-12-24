@@ -176,6 +176,7 @@
     "confirm-delete-playlist-folder": "Usunąć folder listy odtwarzania?",
     "confirm-delete-playlist-folder-long": "Czy na pewno chcesz usunąć folder listy odtwarzania '{{playlistFolderName}}'? Wszystkie listy odtwarzania zostaną usunięte.",
     "delete-playlist-folder-error": "Wystąpił błąd podczas usuwania folderu listy odtwarzania. Sprawdź szczegóły w dzienniku.",
+    "playlist-folder-not-empty": "The playlist folder '{{playlistFolderName}}' was not deleted because other files were found in it.",
     "rename-playlist-folder": "Zmień nazwę folderu listy odtwarzania",
     "rename-playlist-folder-placeholder": "Nazwa folderu listy odtwarzania",
     "rename-playlist-folder-error": "Wystąpił błąd podczas zmiany nazwy folderu listy odtwarzania. Sprawdź szczegóły w dzienniku.",

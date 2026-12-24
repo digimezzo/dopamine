@@ -176,6 +176,7 @@
     "confirm-delete-playlist-folder": "Radera spellista mapp?",
     "confirm-delete-playlist-folder-long": "Är du säker på att du vill radera spellista mappen '{{playlistFolderName}}'? Alla dess spellistor kommer att gå förlorade.",
     "delete-playlist-folder-error": "Ett fel uppstod när spellista mappen skulle raderas. Vänligen verifiera loggen om du behöver mer information.",
+    "playlist-folder-not-empty": "The playlist folder '{{playlistFolderName}}' was not deleted because other files were found in it.",
     "rename-playlist-folder": "Döp om spellista mapp",
     "rename-playlist-folder-placeholder": "Spellista mapp namn",
     "rename-playlist-folder-error": "Ett fel uppstod när spellista mappen skulle döpas om. Vänligen verifiera loggen om du behöver mer information.",

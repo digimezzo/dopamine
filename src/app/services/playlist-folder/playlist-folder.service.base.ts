@@ -5,6 +5,6 @@ export abstract class PlaylistFolderServiceBase {
     public abstract playlistFoldersChanged$: Observable<void>;
     public abstract createPlaylistFolder(playlistFolderName: string): void;
     public abstract getPlaylistFoldersAsync(): Promise<PlaylistFolderModel[]>;
-    public abstract deletePlaylistFolder(playlistFolder: PlaylistFolderModel): void;
+    public abstract deletePlaylistFolderAsync(playlistFolder: PlaylistFolderModel): Promise<boolean>;
     public abstract renamePlaylistFolder(playlistFolder: PlaylistFolderModel, newName: string): void;
 }

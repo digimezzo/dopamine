@@ -176,6 +176,7 @@
     "confirm-delete-playlist-folder": "刪除播放清單資料夾？",
     "confirm-delete-playlist-folder-long": "確定要刪除播放清單資料夾「{{playlistFolderName}}」？其中所有播放清單將丟失。",
     "delete-playlist-folder-error": "刪除播放清單資料夾時出錯。如果需要更多資訊，請參閱日誌檔。",
+    "playlist-folder-not-empty": "The playlist folder '{{playlistFolderName}}' was not deleted because other files were found in it.",
     "rename-playlist-folder": "移除播放清單資料夾",
     "rename-playlist-folder-placeholder": "播放清單資料夾名稱",
     "rename-playlist-folder-error": "移除播放清單資料夾時出錯。如果需要更多資訊，請參閱日誌檔。",

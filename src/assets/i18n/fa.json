@@ -176,6 +176,7 @@
     "confirm-delete-playlist-folder": "پوشه لیست پخش حذف شود؟",
     "confirm-delete-playlist-folder-long": "آیا مطمئن هستید که می خواهید پوشه لیست پخش \"{{playlistFolderName}}\" را حذف کنید؟ ",
     "delete-playlist-folder-error": "هنگام حذف پوشه لیست پخش خطایی روی داد. ",
+    "playlist-folder-not-empty": "The playlist folder '{{playlistFolderName}}' was not deleted because other files were found in it.",
     "rename-playlist-folder": "تغییر نام پوشه لیست پخش",
     "rename-playlist-folder-placeholder": "نام پوشه لیست پخش",
     "rename-playlist-folder-error": "هنگام تغییر نام پوشه لیست پخش خطایی روی داد. ",
