@@ -99,6 +99,9 @@ const readExtraCafTags = (tags) => {
         lyrics: lyrics ? [{ text: lyrics }] : undefined,
     };
 };
+
+// music-metadata splits values at null characters for ID3 tags, but not for Vorbis comments (e.g. FLAC).
+const splitAtNull = (values) => values.flatMap((value) => value.split('\0')).filter((value) => value !== '');
 exports.readMetadata = async (path, options) => {
     const { common, format: f, native } = await parse(path, options);
     const c = native.CAF ? { ...readExtraCafTags(native.CAF), ...common } : common;
@@ -118,9 +121,9 @@ exports.readMetadata = async (path, options) => {
         path,
         title: c.title || '',
         album: c.album || '',
-        artists: c.artists?.length ? c.artists : c.artist ? [c.artist] : [],
-        albumArtists: c.albumArtists?.length ? c.albumArtists : c.albumArtist ? [c.albumArtist] : [],
-        genres: c.genres || [],
+        artists: splitAtNull(c.artists?.length ? c.artists : c.artist ? [c.artist] : []),
+        albumArtists: splitAtNull(c.albumArtists?.length ? c.albumArtists : c.albumArtist ? [c.albumArtist] : []),
+        genres: splitAtNull(c.genres || []),
         comment: c.comments?.map((value) => value.text).join('\n') || '',
         grouping: c.grouping || '',
         year: number(c.year),

@@ -1,6 +1,7 @@
 import Database from 'better-sqlite3';
 import { DatabaseFactory } from '../database-factory';
 import { TrackRepositoryBase } from './track-repository.base';
+import { AlbumData } from '../entities/album-data';
 import { ArtistData } from '../entities/artist-data';
 import { TrackRepository } from './track-repository';
 
@@ -60,6 +61,26 @@ describe('TrackRepository', () => {
             expect(artistData!.length).toEqual(1);
             expect(artistData![0].artists).toEqual(';Apocalyptica;');
         });
+    });
+
+    describe('getAlbumDataForAlbumKey', () => {
+        it.each([`;Don't Stop;`, ';Five\0;'])(
+            'should return the album data when the album key contains special characters',
+            (albumKey: string) => {
+                // Arrange
+                database.exec(`CREATE TABLE AlbumArtwork (AlbumKey TEXT, ArtworkID TEXT);
+                DROP TABLE Track;
+                CREATE TABLE Track (AlbumTitle, AlbumArtists, AlbumKey, Path, Artists, Year, Genres, DateFileCreated, DateAdded, DateLastPlayed, PlayCount);`);
+                database.prepare('INSERT INTO Track (AlbumKey) VALUES (?), (?);').run(albumKey, ';Other;');
+                database.prepare('INSERT INTO AlbumArtwork VALUES (?, ?);').run(albumKey, 'artwork-id');
+
+                // Act
+                const albumData: AlbumData[] | undefined = repository.getAlbumDataForAlbumKey('', albumKey);
+
+                // Assert
+                expect(albumData?.map((x) => x.artworkId)).toEqual(['artwork-id']);
+            },
+        );
     });
 
     describe('updateArtistsKey', () => {
