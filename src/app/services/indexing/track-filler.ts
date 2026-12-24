@@ -98,7 +98,8 @@ export class TrackFiller {
             if (!fillOnlyEssentialMetadata) {
                 const dateNowTicks: number = this.dateTime.convertDateToTicks(new Date());
 
-                track.dateAdded = dateNowTicks;
+                // Keep the original date when a track is updated. New tracks don't have a date yet.
+                track.dateAdded ||= dateNowTicks;
                 track.dateFileCreated = this.fileAccess.getDateCreatedInTicks(track.path);
                 track.dateLastSynced = dateNowTicks;
                 track.dateFileModified = this.fileAccess.getDateModifiedInTicks(track.path);
