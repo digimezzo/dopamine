@@ -29,6 +29,11 @@ export class MediaSessionService {
         this.mediaSessionProxy.setActionHandler('nexttrack', () => this.nextTrackEvent.next());
     }
 
+    // Makes sure that media keys also work when no track is loaded
+    public keepAlive(): void {
+        void this.mediaSessionProxy.keepAliveAsync();
+    }
+
     public async setMetadataAsync(track: TrackModel): Promise<void> {
         const playbackInformation: PlaybackInformation = await this.playbackInformationFactory.createAsync(track);
 

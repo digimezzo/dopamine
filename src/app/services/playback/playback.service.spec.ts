@@ -23,6 +23,7 @@ import { ApplicationPaths } from '../../common/application/application-paths';
 import { TrackSorter } from '../../common/sorting/track-sorter';
 import { SettingsMock } from '../../testing/settings-mock';
 import { QueuePersister } from './queue-persister';
+import { QueueRestoreInfo } from './queue-restore-info';
 import { AudioPlayerFactory } from './audio-player/audio-player.factory';
 import { IAudioPlayer } from './audio-player/i-audio-player';
 import { MediaSessionService } from '../media-session/media-session.service';
@@ -2692,6 +2693,7 @@ describe('PlaybackService', () => {
             await service.addTracksToQueueAsync([]);
 
             // Assert
+            mediaSessionServiceMock.verify((x) => x.keepAlive(), Times.never());
             queueMock.verify((x) => x.addTracks(It.isAny()), Times.never());
             notificationServiceMock.verify((x) => x.singleTrackAddedToPlaybackQueueAsync(), Times.never());
             notificationServiceMock.verify((x) => x.multipleTracksAddedToPlaybackQueueAsync(It.isAny()), Times.never());
@@ -2707,6 +2709,29 @@ describe('PlaybackService', () => {
             // Assert
             queueMock.verify((x) => x.addTracks([trackModel1]), Times.once());
             notificationServiceMock.verify((x) => x.singleTrackAddedToPlaybackQueueAsync(), Times.exactly(1));
+        });
+
+        it('should make sure that media keys work when tracks are added while nothing is playing', async () => {
+            // Arrange
+            const service: PlaybackService = createService();
+
+            // Act
+            await service.addTracksToQueueAsync([trackModel1]);
+
+            // Assert
+            mediaSessionServiceMock.verify((x) => x.keepAlive(), Times.once());
+        });
+
+        it('should not touch the media session when tracks are added while a track is playing', async () => {
+            // Arrange
+            const service: PlaybackService = createService();
+            await service.playQueuedTrackAsync(trackModel1);
+
+            // Act
+            await service.addTracksToQueueAsync([trackModel2]);
+
+            // Assert
+            mediaSessionServiceMock.verify((x) => x.keepAlive(), Times.never());
         });
 
         it('should save queue after debounce when tracks are added', async () => {
@@ -2860,6 +2885,41 @@ describe('PlaybackService', () => {
 
     describe('addPlaylistToQueueAsync', () => {
         test.todo('should write tests');
+    });
+
+    describe('playbackFailed', () => {
+        it('should stop playback and make sure that media keys work', async () => {
+            // Arrange
+            const service: PlaybackService = createService();
+            await service.playQueuedTrackAsync(trackModel1);
+
+            // Act
+            playbackFailed.next('Path 1');
+            await new Promise((resolve) => setTimeout(resolve));
+
+            // Assert
+            dialogServiceMock.verify((x) => x.cannotPlayAudioFileAsync(), Times.once());
+            expect(service.currentTrack).toBeUndefined();
+            mediaSessionServiceMock.verify((x) => x.keepAlive(), Times.once());
+        });
+    });
+
+    describe('RestoreQueueIfNeededAsync', () => {
+        it.each([
+            [1, () => [trackModel1]],
+            [0, () => []],
+        ])('should make sure that media keys work if tracks are restored (%s tracks)', async (count: number, getTracks: () => TrackModel[]) => {
+            // Arrange
+            settingsStub.rememberPlaybackStateAfterRestart = true;
+            queuePersisterMock.setup((x) => x.restore()).returns(() => new QueueRestoreInfo(getTracks(), [], undefined, 0));
+            const service: PlaybackService = createService();
+
+            // Act
+            await service.RestoreQueueIfNeededAsync();
+
+            // Assert
+            mediaSessionServiceMock.verify((x) => x.keepAlive(), Times.exactly(count));
+        });
     });
 
     describe('stopIfPlaying', () => {
