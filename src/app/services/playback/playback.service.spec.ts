@@ -14,6 +14,7 @@ import { LoopMode } from './loop-mode';
 import { PlaybackStarted } from './playback-started';
 import { PlaybackService } from './playback.service';
 import { Queue } from './queue';
+import { Shuffler } from '../../common/shuffler';
 import { TrackServiceBase } from '../track/track.service.base';
 import { PlaylistServiceBase } from '../playlist/playlist.service.base';
 import { TranslatorServiceBase } from '../translator/translator.service.base';
@@ -2901,6 +2902,107 @@ describe('PlaybackService', () => {
             dialogServiceMock.verify((x) => x.cannotPlayAudioFileAsync(), Times.once());
             expect(service.currentTrack).toBeUndefined();
             mediaSessionServiceMock.verify((x) => x.keepAlive(), Times.once());
+        });
+
+        describe.each([
+            ['while starting', true],
+            ['after starting', false],
+        ])('when a track fails %s', (_, failsWhileStarting) => {
+            let playedPaths: string[];
+            let unplayablePaths: string[];
+            let service: PlaybackService;
+
+            const flushAsync = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 20));
+
+            beforeEach(() => {
+                playedPaths = [];
+                unplayablePaths = [];
+                const queue = new Queue(new Shuffler(), loggerMock.object);
+                queueMock = { object: queue } as IMock<Queue>;
+                audioPlayerMock
+                    .setup((x) => x.playAsync(It.isAny()))
+                    .returns(async (track: TrackModel) => {
+                        playedPaths.push(track.path);
+
+                        if (!unplayablePaths.includes(track.path)) {
+                            return;
+                        }
+
+                        if (failsWhileStarting) {
+                            await Promise.resolve();
+                            playbackFailed.next(track.path);
+                        } else {
+                            setTimeout(() => playbackFailed.next(track.path));
+                        }
+                    });
+                service = createService();
+            });
+
+            const expectPlayed = (paths: string[], currentPath: string | undefined, numberOfErrors: number): void => {
+                expect(playedPaths).toEqual(paths);
+                expect(service.currentTrack?.path).toEqual(currentPath);
+                dialogServiceMock.verify((x) => x.cannotPlayAudioFileAsync(), Times.exactly(numberOfErrors));
+            };
+
+            it('should skip it when the previous track has finished', async () => {
+                unplayablePaths = ['Path 2', 'Path 3'];
+                await service.enqueueAndPlayTracksAsync(trackModels);
+
+                playbackFinished.next();
+                await flushAsync();
+
+                expectPlayed(['Path 1', 'Path 2', 'Path 3', 'Path 4'], 'Path 4', 0);
+            });
+
+            it('should skip it in the same direction when playing the next or previous track', async () => {
+                unplayablePaths = ['Path 2'];
+                await service.enqueueAndPlayTracksAsync(trackModels);
+
+                await service.playNextAsync();
+                await flushAsync();
+                await service.playPreviousAsync();
+                await flushAsync();
+
+                expectPlayed(['Path 1', 'Path 2', 'Path 3', 'Path 2', 'Path 1'], 'Path 1', 0);
+            });
+
+            it('should skip it when it is the first track of an album', async () => {
+                unplayablePaths = ['Path 1'];
+
+                await service.enqueueAndPlayTracksAsync(trackModels);
+                await flushAsync();
+
+                expectPlayed(['Path 1', 'Path 2'], 'Path 2', 0);
+            });
+
+            it('should show an error when it was chosen by the user', async () => {
+                unplayablePaths = ['Path 2'];
+
+                await service.enqueueAndPlayTracksStartingFromGivenTrackAsync(trackModels, trackModel2);
+                await flushAsync();
+
+                expectPlayed(['Path 2'], undefined, 1);
+            });
+
+            it('should show an error when there is no next track', async () => {
+                unplayablePaths = ['Path 2'];
+                await service.enqueueAndPlayTracksAsync([trackModel1, trackModel2]);
+
+                playbackFinished.next();
+                await flushAsync();
+
+                expectPlayed(['Path 1', 'Path 2'], undefined, 1);
+            });
+
+            it('should try each track only once when looping and none can be played', async () => {
+                unplayablePaths = ['Path 1', 'Path 2', 'Path 3', 'Path 4'];
+                service.toggleLoopMode();
+
+                await service.enqueueAndPlayTracksAsync(trackModels);
+                await flushAsync();
+
+                expectPlayed(['Path 1', 'Path 2', 'Path 3', 'Path 4'], undefined, 1);
+            });
         });
     });
 

@@ -369,17 +369,22 @@ export class GaplessAudioPlayer implements IAudioPlayer {
                         }
 
                         this.logger.error(e, `Could not decode audio data`, 'GaplessAudioPlayer', 'loadAudioWithWebAudio');
-                        this._playbackFailed.next(audioFilePath);
+
+                        if (!preload) {
+                            // A preloaded track fails again when it's its turn. Until then, the current track must keep playing.
+                            this._playbackFailed.next(audioFilePath);
+                        }
                     }
                 };
             })
             .catch((e: unknown) => {
+                this.logger.error(e, `Could not load with web audio`, 'GaplessAudioPlayer', 'loadAudioWithWebAudio');
+
                 if (!preload && loadRequestId === this._loadRequestId) {
                     this._isLoading = false;
                     this.skipSecondsAfterStarting = 0;
+                    this._playbackFailed.next(audioFilePath);
                 }
-
-                this.logger.error(e, `Could not load with web audio`, 'GaplessAudioPlayer', 'loadAudioWithWebAudio');
             });
     }
 

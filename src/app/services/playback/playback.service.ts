@@ -27,6 +27,13 @@ import { Track } from '../../data/entities/track';
 import { Constants } from '../../common/application/constants';
 import { DialogServiceBase } from '../dialog/dialog.service.base';
 
+interface PlayRequest {
+    track: TrackModel;
+    isPlayingPreviousTrack: boolean;
+    skipIfUnplayable: boolean;
+    numberOfSkippedTracks: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class PlaybackService {
     private progressChanged: Subject<PlaybackProgress> = new Subject();
@@ -51,6 +58,7 @@ export class PlaybackService {
     private _audioPlayer: IAudioPlayer;
     private _preloadTimeoutId: NodeJS.Timeout | number | undefined;
     private _queueSaveTimeoutId: NodeJS.Timeout | number | undefined;
+    private _playRequest: PlayRequest | undefined;
 
     public constructor(
         private audioPlayerFactory: AudioPlayerFactory,
@@ -155,7 +163,7 @@ export class PlaybackService {
         const firstTrack: TrackModel | undefined = this.queue.getFirstTrack();
 
         if (firstTrack != undefined) {
-            await this.stopAndPlayAsync(firstTrack, false);
+            await this.stopAndPlayAsync(firstTrack, false, true);
         }
     }
 
@@ -329,7 +337,7 @@ export class PlaybackService {
             const trackToResume: TrackModel | undefined = this.currentTrack ?? this.queue.getFirstTrack();
 
             if (trackToResume != undefined) {
-                await this.stopAndPlayAsync(trackToResume, false);
+                await this.stopAndPlayAsync(trackToResume, false, true);
                 return;
             }
 
@@ -359,7 +367,7 @@ export class PlaybackService {
         }
 
         if (trackToPlay != undefined) {
-            await this.stopAndPlayAsync(trackToPlay, true);
+            await this.stopAndPlayAsync(trackToPlay, true, true);
 
             return;
         }
@@ -374,7 +382,7 @@ export class PlaybackService {
         const trackToPlay: TrackModel | undefined = this.queue.getNextTrack(this.currentTrack, allowWrapAround);
 
         if (trackToPlay != undefined) {
-            await this.stopAndPlayAsync(trackToPlay, false);
+            await this.stopAndPlayAsync(trackToPlay, false, true);
 
             return;
         }
@@ -438,15 +446,34 @@ export class PlaybackService {
         }
     }
 
-    private async stopAndPlayAsync(trackToPlay: TrackModel, isPlayingPreviousTrack: boolean): Promise<void> {
+    private async stopAndPlayAsync(
+        trackToPlay: TrackModel,
+        isPlayingPreviousTrack: boolean,
+        skipIfUnplayable: boolean = false,
+    ): Promise<void> {
         this.audioPlayer.stop();
         this.logger.info(`Stopping '${this.currentTrack?.path ?? ''}'`, 'PlaybackService', 'stopAndPlay');
 
-        await this.playAsync(trackToPlay, isPlayingPreviousTrack);
+        await this.playAsync(trackToPlay, isPlayingPreviousTrack, skipIfUnplayable);
     }
 
-    private async playAsync(trackToPlay: TrackModel, isPlayingPreviousTrack: boolean): Promise<void> {
+    // Tracks which are chosen by the user aren't skipped if they are unplayable. The user gets an error instead.
+    private async playAsync(
+        trackToPlay: TrackModel,
+        isPlayingPreviousTrack: boolean,
+        skipIfUnplayable: boolean = false,
+        numberOfSkippedTracks: number = 0,
+    ): Promise<void> {
+        const playRequest: PlayRequest = { track: trackToPlay, isPlayingPreviousTrack, skipIfUnplayable, numberOfSkippedTracks };
+        this._playRequest = playRequest;
+
         await this.audioPlayer.playAsync(trackToPlay);
+
+        if (playRequest !== this._playRequest) {
+            // The track was skipped, or a newer track was requested, while this one was starting.
+            return;
+        }
+
         this.postPlay(trackToPlay, isPlayingPreviousTrack);
 
         if (this.audioPlayer.isPaused) {
@@ -557,7 +584,7 @@ export class PlaybackService {
         const trackToPlay: TrackModel | undefined = this.queue.getNextTrack(this.currentTrack, allowWrapAround);
 
         if (trackToPlay != undefined) {
-            await this.playAsync(trackToPlay, false);
+            await this.playAsync(trackToPlay, false, true);
 
             return;
         }
@@ -566,9 +593,41 @@ export class PlaybackService {
     }
 
     private async playbackFailedHandlerAsync(): Promise<void> {
+        if (await this.trySkipUnplayableTrackAsync()) {
+            return;
+        }
+
         await this.dialogService.cannotPlayAudioFileAsync();
         this.stop();
         this.mediaSessionService.keepAlive();
+    }
+
+    private async trySkipUnplayableTrackAsync(): Promise<boolean> {
+        if (this._playRequest == undefined || !this._playRequest.skipIfUnplayable) {
+            return false;
+        }
+
+        const { track, isPlayingPreviousTrack } = this._playRequest;
+        const numberOfSkippedTracks: number = this._playRequest.numberOfSkippedTracks + 1;
+
+        if (numberOfSkippedTracks >= this.queue.numberOfTracks) {
+            // None of the tracks can be played. Without this check, looping the queue would never end.
+            return false;
+        }
+
+        const allowWrapAround: boolean = this.loopMode === LoopMode.All;
+        const trackToPlay: TrackModel | undefined = isPlayingPreviousTrack
+            ? this.queue.getPreviousTrack(track, allowWrapAround)
+            : this.queue.getNextTrack(track, allowWrapAround);
+
+        if (trackToPlay == undefined) {
+            return false;
+        }
+
+        this.logger.warn(`Skipping '${track.path}' because it cannot be played`, 'PlaybackService', 'trySkipUnplayableTrack');
+        await this.playAsync(trackToPlay, isPlayingPreviousTrack, true, numberOfSkippedTracks);
+
+        return true;
     }
 
     private async playingPreloadedTrackHandler(preloadedTrack: TrackModel): Promise<void> {
