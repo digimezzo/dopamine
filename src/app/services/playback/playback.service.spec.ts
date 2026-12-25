@@ -2973,9 +2973,10 @@ describe('PlaybackService', () => {
             let unplayablePaths: string[];
             let service: PlaybackService;
 
-            const flushAsync = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 20));
+            const flushAsync = (): Promise<void> => jest.advanceTimersByTimeAsync(20);
 
             beforeEach(() => {
+                jest.useFakeTimers();
                 playedPaths = [];
                 unplayablePaths = [];
                 const queue = new Queue(new Shuffler(), loggerMock.object);
@@ -2997,6 +2998,10 @@ describe('PlaybackService', () => {
                         }
                     });
                 service = createService();
+            });
+
+            afterEach(() => {
+                jest.useRealTimers();
             });
 
             const expectPlayed = (paths: string[], currentPath: string | undefined, numberOfErrors: number): void => {
