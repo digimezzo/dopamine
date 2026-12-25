@@ -19,7 +19,6 @@
     <div [@contentAnimation]="contentAnimation" [style.min-width.px]="size" [style.min-height.px]="size">
       @if (topImageUrl) {
         <img
-          [ngClass]="this.topImageBackgroundClass"
           [src]="this.topImageUrl"
           [width]="size"
           [height]="size"
@@ -30,7 +29,6 @@
     <div [@contentAnimation]="contentAnimation" [style.min-width.px]="size" [style.min-height.px]="size">
       @if (bottomImageUrl) {
         <img
-          [ngClass]="this.bottomImageBackgroundClass"
           [src]="this.bottomImageUrl"
           [width]="size"
           [height]="size"

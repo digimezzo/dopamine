@@ -64,7 +64,7 @@ export class ImageProcessor {
             const imageSize: Size = image.getSize();
 
             if (imageSize.width > maxWidth || imageSize.height > maxHeight) {
-                image = image.resize({ width: maxWidth, height: maxHeight, quality: 'best' });
+                image = image.resize({ ...this.fitSize(imageSize, maxWidth, maxHeight), quality: 'best' });
             }
 
             return image.toJPEG(jpegQuality);
@@ -73,7 +73,8 @@ export class ImageProcessor {
         // Fallback using Jimp, which is much slower than NativeImage.
         const fallbackImage = await Jimp.read(imageBuffer);
         if (fallbackImage.bitmap.width > maxWidth || fallbackImage.bitmap.height > maxHeight) {
-            fallbackImage.resize({ w: maxWidth, h: maxHeight });
+            const size: Size = this.fitSize(fallbackImage.bitmap, maxWidth, maxHeight);
+            fallbackImage.resize({ w: size.width, h: size.height });
         }
 
         return await fallbackImage.getBuffer('image/jpeg', { quality: jpegQuality });
@@ -90,5 +91,11 @@ export class ImageProcessor {
         const fallbackImage = await Jimp.read(imageBuffer);
 
         return await fallbackImage.getBuffer('image/jpeg', { quality: jpegQuality });
+    }
+
+    private fitSize(size: Size, maxWidth: number, maxHeight: number): Size {
+        const scale: number = Math.min(maxWidth / size.width, maxHeight / size.height);
+
+        return { width: Math.max(1, Math.round(size.width * scale)), height: Math.max(1, Math.round(size.height * scale)) };
     }
 }

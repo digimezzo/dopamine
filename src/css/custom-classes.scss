@@ -165,3 +165,16 @@
 .thinner {
     font-weight: lighter !important;
 }
+
+.cover-image {
+    object-fit: contain;
+}
+
+/* The placeholder must not be visible next to covers which aren't square. The empty image is a GIF, and doesn't hide the placeholder. */
+[class*='__placeholder']:has(~ * .cover-image:not([src^='data:image/gif'])) {
+    visibility: hidden;
+}
+
+:has(> [class*='__placeholder'] ~ * .cover-image:not([src^='data:image/gif'])) {
+    background: transparent;
+}

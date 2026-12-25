@@ -7,7 +7,6 @@ import { TranslatorServiceBase } from '../../../services/translator/translator.s
 import { TrackModel } from '../../../services/track/track-model';
 import { Track } from '../../../data/entities/track';
 import { PlaybackInformation } from '../../../services/playback-information/playback-information';
-import { Constants } from '../../../common/application/constants';
 import { SettingsMock } from '../../../testing/settings-mock';
 import { PlaybackInformationService } from '../../../services/playback-information/playback-information.service';
 import { IndexingService } from '../../../services/indexing/indexing.service';
@@ -245,62 +244,6 @@ describe('PlaybackCoverArtComponent', () => {
             // Assert
             const visibleTitle = component.contentAnimation === 'animated-up' ? component.bottomImageUrl : component.topImageUrl;
             expect(visibleTitle).toEqual('Playing');
-        });
-    });
-
-    describe('topImageBackgroundClass', () => {
-        it('should return "app-playback-cover-art__content-background" when topImageUrl is not empty', async () => {
-            // Arrange
-            playbackInformationServiceMock
-                .setup((x) => x.getCurrentPlaybackInformationAsync())
-                .returns(() => Promise.resolve(new PlaybackInformation(trackModel1, 'image-url-mock')));
-            const component: PlaybackCoverArtComponent = createComponent();
-            await component.ngOnInit();
-            component.topImageUrl = 'image url';
-
-            // Act, Assert
-            expect(component.topImageBackgroundClass).toEqual('app-playback-cover-art__content-background');
-        });
-
-        it('should return empty string when topImageUrl is empty', async () => {
-            // Arrange
-            playbackInformationServiceMock
-                .setup((x) => x.getCurrentPlaybackInformationAsync())
-                .returns(() => Promise.resolve(new PlaybackInformation(trackModel1, 'image-url-mock')));
-            const component: PlaybackCoverArtComponent = createComponent();
-            await component.ngOnInit();
-            component.topImageUrl = Constants.emptyImage;
-
-            // Act, Assert
-            expect(component.topImageBackgroundClass).toEqual('');
-        });
-    });
-
-    describe('bottomImageBackgroundClass', () => {
-        it('should return "app-playback-cover-art__content-background" when topImageUrl is not empty', async () => {
-            // Arrange
-            playbackInformationServiceMock
-                .setup((x) => x.getCurrentPlaybackInformationAsync())
-                .returns(() => Promise.resolve(new PlaybackInformation(trackModel1, 'image-url-mock')));
-            const component: PlaybackCoverArtComponent = createComponent();
-            await component.ngOnInit();
-            component.bottomImageUrl = 'image url';
-
-            // Act, Assert
-            expect(component.bottomImageBackgroundClass).toEqual('app-playback-cover-art__content-background');
-        });
-
-        it('should return empty string when topImageUrl is empty', async () => {
-            // Arrange
-            playbackInformationServiceMock
-                .setup((x) => x.getCurrentPlaybackInformationAsync())
-                .returns(() => Promise.resolve(new PlaybackInformation(trackModel1, 'image-url-mock')));
-            const component: PlaybackCoverArtComponent = createComponent();
-            await component.ngOnInit();
-            component.bottomImageUrl = Constants.emptyImage;
-
-            // Act, Assert
-            expect(component.bottomImageBackgroundClass).toEqual('');
         });
     });
 });
