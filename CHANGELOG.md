@@ -3,13 +3,19 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [3.0.15] - 2026-12-23
+## [3.1.0] - 2026-12-25
 
 ### Added
 
 - 32 bit ALAC support and better handling of damaged ALAC frames (Thank you @Jasco4)
 - CAF support (Thank you @Jasco4)
 - Interactive scrollable rich lyrics, embedded timed lyrics, album browser lyrics view, and mini player lyrics overlay (Thank you @ProfBackend)
+- Support for BMP playlist images (Thank you @Jasco4)
+- AAC, M4R and OGA support (Thank you @Jasco4)
+
+### Changed
+
+- Refreshing the collection is faster when many songs need updating (Thank you @Jasco4)
 
 ### Fixed
 
@@ -18,6 +24,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Songs with a % in their file name cannot be played (Thank you @Jasco4)
 - Memory leak caused by Now playing and Highlights screens (Thank you @Jasco4)
 - Queue restarts endlessly when an empty audio file is played (Thank you @Jasco4)
+- Artists disappear when their name matches part of another artist name containing a slash, such as AC/DC (Thank you @vefose)
+- Crash when a genre, artist or album name contains a hidden null character (Thank you @Jasco4)
+- Songs are missing from playlists that use relative paths or a non-UTF-8 text encoding (Thank you @Jasco4)
+- Unavailable songs, such as those on an unplugged drive, are lost when a playlist is edited (Thank you @Jasco4)
+- FLAC files with invalid embedded cover art cannot be played (Thank you @Jasco4)
+- Media keys don't work when nothing is playing but there are songs in the queue (Thank you @Jasco4)
+- The "Jump to playing song" button does nothing when the song is in another folder than the one shown (Thank you @Jasco4)
+- Deleting a playlist folder also deletes other files in it, such as songs (Thank you @Jasco4)
+- Playlist images are lost when editing a playlist, or are not shown (Thank you @Jasco4)
+- Gapless playback has audible gaps between songs (Thank you @Jasco4)
+- Uninstalling on Windows leaves behind files and file associations (Thank you @Jasco4)
+- Playback continues on another audio device when the one in use, such as headphones, disconnects (Thank you @Jasco4)
+- Playback stops when a song can't be played, instead of skipping to the next one (Thank you @Jasco4)
+- Some damaged MP3 files stop playing partway through (Thank you @Jasco4)
+- Covers which aren't square are stretched (Thank you @Jasco4)
+- The system media controls can keep showing the previous song's cover (Thank you @Jasco4)
+- The date a song was added is reset when its file is updated or its information is re-read (Thank you @Jasco4)
+- Installing on Windows into a folder with other files can cause them to be deleted on update or uninstall (Thank you @Jasco4)
 
 ## [3.0.14] - 2026-12-23
 
