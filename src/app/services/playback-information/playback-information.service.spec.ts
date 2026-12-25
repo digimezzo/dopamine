@@ -131,6 +131,37 @@ describe('PlaybackInformationService', () => {
             expect(receivedPlaybackInformation!.imageUrl).toEqual('imageUrl');
         });
 
+        it('should ignore a track which is no longer playing when its information is loaded', async () => {
+            // Arrange
+            const service: PlaybackInformationService = new PlaybackInformationService(
+                playbackServiceMock.object,
+                playbackInformationFactoryMock.object,
+            );
+            const previousTrackModel: TrackModel = new TrackModel(
+                new Track('Previous path'),
+                dateTimeMock.object,
+                translatorServiceMock.object,
+                settingsMock,
+            );
+            playbackInformationFactoryMock
+                .setup((x) => x.createAsync(previousTrackModel))
+                .returns(async () => {
+                    await flushPromises();
+                    return new PlaybackInformation(previousTrackModel, 'previousImageUrl');
+                });
+            const receivedImageUrls: string[] = [];
+            const subscription: Subscription = service.playingNextTrack$.subscribe((x) => receivedImageUrls.push(x.imageUrl));
+
+            // Act
+            playbackService_PlaybackStartedMock.next(new PlaybackStarted(previousTrackModel, false));
+            playbackService_PlaybackStartedMock.next(new PlaybackStarted(trackModel, false));
+            await new Promise((resolve) => setTimeout(resolve, 10));
+            subscription.unsubscribe();
+
+            // Assert
+            expect(receivedImageUrls).toEqual(['imageUrl']);
+        });
+
         it('should subscribe to playbackService.playbackStopped and raise playingNoTrack containing undefined playback information when playing a no track', async () => {
             // Arrange
             const service: PlaybackInformationService = new PlaybackInformationService(

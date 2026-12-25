@@ -69,10 +69,34 @@ class TrackRepository {
         database.prepare('DELETE FROM Track WHERE TrackID = ?;').run(trackId);
     }
 
-    updateTrack(track) {
+    /**
+     * Updates all tracks in one transaction, because saving each track separately is slow.
+     * Returns the tracks which could not be updated. The other tracks are still updated.
+     */
+    updateTracks(tracks) {
         const database = this.databaseFactory.create();
+        const statement = this.#prepareUpdateTrack(database);
+        const failures = [];
 
-        const statement = database.prepare(
+        database.transaction(() => {
+            for (const track of tracks) {
+                try {
+                    this.#updateTrack(track, statement);
+                } catch (error) {
+                    if (!database.inTransaction) {
+                        throw error;
+                    }
+
+                    failures.push({ track, error });
+                }
+            }
+        })();
+
+        return failures;
+    }
+
+    #prepareUpdateTrack(database) {
+        return database.prepare(
             `UPDATE Track
                 SET Artists=@artists,
                 Genres=@genres,
@@ -118,7 +142,9 @@ class TrackRepository {
                 ReplayGainAlbumPeak=@replayGainAlbumPeak
                 WHERE TrackID=@trackId;`,
         );
+    }
 
+    #updateTrack(track, statement) {
         statement.run({
             trackId: track.trackId,
             artists: track.artists,

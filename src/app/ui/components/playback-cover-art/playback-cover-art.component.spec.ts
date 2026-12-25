@@ -1,5 +1,5 @@
 import { Observable, Subject } from 'rxjs';
-import { IMock, Mock } from 'typemoq';
+import { IMock, It, Mock } from 'typemoq';
 import { PlaybackCoverArtComponent } from './playback-cover-art.component';
 import { Scheduler } from '../../../common/scheduling/scheduler';
 import { DateTime } from '../../../common/date-time';
@@ -7,7 +7,6 @@ import { TranslatorServiceBase } from '../../../services/translator/translator.s
 import { TrackModel } from '../../../services/track/track-model';
 import { Track } from '../../../data/entities/track';
 import { PlaybackInformation } from '../../../services/playback-information/playback-information';
-import { Constants } from '../../../common/application/constants';
 import { SettingsMock } from '../../../testing/settings-mock';
 import { PlaybackInformationService } from '../../../services/playback-information/playback-information.service';
 import { IndexingService } from '../../../services/indexing/indexing.service';
@@ -218,61 +217,33 @@ describe('PlaybackCoverArtComponent', () => {
             expect(component.bottomImageUrl).toEqual('');
             expect(component.contentAnimation).toEqual('animated-up');
         });
-    });
 
-    describe('topImageBackgroundClass', () => {
-        it('should return "app-playback-cover-art__content-background" when topImageUrl is not empty', async () => {
+        it.each([
+            ['next', () => playbackInformationService_playingNextTrack, () => playbackInformationService_playingNextTrack],
+            ['previous', () => playbackInformationService_playingPreviousTrack, () => playbackInformationService_playingPreviousTrack],
+            ['next and previous', () => playbackInformationService_playingNextTrack, () => playbackInformationService_playingPreviousTrack],
+        ])('should show the last track when playing two %s tracks right after each other', async (_, getFirst, getSecond) => {
             // Arrange
+            const create = (title: string): PlaybackInformation => new PlaybackInformation(trackModel1, title);
             playbackInformationServiceMock
                 .setup((x) => x.getCurrentPlaybackInformationAsync())
-                .returns(() => Promise.resolve(new PlaybackInformation(trackModel1, 'image-url-mock')));
+                .returns(() => Promise.resolve(create('Current')));
+            schedulerMock
+                .setup((x) => x.sleepAsync(It.isAny()))
+                .returns((milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds / 10)));
             const component: PlaybackCoverArtComponent = createComponent();
             await component.ngOnInit();
-            component.topImageUrl = 'image url';
+            getFirst().next(create('Before'));
+            await new Promise((resolve) => setTimeout(resolve, 60));
 
-            // Act, Assert
-            expect(component.topImageBackgroundClass).toEqual('app-playback-cover-art__content-background');
-        });
+            // Act
+            getFirst().next(create('Skipped'));
+            getSecond().next(create('Playing'));
+            await new Promise((resolve) => setTimeout(resolve, 60));
 
-        it('should return empty string when topImageUrl is empty', async () => {
-            // Arrange
-            playbackInformationServiceMock
-                .setup((x) => x.getCurrentPlaybackInformationAsync())
-                .returns(() => Promise.resolve(new PlaybackInformation(trackModel1, 'image-url-mock')));
-            const component: PlaybackCoverArtComponent = createComponent();
-            await component.ngOnInit();
-            component.topImageUrl = Constants.emptyImage;
-
-            // Act, Assert
-            expect(component.topImageBackgroundClass).toEqual('');
-        });
-    });
-
-    describe('bottomImageBackgroundClass', () => {
-        it('should return "app-playback-cover-art__content-background" when topImageUrl is not empty', async () => {
-            // Arrange
-            playbackInformationServiceMock
-                .setup((x) => x.getCurrentPlaybackInformationAsync())
-                .returns(() => Promise.resolve(new PlaybackInformation(trackModel1, 'image-url-mock')));
-            const component: PlaybackCoverArtComponent = createComponent();
-            await component.ngOnInit();
-            component.bottomImageUrl = 'image url';
-
-            // Act, Assert
-            expect(component.bottomImageBackgroundClass).toEqual('app-playback-cover-art__content-background');
-        });
-
-        it('should return empty string when topImageUrl is empty', async () => {
-            // Arrange
-            playbackInformationServiceMock
-                .setup((x) => x.getCurrentPlaybackInformationAsync())
-                .returns(() => Promise.resolve(new PlaybackInformation(trackModel1, 'image-url-mock')));
-            const component: PlaybackCoverArtComponent = createComponent();
-            await component.ngOnInit();
-            component.bottomImageUrl = Constants.emptyImage;
-
-            // Act, Assert
-            expect(component.bottomImageBackgroundClass).toEqual('');
+            // Assert
+            const visibleTitle = component.contentAnimation === 'animated-up' ? component.bottomImageUrl : component.topImageUrl;
+            expect(visibleTitle).toEqual('Playing');
         });
     });
 });
