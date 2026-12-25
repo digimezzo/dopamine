@@ -1,4 +1,4 @@
-import { aiffToWavPartsAsync } from '../caf/caf-to-wav';
+import { aiffToWavPartsAsync } from './aiff-caf-to-wav';
 
 // 80 bit floats
 const RATE_44100 = '400eac44000000000000';

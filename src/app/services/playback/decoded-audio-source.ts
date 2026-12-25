@@ -1,7 +1,7 @@
 import log from 'electron-log';
 import { alacToWavAsync } from './alac/alac-to-wav';
 import { readMp4AlacTrack } from './alac/mp4-alac-reader';
-import { aiffToWavPartsAsync, cafToWavPartsAsync } from './caf/caf-to-wav';
+import { aiffToWavPartsAsync, cafToWavPartsAsync } from './aiff-caf/aiff-caf-to-wav';
 import { readFlacWithoutInvalidPicturesAsync } from './flac/flac-pictures';
 
 // Current, preloaded and previous track

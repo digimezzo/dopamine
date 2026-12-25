@@ -3,7 +3,7 @@ import * as fs from 'fs-extra';
 import * as os from 'os';
 import * as path from 'path';
 import { PathUtils } from '../../common/utils/path-utils';
-import { cafFixtures } from './caf/caf-fixtures';
+import { cafFixtures } from './aiff-caf/caf-fixtures';
 import { DecodedAudioSource } from './decoded-audio-source';
 
 describe('DecodedAudioSource', () => {

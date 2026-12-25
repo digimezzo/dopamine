@@ -60,7 +60,7 @@ Mono, stereo and 5.1 files with 16, 20, 24 or 32 bits are supported.
 
 ## AIFF and CAF playback
 
-Chromium can't open Apple's AIFF (`.aif`, `.aiff` and `.aifc`) and Core Audio Format (`.caf`) files, so Dopamine converts them to an in-memory WAV file, like ALAC. Both can contain uncompressed (PCM), IMA4, A-law and µ-law audio, and CAF files also ALAC and AAC-LC. Other formats inside these files, such as MACE, HE-AAC and Opus, are not supported. Tags are read, but can't be edited. The AIFF reader lives in [src/app/services/playback/aiff](src/app/services/playback/aiff), and the CAF reader and the shared converter in [src/app/services/playback/caf](src/app/services/playback/caf).
+Chromium can't open Apple's AIFF (`.aif`, `.aiff` and `.aifc`) and Core Audio Format (`.caf`) files, so Dopamine converts them to an in-memory WAV file, like ALAC. Both can contain uncompressed (PCM), IMA4, A-law and µ-law audio, and CAF files also ALAC and AAC-LC. Other formats inside these files, such as MACE, HE-AAC and Opus, are not supported. Tags are read, but can't be edited. The code lives in [src/app/services/playback/aiff-caf](src/app/services/playback/aiff-caf).
 
 ## Debugging
 

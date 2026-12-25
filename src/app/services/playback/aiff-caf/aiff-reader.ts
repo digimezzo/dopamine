@@ -1,4 +1,4 @@
-import { CafFile } from '../caf/caf-reader';
+import { CafFile } from './caf-reader';
 
 const COMMON_CHUNK_SIZE = 18;
 const SOUND_DATA_HEADER_SIZE = 8;

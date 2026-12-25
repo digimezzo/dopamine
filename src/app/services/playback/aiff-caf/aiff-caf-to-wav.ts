@@ -1,5 +1,5 @@
 import { alacToWavAsync, WAV_HEADER_SIZE, WavFormat, writeWavHeader, yieldToEventLoopAsync } from '../alac/alac-to-wav';
-import { readAiff } from '../aiff/aiff-reader';
+import { readAiff } from './aiff-reader';
 import { decodeAacAsync } from './aac-decoder';
 import { CafFile, readCaf } from './caf-reader';
 import { IMA4_BLOCK_SIZE, IMA4_FRAMES_PER_PACKET, Ima4Decoder } from './ima4-decoder';
