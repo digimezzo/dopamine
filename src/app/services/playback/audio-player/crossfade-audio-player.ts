@@ -236,8 +236,19 @@ export class CrossfadeAudioPlayer implements IAudioPlayer {
         this._currentAudio.currentTime = seconds;
     }
 
-    public preloadNext(track: TrackModel): void {
+    public preloadNext(track: TrackModel | undefined): void {
+        if (this._isCrossfading) {
+            // The preloaded track is already audible.
+            return;
+        }
+
         const preloadRequestId: number = ++this._preloadRequestId;
+
+        if (track == undefined) {
+            this._preloadedTrack = undefined;
+            return;
+        }
+
         const path = PathUtils.createPlayableAudioFilePath(track.path);
 
         const load = (playablePath: string): void => {

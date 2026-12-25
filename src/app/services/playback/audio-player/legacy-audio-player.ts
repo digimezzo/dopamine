@@ -245,7 +245,7 @@ export class LegacyAudioPlayer implements IAudioPlayer {
     }
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    public preloadNext(track: TrackModel): void {
+    public preloadNext(track: TrackModel | undefined): void {
         // Not implemented as not supported by legacy audio player.
     }
 
