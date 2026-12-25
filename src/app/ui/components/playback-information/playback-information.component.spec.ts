@@ -1,5 +1,5 @@
 import { Observable, Subject } from 'rxjs';
-import { IMock, Mock } from 'typemoq';
+import { IMock, It, Mock } from 'typemoq';
 import { PlaybackInformationComponent } from './playback-information.component';
 import { Scheduler } from '../../../common/scheduling/scheduler';
 import { DateTime } from '../../../common/date-time';
@@ -678,6 +678,37 @@ describe('PlaybackInformationComponent', () => {
 
             // Assert
             expect(component.topContentTrack!.love).toEqual(-1);
+        });
+
+        it.each([
+            ['next', () => playbackInformationService_playingNextTrack, () => playbackInformationService_playingNextTrack],
+            ['previous', () => playbackInformationService_playingPreviousTrack, () => playbackInformationService_playingPreviousTrack],
+            ['next and previous', () => playbackInformationService_playingNextTrack, () => playbackInformationService_playingPreviousTrack],
+        ])('should show the last track when playing two %s tracks right after each other', async (_, getFirst, getSecond) => {
+            // Arrange
+            jest.useRealTimers();
+            const create = (title: string): PlaybackInformation =>
+                new PlaybackInformation(createTrackModel(`/${title}.mp3`, 'My artist', title, 0, 0), '');
+            playbackInformationServiceMock
+                .setup((x) => x.getCurrentPlaybackInformationAsync())
+                .returns(() => Promise.resolve(create('Current')));
+            schedulerMock
+                .setup((x) => x.sleepAsync(It.isAny()))
+                .returns((milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds / 10)));
+            const component: PlaybackInformationComponent = createComponent();
+            await component.ngOnInit();
+            getFirst().next(create('Before'));
+            await new Promise((resolve) => setTimeout(resolve, 60));
+
+            // Act
+            getFirst().next(create('Skipped'));
+            getSecond().next(create('Playing'));
+            await new Promise((resolve) => setTimeout(resolve, 60));
+
+            // Assert
+            const visibleTitle =
+                component.contentAnimation === 'animated-up' ? component.bottomContentTrack?.title : component.topContentTrack?.title;
+            expect(visibleTitle).toEqual('Playing');
         });
     });
 });

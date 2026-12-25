@@ -308,6 +308,8 @@ export class CrossfadeAudioPlayer implements IAudioPlayer {
             await this._nextAudio.play();
         } catch (e) {
             this.logger.error(e, 'Failed to play preloaded track', 'CrossfadeAudioPlayer', 'beginCrossfadeAsync');
+            // Lets the current track report that it finished
+            this._isCrossfading = false;
             return;
         }
 

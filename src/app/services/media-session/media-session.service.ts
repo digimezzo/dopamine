@@ -11,6 +11,7 @@ export class MediaSessionService {
     private pauseEvent = new Subject<void>();
     private previousTrackEvent = new Subject<void>();
     private nextTrackEvent = new Subject<void>();
+    private currentTrack: TrackModel | undefined;
 
     public constructor(
         private playbackInformationFactory: PlaybackInformationFactory,
@@ -35,7 +36,13 @@ export class MediaSessionService {
     }
 
     public async setMetadataAsync(track: TrackModel): Promise<void> {
+        this.currentTrack = track;
         const playbackInformation: PlaybackInformation = await this.playbackInformationFactory.createAsync(track);
+
+        if (track !== this.currentTrack) {
+            // Another track started, or playback stopped, while the information was loading.
+            return;
+        }
 
         this.mediaSessionProxy.setMetadata(
             playbackInformation.track?.title ?? '',
@@ -46,6 +53,7 @@ export class MediaSessionService {
     }
 
     public clearMetadata(): void {
+        this.currentTrack = undefined;
         this.mediaSessionProxy.setPlaybackState('none');
         this.mediaSessionProxy.setPositionState();
         this.mediaSessionProxy.clearMetadata();
