@@ -287,6 +287,59 @@ describe('PlaybackService', () => {
         });
     });
 
+    describe('preloading the next track', () => {
+        let nextTrack: TrackModel | undefined;
+        let service: PlaybackService;
+
+        beforeEach(async () => {
+            jest.useFakeTimers();
+            nextTrack = trackModel2;
+            queueMock.setup((x) => x.getFirstTrack()).returns(() => trackModel1);
+            queueMock.setup((x) => x.getNextTrack(It.isAny(), It.isAny())).returns(() => nextTrack);
+            service = createService();
+            await service.enqueueAndPlayTracksAsync([trackModel1]);
+            jest.advanceTimersByTime(2000);
+            audioPlayerMock.verify((x) => x.preloadNext(trackModel2), Times.once());
+        });
+
+        afterEach(() => {
+            jest.clearAllTimers();
+            jest.useRealTimers();
+        });
+
+        it.each([
+            ['toggling shuffle', (): void => service.toggleIsShuffled()],
+            ['forcing shuffle', (): void => service.forceShuffled()],
+            ['toggling loop mode', (): void => service.toggleLoopMode()],
+            ['reordering the queue', (): void => service.reorderQueue(1, 2)],
+            ['removing from the queue', (): void => service.removeFromQueue([trackModel2])],
+            ['adding to the queue', (): void => void service.addTracksToQueueAsync([trackModel3])],
+        ])('should preload another track when the next track changes by %s', (_, action) => {
+            nextTrack = trackModel3;
+            action();
+
+            audioPlayerMock.verify((x) => x.preloadNext(undefined), Times.once());
+            jest.advanceTimersByTime(200);
+            audioPlayerMock.verify((x) => x.preloadNext(trackModel3), Times.once());
+        });
+
+        it('should forget the preloaded track when there is no next track anymore', () => {
+            nextTrack = undefined;
+            service.reorderQueue(0, 1);
+            jest.advanceTimersByTime(2000);
+
+            audioPlayerMock.verify((x) => x.preloadNext(undefined), Times.once());
+            audioPlayerMock.verify((x) => x.preloadNext(It.isAny()), Times.exactly(2));
+        });
+
+        it('should keep the preloaded track when the next track stays the same', () => {
+            service.reorderQueue(2, 3);
+            jest.advanceTimersByTime(2000);
+
+            audioPlayerMock.verify((x) => x.preloadNext(It.isAny()), Times.once());
+        });
+    });
+
     describe('constructor', () => {
         it('should create', () => {
             // Arrange, Act
