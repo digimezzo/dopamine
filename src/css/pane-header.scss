@@ -19,6 +19,20 @@
         text-overflow: ellipsis;
     }
 
+    // In narrow panes, the action group keeps its buttons at full size. It is
+    // allowed to take only the remaining space and is clipped at the pane edge
+    // instead of shrinking the trailing menu to nothing.
+    > div:last-child {
+        flex-shrink: 1;
+        min-width: 0;
+        overflow: hidden;
+
+        > app-icon-button,
+        > app-cover-size-control {
+            flex-shrink: 0;
+        }
+    }
+
     > app-icon-button {
         flex-shrink: 0;
     }
