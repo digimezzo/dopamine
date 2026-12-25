@@ -572,6 +572,25 @@ describe('TrackFiller', () => {
             expect(track.hasLyrics).toEqual(1);
         });
 
+        it('should keep the track dateAdded when the track already has one', async () => {
+            // Arrange
+            fileMetadataFactoryMock
+                .setup((x) => x.createAsync('/home/user/Music/Track 1.mp3'))
+                .returns(() => Promise.resolve(new FileMetadataImplementation()));
+            dateTimeMock.setup((x) => x.convertDateToTicks(It.isAny())).returns(() => 123456);
+
+            const trackFiller: TrackFiller = createTrackFiller();
+            const track: Track = new Track('/home/user/Music/Track 1.mp3');
+            track.dateAdded = 99;
+
+            // Act
+            await trackFiller.addFileMetadataToTrackAsync(track, false);
+
+            // Assert
+            expect(track.dateAdded).toEqual(99);
+            expect(track.dateLastSynced).toEqual(123456);
+        });
+
         it('should fill in track dateAdded wit hthe current date and time in ticks', async () => {
             // Arrange
             const fileMetadataStub = new FileMetadataImplementation();
