@@ -79,6 +79,21 @@ describe('MimeTypes', () => {
             expect(mimeType).toEqual('audio/x-caf');
         });
 
+        it.each([
+            ['.aac', 'audio/aac'],
+            ['.m4r', 'audio/m4a'],
+            ['.oga', 'audio/ogg'],
+        ])('should return the MIME type for file extension %s', (fileExtension, expectedMimeType) => {
+            // Arrange
+            const mimeTypes: MimeTypes = new MimeTypes();
+
+            // Act
+            const mimeType: string = mimeTypes.getMimeTypeForFileExtension(fileExtension);
+
+            // Assert
+            expect(mimeType).toEqual(expectedMimeType);
+        });
+
         it('should return an empty string for an unknown file extension', () => {
             // Arrange
             const mimeTypes: MimeTypes = new MimeTypes();

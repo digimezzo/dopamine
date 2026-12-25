@@ -19,8 +19,9 @@ describe('DecodedAudioSource', () => {
     });
 
     describe('mayNeedDecoding', () => {
-        it('should be true only for m4a, caf, flac and mp3 files', () => {
+        it('should be true only for m4a, m4r, caf, flac and mp3 files', () => {
             expect(DecodedAudioSource.mayNeedDecoding('file:///a/b.M4A')).toBeTruthy();
+            expect(DecodedAudioSource.mayNeedDecoding('file:///a/b.M4R')).toBeTruthy();
             expect(DecodedAudioSource.mayNeedDecoding('file:///a/b.CAF')).toBeTruthy();
             expect(DecodedAudioSource.mayNeedDecoding('file:///a/b.FLAC')).toBeTruthy();
             expect(DecodedAudioSource.mayNeedDecoding('file:///a/b.MP3')).toBeTruthy();

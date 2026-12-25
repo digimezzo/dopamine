@@ -1,5 +1,5 @@
 const { loadEsm } = require('load-esm');
-const { readMetadata } = require('./music-metadata-adapter');
+const { readMetadata, updateFile } = require('./music-metadata-adapter');
 const { FileMetadataFactory } = require('../background-work/indexing/file-metadata.factory');
 const { TrackFiller } = require('../background-work/indexing/track-filler');
 const { TrackFieldCreator } = require('../background-work/indexing/track-field-creator');
@@ -197,5 +197,26 @@ describe('metadata read policies', () => {
 
         const metadata = await readMetadata('track.flac', { duration: false, skipCovers: true });
         expect(metadata.lyrics).toBe('[01:00.000]Boundary line\n[01:01.000]');
+    });
+});
+
+describe('ratings', () => {
+    it.each(['track.m4a', 'track.m4r'])('are written as an iTunes tag in %s', async (path) => {
+        const update = jest.fn();
+        loadEsm.mockResolvedValue({ updateFile: update });
+
+        await updateFile(path, {}, 8);
+
+        expect(update).toHaveBeenCalledWith(path, { native: { '----:com.apple.iTunes:DOPAMINE_RATING': '8' } });
+    });
+
+    it.each(['track.mp3', 'track.aac'])('are written as an ID3 popularimeter in %s', async (path) => {
+        const update = jest.fn();
+        const file = { metadata: { format: { tagTypes: [] }, common: {} } };
+        loadEsm.mockResolvedValue({ updateFile: update, MediaFile: { open: jest.fn().mockResolvedValue(file) } });
+
+        await updateFile(path, {}, 10);
+
+        expect(update).toHaveBeenCalledWith(path, { rating: [{ source: 'Windows Media Player 9 Series', rating: 1 }] });
     });
 });

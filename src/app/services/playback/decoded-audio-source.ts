@@ -15,7 +15,7 @@ export class DecodedAudioSource {
     private static sources: Map<string, Promise<string>> = new Map();
 
     public static mayNeedDecoding(url: string): boolean {
-        return url.toLowerCase().endsWith('.m4a') || this.isCaf(url) || this.isFlac(url) || this.isMp3(url);
+        return /\.(m4a|m4r)$/i.test(url) || this.isCaf(url) || this.isFlac(url) || this.isMp3(url);
     }
 
     // Returns a playable URL. This is the given URL if the file doesn't need decoding or cannot be decoded.

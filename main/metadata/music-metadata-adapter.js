@@ -2,7 +2,7 @@
 const { loadEsm } = require('load-esm');
 exports.updateFile = async (path, patch, rating) => {
     const { MediaFile, updateFile } = await loadEsm('music-metadata');
-    const id3 = /\.(mp3|wav)$/i.test(path);
+    const id3 = /\.(mp3|wav|aac)$/i.test(path);
     const file = id3 ? await MediaFile.open(path) : undefined;
     const legacy = file?.metadata.format.tagTypes.some((type) => ['ID3v2.2', 'ID3v2.3'].includes(type));
     if (patch.picture) {
@@ -30,7 +30,7 @@ exports.updateFile = async (path, patch, rating) => {
                 ratings.push({ source: owner, rating: value });
             }
             patch = { ...patch, rating: ratings };
-        } else if (/\.(mp4|m4a)$/i.test(path)) {
+        } else if (/\.(mp4|m4a|m4r)$/i.test(path)) {
             patch = { ...patch, native: { ...patch.native, '----:com.apple.iTunes:DOPAMINE_RATING': String(rating) } };
         } else {
             patch = { ...patch, native: { ...patch.native, 'RATING:dopamine': String(rating / 10) } };
