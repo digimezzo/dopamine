@@ -17,7 +17,8 @@ export interface IAudioPlayer {
     setVolume(volume: number, replayGainMultiplier?: number): void;
     setPlaybackRate(rate: number): void;
     skipToSecondsAsync(seconds: number): Promise<void>;
-    preloadNext(track: TrackModel): void;
+    /** Pass undefined to forget the preloaded track. */
+    preloadNext(track: TrackModel | undefined): void;
     getAudio(): HTMLAudioElement | undefined;
     setAudioOutputDeviceAsync(deviceId: string): Promise<void>;
 }

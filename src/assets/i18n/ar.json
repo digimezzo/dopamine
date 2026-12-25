@@ -176,6 +176,7 @@
     "confirm-delete-playlist-folder": "حذف مجلد قائمة التشغيل؟",
     "confirm-delete-playlist-folder-long": "هل أنت متأكد من أنك تريد حذف مجلد قائمة التشغيل '{{playlistFolderName}}'؟ ستفقد جميع قوائم التشغيل الخاصة به.",
     "delete-playlist-folder-error": "حدث خطأ أثناء حذف مجلد قائمة التشغيل. يرجى التحقق من السجل إذا كنت بحاجة إلى مزيد من المعلومات.",
+    "playlist-folder-not-empty": "لم يتم حذف مجلد قائمة التشغيل '{{playlistFolderName}}' لأنه تم العثور على ملفات أخرى فيه.",
     "rename-playlist-folder": "إعادة تسمية مجلد قائمة التشغيل",
     "rename-playlist-folder-placeholder": "اسم مجلد قائمة التشغيل",
     "rename-playlist-folder-error": "حدث خطأ أثناء إعادة تسمية مجلد قائمة التشغيل. يرجى التحقق من السجل إذا كنت بحاجة إلى مزيد من المعلومات.",

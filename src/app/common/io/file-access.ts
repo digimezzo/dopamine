@@ -182,8 +182,14 @@ export class FileAccess implements FileAccessBase {
         }
     }
 
-    public deleteDirectoryRecursively(directoryPath: string): void {
-        fs.rmdirSync(directoryPath, { recursive: true });
+    public async deleteDirectoryIfEmptyAsync(directoryPath: string): Promise<boolean> {
+        if ((await fs.readdir(directoryPath)).length > 0) {
+            return false;
+        }
+
+        await fs.rmdir(directoryPath);
+
+        return true;
     }
 
     public renameFileOrDirectory(oldPath: string, newPath: string): void {

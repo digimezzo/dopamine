@@ -2,16 +2,18 @@ import log from 'electron-log';
 import { alacToWavAsync } from './alac/alac-to-wav';
 import { readMp4AlacTrack } from './alac/mp4-alac-reader';
 import { cafToWavPartsAsync } from './caf/caf-to-wav';
+import { readFlacWithoutInvalidPicturesAsync } from './flac/flac-pictures';
 
 // Current, preloaded and previous track
 const MAX_CACHED_SOURCES = 3;
 
 // Chromium can't play ALAC or any CAF file, so these are converted to an in-memory WAV file.
+// It also can't play FLAC files with an invalid picture, so these are played from memory without that picture.
 export class DecodedAudioSource {
     private static sources: Map<string, Promise<string>> = new Map();
 
     public static mayNeedDecoding(url: string): boolean {
-        return url.toLowerCase().endsWith('.m4a') || this.isCaf(url);
+        return url.toLowerCase().endsWith('.m4a') || this.isCaf(url) || this.isFlac(url);
     }
 
     // Returns a playable URL. This is the given URL if the file doesn't need decoding or cannot be decoded.
@@ -42,8 +44,19 @@ export class DecodedAudioSource {
         return url.toLowerCase().endsWith('.caf');
     }
 
+    private static isFlac(url: string): boolean {
+        return url.toLowerCase().endsWith('.flac');
+    }
+
     private static async createAsync(url: string): Promise<string> {
         try {
+            if (this.isFlac(url)) {
+                // Reverses PathUtils.createPlayableAudioFilePath()
+                const flac: Buffer | undefined = await readFlacWithoutInvalidPicturesAsync(decodeURIComponent(url.replace('file:///', '')));
+
+                return flac == undefined ? url : URL.createObjectURL(new Blob([flac as BlobPart], { type: 'audio/flac' }));
+            }
+
             const response = await fetch(url);
             const data = new Uint8Array(await response.arrayBuffer());
             let wavParts: Uint8Array[];

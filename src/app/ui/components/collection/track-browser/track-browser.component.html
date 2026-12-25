@@ -14,7 +14,7 @@
         class="mr-2"
         icon="las la-crosshairs"
         matTooltip="{{ 'jump-to-playing-song' | translate }}"
-        (click)="scrollToPlayingTrack()"
+        (click)="jumpToPlayingTrack()"
       ></app-icon-button>
       @if (this.showOrdering) {
         <app-iterable-menu

@@ -69,10 +69,11 @@ export class Desktop implements DesktopBase, OnDestroy {
         return '';
     }
 
-    public async showSelectFileDialogAsync(dialogTitle: string): Promise<string> {
+    public async showSelectFileDialogAsync(dialogTitle: string, imageExtensions?: string[]): Promise<string> {
         const openDialogReturnValue: OpenDialogReturnValue = await remote.dialog.showOpenDialog({
             title: dialogTitle,
             properties: ['openFile'],
+            filters: imageExtensions ? [{ name: 'Images', extensions: imageExtensions.map((x) => x.replace('.', '')) }] : [],
         });
 
         if (

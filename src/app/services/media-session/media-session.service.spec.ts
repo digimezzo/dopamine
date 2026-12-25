@@ -33,6 +33,19 @@ describe('MediaSessionService', () => {
         });
     });
 
+    describe('keepAlive', () => {
+        it('should keep the media session alive', () => {
+            // Arrange
+            const service: MediaSessionService = createService();
+
+            // Act
+            service.keepAlive();
+
+            // Assert
+            mediaSessionProxyMock.verify((x) => x.keepAliveAsync(), Times.once());
+        });
+    });
+
     describe('initialize', () => {
         describe('settings.enableMultimediaKeys is true', () => {
             it('should set all multimedia keys handlers', () => {

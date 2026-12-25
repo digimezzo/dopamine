@@ -51,6 +51,20 @@ describe('metadata read policies', () => {
         });
     });
 
+    it('splits artists, album artists and genres at null characters', async () => {
+        parseFile.mockResolvedValue({
+            common: { artists: ['A\0B', 'C'], albumArtist: 'D\0', genres: ['Punk\0', 'Rock'] },
+            format: {},
+            native: {},
+        });
+
+        const metadata = await readMetadata('track.flac');
+
+        expect(metadata.artists).toEqual(['A', 'B', 'C']);
+        expect(metadata.albumArtists).toEqual(['D']);
+        expect(metadata.genres).toEqual(['Punk', 'Rock']);
+    });
+
     it('does not mutate caller options or leak tag-only options into later reads', async () => {
         const options = Object.freeze({ duration: false, skipCovers: true });
         await readMetadata('tags.mp3', options);

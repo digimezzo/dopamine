@@ -176,6 +176,7 @@
     "confirm-delete-playlist-folder": "Удалить папку плейлиста?",
     "confirm-delete-playlist-folder-long": "Хотите удалить папку плейлиста «{{playlistFolderName}}»? Все плейлисты в ней будут потеряны.",
     "delete-playlist-folder-error": "При удалении папки плейлиста произошла ошибка. Пожалуйста, проверьте журнал, если вам нужны подробности.",
+    "playlist-folder-not-empty": "Папка плейлиста «{{playlistFolderName}}» не была удалена, так как в ней найдены другие файлы.",
     "rename-playlist-folder": "Переименовать папку плейлиста",
     "rename-playlist-folder-placeholder": "Имя папки плейлиста",
     "rename-playlist-folder-error": "При переименовании папки плейлиста произошла ошибка. Пожалуйста, проверьте журнал, если вам нужны подробности.",

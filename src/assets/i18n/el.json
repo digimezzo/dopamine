@@ -176,6 +176,7 @@
     "confirm-delete-playlist-folder": "Διαγραφή φακέλου playlist?",
     "confirm-delete-playlist-folder-long": "Είσαι σίγουρος ότι θέλεις να διαγράψεις τον φάκελο playlist '{{playlistFolderName}}'? Όλα του τα playlist θα διαγραφούνε.",
     "delete-playlist-folder-error": "Ένα σφάλμα εμφανίστηκε κατά την διαγραφή του φακέλου playlist.",
+    "playlist-folder-not-empty": "Ο φάκελος playlist '{{playlistFolderName}}' δεν διαγράφηκε, επειδή βρέθηκαν άλλα αρχεία μέσα σε αυτόν.",
     "rename-playlist-folder": "Μετονομασία φακέλου playlist",
     "rename-playlist-folder-placeholder": "Όνομα φακέλου playlist",
     "rename-playlist-folder-error": "Ένα σφάλμα εμφανίστηκε κατά την μετονομασία φακέλου playlist.",

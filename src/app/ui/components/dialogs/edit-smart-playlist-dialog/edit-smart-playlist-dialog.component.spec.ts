@@ -8,7 +8,7 @@ import { TextSanitizer } from '../../../../common/text-sanitizer';
 import { Logger } from '../../../../common/logger';
 import { SmartPlaylistParser } from '../../../../services/playlist/smart-playlist-parser';
 import { DesktopBase } from '../../../../common/io/desktop.base';
-import { GuidFactory } from '../../../../common/guid.factory';
+import { PlaylistFileManager } from '../../../../services/playlist/playlist-file-manager';
 
 describe('EditSmartPlaylistDialogComponent', () => {
     let component: EditSmartPlaylistDialogComponent;
@@ -21,7 +21,7 @@ describe('EditSmartPlaylistDialogComponent', () => {
     let loggerMock: IMock<Logger>;
     let smartPlaylistParserMock: IMock<SmartPlaylistParser>;
     let desktopMock: IMock<DesktopBase>;
-    let guidFactoryMock: IMock<GuidFactory>;
+    let playlistFileManagerMock: IMock<PlaylistFileManager>;
 
     beforeEach(() => {
         dialogRefMock = Mock.ofType<MatDialogRef<EditSmartPlaylistDialogComponent>>();
@@ -32,7 +32,7 @@ describe('EditSmartPlaylistDialogComponent', () => {
         loggerMock = Mock.ofType<Logger>();
         smartPlaylistParserMock = Mock.ofType<SmartPlaylistParser>();
         desktopMock = Mock.ofType<DesktopBase>();
-        guidFactoryMock = Mock.ofType<GuidFactory>();
+        playlistFileManagerMock = Mock.ofType<PlaylistFileManager>();
 
         component = new EditSmartPlaylistDialogComponent(
             dataMock,
@@ -44,7 +44,7 @@ describe('EditSmartPlaylistDialogComponent', () => {
             loggerMock.object,
             smartPlaylistParserMock.object,
             desktopMock.object,
-            guidFactoryMock.object,
+            playlistFileManagerMock.object,
         );
     });
 

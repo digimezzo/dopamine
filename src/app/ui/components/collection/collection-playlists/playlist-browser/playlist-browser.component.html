@@ -81,7 +81,7 @@
       >
       <div *cdkVirtualFor="let playlistRow of this.playlistRows">
         <div class="d-flex flex-row">
-          @for (playlist of playlistRow.playlists; track playlist) {
+          @for (playlist of playlistRow.playlists; track playlist.path) {
             <app-playlist
               class="m-2"
               [playlist]="playlist"

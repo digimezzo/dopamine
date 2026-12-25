@@ -176,6 +176,7 @@
     "confirm-delete-playlist-folder": "Çalma listesi klasörü silinsin mi?",
     "confirm-delete-playlist-folder-long": "'{{playlistFolderName}}' Çalma listesi klasörünü silmek istediğinizden emin misiniz? Tüm Çalma listeleri kaybolacaktır.",
     "delete-playlist-folder-error": "Çalma listesi klasörü silinirken bir hata oluştu. Daha fazla bilgiye ihtiyacınız varsa lütfen günlüğü kontrol edin.",
+    "playlist-folder-not-empty": "'{{playlistFolderName}}' çalma listesi klasörü, içinde başka dosyalar bulunduğu için silinmedi.",
     "rename-playlist-folder": "Çalma listesi klasörünü yeniden adlandır",
     "rename-playlist-folder-placeholder": "Çalma listesi klasör adı",
     "rename-playlist-folder-error": "Çalma listesi klasörü yeniden adlandırılırken bir hata oluştu. Daha fazla bilgiye ihtiyacınız varsa lütfen günlüğü kontrol edin.",

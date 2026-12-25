@@ -176,6 +176,7 @@
     "confirm-delete-playlist-folder": "Eliminar pasta de playlists?",
     "confirm-delete-playlist-folder-long": "Tens a certeza de que queres eliminar a pasta de playlists '{{playlistFolderName}}'? Todas as playlists serão perdidas.",
     "delete-playlist-folder-error": "Ocorreu um erro ao eliminar a pasta de playlists. Consulta o registo para mais informações.",
+    "playlist-folder-not-empty": "A pasta de playlists '{{playlistFolderName}}' não foi eliminada porque foram encontrados outros ficheiros nela.",
     "rename-playlist-folder": "Mudar o nome da pasta de playlists",
     "rename-playlist-folder-placeholder": "Nome da pasta de playlists",
     "rename-playlist-folder-error": "Ocorreu um erro ao mudar o nome da pasta de playlists. Consulta o registo para mais informações.",

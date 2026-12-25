@@ -2,7 +2,10 @@ import { StringUtils } from '../common/utils/string-utils';
 
 export class ClauseCreator {
     public static escapeQuotes(sourceString: string): string {
-        return StringUtils.replaceAll(sourceString, `'`, `''`);
+        const escapedString: string = StringUtils.replaceAll(sourceString, `'`, `''`);
+
+        // SQLite stops reading a query at a null character. Tags can contain these, so they are added using char(0).
+        return StringUtils.replaceAll(escapedString, '\0', `' || char(0) || '`);
     }
 
     public static createTextInClause(columnName: string, clauseItems: string[]): string {
@@ -29,9 +32,7 @@ export class ClauseCreator {
             if (StringUtils.isNullOrWhiteSpace(clauseItem)) {
                 orClauses.push(`(${columnName} IS NULL OR ${columnName}='')`);
             } else {
-                orClauses.push(
-                    `(LOWER(${columnName}) LIKE LOWER('%${delimiter}${StringUtils.replaceAll(clauseItem, `'`, `''`)}${delimiter}%'))`,
-                );
+                orClauses.push(`(LOWER(${columnName}) LIKE LOWER('%${delimiter}${ClauseCreator.escapeQuotes(clauseItem)}${delimiter}%'))`);
             }
         }
 

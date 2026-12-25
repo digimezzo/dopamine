@@ -176,6 +176,7 @@
     "confirm-delete-playlist-folder": "Xóa thư mục danh sách phát?",
     "confirm-delete-playlist-folder-long": "Bạn có chắc muốn xóa thư mục danh sách phát '{{playlistFolderName}}'? Toàn bộ danh sách phát bên trong sẽ bị mất.",
     "delete-playlist-folder-error": "Đã xảy ra lỗi khi xóa thư mục danh sách phát. Vui lòng xem tệp log để biết thêm thông tin.",
+    "playlist-folder-not-empty": "Thư mục danh sách phát '{{playlistFolderName}}' không bị xóa vì tìm thấy các tệp khác trong đó.",
     "rename-playlist-folder": "Đổi tên thư mục danh sách phát",
     "rename-playlist-folder-placeholder": "Tên thư mục danh sách phát",
     "rename-playlist-folder-error": "Đã xảy ra lỗi khi đổi tên thư mục danh sách phát. Vui lòng xem tệp log để biết thêm thông tin.",

@@ -203,19 +203,13 @@ export class PlaylistService implements PlaylistServiceBase {
         }
 
         try {
-            const allPlaylistTracks: TrackModel[] = await this.decodePlaylistAsync(playlistPath);
-            const playlistTracksAfterRemoval: TrackModel[] = [];
-            const trackPathsToRemove: string[] = tracksToRemove.map((x) => x.path);
-
-            for (const playlistTrack of allPlaylistTracks) {
-                if (!trackPathsToRemove.includes(playlistTrack.path)) {
-                    playlistTracksAfterRemoval.push(playlistTrack);
-                }
-            }
+            // Uses the playlist entries instead of the tracks, to keep tracks which are unavailable (e.g. on an unplugged drive).
+            const playlistEntries: PlaylistEntry[] = await this.playlistDecoder.decodePlaylistAsync(playlistPath);
+            const trackPathsToRemove: Set<string> = new Set(tracksToRemove.map((x) => x.path.toLowerCase()));
 
             await this.fileAccess.replaceMultiLineTextInFileAsync(
                 playlistPath,
-                playlistTracksAfterRemoval.map((x) => x.path),
+                playlistEntries.map((x) => x.decodedPath).filter((x) => !trackPathsToRemove.has(x.toLowerCase())),
             );
         } catch (e: unknown) {
             this.logger.error(
@@ -393,10 +387,16 @@ export class PlaylistService implements PlaylistServiceBase {
 
     private async updatePlaylistFileAsync(playlistPath: string, tracks: TrackModel[]): Promise<void> {
         try {
-            await this.fileAccess.replaceMultiLineTextInFileAsync(
-                playlistPath,
-                tracks.map((x) => x.path),
+            const playlistEntries: PlaylistEntry[] = await this.playlistDecoder.decodePlaylistAsync(playlistPath);
+            const orderedPaths: string[] = tracks.map((x) => x.path);
+            const availablePaths: Set<string> = new Set(orderedPaths.map((x) => x.toLowerCase()));
+
+            // Tracks which are unavailable (e.g. on an unplugged drive) keep their position in the playlist
+            const paths: string[] = playlistEntries.map((x) =>
+                availablePaths.has(x.decodedPath.toLowerCase()) ? (orderedPaths.shift() ?? x.decodedPath) : x.decodedPath,
             );
+
+            await this.fileAccess.replaceMultiLineTextInFileAsync(playlistPath, [...paths, ...orderedPaths]);
         } catch (e: unknown) {
             this.logger.error(e, `Could not update tracks in playlist '${playlistPath}'`, 'PlaylistService', 'updatePlaylistFileAsync');
             throw new Error(e instanceof Error ? e.message : 'Unknown error');

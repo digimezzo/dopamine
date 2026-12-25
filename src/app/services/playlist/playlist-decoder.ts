@@ -11,10 +11,9 @@ export class PlaylistDecoder {
     public async decodePlaylistAsync(playlistPath: string): Promise<PlaylistEntry[]> {
         let playlistEntries: PlaylistEntry[] = [];
 
-        if (
-            this.fileAccess.getFileExtension(playlistPath) === FileFormats.m3u ||
-            this.fileAccess.getFileExtension(playlistPath) === FileFormats.m3u8
-        ) {
+        const fileExtension: string = this.fileAccess.getFileExtension(playlistPath).toLowerCase();
+
+        if (fileExtension === FileFormats.m3u || fileExtension === FileFormats.m3u8) {
             playlistEntries = await this.decodeM3uPlaylistAsync(playlistPath);
         }
 
@@ -23,7 +22,7 @@ export class PlaylistDecoder {
 
     private async decodeM3uPlaylistAsync(playlistPath: string): Promise<PlaylistEntry[]> {
         const playlistEntries: PlaylistEntry[] = [];
-        const fileLines: string[] = await this.fileAccess.readLinesAsync(playlistPath);
+        const fileLines: string[] = await this.readPlaylistLinesAsync(playlistPath);
 
         for (const fileLine of fileLines) {
             // We don't process empty lines and lines containing comments
@@ -39,9 +38,27 @@ export class PlaylistDecoder {
         return playlistEntries;
     }
 
+    private async readPlaylistLinesAsync(playlistPath: string): Promise<string[]> {
+        const fileContent: Buffer = await this.fileAccess.getFileContentAsBufferAsync(playlistPath);
+
+        // Lines are decoded one by one, because adding tracks appends UTF-8 lines to playlists which can have another encoding.
+        return fileContent
+            .toString('latin1')
+            .split(/\r\n|\n|\r/)
+            .map((line) => this.decodeLine(Buffer.from(line, 'latin1')));
+    }
+
+    private decodeLine(line: Buffer): string {
+        try {
+            return new TextDecoder('utf-8', { fatal: true }).decode(line);
+        } catch {
+            return new TextDecoder('windows-1252').decode(line);
+        }
+    }
+
     private ensureFullTrackPath(playlistPath: string, trackPath: string): string {
         let fullTrackPath: string = '';
-        const playlistDirectory: string = this.fileAccess.getDirectoryOrFileName(playlistPath);
+        const playlistDirectory: string = this.fileAccess.getDirectoryPath(playlistPath);
 
         if (this.fileAccess.isAbsolutePath(trackPath)) {
             fullTrackPath = trackPath;
