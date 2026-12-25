@@ -17,6 +17,10 @@ class MimeTypes {
                 return 'audio/wav';
             case FileFormats.caf:
                 return 'audio/x-caf';
+            case FileFormats.aif:
+            case FileFormats.aiff:
+            case FileFormats.aifc:
+                return 'audio/x-aiff';
             default:
                 return '';
         }

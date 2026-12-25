@@ -1,19 +1,19 @@
 import log from 'electron-log';
 import { alacToWavAsync } from './alac/alac-to-wav';
 import { readMp4AlacTrack } from './alac/mp4-alac-reader';
-import { cafToWavPartsAsync } from './caf/caf-to-wav';
+import { aiffToWavPartsAsync, cafToWavPartsAsync } from './caf/caf-to-wav';
 import { readFlacWithoutInvalidPicturesAsync } from './flac/flac-pictures';
 
 // Current, preloaded and previous track
 const MAX_CACHED_SOURCES = 3;
 
-// Chromium can't play ALAC or any CAF file, so these are converted to an in-memory WAV file.
+// Chromium can't play ALAC, or any CAF or AIFF file, so these are converted to an in-memory WAV file.
 // It also can't play FLAC files with an invalid picture, so these are played from memory without that picture.
 export class DecodedAudioSource {
     private static sources: Map<string, Promise<string>> = new Map();
 
     public static mayNeedDecoding(url: string): boolean {
-        return url.toLowerCase().endsWith('.m4a') || this.isCaf(url) || this.isFlac(url);
+        return url.toLowerCase().endsWith('.m4a') || this.isCaf(url) || this.isAiff(url) || this.isFlac(url);
     }
 
     // Returns a playable URL. This is the given URL if the file doesn't need decoding or cannot be decoded.
@@ -44,6 +44,10 @@ export class DecodedAudioSource {
         return url.toLowerCase().endsWith('.caf');
     }
 
+    private static isAiff(url: string): boolean {
+        return /\.(aif|aiff|aifc)$/i.test(url);
+    }
+
     private static isFlac(url: string): boolean {
         return url.toLowerCase().endsWith('.flac');
     }
@@ -63,6 +67,8 @@ export class DecodedAudioSource {
 
             if (this.isCaf(url)) {
                 wavParts = await cafToWavPartsAsync(data);
+            } else if (this.isAiff(url)) {
+                wavParts = await aiffToWavPartsAsync(data);
             } else {
                 const track = readMp4AlacTrack(data);
 

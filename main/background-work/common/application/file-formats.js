@@ -8,6 +8,9 @@ class FileFormats {
     static opus = '.opus';
     static wav = '.wav';
     static caf = '.caf';
+    static aif = '.aif';
+    static aiff = '.aiff';
+    static aifc = '.aifc';
 
     static supportedAudioExtensions = [
         FileFormats.mp3,
@@ -18,6 +21,9 @@ class FileFormats {
         FileFormats.opus,
         FileFormats.wav,
         FileFormats.caf,
+        FileFormats.aif,
+        FileFormats.aiff,
+        FileFormats.aifc,
     ];
 
     // Playlist extensions

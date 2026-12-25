@@ -8,6 +8,9 @@ export class FileFormats {
     public static readonly opus: string = '.opus';
     public static readonly wav: string = '.wav';
     public static readonly caf: string = '.caf';
+    public static readonly aif: string = '.aif';
+    public static readonly aiff: string = '.aiff';
+    public static readonly aifc: string = '.aifc';
 
     public static readonly supportedAudioExtensions: string[] = [
         FileFormats.mp3,
@@ -18,6 +21,9 @@ export class FileFormats {
         FileFormats.opus,
         FileFormats.wav,
         FileFormats.caf,
+        FileFormats.aif,
+        FileFormats.aiff,
+        FileFormats.aifc,
     ];
 
     // Playlist extensions

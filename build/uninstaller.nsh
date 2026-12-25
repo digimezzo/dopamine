@@ -58,5 +58,8 @@
     !insertmacro restoreFileAssociation "opus" "OPUS Files"
     !insertmacro restoreFileAssociation "wav" "WAV Files"
     !insertmacro restoreFileAssociation "caf" "CAF Files"
+    !insertmacro restoreFileAssociation "aif" "AIFF Files"
+    !insertmacro restoreFileAssociation "aiff" "AIFF Files"
+    !insertmacro restoreFileAssociation "aifc" "AIFF Files"
   ${endif}
 !macroend

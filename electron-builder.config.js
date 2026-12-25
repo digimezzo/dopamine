@@ -72,6 +72,11 @@ const config = {
             description: 'CAF Files',
             ext: 'caf',
         },
+        {
+            name: 'AIFF Files',
+            description: 'AIFF Files',
+            ext: ['aif', 'aiff', 'aifc'],
+        },
     ],
     nsis: {
         shortcutName: 'Dopamine 3',
