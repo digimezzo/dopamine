@@ -26,6 +26,7 @@ import { MediaSessionService } from '../media-session/media-session.service';
 import { Track } from '../../data/entities/track';
 import { Constants } from '../../common/application/constants';
 import { DialogServiceBase } from '../dialog/dialog.service.base';
+import { AudioOutputDeviceService } from '../audio-output-device/audio-output-device.service';
 
 @Injectable({ providedIn: 'root' })
 export class PlaybackService {
@@ -60,6 +61,7 @@ export class PlaybackService {
         private notificationService: NotificationServiceBase,
         private dialogService: DialogServiceBase,
         private mediaSessionService: MediaSessionService,
+        private audioOutputDeviceService: AudioOutputDeviceService,
         private queuePersister: QueuePersister,
         private trackSorter: TrackSorter,
         private queue: Queue,
@@ -664,6 +666,14 @@ export class PlaybackService {
         this.subscription.add(
             this.audioPlayer.playingPreloadedTrack$.subscribe((preloadedTrack: TrackModel) => {
                 void this.playingPreloadedTrackHandler(preloadedTrack);
+            }),
+        );
+
+        this.subscription.add(
+            this.audioOutputDeviceService.usedDeviceRemoved$.subscribe(() => {
+                if (this.canPause) {
+                    this.pause();
+                }
             }),
         );
 
