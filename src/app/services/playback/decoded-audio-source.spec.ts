@@ -19,11 +19,12 @@ describe('DecodedAudioSource', () => {
     });
 
     describe('mayNeedDecoding', () => {
-        it('should be true only for m4a, caf and flac files', () => {
+        it('should be true only for m4a, caf, flac and mp3 files', () => {
             expect(DecodedAudioSource.mayNeedDecoding('file:///a/b.M4A')).toBeTruthy();
             expect(DecodedAudioSource.mayNeedDecoding('file:///a/b.CAF')).toBeTruthy();
             expect(DecodedAudioSource.mayNeedDecoding('file:///a/b.FLAC')).toBeTruthy();
-            expect(DecodedAudioSource.mayNeedDecoding('file:///a/b.mp3')).toBeFalsy();
+            expect(DecodedAudioSource.mayNeedDecoding('file:///a/b.MP3')).toBeTruthy();
+            expect(DecodedAudioSource.mayNeedDecoding('file:///a/b.ogg')).toBeFalsy();
         });
     });
 
@@ -48,6 +49,17 @@ describe('DecodedAudioSource', () => {
         } finally {
             fs.removeSync(folder);
         }
+    });
+
+    it('should play damaged MP3 files from memory, and other MP3 files directly', async () => {
+        const frame: Buffer = Buffer.alloc(417);
+        frame.writeUInt32BE(0xfffb9000);
+
+        respondWith(Buffer.concat([frame, frame, Buffer.alloc(100), frame, frame]));
+        expect(await DecodedAudioSource.resolveAsync('file:///a/damaged.MP3')).toEqual('blob:wav');
+
+        respondWith(Buffer.concat([frame, frame, frame, frame]));
+        expect(await DecodedAudioSource.resolveAsync('file:///a/valid.mp3')).toEqual('file:///a/valid.mp3');
     });
 
     it('should return the original file and log the reason if it cannot be decoded', async () => {
