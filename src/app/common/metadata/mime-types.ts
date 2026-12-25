@@ -23,6 +23,9 @@ export class MimeTypes {
                 return 'audio/x-caf';
             case FileFormats.aac:
                 return 'audio/aac';
+            case FileFormats.mid:
+            case FileFormats.midi:
+                return 'audio/midi';
             default:
                 return '';
         }

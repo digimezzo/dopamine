@@ -11,6 +11,8 @@ export class FileFormats {
     public static readonly aac: string = '.aac';
     public static readonly m4r: string = '.m4r';
     public static readonly oga: string = '.oga';
+    public static readonly mid: string = '.mid';
+    public static readonly midi: string = '.midi';
 
     public static readonly supportedAudioExtensions: string[] = [
         FileFormats.mp3,
@@ -24,6 +26,8 @@ export class FileFormats {
         FileFormats.aac,
         FileFormats.m4r,
         FileFormats.oga,
+        FileFormats.mid,
+        FileFormats.midi,
     ];
 
     // Playlist extensions

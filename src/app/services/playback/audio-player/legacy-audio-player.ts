@@ -5,6 +5,7 @@ import { IAudioPlayer } from './i-audio-player';
 import { TrackModel } from '../../track/track-model';
 import { PathUtils } from '../../../common/utils/path-utils';
 import { DecodedAudioSource } from '../decoded-audio-source';
+import { MidiSynthesisProgress } from '../midi/midi-synthesis-progress';
 import { AudioEqualizer } from './audio-equalizer';
 import { EqualizerServiceBase } from '../../equalizer/equalizer.service.base';
 import { SettingsBase } from '../../../common/settings/settings.base';
@@ -101,8 +102,15 @@ export class LegacyAudioPlayer implements IAudioPlayer {
     }
 
     public async playAsync(track: TrackModel): Promise<void> {
+        this.shouldPauseAfterStarting = false;
+        this.skipSecondsAfterStarting = 0;
+        await this.loadAndPlayAsync(track);
+    }
+
+    private async loadAndPlayAsync(track: TrackModel): Promise<void> {
         let playableAudioFilePath: string = PathUtils.createPlayableAudioFilePath(track.path);
         const playRequestId: number = ++this._playRequestId;
+        MidiSynthesisProgress.waitFor(playableAudioFilePath);
         this._isPaused = false;
         this._isLoading = false;
 
@@ -167,6 +175,9 @@ export class LegacyAudioPlayer implements IAudioPlayer {
 
             if (this.shouldPauseAfterStarting) {
                 this.pause();
+            }
+
+            if (this.shouldPauseAfterStarting || this.skipSecondsAfterStarting > 0) {
                 await this.skipToSecondsAsync(this.skipSecondsAfterStarting);
                 this.shouldPauseAfterStarting = false;
                 this.skipSecondsAfterStarting = 0;
@@ -201,10 +212,18 @@ export class LegacyAudioPlayer implements IAudioPlayer {
     public async startPausedAsync(track: TrackModel, skipSeconds: number): Promise<void> {
         this.shouldPauseAfterStarting = true;
         this.skipSecondsAfterStarting = skipSeconds;
-        await this.playAsync(track);
+
+        // Synthesizing MIDI takes seconds. Waiting for it would keep the application on the loading screen.
+        if (/\.midi?$/i.test(track.path)) {
+            void this.loadAndPlayAsync(track);
+            return;
+        }
+
+        await this.loadAndPlayAsync(track);
     }
 
     public stop(): void {
+        MidiSynthesisProgress.waitFor(undefined);
         this._playRequestId++;
         this._isLoading = false;
         this._audio.currentTime = 0;
@@ -219,6 +238,7 @@ export class LegacyAudioPlayer implements IAudioPlayer {
     public async resumeAsync(): Promise<void> {
         if (this._isLoading) {
             // The track will start playing once decoding completes.
+            this.shouldPauseAfterStarting = false;
             this._isPaused = false;
             return;
         }
@@ -241,6 +261,11 @@ export class LegacyAudioPlayer implements IAudioPlayer {
 
     // eslint-disable-next-line @typescript-eslint/require-await
     public async skipToSecondsAsync(seconds: number): Promise<void> {
+        if (this._isLoading) {
+            this.skipSecondsAfterStarting = seconds;
+            return;
+        }
+
         this._audio.currentTime = seconds;
     }
 
