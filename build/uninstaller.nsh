@@ -9,6 +9,28 @@
   !macroend
 !endif
 
+; Uninstalling and updating delete everything in the installation folder. When the chosen folder already
+; contains other files, or is the folder in which the playlists are stored, a subfolder is used instead.
+!macro customPageAfterChangeDir
+  ; This runs before the files are installed
+  !define MUI_PAGE_CUSTOMFUNCTION_SHOW useSeparateInstallationFolder
+
+  Function useSeparateInstallationFolder
+    SetShellVarContext current
+    StrCpy $1 "$MUSIC\${APP_FILENAME}"
+    ${if} $installMode == "all"
+      SetShellVarContext all
+    ${endif}
+
+    ${DirState} "$INSTDIR" $0
+    ${if} $0 == 1
+    ${andIfNot} ${FileExists} "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+    ${orIf} $INSTDIR == $1
+      StrCpy $INSTDIR "$INSTDIR\${APP_FILENAME}"
+    ${endif}
+  FunctionEnd
+!macroend
+
 ; The installer makes these associations the default, but the uninstaller doesn't undo that.
 ; Older installers saved the previous default in a "_backup" value.
 !macro restoreFileAssociation EXT FILECLASS
