@@ -2,6 +2,7 @@ class TrackRemoverMock {
     removeTracksThatDoNoNotBelongToFoldersAsyncCalls = [];
     removeTracksThatAreNotFoundOnDiskAsyncCalls = [];
     removeFolderTracksForInexistingTracksAsyncCalls = [];
+    removeTracksInExcludedFoldersAsyncCalls = [];
 
     async removeTracksThatDoNoNotBelongToFoldersAsync() {
         this.removeTracksThatDoNoNotBelongToFoldersAsyncCalls.push({});
@@ -9,6 +10,10 @@ class TrackRemoverMock {
 
     async removeTracksThatAreNotFoundOnDiskAsync() {
         this.removeTracksThatAreNotFoundOnDiskAsyncCalls.push({});
+    }
+
+    async removeTracksInExcludedFoldersAsync() {
+        this.removeTracksInExcludedFoldersAsyncCalls.push({});
     }
 
     async removeFolderTracksForInexistingTracksAsync() {

@@ -2,6 +2,7 @@ import { Component, Input, OnInit, ViewEncapsulation } from '@angular/core';
 import { Logger } from '../../../common/logger';
 import { StringUtils } from '../../../common/utils/string-utils';
 import { PromiseUtils } from '../../../common/utils/promise-utils';
+import { ExcludedFolder } from '../../../data/entities/excluded-folder';
 import { FolderModel } from '../../../services/folder/folder-model';
 import { TranslatorServiceBase } from '../../../services/translator/translator.service.base';
 import { FolderServiceBase } from '../../../services/folder/folder.service.base';
@@ -16,7 +17,7 @@ import { SettingsBase } from '../../../common/settings/settings.base';
     templateUrl: './add-folder.component.html',
     styleUrls: ['./add-folder.component.scss'],
     encapsulation: ViewEncapsulation.None,
-    standalone: false
+    standalone: false,
 })
 export class AddFolderComponent implements OnInit {
     public constructor(
@@ -33,6 +34,41 @@ export class AddFolderComponent implements OnInit {
 
     public selectedFolder: FolderModel;
     public folders: FolderModel[] = [];
+    public excludedFolders: ExcludedFolder[] = [];
+
+    public getExcludedFoldersFor(folder: FolderModel): ExcludedFolder[] {
+        return this.excludedFolders.filter((x) => x.folderId === folder.folderId);
+    }
+
+    public async excludeSubfolderAsync(folder: FolderModel): Promise<void> {
+        const dialogTitle: string = await this.translatorService.getAsync('exclude-subfolder');
+        const selectedPath: string = await this.desktop.showSelectFolderDialogAsync(dialogTitle, folder.path);
+
+        if (StringUtils.isNullOrWhiteSpace(selectedPath)) {
+            return;
+        }
+
+        try {
+            if (this.folderService.addExcludedFolder(folder, selectedPath)) {
+                await this.getFoldersAsync();
+            } else {
+                this.dialogService.showErrorDialog(await this.translatorService.getAsync('not-a-subfolder-error'));
+            }
+        } catch (e: unknown) {
+            this.logger.error(e, 'Could not exclude folder', 'AddFolderComponent', 'excludeSubfolderAsync');
+            this.dialogService.showErrorDialog(await this.translatorService.getAsync('exclude-folder-error'));
+        }
+    }
+
+    public async deleteExcludedFolderAsync(excludedFolder: ExcludedFolder): Promise<void> {
+        try {
+            this.folderService.deleteExcludedFolder(excludedFolder);
+            await this.getFoldersAsync();
+        } catch (e: unknown) {
+            this.logger.error(e, 'Could not stop excluding folder', 'AddFolderComponent', 'deleteExcludedFolderAsync');
+            this.dialogService.showErrorDialog(await this.translatorService.getAsync('exclude-folder-error'));
+        }
+    }
 
     public get showAllFoldersInCollection(): boolean {
         return this.settings.showAllFoldersInCollection;
@@ -68,6 +104,7 @@ export class AddFolderComponent implements OnInit {
     public async getFoldersAsync(): Promise<void> {
         try {
             this.folders = this.folderService.getFolders();
+            this.excludedFolders = this.folderService.getExcludedFolders();
         } catch (e: unknown) {
             this.logger.error(e, 'Could not get folders', 'AddFolderComponent', 'getFolders');
 

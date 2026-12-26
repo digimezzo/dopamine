@@ -1,13 +1,15 @@
+const { FolderExclusions } = require('./folder-exclusions');
 const { Timer } = require('../common/scheduling/timer');
 const { RemovingTracksMessage } = require('./messages/removing-tracks-message');
 
 class TrackRemover {
-    constructor(folderTrackRepository, trackRepository, fileAccess, workerProxy, logger) {
+    constructor(folderTrackRepository, trackRepository, fileAccess, workerProxy, logger, folderRepository) {
         this.folderTrackRepository = folderTrackRepository;
         this.trackRepository = trackRepository;
         this.fileAccess = fileAccess;
         this.workerProxy = workerProxy;
         this.logger = logger;
+        this.folderRepository = folderRepository;
     }
 
     async removeTracksThatDoNoNotBelongToFoldersAsync() {
@@ -87,6 +89,41 @@ class TrackRemover {
             timer.stop();
 
             this.logger.error(e, 'Could not remove tracks', 'TrackRemover', 'removeTracksThatAreNotFoundOnDiskAsync');
+        }
+    }
+
+    async removeTracksInExcludedFoldersAsync() {
+        const timer = new Timer();
+        timer.start();
+
+        try {
+            const exclusions = new FolderExclusions(this.folderRepository.getExcludedFolders().map((x) => x.path));
+
+            if (exclusions.isEmpty) {
+                return;
+            }
+
+            const tracks = (this.trackRepository.getAllTracks() ?? []).filter((x) => exclusions.isInExcludedDirectory(x.path));
+
+            if (tracks.length > 0) {
+                this.workerProxy.postMessage(new RemovingTracksMessage());
+            }
+
+            for (const track of tracks) {
+                this.trackRepository.deleteTrack(track.trackId);
+            }
+
+            timer.stop();
+
+            this.logger.info(
+                `Removed ${tracks.length} excluded tracks. Time required: ${timer.getElapsedMilliseconds()} ms`,
+                'TrackRemover',
+                'removeTracksInExcludedFoldersAsync',
+            );
+        } catch (e) {
+            timer.stop();
+
+            this.logger.error(e, 'Could not remove excluded tracks', 'TrackRemover', 'removeTracksInExcludedFoldersAsync');
         }
     }
 
