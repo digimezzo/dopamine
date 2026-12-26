@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MIDI support
 - Interactive scrollable rich lyrics, embedded timed lyrics, album browser lyrics view, and mini player lyrics overlay (Thank you @ProfBackend)
 - Support for BMP playlist images (Thank you @Jasco4)
+- "Preserve pitch" option in the playback speed menu. It is off by default, so the pitch now changes with the playback speed unless you turn it on. It is not available with gapless playback.
 
 ### Changed
 
