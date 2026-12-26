@@ -141,11 +141,16 @@ test('unrelated writes preserve lyrics, ReplayGain and POPM owners/counters', as
     assert.equal((await readMetadata(file)).rating, 0);
 });
 
+// 3 silent MPEG-1 Layer III frames of 128 kbps and 44.1 kHz
+function mp3Audio() {
+    const frame = Buffer.alloc(417);
+    frame.set([0xff, 0xfb, 0x90, 0]);
+    return Buffer.concat([frame, frame, frame]);
+}
+
 test('legacy ID3 upgrades to v2.4 while preserving audio', async (t) => {
     const tag = Buffer.from('ID3\x03\0\0\0\0\0\x0eTALB\0\0\0\x04\0\0\0Old', 'latin1');
-    const frame = Buffer.alloc(417);
-    Buffer.from([0xff, 0xfb, 0x90, 0]).copy(frame);
-    const payload = Buffer.concat([frame, frame, frame]);
+    const payload = mp3Audio();
     const file = await fixture(t, Buffer.concat([tag, payload]), 'track.mp3');
     await updateFile(file, { title: 'Edited' });
     const tags = await (await import('music-metadata')).parseFile(file);
@@ -155,13 +160,12 @@ test('legacy ID3 upgrades to v2.4 while preserving audio', async (t) => {
     assert.deepEqual((await fs.readFile(file)).subarray(-payload.length), payload);
 });
 
-function id3Tag(version, frames) {
-    const body = Buffer.concat(
-        Object.entries(frames).map(([id, text]) =>
-            Buffer.concat([Buffer.from([...Buffer.from(id), 0, 0, 0, text.length + 1, 0, 0, 0]), Buffer.from(text)]),
-        ),
-    );
-    return Buffer.concat([Buffer.from([...Buffer.from('ID3'), version, 0, 0, 0, 0, body.length >> 7, body.length & 127]), body]);
+// The texts have to be so short that every size fits in 1 byte
+function id3Tag(version, texts) {
+    const frames = Object.entries(texts)
+        .map(([id, text]) => `${id}\0\0\0${String.fromCharCode(text.length + 1)}\0\0\0${text}`)
+        .join('');
+    return Buffer.from(`ID3${String.fromCharCode(version)}\0\0\0\0\0${String.fromCharCode(frames.length)}${frames}`, 'latin1');
 }
 
 for (const [name, tags] of [
@@ -173,9 +177,7 @@ for (const [name, tags] of [
     ],
 ]) {
     test(`only the first of several ID3 tags is read and kept when editing, with ${name}`, async (t) => {
-        const frame = Buffer.alloc(417);
-        frame.set([0xff, 0xfb, 0x90, 0]);
-        const payload = Buffer.concat([frame, frame, frame]);
+        const payload = mp3Audio();
         const file = await fixture(t, Buffer.concat([...tags, payload]), 'track.mp3');
         const metadata = await readMetadata(file);
         assert.deepEqual([metadata.title, metadata.artists, metadata.album], ['New', ['New artist'], '']);
@@ -185,7 +187,7 @@ for (const [name, tags] of [
         const edited = await readMetadata(file);
         assert.deepEqual([edited.title, edited.artists, edited.album], ['New', ['New artist'], 'Edited']);
         const saved = await fs.readFile(file);
-        assert.equal(saved.indexOf('ID3', 1), -1);
+        assert.equal(saved.lastIndexOf('ID3'), 0);
         assert.deepEqual(saved.subarray(-payload.length), payload);
     });
 }

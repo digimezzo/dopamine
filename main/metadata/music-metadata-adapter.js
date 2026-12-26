@@ -48,39 +48,60 @@ exports.updateFile = async (path, patch, rating) => {
 
 const { RatingConverter } = require('../background-work/indexing/rating-converter');
 const owner = 'Windows Media Player 9 Series';
-// Files can start with several ID3v2 tags. music-metadata combines these and prefers the one with the highest ID3 version, but the
-// first one is the newest, because programs add tags at the start. So, only use the first one which has a title.
-async function parseFirstOfSeveralId3Tags(path, options) {
-    if (!/\.(mp3|aac)$/i.test(path)) {
-        return undefined;
-    }
-    const offsets = [0];
+
+// An ID3v2 tag starts with 'ID3', 2 bytes for the version, 1 byte for the flags and 4 bytes for the size.
+// See https://id3.org/id3v2.4.0-structure
+const ID3_IDENTIFIER = 'ID3';
+const ID3_FLAGS_OFFSET = 5;
+const ID3_SIZE_OFFSET = 6;
+const ID3_HEADER_SIZE = 10;
+const ID3_FOOTER_SIZE = 10;
+const ID3_FOOTER_FLAG = 0b00010000;
+const ID3_TITLE_FRAMES = ['TIT2', 'TT2']; // TT2 is used by ID3v2.2
+
+async function findId3TagsAtStart(path) {
+    const tags = [];
     const file = await fs.open(path);
     try {
-        const header = Buffer.alloc(10);
-        while ((await file.read(header, 0, 10, offsets.at(-1))).bytesRead === 10 && header.toString('latin1', 0, 3) === 'ID3') {
-            const size = header.subarray(6).reduce((total, byte) => total * 128 + byte, 0);
-            const footerSize = (header[5] & 0x10) === 0 ? 0 : 10;
-            offsets.push(offsets.at(-1) + 10 + size + footerSize);
+        const header = Buffer.alloc(ID3_HEADER_SIZE);
+        let start = 0;
+        while (
+            (await file.read(header, 0, ID3_HEADER_SIZE, start)).bytesRead === ID3_HEADER_SIZE &&
+            header.toString('latin1', 0, ID3_IDENTIFIER.length) === ID3_IDENTIFIER
+        ) {
+            // Only the lower 7 bits of each byte are used for the size
+            const size = header.subarray(ID3_SIZE_OFFSET).reduce((total, byte) => (total << 7) | byte, 0);
+            const hasFooter = (header[ID3_FLAGS_OFFSET] & ID3_FOOTER_FLAG) !== 0;
+            const end = start + ID3_HEADER_SIZE + size + (hasFooter ? ID3_FOOTER_SIZE : 0);
+            tags.push({ start, end });
+            start = end;
         }
     } finally {
         await file.close();
     }
-    if (offsets.length < 3) {
+    return tags;
+}
+
+// Files can start with several ID3v2 tags. music-metadata combines these and prefers the one with the highest ID3 version, but the
+// first one is the newest, because programs add tags at the start. So, only use the first one which has a title.
+async function parseFirstOfSeveralId3Tags(path, options) {
+    const tags = /\.(mp3|aac)$/i.test(path) ? await findId3TagsAtStart(path) : [];
+    if (tags.length <= 1) {
         return undefined;
     }
     const { parseBuffer } = await loadEsm('music-metadata');
     const data = await fs.readFile(path);
-    const audio = data.subarray(offsets.pop());
-    for (const [index, offset] of offsets.entries()) {
-        const tag = data.subarray(offset, offsets[index + 1] ?? data.length - audio.length);
-        const metadata = await parseBuffer(Buffer.concat([tag, audio]), { path }, options);
-        if (Object.values(metadata.native).some((tags) => tags.some(({ id }) => id === 'TIT2' || id === 'TT2'))) {
+    const audio = data.subarray(tags.at(-1).end);
+    for (const { start, end } of tags) {
+        const metadata = await parseBuffer(Buffer.concat([data.subarray(start, end), audio]), { path }, options);
+        const frames = Object.values(metadata.native).flat();
+        if (frames.some((frame) => ID3_TITLE_FRAMES.includes(frame.id))) {
             return metadata;
         }
     }
     return undefined;
 }
+
 async function parse(path, options) {
     const { parseFile } = await loadEsm('music-metadata');
     const { duration = true, ...other } = options ?? {};
