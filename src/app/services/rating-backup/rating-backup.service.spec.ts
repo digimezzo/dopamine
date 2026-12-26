@@ -696,4 +696,69 @@ describe('RatingBackupService', () => {
             trackRepositoryMock.verify((x) => x.updateLove(5, 1), Times.once());
         });
     });
+
+    describe('play and skip counts', () => {
+        function setupBackup(ratings: object[]): { written: () => any } {
+            let written: any;
+            fileAccessMock.setup((x) => x.pathExists(service.ratingsBackupPath)).returns(() => true);
+            fileAccessMock
+                .setup((x) => x.getFileContentAsString(service.ratingsBackupPath))
+                .returns(() => JSON.stringify({ version: 1, lastBackupDate: 1, ratings }));
+            fileAccessMock
+                .setup((x) => x.writeToFile(service.ratingsBackupPath, It.isAnyString()))
+                .callback((_path, content) => (written = JSON.parse(content)));
+
+            return { written: () => written };
+        }
+
+        function createTrack(trackId: number, path: string, playCount: number, skipCount: number): Track {
+            const track = new Track(path);
+            track.trackId = trackId;
+            track.trackTitle = 'Song';
+            track.artists = ';Artist;';
+            track.playCount = playCount;
+            track.skipCount = skipCount;
+            return track;
+        }
+
+        it('should back up the counts of an unrated track', async () => {
+            service = createService();
+            const backup = setupBackup([]);
+            const track = new TrackModel(createTrack(1, '/a.mp3', 3, 2), dateTimeMock.object, translatorMock.object, '');
+
+            await service.backupTrackCountsAsync(track);
+
+            expect(backup.written().ratings).toEqual([expect.objectContaining({ trackPath: '/a.mp3', playCount: 3, skipCount: 2 })]);
+        });
+
+        it('should not lower backed up counts when syncing', async () => {
+            service = createService();
+            const backup = setupBackup([{ trackPath: '/a.mp3', rating: 0, love: 0, playCount: 50, skipCount: 4 }]);
+
+            await service.syncBackupFromTracksAsync([createTrack(1, '/a.mp3', 1, 6)]);
+
+            expect(backup.written().ratings[0]).toEqual(expect.objectContaining({ playCount: 50, skipCount: 6 }));
+        });
+
+        it('should restore only counts that are higher in the backup', async () => {
+            service = createService();
+            setupBackup([{ trackPath: '/a.mp3', rating: 0, love: 0, playCount: 50, skipCount: 4 }]);
+            trackRepositoryMock.setup((x) => x.getVisibleTracks()).returns(() => [createTrack(1, '/a.mp3', 1, 6)]);
+
+            expect(await service.restoreRatingsManuallyAsync()).toEqual(1);
+
+            trackRepositoryMock.verify((x) => x.updatePlayCount(1, 50), Times.once());
+            trackRepositoryMock.verify((x) => x.updateSkipCount(It.isAny(), It.isAny()), Times.never());
+        });
+
+        it('should not copy counts to a duplicate of a track that is still in the library', async () => {
+            service = createService();
+            setupBackup([{ trackPath: '/a.mp3', rating: 0, love: 0, playCount: 5, title: 'Song', artists: ['Artist'] }]);
+            trackRepositoryMock
+                .setup((x) => x.getVisibleTracks())
+                .returns(() => [createTrack(1, '/a.mp3', 5, 0), createTrack(2, '/copy.mp3', 0, 0)]);
+
+            expect(await service.restoreRatingsManuallyAsync()).toEqual(0);
+        });
+    });
 });

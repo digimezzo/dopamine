@@ -18,9 +18,16 @@ interface RatingEntry {
     trackPath: string;
     rating: number;
     love: number;
+    playCount?: number; // Optional: not present in older backups
+    skipCount?: number; // Optional: not present in older backups
     artist?: string; // Legacy/primary artist fallback for matching if path changes
     artists?: string[]; // Full artist list for robust multi-artist matching
     title?: string; // Fallback for matching if path changes
+}
+
+interface EntryIndex {
+    byPath: Map<string, RatingEntry>;
+    byTitle: Map<string, RatingEntry[]>;
 }
 
 interface AutoRestoreSafetyDiagnostics {
@@ -108,7 +115,17 @@ export class RatingBackupService {
         return this.upsertBackupEntryAsync(track, 'love');
     }
 
-    private upsertBackupEntryAsync(track: TrackModel, source: 'rating' | 'love'): Promise<void> {
+    public backupTrackCountsAsync(track: TrackModel): Promise<void> {
+        return this.upsertBackupEntryAsync(track, 'counts');
+    }
+
+    private upsertBackupEntryAsync(track: TrackModel, source: 'rating' | 'love' | 'counts'): Promise<void> {
+        const methodName = {
+            rating: 'backupTrackRatingAsync',
+            love: 'backupTrackLoveAsync',
+            counts: 'backupTrackCountsAsync',
+        }[source];
+
         try {
             // Ensure the ratings directory exists
             this.fileAccess.createFullDirectoryPathIfDoesNotExist(this._ratingsDirectoryPath);
@@ -119,11 +136,14 @@ export class RatingBackupService {
             // Update or add the rating entry
             const existingIndex = backup.ratings.findIndex((r) => r.trackPath === track.path);
             const existingEntry = existingIndex >= 0 ? backup.ratings[existingIndex] : undefined;
-            const nextRating = source === 'rating' ? track.rating : (existingEntry?.rating ?? 0);
-            const nextLove = source === 'love' ? track.love : (existingEntry?.love ?? 0);
+            const nextRating = source === 'rating' ? track.rating : (existingEntry?.rating ?? (source === 'counts' ? track.rating : 0));
+            const nextLove = source === 'love' ? track.love : (existingEntry?.love ?? (source === 'counts' ? track.love : 0));
+            // Counts only ever increase, so never lower a backed up value.
+            const nextPlayCount = Math.max(track.playCount, existingEntry?.playCount ?? 0);
+            const nextSkipCount = Math.max(track.skipCount, existingEntry?.skipCount ?? 0);
 
             // Keep backup focused on recoverable state only.
-            if (!this.hasMeaningfulState(nextRating, nextLove)) {
+            if (!this.hasMeaningfulState(nextRating, nextLove, nextPlayCount, nextSkipCount)) {
                 if (existingIndex >= 0) {
                     backup.ratings.splice(existingIndex, 1);
                 }
@@ -132,6 +152,8 @@ export class RatingBackupService {
                     trackPath: track.path,
                     rating: nextRating,
                     love: nextLove,
+                    playCount: nextPlayCount,
+                    skipCount: nextSkipCount,
                     artist: this.getPrimaryArtistFromModel(track),
                     artists: this.getArtistsFromModel(track),
                     title: track.title,
@@ -141,6 +163,8 @@ export class RatingBackupService {
                     trackPath: track.path,
                     rating: nextRating,
                     love: nextLove,
+                    playCount: nextPlayCount,
+                    skipCount: nextSkipCount,
                     artist: this.getPrimaryArtistFromModel(track),
                     artists: this.getArtistsFromModel(track),
                     title: track.title,
@@ -152,18 +176,9 @@ export class RatingBackupService {
 
             // Write the backup file
             this.fileAccess.writeToFile(this._ratingsBackupPath, JSON.stringify(backup, undefined, 2));
-            this.logger.info(
-                `Backed up ${source} for track '${track.path}'`,
-                'RatingBackupService',
-                source === 'rating' ? 'backupTrackRatingAsync' : 'backupTrackLoveAsync',
-            );
+            this.logger.info(`Backed up ${source} for track '${track.path}'`, 'RatingBackupService', methodName);
         } catch (e: unknown) {
-            this.logger.error(
-                e,
-                source === 'rating' ? 'Could not backup track rating' : 'Could not backup track love',
-                'RatingBackupService',
-                source === 'rating' ? 'backupTrackRatingAsync' : 'backupTrackLoveAsync',
-            );
+            this.logger.error(e, `Could not backup track ${source}`, 'RatingBackupService', methodName);
         }
 
         return Promise.resolve();
@@ -327,7 +342,9 @@ export class RatingBackupService {
             }
 
             // Filter to only tracks with meaningful recoverable state.
-            const ratedTracks = tracksWithRatings.filter((track) => this.hasMeaningfulState(track.rating, track.love));
+            const ratedTracks = tracksWithRatings.filter((track) =>
+                this.hasMeaningfulState(track.rating, track.love, track.playCount, track.skipCount),
+            );
 
             if (ratedTracks.length === 0) {
                 this.logger.info(
@@ -366,7 +383,9 @@ export class RatingBackupService {
 
     public syncBackupFromTracksAsync(tracks: Track[]): Promise<void> {
         try {
-            const meaningfulTracks = tracks.filter((track) => this.hasMeaningfulState(track.rating, track.love));
+            const meaningfulTracks = tracks.filter((track) =>
+                this.hasMeaningfulState(track.rating, track.love, track.playCount, track.skipCount),
+            );
 
             if (meaningfulTracks.length === 0) {
                 return Promise.resolve();
@@ -376,12 +395,14 @@ export class RatingBackupService {
 
             const backup = this.loadBackup();
             let numberOfChangedEntries = 0;
+            const indexByPath = new Map<string, number>(backup.ratings.map((entry, index) => [entry.trackPath, index]));
 
             for (const track of meaningfulTracks) {
                 const nextEntry = this.createEntryFromTrack(track);
-                const existingIndex = backup.ratings.findIndex((entry) => entry.trackPath === track.path);
+                const existingIndex = indexByPath.get(track.path);
 
-                if (existingIndex < 0) {
+                if (existingIndex === undefined) {
+                    indexByPath.set(track.path, backup.ratings.length);
                     backup.ratings.push(nextEntry);
                     numberOfChangedEntries++;
                     continue;
@@ -390,6 +411,8 @@ export class RatingBackupService {
                 const existingEntry = backup.ratings[existingIndex];
                 nextEntry.rating = nextEntry.rating > 0 ? nextEntry.rating : existingEntry.rating;
                 nextEntry.love = nextEntry.love > 0 ? nextEntry.love : existingEntry.love;
+                nextEntry.playCount = Math.max(nextEntry.playCount ?? 0, existingEntry.playCount ?? 0);
+                nextEntry.skipCount = Math.max(nextEntry.skipCount ?? 0, existingEntry.skipCount ?? 0);
 
                 if (!this.entriesAreEqual(existingEntry, nextEntry)) {
                     backup.ratings[existingIndex] = nextEntry;
@@ -620,35 +643,35 @@ export class RatingBackupService {
         }
 
         let restoredCount = 0;
+        const entryIndex = this.createEntryIndex(ratingEntries);
+        const libraryPaths = new Set<string>(tracks.map((track) => track.path));
 
         for (const track of tracks) {
             if (track.trackId === undefined || track.trackId <= 0) {
                 continue;
             }
 
-            const rating = track.rating ?? 0;
-            const love = track.love ?? 0;
-
-            if (rating !== 0 && love !== 0) {
-                continue;
-            }
-
-            const matchingEntry = this.findMatchingEntryForTrack(track, ratingEntries);
+            const matchingEntry = this.findMatchingEntryForTrack(track, entryIndex);
 
             if (matchingEntry == undefined) {
                 continue;
             }
 
-            const restoreRating = rating === 0 && (matchingEntry.rating ?? 0) > 0;
-            const restoreLove = love === 0 && (matchingEntry.love ?? 0) > 0;
+            const changes = this.getRestorableChanges(track, matchingEntry, libraryPaths);
 
-            if (restoreRating) {
+            if (changes.rating) {
                 this.trackRepository.updateRating(track.trackId, matchingEntry.rating);
             }
-            if (restoreLove) {
+            if (changes.love) {
                 this.trackRepository.updateLove(track.trackId, matchingEntry.love);
             }
-            if (restoreRating || restoreLove) {
+            if (changes.playCount) {
+                this.trackRepository.updatePlayCount(track.trackId, matchingEntry.playCount!);
+            }
+            if (changes.skipCount) {
+                this.trackRepository.updateSkipCount(track.trackId, matchingEntry.skipCount!);
+            }
+            if (changes.rating || changes.love || changes.playCount || changes.skipCount) {
                 restoredCount++;
             }
         }
@@ -656,8 +679,45 @@ export class RatingBackupService {
         return restoredCount;
     }
 
-    private findMatchingEntryForTrack(track: Track, ratingEntries: RatingEntry[]): RatingEntry | undefined {
-        const pathMatch = ratingEntries.find((entry) => entry.trackPath === track.path);
+    private getRestorableChanges(
+        track: Track,
+        entry: RatingEntry,
+        libraryPaths: Set<string>,
+    ): { rating: boolean; love: boolean; playCount: boolean; skipCount: boolean } {
+        // A metadata match whose original file is still in the library is a duplicate, not a moved file.
+        // Its counts belong to the original, so they must not be copied.
+        const canRestoreCounts = entry.trackPath === track.path || !libraryPaths.has(entry.trackPath);
+
+        return {
+            rating: (track.rating ?? 0) === 0 && (entry.rating ?? 0) > 0,
+            love: (track.love ?? 0) === 0 && (entry.love ?? 0) > 0,
+            playCount: canRestoreCounts && (entry.playCount ?? 0) > (track.playCount ?? 0),
+            skipCount: canRestoreCounts && (entry.skipCount ?? 0) > (track.skipCount ?? 0),
+        };
+    }
+
+    private createEntryIndex(ratingEntries: RatingEntry[]): EntryIndex {
+        const byPath = new Map<string, RatingEntry>();
+        const byTitle = new Map<string, RatingEntry[]>();
+
+        for (const entry of ratingEntries) {
+            byPath.set(entry.trackPath, entry);
+
+            const title = this.normalizeText(entry.title ?? '');
+            const entriesWithTitle = byTitle.get(title);
+
+            if (entriesWithTitle == undefined) {
+                byTitle.set(title, [entry]);
+            } else {
+                entriesWithTitle.push(entry);
+            }
+        }
+
+        return { byPath, byTitle };
+    }
+
+    private findMatchingEntryForTrack(track: Track, entryIndex: EntryIndex): RatingEntry | undefined {
+        const pathMatch = entryIndex.byPath.get(track.path);
 
         if (pathMatch != undefined) {
             return pathMatch;
@@ -669,17 +729,13 @@ export class RatingBackupService {
             return undefined;
         }
 
+        const entriesWithSameTitle = entryIndex.byTitle.get(normalizedTrackTitle) ?? [];
         const normalizedTrackArtists = this.normalizeArtistList(this.getArtistsFromTrack(track));
 
-        const exactArtistsMatch = ratingEntries.find((entry) => {
-            const normalizedEntryTitle = this.normalizeText(entry.title ?? '');
+        const exactArtistsMatch = entriesWithSameTitle.find((entry) => {
             const normalizedEntryArtists = this.normalizeArtistList(this.getArtistsFromEntry(entry));
 
-            return (
-                normalizedEntryTitle === normalizedTrackTitle &&
-                normalizedEntryArtists.length > 0 &&
-                this.sameStringArrays(normalizedEntryArtists, normalizedTrackArtists)
-            );
+            return normalizedEntryArtists.length > 0 && this.sameStringArrays(normalizedEntryArtists, normalizedTrackArtists);
         });
 
         if (exactArtistsMatch != undefined) {
@@ -688,20 +744,18 @@ export class RatingBackupService {
 
         const normalizedTrackPrimaryArtist = this.normalizeText(this.getPrimaryArtistFromTrack(track));
 
-        return ratingEntries.find((entry) => {
-            const normalizedEntryTitle = this.normalizeText(entry.title ?? '');
+        return entriesWithSameTitle.find((entry) => {
             const normalizedEntryPrimaryArtist = this.normalizeText(this.getPrimaryArtistFromEntry(entry));
 
             return (
-                normalizedEntryTitle === normalizedTrackTitle &&
                 !StringUtils.isNullOrWhiteSpace(normalizedEntryPrimaryArtist) &&
                 normalizedEntryPrimaryArtist === normalizedTrackPrimaryArtist
             );
         });
     }
 
-    private hasMeaningfulState(rating: number | undefined | null, love: number | undefined | null): boolean {
-        return (rating ?? 0) > 0 || (love ?? 0) > 0;
+    private hasMeaningfulState(...values: (number | undefined | null)[]): boolean {
+        return values.some((value) => (value ?? 0) > 0);
     }
 
     private createEntryFromTrack(track: Track): RatingEntry {
@@ -709,6 +763,8 @@ export class RatingBackupService {
             trackPath: track.path,
             rating: track.rating ?? 0,
             love: track.love ?? 0,
+            playCount: track.playCount ?? 0,
+            skipCount: track.skipCount ?? 0,
             artist: this.getPrimaryArtistFromTrack(track),
             artists: this.getArtistsFromTrack(track),
             title: this.getBackupTitleFromTrack(track),
@@ -720,6 +776,8 @@ export class RatingBackupService {
             left.trackPath === right.trackPath &&
             left.rating === right.rating &&
             left.love === right.love &&
+            (left.playCount ?? 0) === (right.playCount ?? 0) &&
+            (left.skipCount ?? 0) === (right.skipCount ?? 0) &&
             this.normalizeText(left.title ?? '') === this.normalizeText(right.title ?? '') &&
             this.normalizeText(this.getPrimaryArtistFromEntry(left)) === this.normalizeText(this.getPrimaryArtistFromEntry(right)) &&
             this.sameStringArrays(
@@ -730,7 +788,7 @@ export class RatingBackupService {
     }
 
     private getMeaningfulEntries(entries: RatingEntry[]): RatingEntry[] {
-        return entries.filter((entry) => this.hasMeaningfulState(entry.rating, entry.love));
+        return entries.filter((entry) => this.hasMeaningfulState(entry.rating, entry.love, entry.playCount, entry.skipCount));
     }
 
     private getAutoRestoreSafetyDiagnostics(tracks: Track[], meaningfulEntries: RatingEntry[]): AutoRestoreSafetyDiagnostics {
@@ -747,19 +805,23 @@ export class RatingBackupService {
             };
         }
 
-        const tracksWithDbState = tracks.filter((track) => this.hasMeaningfulState(track.rating, track.love)).length;
+        const tracksWithDbState = tracks.filter((track) =>
+            this.hasMeaningfulState(track.rating, track.love, track.playCount, track.skipCount),
+        ).length;
         const maxSafeExistingState = 0;
 
         let confidentlyMatchableMissingTracks = 0;
+        const entryIndex = this.createEntryIndex(meaningfulEntries);
+        const libraryPaths = new Set<string>(tracks.map((track) => track.path));
 
         for (const track of tracks) {
-            if (this.hasMeaningfulState(track.rating, track.love)) {
+            const matchingEntry = this.findMatchingEntryForTrack(track, entryIndex);
+
+            if (matchingEntry == undefined) {
                 continue;
             }
 
-            const matchingEntry = this.findMatchingEntryForTrack(track, meaningfulEntries);
-
-            if (matchingEntry != undefined) {
+            if (Object.values(this.getRestorableChanges(track, matchingEntry, libraryPaths)).some((canRestore) => canRestore)) {
                 confidentlyMatchableMissingTracks++;
             }
         }

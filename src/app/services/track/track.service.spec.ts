@@ -1,3 +1,4 @@
+import { RatingBackupService } from '../rating-backup/rating-backup.service';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { DateTime } from '../../common/date-time';
 import { ArtistType } from '../artist/artist-type';
@@ -31,7 +32,10 @@ describe('TrackService', () => {
     let track3: Track;
     let track4: Track;
 
+    let ratingBackupServiceMock: IMock<RatingBackupService>;
+
     beforeEach(() => {
+        ratingBackupServiceMock = Mock.ofType<RatingBackupService>();
         artistServiceMock = Mock.ofType<ArtistServiceBase>();
         trackModelFactoryMock = Mock.ofType<TrackModelFactory>();
         trackRepositoryMock = Mock.ofType<TrackRepositoryBase>();
@@ -104,6 +108,7 @@ describe('TrackService', () => {
             fileAccessMock.object,
             settingsMock,
             loggerMock.object,
+            ratingBackupServiceMock.object,
         );
     }
 

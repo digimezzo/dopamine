@@ -1,3 +1,4 @@
+import { RatingBackupService } from '../rating-backup/rating-backup.service';
 import { Injectable } from '@angular/core';
 import { FileFormats } from '../../common/application/file-formats';
 import { Track } from '../../data/entities/track';
@@ -25,6 +26,7 @@ export class TrackService implements TrackServiceBase {
         private fileAccess: FileAccessBase,
         private settings: SettingsBase,
         private logger: Logger,
+        private ratingBackupService: RatingBackupService,
     ) {}
 
     public async getTracksInSubfolderAsync(subfolderPath: string): Promise<TrackModels> {
@@ -224,10 +226,12 @@ export class TrackService implements TrackServiceBase {
 
     public savePlayCountAndDateLastPlayed(track: TrackModel): void {
         this.trackRepository.updatePlayCountAndDateLastPlayed(track.id, track.playCount, track.dateLastPlayed);
+        void this.ratingBackupService.backupTrackCountsAsync(track);
     }
 
     public saveSkipCount(track: TrackModel): void {
         this.trackRepository.updateSkipCount(track.id, track.skipCount);
+        void this.ratingBackupService.backupTrackCountsAsync(track);
     }
 
     public scrollToPlayingTrack(tracks: TrackModel[], viewPort: CdkVirtualScrollViewport): void {

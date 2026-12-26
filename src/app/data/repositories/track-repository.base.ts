@@ -26,6 +26,7 @@ export abstract class TrackRepositoryBase {
     public abstract getAlbumArtistData(): ArtistData[] | undefined;
     public abstract getGenreData(): GenreData[] | undefined;
     public abstract updatePlayCountAndDateLastPlayed(trackId: number, playCount: number, dateLastPlayedInTicks: number): void;
+    public abstract updatePlayCount(trackId: number, playCount: number): void;
     public abstract updateSkipCount(trackId: number, skipCount: number): void;
     public abstract updateRating(trackId: number, rating: number): void;
     public abstract updateLove(trackId: number, love: number): void;
