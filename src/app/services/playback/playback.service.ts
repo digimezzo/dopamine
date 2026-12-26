@@ -81,6 +81,7 @@ export class PlaybackService {
         this.initializeSubscriptions();
         this.applyVolumeFromSettings();
         this._audioPlayer.setPlaybackRate(this._playbackSpeed);
+        this._audioPlayer.setPreservesPitch(this.settings.preservePitch);
     }
 
     public get playbackQueue(): TrackModels {
@@ -118,6 +119,19 @@ export class PlaybackService {
         this._playbackSpeed = Math.round(playbackSpeed * 100) / 100;
         this._audioPlayer.setPlaybackRate(this._playbackSpeed);
         this.updateMediaSessionPlaybackState();
+    }
+
+    public get canPreservePitch(): boolean {
+        return this._audioPlayer.canPreservePitch;
+    }
+
+    public get preservePitch(): boolean {
+        return this.settings.preservePitch;
+    }
+
+    public set preservePitch(v: boolean) {
+        this.settings.preservePitch = v;
+        this._audioPlayer.setPreservesPitch(v);
     }
 
     public get progress(): PlaybackProgress {

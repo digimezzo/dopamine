@@ -83,6 +83,9 @@ describe('MimeTypes', () => {
             ['.aac', 'audio/aac'],
             ['.m4r', 'audio/m4a'],
             ['.oga', 'audio/ogg'],
+            ['.aif', 'audio/x-aiff'],
+            ['.aiff', 'audio/x-aiff'],
+            ['.aifc', 'audio/x-aiff'],
         ])('should return the MIME type for file extension %s', (fileExtension, expectedMimeType) => {
             // Arrange
             const mimeTypes: MimeTypes = new MimeTypes();

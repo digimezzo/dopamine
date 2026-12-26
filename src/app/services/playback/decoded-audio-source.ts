@@ -1,21 +1,24 @@
 import log from 'electron-log';
 import { alacToWavAsync } from './alac/alac-to-wav';
 import { readMp4AlacTrack } from './alac/mp4-alac-reader';
-import { cafToWavPartsAsync } from './caf/caf-to-wav';
+import { aiffToWavPartsAsync, cafToWavPartsAsync } from './aiff-caf/aiff-caf-to-wav';
 import { readFlacWithoutInvalidPicturesAsync } from './flac/flac-pictures';
+import { MidiSynthesisProgress } from './midi/midi-synthesis-progress';
+import { midiToWavAsync } from './midi/midi-to-wav';
 import { repairMp3 } from './mp3/mp3-repair';
 
 // Current, preloaded and previous track
 const MAX_CACHED_SOURCES = 3;
 
-// Chromium can't play ALAC or any CAF file, so these are converted to an in-memory WAV file.
+// Chromium can't play ALAC, or any CAF or AIFF file, so these are converted to an in-memory WAV file.
+// MIDI files are synthesized to an in-memory WAV file.
 // It also can't play FLAC files with an invalid picture, so these are played from memory without that picture.
 // It stops in the middle of some damaged MP3 files, so these are played from memory without the damaged data.
 export class DecodedAudioSource {
     private static sources: Map<string, Promise<string>> = new Map();
 
     public static mayNeedDecoding(url: string): boolean {
-        return /\.(m4a|m4r)$/i.test(url) || this.isCaf(url) || this.isFlac(url) || this.isMp3(url);
+        return /\.(m4a|m4r)$/i.test(url) || this.isCaf(url) || this.isMidi(url) || this.isAiff(url) || this.isFlac(url) || this.isMp3(url);
     }
 
     // Returns a playable URL. This is the given URL if the file doesn't need decoding or cannot be decoded.
@@ -46,8 +49,16 @@ export class DecodedAudioSource {
         return url.toLowerCase().endsWith('.caf');
     }
 
+    private static isAiff(url: string): boolean {
+        return /\.(aif|aiff|aifc)$/i.test(url);
+    }
+
     private static isFlac(url: string): boolean {
         return url.toLowerCase().endsWith('.flac');
+    }
+
+    private static isMidi(url: string): boolean {
+        return /\.midi?$/i.test(url);
     }
 
     private static isMp3(url: string): boolean {
@@ -56,6 +67,10 @@ export class DecodedAudioSource {
 
     private static async createAsync(url: string): Promise<string> {
         try {
+            if (this.isMidi(url)) {
+                MidiSynthesisProgress.report(url, 0);
+            }
+
             if (this.isFlac(url)) {
                 // Reverses PathUtils.createPlayableAudioFilePath()
                 const flac: Buffer | undefined = await readFlacWithoutInvalidPicturesAsync(decodeURIComponent(url.replace('file:///', '')));
@@ -76,6 +91,10 @@ export class DecodedAudioSource {
 
             if (this.isCaf(url)) {
                 wavParts = await cafToWavPartsAsync(data);
+            } else if (this.isMidi(url)) {
+                wavParts = await midiToWavAsync(data, (percentage) => MidiSynthesisProgress.report(url, percentage));
+            } else if (this.isAiff(url)) {
+                wavParts = await aiffToWavPartsAsync(data);
             } else {
                 const track = readMp4AlacTrack(data);
 
@@ -93,6 +112,10 @@ export class DecodedAudioSource {
             this.sources.delete(url);
 
             return url;
+        } finally {
+            if (this.isMidi(url)) {
+                MidiSynthesisProgress.finish(url);
+            }
         }
     }
 }

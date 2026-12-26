@@ -36,6 +36,12 @@
               <div class="folder__path ellipsis m-1" matTooltip="{{ folder.path }}">{{ folder.path }}</div>
             </div>
             <i
+              class="folder__action m-1 las la-ban"
+              [ngStyle]="{ display: folder === selectedFolder ? 'block' : 'none' }"
+              matTooltip="{{ 'exclude-subfolder' | translate }}"
+              (click)="excludeSubfolderAsync(folder)"
+            ></i>
+            <i
               class="folder__action m-1 las la-times"
               [ngStyle]="{ display: folder === selectedFolder ? 'block' : 'none' }"
               matTooltip="{{ 'delete-folder' | translate }}"
@@ -43,6 +49,17 @@
             ></i>
           </div>
         </div>
+        @for (excludedFolder of getExcludedFoldersFor(folder); track excludedFolder.excludedFolderId) {
+          <div class="excluded-folder d-flex flex-row align-items-center">
+            <i class="excluded-folder__icon m-1 las la-ban"></i>
+            <div class="flex-grow ellipsis m-1" matTooltip="{{ excludedFolder.path }}">{{ excludedFolder.path }}</div>
+            <i
+              class="excluded-folder__action m-1 las la-times"
+              matTooltip="{{ 'stop-excluding-folder' | translate }}"
+              (click)="deleteExcludedFolderAsync(excludedFolder)"
+            ></i>
+          </div>
+        }
       </div>
     }
   </div>

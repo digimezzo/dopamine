@@ -4,7 +4,7 @@ import { EditAlbumDialogComponent } from './edit-album-dialog.component';
 import { MatDialogRef } from '@angular/material/dialog';
 import { AlbumArtworkCacheServiceBase } from '../../../../services/album-artwork-cache/album-artwork-cache.service.base';
 import { AlbumArtworkRepositoryBase } from '../../../../data/repositories/album-artwork-repository.base';
-import { LastfmApi } from '../../../../common/api/lastfm/lastfm.api';
+import { DownloadServiceBase } from '../../../../services/download/download.service.base';
 import { ImageProcessor } from '../../../../common/image-processor';
 import { ApplicationPaths } from '../../../../common/application/application-paths';
 import { TrackRepositoryBase } from '../../../../data/repositories/track-repository.base';
@@ -21,7 +21,7 @@ describe('EditAlbumDialogComponent', () => {
     let dialogRefMock: IMock<MatDialogRef<EditAlbumDialogComponent>>;
     let albumArtworkCacheServiceMock: IMock<AlbumArtworkCacheServiceBase>;
     let albumArtworkRepositoryMock: IMock<AlbumArtworkRepositoryBase>;
-    let lastfmApiMock: IMock<LastfmApi>;
+    let downloadServiceMock: IMock<DownloadServiceBase>;
     let imageProcessorMock: IMock<ImageProcessor>;
     let applicationPathsMock: IMock<ApplicationPaths>;
     let trackRepositoryMock: IMock<TrackRepositoryBase>;
@@ -36,7 +36,7 @@ describe('EditAlbumDialogComponent', () => {
         dialogRefMock = Mock.ofType<MatDialogRef<EditAlbumDialogComponent>>();
         albumArtworkCacheServiceMock = Mock.ofType<AlbumArtworkCacheServiceBase>();
         albumArtworkRepositoryMock = Mock.ofType<AlbumArtworkRepositoryBase>();
-        lastfmApiMock = Mock.ofType<LastfmApi>();
+        downloadServiceMock = Mock.ofType<DownloadServiceBase>();
         imageProcessorMock = Mock.ofType<ImageProcessor>();
         applicationPathsMock = Mock.ofType<ApplicationPaths>();
         trackRepositoryMock = Mock.ofType<TrackRepositoryBase>();
@@ -63,7 +63,7 @@ describe('EditAlbumDialogComponent', () => {
             dialogRefMock.object,
             albumArtworkCacheServiceMock.object,
             albumArtworkRepositoryMock.object,
-            lastfmApiMock.object,
+            downloadServiceMock.object,
             imageProcessorMock.object,
             applicationPathsMock.object,
             trackRepositoryMock.object,

@@ -5,23 +5,25 @@ import { IAudioPlayer } from './i-audio-player';
 import { TrackModel } from '../../track/track-model';
 import { PathUtils } from '../../../common/utils/path-utils';
 import { DecodedAudioSource } from '../decoded-audio-source';
+import { MidiSynthesisProgress } from '../midi/midi-synthesis-progress';
 import { AudioEqualizer } from './audio-equalizer';
 import { EqualizerServiceBase } from '../../equalizer/equalizer.service.base';
 import { SettingsBase } from '../../../common/settings/settings.base';
 
 export class LegacyAudioPlayer implements IAudioPlayer {
     private _audio: HTMLAudioElement;
+    private _nextAudio: HTMLAudioElement;
     private _playbackFinished: Subject<void> = new Subject();
     private _playbackFailed: Subject<string> = new Subject();
     private _playingPreloadedTrack: Subject<TrackModel> = new Subject();
     private _audioContext: AudioContext;
     private _analyser: AnalyserNode;
     private _equalizer: AudioEqualizer;
-    private _mediaElementSource: MediaElementAudioSourceNode | undefined;
     private _isPaused: boolean = false;
     private shouldPauseAfterStarting: boolean = false;
     private skipSecondsAfterStarting: number = 0;
     private _playRequestId: number = 0;
+    private _audioPlayRequestId: number = 0;
     private _isLoading: boolean = false;
 
     public constructor(
@@ -31,6 +33,7 @@ export class LegacyAudioPlayer implements IAudioPlayer {
         private settings: SettingsBase,
     ) {
         this._audio = new Audio();
+        this._nextAudio = new Audio();
         this._audioContext = new AudioContext();
 
         this._analyser = this._audioContext.createAnalyser();
@@ -41,7 +44,11 @@ export class LegacyAudioPlayer implements IAudioPlayer {
         this._analyser.connect(this._audioContext.destination);
         this.equalizerService.register(this._equalizer);
 
-        this.connectVisualizer();
+        // An audio element which was connected to an AudioContext is never garbage collected, not even after disconnecting it.
+        // So, all tracks are played with the same 2 elements.
+        for (const audio of [this._audio, this._nextAudio]) {
+            this._audioContext.createMediaElementSource(audio).connect(this._equalizer.input);
+        }
 
         try {
             // This fails during unit tests because setSinkId() does not exist on HTMLAudioElement
@@ -101,8 +108,15 @@ export class LegacyAudioPlayer implements IAudioPlayer {
     }
 
     public async playAsync(track: TrackModel): Promise<void> {
+        this.shouldPauseAfterStarting = false;
+        this.skipSecondsAfterStarting = 0;
+        await this.loadAndPlayAsync(track);
+    }
+
+    private async loadAndPlayAsync(track: TrackModel): Promise<void> {
         let playableAudioFilePath: string = PathUtils.createPlayableAudioFilePath(track.path);
         const playRequestId: number = ++this._playRequestId;
+        MidiSynthesisProgress.waitFor(playableAudioFilePath);
         this._isPaused = false;
         this._isLoading = false;
 
@@ -124,23 +138,21 @@ export class LegacyAudioPlayer implements IAudioPlayer {
         }
 
         // This is a workaround to fix flickering of OS media controls when switching track from the media controls
-        const tempAudio: HTMLAudioElement = new Audio();
-        tempAudio.volume = this._audio.volume;
-        tempAudio.src = playableAudioFilePath;
-        tempAudio.muted = this._audio.muted;
-        tempAudio.defaultPlaybackRate = this._audio.defaultPlaybackRate;
-        tempAudio.playbackRate = this._audio.playbackRate;
+        const audio: HTMLAudioElement = this._nextAudio;
+        audio.volume = this._audio.volume;
+        audio.src = playableAudioFilePath;
+        audio.muted = this._audio.muted;
+        audio.defaultPlaybackRate = this._audio.defaultPlaybackRate;
+        audio.playbackRate = this._audio.playbackRate;
 
         this._audio.onended = () => {
             // Intentionally left blank
         };
 
         this.releaseAudio(this._audio);
-        this._audio = tempAudio;
-
-        this.connectVisualizer();
-
-        const audio: HTMLAudioElement = this._audio;
+        this._nextAudio = this._audio;
+        this._audio = audio;
+        this._audioPlayRequestId = playRequestId;
 
         try {
             if (this._isPaused) {
@@ -158,7 +170,7 @@ export class LegacyAudioPlayer implements IAudioPlayer {
 
             await audio.play();
 
-            if (audio !== this._audio) {
+            if (playRequestId !== this._audioPlayRequestId) {
                 // A newer track was requested while this one was starting.
                 return;
             }
@@ -167,12 +179,15 @@ export class LegacyAudioPlayer implements IAudioPlayer {
 
             if (this.shouldPauseAfterStarting) {
                 this.pause();
+            }
+
+            if (this.shouldPauseAfterStarting || this.skipSecondsAfterStarting > 0) {
                 await this.skipToSecondsAsync(this.skipSecondsAfterStarting);
                 this.shouldPauseAfterStarting = false;
                 this.skipSecondsAfterStarting = 0;
             }
         } catch (e: unknown) {
-            if (audio !== this._audio) {
+            if (playRequestId !== this._audioPlayRequestId) {
                 // play() was aborted because a newer track was requested while this one was starting.
                 return;
             }
@@ -201,10 +216,18 @@ export class LegacyAudioPlayer implements IAudioPlayer {
     public async startPausedAsync(track: TrackModel, skipSeconds: number): Promise<void> {
         this.shouldPauseAfterStarting = true;
         this.skipSecondsAfterStarting = skipSeconds;
-        await this.playAsync(track);
+
+        // Synthesizing MIDI takes seconds. Waiting for it would keep the application on the loading screen.
+        if (/\.midi?$/i.test(track.path)) {
+            void this.loadAndPlayAsync(track);
+            return;
+        }
+
+        await this.loadAndPlayAsync(track);
     }
 
     public stop(): void {
+        MidiSynthesisProgress.waitFor(undefined);
         this._playRequestId++;
         this._isLoading = false;
         this._audio.currentTime = 0;
@@ -219,6 +242,7 @@ export class LegacyAudioPlayer implements IAudioPlayer {
     public async resumeAsync(): Promise<void> {
         if (this._isLoading) {
             // The track will start playing once decoding completes.
+            this.shouldPauseAfterStarting = false;
             this._isPaused = false;
             return;
         }
@@ -239,8 +263,21 @@ export class LegacyAudioPlayer implements IAudioPlayer {
         this._audio.playbackRate = rate;
     }
 
+    public readonly canPreservePitch: boolean = true;
+
+    public setPreservesPitch(preservesPitch: boolean): void {
+        // The two elements swap roles on every track change, so both need it.
+        this._audio.preservesPitch = preservesPitch;
+        this._nextAudio.preservesPitch = preservesPitch;
+    }
+
     // eslint-disable-next-line @typescript-eslint/require-await
     public async skipToSecondsAsync(seconds: number): Promise<void> {
+        if (this._isLoading) {
+            this.skipSecondsAfterStarting = seconds;
+            return;
+        }
+
         this._audio.currentTime = seconds;
     }
 
@@ -253,17 +290,8 @@ export class LegacyAudioPlayer implements IAudioPlayer {
         return this._audio;
     }
 
-    private connectVisualizer(): void {
-        // Each track gets a new HTMLAudioElement, and therefore a new MediaElementAudioSourceNode. The previous
-        // source node must be disconnected: connected nodes are never garbage collected and keep being processed
-        // on the audio render thread, so leaking one per track makes playback glitch more and more over time.
-        this._mediaElementSource?.disconnect();
-        this._mediaElementSource = this._audioContext.createMediaElementSource(this._audio);
-        this._mediaElementSource.connect(this._equalizer.input);
-    }
-
     private releaseAudio(audio: HTMLAudioElement): void {
-        // Free the decoder and media resources held by an element that is no longer used.
+        // Free the decoder and media resources held by an element until it's used for another track.
         audio.pause();
         audio.removeAttribute('src');
         audio.load();

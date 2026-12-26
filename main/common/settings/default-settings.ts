@@ -127,6 +127,7 @@ export const DEFAULT_SETTINGS = {
     richLyricsFontSize: 1,
     showRefreshNotificationAtStartup: true,
     playOnSingleClick: false,
+    preservePitch: false,
     albumBrowserViewType: 2,
     albumBrowserShowLyrics: true,
     albumBrowserLyricsBackgroundType: 'blurred',

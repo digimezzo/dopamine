@@ -59,4 +59,16 @@ describe('PlaybackSpeedControlComponent', () => {
         expect(component.isPopupOpen).toBeFalsy();
         expect(playbackServiceMock.playbackSpeed).toEqual(1.25);
     });
+
+    it('should update the playback service when pitch preservation changes', () => {
+        // Arrange
+        const playbackServiceMock: any = { preservePitch: true };
+        const component: PlaybackSpeedControlComponent = new PlaybackSpeedControlComponent(playbackServiceMock);
+
+        // Act
+        component.preservePitch = false;
+
+        // Assert
+        expect(playbackServiceMock.preservePitch).toBeFalsy();
+    });
 });

@@ -3,19 +3,23 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [3.1.0] - 2026-12-25
+## [3.1.0] - 2026-12-26
 
 ### Added
 
 - 32 bit ALAC support and better handling of damaged ALAC frames (Thank you @Jasco4)
-- CAF support (Thank you @Jasco4)
+- AIFF, AAC, M4R, CAF and OGA support (Thank you @Jasco4)
+- MIDI support
 - Interactive scrollable rich lyrics, embedded timed lyrics, album browser lyrics view, and mini player lyrics overlay (Thank you @ProfBackend)
 - Support for BMP playlist images (Thank you @Jasco4)
-- AAC, M4R and OGA support (Thank you @Jasco4)
+- "Preserve pitch" option in the playback speed menu. It is off by default, so the pitch now changes with the playback speed unless you turn it on. It is not available with gapless playback.
+- Back-up and restore of playcount and skipcount
+- Exclude subfolders from your collection
 
 ### Changed
 
 - Refreshing the collection is faster when many songs need updating (Thank you @Jasco4)
+- Updated the Vietnamese translation (Thank you @honhatduy)
 
 ### Fixed
 
@@ -42,6 +46,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The system media controls can keep showing the previous song's cover (Thank you @Jasco4)
 - The date a song was added is reset when its file is updated or its information is re-read (Thank you @Jasco4)
 - Installing on Windows into a folder with other files can cause them to be deleted on update or uninstall (Thank you @Jasco4)
+- Outdated song information is shown for MP3 files that contain several ID3 tags (Thank you @Jasco4)
+- Memory use grows with every song played in the normal player (Thank you @Jasco4)
+- With gapless playback, the song position isn't shown immediately after restarting the app (Thank you @Jasco4)
 
 ## [3.0.14] - 2026-12-23
 

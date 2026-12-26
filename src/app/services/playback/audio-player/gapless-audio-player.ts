@@ -6,6 +6,7 @@ import { Logger } from '../../../common/logger';
 import { TrackModel } from '../../track/track-model';
 import { PathUtils } from '../../../common/utils/path-utils';
 import { DecodedAudioSource } from '../decoded-audio-source';
+import { MidiSynthesisProgress } from '../midi/midi-synthesis-progress';
 import { AudioEqualizer } from './audio-equalizer';
 import { EqualizerServiceBase } from '../../equalizer/equalizer.service.base';
 import { SettingsBase } from '../../../common/settings/settings.base';
@@ -37,6 +38,7 @@ export class GaplessAudioPlayer implements IAudioPlayer {
     private _isPlaying: boolean = false;
     private _isPaused: boolean = false;
     private _isLoading: boolean = false;
+    private _loadingTrackSeconds: number = 0;
     private _loadRequestId: number = 0;
     private skipSecondsAfterStarting: number = 0;
     private _playbackRate: number = 1;
@@ -104,6 +106,10 @@ export class GaplessAudioPlayer implements IAudioPlayer {
     }
 
     public get progressSeconds(): number {
+        if (this._isLoading) {
+            return this.skipSecondsAfterStarting;
+        }
+
         if (this._isPlaying) {
             if (this._isPaused) {
                 return this._audioPausedAt;
@@ -116,6 +122,10 @@ export class GaplessAudioPlayer implements IAudioPlayer {
     }
 
     public get totalSeconds(): number {
+        if (this._isLoading) {
+            return this._loadingTrackSeconds;
+        }
+
         return this._isPlaying ? (this._currentBuffer?.duration ?? 0) : 0;
     }
 
@@ -139,9 +149,12 @@ export class GaplessAudioPlayer implements IAudioPlayer {
             return;
         }
 
+        MidiSynthesisProgress.waitFor(playableAudioFilePath);
+        this._loadingTrackSeconds = track.durationInMilliseconds / 1000;
         this.loadAudioWithWebAudio(playableAudioFilePath, false);
     }
     public stop(): void {
+        MidiSynthesisProgress.waitFor(undefined);
         this._isPlaying = false;
         this.cancelPendingLoad();
 
@@ -202,6 +215,13 @@ export class GaplessAudioPlayer implements IAudioPlayer {
             this.scheduleNextSourceNode();
         }
     }
+    // AudioBufferSourceNode can't time-stretch: its pitch always changes with the playback rate.
+    public readonly canPreservePitch: boolean = false;
+
+    public setPreservesPitch(): void {
+        // Not supported by the gapless audio player.
+    }
+
     public async skipToSecondsAsync(seconds: number): Promise<void> {
         if (this._isLoading) {
             this.skipSecondsAfterStarting = seconds;

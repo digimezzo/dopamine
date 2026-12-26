@@ -52,3 +52,25 @@
 .app-playback-controls__loop-one {
     margin-right: -8px;
 }
+
+.app-playback-controls__play-pause {
+    position: relative;
+}
+
+// Shows the progress of MIDI synthesis around the play/pause button
+.app-playback-controls__progress {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 36px;
+    height: 36px;
+    transform: translateX(-50%) rotate(-90deg);
+    pointer-events: none;
+
+    circle {
+        fill: none;
+        stroke: var(--theme-accent-color);
+        stroke-width: 2px;
+        transition: stroke-dasharray 0.2s linear;
+    }
+}

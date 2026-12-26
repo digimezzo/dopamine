@@ -76,3 +76,8 @@
     color: var(--theme-highlight-foreground);
     background-color: var(--theme-accent-color);
 }
+
+.app-playback-speed-control__preserve-pitch {
+    display: block;
+    margin-top: 12px;
+}

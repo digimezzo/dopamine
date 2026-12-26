@@ -35,26 +35,33 @@
       </div>
 
       <!-- Play/Pause -->
-      @if (playbackService.canPause) {
-        <div
-          class="app-playback-controls__circled-button pointer mx-1"
-          (click)="playbackService.pause()"
-          matRipple
-          matTooltip="{{ 'pause' | translate }}"
-          >
-          <i class="app-playback-controls__icon las la-pause"></i>
-        </div>
-      }
-      @if (playbackService.canResume) {
-        <div
-          class="app-playback-controls__circled-button pointer mx-1"
-          (click)="playbackService.resumeAsync()"
-          matRipple
-          matTooltip="{{ 'play' | translate }}"
-          >
-          <i class="app-playback-controls__icon las la-play"></i>
-        </div>
-      }
+      <div class="app-playback-controls__play-pause">
+        @if (playbackService.canPause) {
+          <div
+            class="app-playback-controls__circled-button pointer mx-1"
+            (click)="playbackService.pause()"
+            matRipple
+            matTooltip="{{ 'pause' | translate }}"
+            >
+            <i class="app-playback-controls__icon las la-pause"></i>
+          </div>
+        }
+        @if (playbackService.canResume) {
+          <div
+            class="app-playback-controls__circled-button pointer mx-1"
+            (click)="playbackService.resumeAsync()"
+            matRipple
+            matTooltip="{{ 'play' | translate }}"
+            >
+            <i class="app-playback-controls__icon las la-play"></i>
+          </div>
+        }
+        @if (synthesisProgress$ | async; as progress) {
+          <svg class="app-playback-controls__progress" viewBox="0 0 36 36" role="progressbar" [attr.aria-valuenow]="progress.percentage">
+            <circle cx="18" cy="18" r="17" pathLength="100" [attr.stroke-dasharray]="progress.percentage + ' 100'" />
+          </svg>
+        }
+      </div>
 
       <!-- Play next -->
       <div

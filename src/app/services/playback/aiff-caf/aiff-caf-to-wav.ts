@@ -1,4 +1,5 @@
 import { alacToWavAsync, WAV_HEADER_SIZE, WavFormat, writeWavHeader, yieldToEventLoopAsync } from '../alac/alac-to-wav';
+import { readAiff } from './aiff-reader';
 import { decodeAacAsync } from './aac-decoder';
 import { CafFile, readCaf } from './caf-reader';
 import { IMA4_BLOCK_SIZE, IMA4_FRAMES_PER_PACKET, Ima4Decoder } from './ima4-decoder';
@@ -9,16 +10,22 @@ const ALAC_CONFIG_SIZE = 24;
 
 // Returns the consecutive parts of a WAV file, so that large files don't need to be copied. This can change the given data.
 export async function cafToWavPartsAsync(data: Uint8Array): Promise<Uint8Array[]> {
-    const caf = readCaf(data);
+    return toWavPartsAsync(readCaf(data));
+}
 
+export async function aiffToWavPartsAsync(data: Uint8Array): Promise<Uint8Array[]> {
+    return toWavPartsAsync(readAiff(data));
+}
+
+async function toWavPartsAsync(caf: CafFile): Promise<Uint8Array[]> {
     if (caf.channels === 0) {
-        throw new Error('CAF file has no channels');
+        throw new Error('The file has no channels');
     }
 
     const wavParts = await convertAsync(caf);
 
     if (wavParts.reduce((size, part) => size + part.length, 0) <= WAV_HEADER_SIZE) {
-        throw new Error('CAF file has no audio');
+        throw new Error('The file has no audio');
     }
 
     return wavParts;
@@ -39,7 +46,7 @@ async function convertAsync(caf: CafFile): Promise<Uint8Array[]> {
         case 'ulaw':
             return createWavParts(caf, caf.audio, 1, WavFormat.MuLaw);
         default:
-            throw new Error(`Unsupported CAF format: '${caf.formatId}'`);
+            throw new Error(`Unsupported audio format: '${caf.formatId}'`);
     }
 }
 
@@ -56,7 +63,7 @@ async function pcmToWavPartsAsync(caf: CafFile): Promise<Uint8Array[]> {
     const bytes = caf.bitsPerChannel / 8;
 
     if (!(isFloat ? [4, 8] : [1, 2, 3, 4]).includes(bytes) || caf.bytesPerPacket !== bytes * caf.channels) {
-        throw new Error(`Unsupported CAF PCM format: ${caf.bitsPerChannel} bits, ${caf.bytesPerPacket} bytes per packet`);
+        throw new Error(`Unsupported PCM format: ${caf.bitsPerChannel} bits, ${caf.bytesPerPacket} bytes per packet`);
     }
 
     // Chromium can't play 64 bit WAV files
@@ -78,7 +85,7 @@ function convertPcmSamples(audio: Uint8Array, bytes: number, isLittleEndian: boo
     const samples = Buffer.from(audio.buffer, audio.byteOffset + start * bytes, (end - start) * bytes);
 
     if (bytes === 1) {
-        // 8 bit samples are signed in CAF, but unsigned in WAV
+        // 8 bit samples are signed in CAF and AIFF, but unsigned in WAV
         for (let i = 0; i < samples.length; i++) {
             samples[i] ^= 0x80;
         }

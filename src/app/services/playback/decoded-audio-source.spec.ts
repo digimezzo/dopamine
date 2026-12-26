@@ -3,7 +3,7 @@ import * as fs from 'fs-extra';
 import * as os from 'os';
 import * as path from 'path';
 import { PathUtils } from '../../common/utils/path-utils';
-import { cafFixtures } from './caf/caf-fixtures';
+import { cafFixtures } from './aiff-caf/caf-fixtures';
 import { DecodedAudioSource } from './decoded-audio-source';
 
 describe('DecodedAudioSource', () => {
@@ -19,10 +19,13 @@ describe('DecodedAudioSource', () => {
     });
 
     describe('mayNeedDecoding', () => {
-        it('should be true only for m4a, m4r, caf, flac and mp3 files', () => {
+        it('should be true only for m4a, m4r, caf, aiff, flac and mp3 files', () => {
             expect(DecodedAudioSource.mayNeedDecoding('file:///a/b.M4A')).toBeTruthy();
             expect(DecodedAudioSource.mayNeedDecoding('file:///a/b.M4R')).toBeTruthy();
             expect(DecodedAudioSource.mayNeedDecoding('file:///a/b.CAF')).toBeTruthy();
+            expect(DecodedAudioSource.mayNeedDecoding('file:///a/b.AIF')).toBeTruthy();
+            expect(DecodedAudioSource.mayNeedDecoding('file:///a/b.aiff')).toBeTruthy();
+            expect(DecodedAudioSource.mayNeedDecoding('file:///a/b.aifc')).toBeTruthy();
             expect(DecodedAudioSource.mayNeedDecoding('file:///a/b.FLAC')).toBeTruthy();
             expect(DecodedAudioSource.mayNeedDecoding('file:///a/b.MP3')).toBeTruthy();
             expect(DecodedAudioSource.mayNeedDecoding('file:///a/b.ogg')).toBeFalsy();
@@ -33,6 +36,14 @@ describe('DecodedAudioSource', () => {
         respondWith(Buffer.from(cafFixtures[0].file, 'base64'));
 
         expect(await DecodedAudioSource.resolveAsync('file:///a/b.CAF')).toEqual('blob:wav');
+    });
+
+    it('should convert AIFF files', async () => {
+        // 1 channel, 16 bits, 44100 Hz, 1 sample
+        const chunks = '434f4d4d000000120001000000010010400eac44000000000000' + '53534e440000000a00000000000000000102';
+        respondWith(Buffer.from('464f524d0000003041494646' + chunks, 'hex'));
+
+        expect(await DecodedAudioSource.resolveAsync('file:///a/b.aif')).toEqual('blob:wav');
     });
 
     it('should play FLAC files with an invalid picture from memory, and other FLAC files directly', async () => {

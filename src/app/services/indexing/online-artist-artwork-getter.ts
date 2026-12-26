@@ -1,9 +1,8 @@
 import { Injectable } from '@angular/core';
 import { StringUtils } from '../../common/utils/string-utils';
-import { LastfmArtist } from '../../common/api/lastfm/lastfm-artist';
 import { Logger } from '../../common/logger';
 import { ImageProcessor } from '../../common/image-processor';
-import { LastfmApi } from '../../common/api/lastfm/lastfm.api';
+import { DownloadServiceBase } from '../download/download.service.base';
 import { Constants } from '../../common/application/constants';
 import { MusicBrainzApi } from '../../common/api/musicbrainz/musicbrainz.api';
 import { ArrayUtils } from '../../common/utils/array-utils';
@@ -14,7 +13,7 @@ export class OnlineArtistArtworkGetter {
     public constructor(
         private fanartApi: FanartApi,
         private imageProcessor: ImageProcessor,
-        private lastfmApi: LastfmApi,
+        private downloadService: DownloadServiceBase,
         private musicBrainzApi: MusicBrainzApi,
         private logger: Logger,
     ) {}
@@ -43,8 +42,8 @@ export class OnlineArtistArtworkGetter {
     public async getAllOnlineArtworkUrlsAsync(artistName: string): Promise<string[] | undefined> {
         try {
             let artistImageUrls: string[];
-            const lastfmArtist: LastfmArtist = await this.getLastFmArtistAsync(artistName);
-            artistImageUrls = await this.getAllImageUrlsByMusicBrainzIdAsync(artistName, lastfmArtist.musicBrainzId);
+            const providerMusicBrainzId: string = await this.getProviderMusicBrainzIdAsync(artistName);
+            artistImageUrls = await this.getAllImageUrlsByMusicBrainzIdAsync(artistName, providerMusicBrainzId);
             if (!ArrayUtils.isNullOrEmpty(artistImageUrls)) {
                 return artistImageUrls;
             }
@@ -81,11 +80,11 @@ export class OnlineArtistArtworkGetter {
         }
     }
 
-    private async getLastFmArtistAsync(artistName: string): Promise<LastfmArtist> {
+    private async getProviderMusicBrainzIdAsync(artistName: string): Promise<string> {
         try {
-            return await this.lastfmApi.getArtistInfoAsync(artistName, false, 'EN');
+            return await this.downloadService.getArtistMusicBrainzIdAsync(artistName);
         } catch (error: unknown) {
-            this.logger.error(error, `Could not get artist info for '${artistName}'`, 'OnlineArtistArtworkGetter', 'getLastFmArtistAsync');
+            this.logger.error(error, `Could not get artist info for '${artistName}'`, 'OnlineArtistArtworkGetter', 'getProviderMusicBrainzIdAsync');
             throw error;
         }
     }
