@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - 32 bit ALAC support and better handling of damaged ALAC frames (Thank you @Jasco4)
 - AIFF, AAC, M4R, CAF and OGA support (Thank you @Jasco4)
+- MIDI support
 - Interactive scrollable rich lyrics, embedded timed lyrics, album browser lyrics view, and mini player lyrics overlay (Thank you @ProfBackend)
 - Support for BMP playlist images (Thank you @Jasco4)
 
