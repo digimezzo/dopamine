@@ -458,6 +458,7 @@
     "playback-controls": "Playback controls",
     "scrolling": "Scrolling",
     "remember-scroll-position": "Remember scroll position of lists",
+    "remember-scroll-position-after-restart": "تذكر موضع التمرير بعد إعادة التشغيل",
     "play-on-single-click": "تشغيل الأغاني بنقرة واحدة",
     "clear-queue": "Clear queue",
     "show-year-on-now-playing-page": "Show year on now playing page",

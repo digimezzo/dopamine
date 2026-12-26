@@ -458,6 +458,7 @@
     "playback-controls": "Playback controls",
     "scrolling": "Scrolling",
     "remember-scroll-position": "Remember scroll position of lists",
+    "remember-scroll-position-after-restart": "Απομνημόνευση θέσης κύλισης μετά την επανεκκίνηση",
     "play-on-single-click": "Αναπαραγωγή τραγουδιών με ένα κλικ",
     "clear-queue": "Clear queue",
     "show-year-on-now-playing-page": "Show year on now playing page",

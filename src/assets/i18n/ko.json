@@ -458,6 +458,7 @@
     "playback-controls": "Playback controls",
     "scrolling": "Scrolling",
     "remember-scroll-position": "Remember scroll position of lists",
+    "remember-scroll-position-after-restart": "다시 시작한 후에도 스크롤 위치 기억",
     "play-on-single-click": "한 번 클릭으로 곡 재생",
     "clear-queue": "Clear queue",
     "show-year-on-now-playing-page": "Show year on now playing page",

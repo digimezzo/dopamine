@@ -458,6 +458,7 @@
     "playback-controls": "Playback controls",
     "scrolling": "Scrolling",
     "remember-scroll-position": "Remember scroll position of lists",
+    "remember-scroll-position-after-restart": "重新啟動後記住捲動位置",
     "play-on-single-click": "單擊播放歌曲",
     "clear-queue": "Clear queue",
     "show-year-on-now-playing-page": "Show year on now playing page",

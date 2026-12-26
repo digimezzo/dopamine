@@ -458,6 +458,7 @@
     "playback-controls": "Điều khiển phát",
     "scrolling": "Cuộn",
     "remember-scroll-position": "Lưu vị trí cuộn của các danh sách",
+    "remember-scroll-position-after-restart": "Ghi nhớ vị trí cuộn sau khi khởi động lại",
     "play-on-single-click": "Chỉ nhấn chuột một lần để phát một bài hát",
     "clear-queue": "Xóa hàng đợi",
     "show-year-on-now-playing-page": "Hiện năm trên trang đang phát",

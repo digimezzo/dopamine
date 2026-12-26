@@ -119,6 +119,8 @@ export abstract class SettingsBase {
     public abstract logReplayGainAtTrackStart: boolean;
     public abstract jumpToPlayingSong: boolean;
     public abstract rememberScrollPosition: boolean;
+    public abstract rememberScrollPositionAfterRestart: boolean;
+    public abstract scrollPositions: string;
     public abstract showSquareImages: boolean;
     public abstract useCompactYearView: boolean;
     public abstract albumCoverSize: number;

@@ -114,6 +114,8 @@ export const DEFAULT_SETTINGS = {
     logReplayGainAtTrackStart: false,
     jumpToPlayingSong: true,
     rememberScrollPosition: true,
+    rememberScrollPositionAfterRestart: true,
+    scrollPositions: '',
     showSquareImages: false,
     useCompactYearView: false,
     albumCoverSize: 130,

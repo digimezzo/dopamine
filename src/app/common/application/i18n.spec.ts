@@ -280,6 +280,7 @@ describe('validate i18n', () => {
         'refreshing',
         'remember-playback-state-after-restart',
         'remember-scroll-position',
+        'remember-scroll-position-after-restart',
         'remove-artist',
         'remove-artist-error',
         'remove-from-playback-queue',

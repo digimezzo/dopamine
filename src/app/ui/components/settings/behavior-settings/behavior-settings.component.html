@@ -47,6 +47,13 @@
                   {{ 'remember-scroll-position' | translate }}</app-toggle-switch
                   >
                 </div>
+                @if (this.settings.rememberScrollPosition) {
+                  <div>
+                    <app-toggle-switch class="mt-3" [(isChecked)]="this.settings.rememberScrollPositionAfterRestart">
+                      {{ 'remember-scroll-position-after-restart' | translate }}</app-toggle-switch
+                    >
+                  </div>
+                }
                 <mat-divider class="my-4"></mat-divider>
                 <div class="title">{{ 'tracklist' | translate }}</div>
                 <div>

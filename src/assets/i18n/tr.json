@@ -458,6 +458,7 @@
     "playback-controls": "Oynatma kontrolleri",
     "scrolling": "Kaydırma",
     "remember-scroll-position": "Listelerin kaydırma konumunu hatırla",
+    "remember-scroll-position-after-restart": "Yeniden başlatma sonrasında kaydırma konumunu hatırla",
     "play-on-single-click": "Şarkıları tek tıklamayla çal",
     "clear-queue": "Kuyruğu temizle",
     "show-year-on-now-playing-page": "Şimdi oynatılan sayfasında yılı göster",

@@ -1116,6 +1116,24 @@ export class Settings implements SettingsBase {
         this.set('rememberScrollPosition', v);
     }
 
+    // rememberScrollPositionAfterRestart
+    public get rememberScrollPositionAfterRestart(): boolean {
+        return this.get<boolean>('rememberScrollPositionAfterRestart');
+    }
+
+    public set rememberScrollPositionAfterRestart(v: boolean) {
+        this.set('rememberScrollPositionAfterRestart', v);
+    }
+
+    // scrollPositions
+    public get scrollPositions(): string {
+        return this.get<string>('scrollPositions');
+    }
+
+    public set scrollPositions(v: string) {
+        this.set('scrollPositions', v);
+    }
+
     // showSquareImages
     public get showSquareImages(): boolean {
         return this.get<boolean>('showSquareImages');

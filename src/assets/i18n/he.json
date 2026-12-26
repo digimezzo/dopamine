@@ -458,6 +458,7 @@
     "playback-controls": "Playback controls",
     "scrolling": "Scrolling",
     "remember-scroll-position": "Remember scroll position of lists",
+    "remember-scroll-position-after-restart": "זכירת מיקום הגלילה לאחר הפעלה מחדש",
     "play-on-single-click": "ניגון שירים בלחיצה אחת",
     "clear-queue": "Clear queue",
     "show-year-on-now-playing-page": "Show year on now playing page",

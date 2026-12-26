@@ -458,6 +458,7 @@
     "playback-controls": "Playback controls",
     "scrolling": "Scrolling",
     "remember-scroll-position": "Remember scroll position of lists",
+    "remember-scroll-position-after-restart": "Pamatovat si pozici posuvníku po restartu",
     "play-on-single-click": "Přehrávat skladby jedním kliknutím",
     "clear-queue": "Clear queue",
     "show-year-on-now-playing-page": "Show year on now playing page",
