@@ -10,7 +10,8 @@
     transition:
         flex-grow 250ms ease,
         margin-top 250ms ease,
-        opacity 250ms ease,
+        // The pane fades in more slowly than it slides in, together with the cover.
+        opacity 500ms ease-in-out,
         transform 250ms ease,
         visibility 250ms;
 }
@@ -27,6 +28,8 @@
     opacity: 0;
     transform: translateY(24px);
     visibility: hidden;
+    // Closing takes as long as the slide.
+    transition-duration: 250ms;
 }
 
 // The global "*" color rule keeps the icon from inheriting the accent color of the button.
