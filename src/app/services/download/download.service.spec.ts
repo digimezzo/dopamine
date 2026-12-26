@@ -1,0 +1,124 @@
+import { IMock, It, Mock, Times } from 'typemoq';
+import { Logger } from '../../common/logger';
+import { DownloadProvider } from './download-provider';
+import { DownloadService } from './download.service';
+import { LastfmDownloadProvider } from './lastfm-download.provider';
+import { OnlineArtist } from './online-artist';
+
+describe('DownloadService', () => {
+    let lastfmDownloadProviderMock: IMock<LastfmDownloadProvider>;
+    let backupProviderMock: IMock<DownloadProvider>;
+    let loggerMock: IMock<Logger>;
+
+    function createArtist(biography: string, musicBrainzId: string = ''): OnlineArtist {
+        return { name: 'Artist', url: '', musicBrainzId, biography, similarArtists: [] };
+    }
+
+    function createService(): DownloadService {
+        return new DownloadService(lastfmDownloadProviderMock.object, loggerMock.object);
+    }
+
+    // There is only one real provider for now, so add a second one to test the backup behavior.
+    function createServiceWithBackup(): DownloadService {
+        const service: DownloadService = createService();
+        (service as any).providers = [lastfmDownloadProviderMock.object, backupProviderMock.object];
+
+        return service;
+    }
+
+    beforeEach(() => {
+        lastfmDownloadProviderMock = Mock.ofType<LastfmDownloadProvider>();
+        backupProviderMock = Mock.ofType<DownloadProvider>();
+        loggerMock = Mock.ofType<Logger>();
+    });
+
+    describe('getArtistAsync', () => {
+        it('should return the artist with a localized biography', async () => {
+            const artist: OnlineArtist = createArtist('German biography');
+            lastfmDownloadProviderMock.setup((x) => x.getArtistAsync('Artist', true, 'DE')).returns(() => Promise.resolve(artist));
+
+            expect(await createService().getArtistAsync('Artist', 'DE')).toBe(artist);
+            lastfmDownloadProviderMock.verify((x) => x.getArtistAsync('Artist', true, 'EN'), Times.never());
+        });
+
+        it('should get the English biography when there is no localized one', async () => {
+            const artist: OnlineArtist = createArtist('English biography');
+            lastfmDownloadProviderMock
+                .setup((x) => x.getArtistAsync('Artist', true, 'DE'))
+                .returns(() => Promise.resolve(createArtist('')));
+            lastfmDownloadProviderMock.setup((x) => x.getArtistAsync('Artist', true, 'EN')).returns(() => Promise.resolve(artist));
+
+            expect(await createService().getArtistAsync('Artist', 'DE')).toBe(artist);
+        });
+
+        it('should ask only once when the language is English', async () => {
+            lastfmDownloadProviderMock
+                .setup((x) => x.getArtistAsync('Artist', true, 'EN'))
+                .returns(() => Promise.resolve(createArtist('')));
+
+            await createService().getArtistAsync('Artist', 'EN');
+
+            lastfmDownloadProviderMock.verify((x) => x.getArtistAsync(It.isAnyString(), It.isAny(), It.isAnyString()), Times.once());
+        });
+
+        it('should prefer a backup provider that has a biography', async () => {
+            const artist: OnlineArtist = createArtist('Backup biography');
+            lastfmDownloadProviderMock
+                .setup((x) => x.getArtistAsync('Artist', true, 'EN'))
+                .returns(() => Promise.resolve(createArtist('')));
+            backupProviderMock.setup((x) => x.getArtistAsync('Artist', true, 'EN')).returns(() => Promise.resolve(artist));
+
+            expect(await createServiceWithBackup().getArtistAsync('Artist', 'EN')).toBe(artist);
+        });
+
+        it('should keep a result without biography when the backup provider fails', async () => {
+            const artist: OnlineArtist = createArtist('');
+            lastfmDownloadProviderMock.setup((x) => x.getArtistAsync('Artist', true, 'EN')).returns(() => Promise.resolve(artist));
+            backupProviderMock.setup((x) => x.getArtistAsync('Artist', true, 'EN')).returns(() => Promise.reject(new Error('Failed')));
+
+            expect(await createServiceWithBackup().getArtistAsync('Artist', 'EN')).toBe(artist);
+        });
+    });
+
+    describe('getArtistMusicBrainzIdAsync', () => {
+        it('should look up the exact artist name', async () => {
+            lastfmDownloadProviderMock
+                .setup((x) => x.getArtistAsync('Artist', false, 'EN'))
+                .returns(() => Promise.resolve(createArtist('', '123')));
+
+            expect(await createService().getArtistMusicBrainzIdAsync('Artist')).toEqual('123');
+        });
+
+        it('should return an empty string when the artist is not found', async () => {
+            lastfmDownloadProviderMock.setup((x) => x.getArtistAsync('Artist', false, 'EN')).returns(() => Promise.resolve(undefined));
+
+            expect(await createService().getArtistMusicBrainzIdAsync('Artist')).toEqual('');
+        });
+    });
+
+    describe('getAlbumArtworkUrlAsync', () => {
+        it('should use the backup provider when the first one has no artwork', async () => {
+            lastfmDownloadProviderMock.setup((x) => x.getAlbumArtworkUrlAsync('Artist', 'Album')).returns(() => Promise.resolve(''));
+            backupProviderMock.setup((x) => x.getAlbumArtworkUrlAsync('Artist', 'Album')).returns(() => Promise.resolve('url'));
+
+            expect(await createServiceWithBackup().getAlbumArtworkUrlAsync('Artist', 'Album')).toEqual('url');
+        });
+
+        it('should use the backup provider when the first one fails', async () => {
+            lastfmDownloadProviderMock
+                .setup((x) => x.getAlbumArtworkUrlAsync('Artist', 'Album'))
+                .returns(() => Promise.reject(new Error('Failed')));
+            backupProviderMock.setup((x) => x.getAlbumArtworkUrlAsync('Artist', 'Album')).returns(() => Promise.resolve('url'));
+
+            expect(await createServiceWithBackup().getAlbumArtworkUrlAsync('Artist', 'Album')).toEqual('url');
+        });
+
+        it('should throw when all providers fail', async () => {
+            lastfmDownloadProviderMock
+                .setup((x) => x.getAlbumArtworkUrlAsync('Artist', 'Album'))
+                .returns(() => Promise.reject(new Error('Failed')));
+
+            await expect(createService().getAlbumArtworkUrlAsync('Artist', 'Album')).rejects.toThrow('Failed');
+        });
+    });
+});

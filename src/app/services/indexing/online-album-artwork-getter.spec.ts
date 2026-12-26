@@ -1,45 +1,41 @@
 import { IMock, It, Mock, Times } from 'typemoq';
-import { LastfmAlbum } from '../../common/api/lastfm/lastfm-album';
 import { ImageProcessor } from '../../common/image-processor';
 import { Logger } from '../../common/logger';
 import { IFileMetadata } from '../../common/metadata/i-file-metadata';
 import { OnlineAlbumArtworkGetter } from './online-album-artwork-getter';
-import { LastfmApi } from '../../common/api/lastfm/lastfm.api';
+import { DownloadServiceBase } from '../download/download.service.base';
 
 describe('OnlineAlbumArtworkGetter', () => {
     let imageProcessorMock: IMock<ImageProcessor>;
-    let lastfmApiMock: IMock<LastfmApi>;
+    let downloadServiceMock: IMock<DownloadServiceBase>;
     let loggerMock: IMock<Logger>;
 
     let onlineAlbumArtworkGetter: OnlineAlbumArtworkGetter;
 
-    let lastfmAlbum: LastfmAlbum;
+    const artworkUrl: string = 'http://images.com/image.png';
 
     beforeEach(() => {
         imageProcessorMock = Mock.ofType<ImageProcessor>();
-        lastfmApiMock = Mock.ofType<LastfmApi>();
+        downloadServiceMock = Mock.ofType<DownloadServiceBase>();
         loggerMock = Mock.ofType<Logger>();
 
-        onlineAlbumArtworkGetter = new OnlineAlbumArtworkGetter(imageProcessorMock.object, lastfmApiMock.object, loggerMock.object);
-
-        lastfmAlbum = new LastfmAlbum();
-        lastfmAlbum.imageMega = 'http://images.com/image.png';
+        onlineAlbumArtworkGetter = new OnlineAlbumArtworkGetter(imageProcessorMock.object, downloadServiceMock.object, loggerMock.object);
     });
 
     describe('getOnlineArtworkAsync', () => {
         it('does not start an image download if cancelled while looking up an album', async () => {
-            let complete!: (album: LastfmAlbum) => void;
+            let complete!: (url: string) => void;
             let cancelled = false;
             const metadata: IMock<IFileMetadata> = Mock.ofType<IFileMetadata>();
             metadata.setup((x) => x.album).returns(() => 'Album');
             metadata.setup((x) => x.albumArtists).returns(() => ['Artist']);
-            lastfmApiMock
-                .setup((x) => x.getAlbumInfoAsync('Artist', 'Album', false, 'EN'))
+            downloadServiceMock
+                .setup((x) => x.getAlbumArtworkUrlAsync('Artist', 'Album'))
                 .returns(() => new Promise((resolve) => (complete = resolve)));
 
             const result = onlineAlbumArtworkGetter.getOnlineArtworkAsync(metadata.object, () => cancelled);
             cancelled = true;
-            complete(lastfmAlbum);
+            complete(artworkUrl);
 
             expect(await result).toBeUndefined();
             imageProcessorMock.verify((x) => x.convertOnlineImageToBufferAsync(It.isAnyString()), Times.never());
@@ -51,7 +47,7 @@ describe('OnlineAlbumArtworkGetter', () => {
             const metadata: IMock<IFileMetadata> = Mock.ofType<IFileMetadata>();
             metadata.setup((x) => x.album).returns(() => 'Album');
             metadata.setup((x) => x.albumArtists).returns(() => ['First', 'Second']);
-            lastfmApiMock.setup((x) => x.getAlbumInfoAsync('First', 'Album', false, 'EN')).returns(() => Promise.resolve(lastfmAlbum));
+            downloadServiceMock.setup((x) => x.getAlbumArtworkUrlAsync('First', 'Album')).returns(() => Promise.resolve(artworkUrl));
             let started!: () => void;
             const downloadStarted = new Promise<void>((resolve) => (started = resolve));
             imageProcessorMock
@@ -70,16 +66,16 @@ describe('OnlineAlbumArtworkGetter', () => {
             fail(new Error('download failed'));
 
             expect(await result).toBeUndefined();
-            lastfmApiMock.verify((x) => x.getAlbumInfoAsync('Second', 'Album', false, 'EN'), Times.never());
+            downloadServiceMock.verify((x) => x.getAlbumArtworkUrlAsync('Second', 'Album'), Times.never());
         });
 
         it('should return undefined if fileMetaData is undefined', async () => {
             // Arrange
             const expectedAlbumArtwork: Buffer = Buffer.from([1, 2, 3]);
 
-            lastfmApiMock
-                .setup((x) => x.getAlbumInfoAsync(It.isAnyString(), It.isAnyString(), false, 'EN'))
-                .returns(() => Promise.resolve(lastfmAlbum));
+            downloadServiceMock
+                .setup((x) => x.getAlbumArtworkUrlAsync(It.isAnyString(), It.isAnyString()))
+                .returns(() => Promise.resolve(artworkUrl));
 
             imageProcessorMock
                 .setup((x) => x.convertOnlineImageToBufferAsync('http://images.com/image.png'))
@@ -96,9 +92,9 @@ describe('OnlineAlbumArtworkGetter', () => {
             // Arrange
             const expectedAlbumArtwork: Buffer = Buffer.from([1, 2, 3]);
 
-            lastfmApiMock
-                .setup((x) => x.getAlbumInfoAsync(It.isAnyString(), It.isAnyString(), false, 'EN'))
-                .returns(() => Promise.resolve(lastfmAlbum));
+            downloadServiceMock
+                .setup((x) => x.getAlbumArtworkUrlAsync(It.isAnyString(), It.isAnyString()))
+                .returns(() => Promise.resolve(artworkUrl));
 
             imageProcessorMock
                 .setup((x) => x.convertOnlineImageToBufferAsync('http://images.com/image.png'))
@@ -121,9 +117,9 @@ describe('OnlineAlbumArtworkGetter', () => {
             // Arrange
             const expectedAlbumArtwork: Buffer = Buffer.from([1, 2, 3]);
 
-            lastfmApiMock
-                .setup((x) => x.getAlbumInfoAsync(It.isAnyString(), It.isAnyString(), false, 'EN'))
-                .returns(() => Promise.resolve(lastfmAlbum));
+            downloadServiceMock
+                .setup((x) => x.getAlbumArtworkUrlAsync(It.isAnyString(), It.isAnyString()))
+                .returns(() => Promise.resolve(artworkUrl));
 
             imageProcessorMock
                 .setup((x) => x.convertOnlineImageToBufferAsync('http://images.com/image.png'))
@@ -146,9 +142,9 @@ describe('OnlineAlbumArtworkGetter', () => {
             // Arrange
             const expectedAlbumArtwork: Buffer = Buffer.from([1, 2, 3]);
 
-            lastfmApiMock
-                .setup((x) => x.getAlbumInfoAsync(It.isAnyString(), It.isAnyString(), false, 'EN'))
-                .returns(() => Promise.resolve(lastfmAlbum));
+            downloadServiceMock
+                .setup((x) => x.getAlbumArtworkUrlAsync(It.isAnyString(), It.isAnyString()))
+                .returns(() => Promise.resolve(artworkUrl));
 
             imageProcessorMock
                 .setup((x) => x.convertOnlineImageToBufferAsync('http://images.com/image.png'))
@@ -171,9 +167,9 @@ describe('OnlineAlbumArtworkGetter', () => {
             // Arrange
             const expectedAlbumArtwork: Buffer = Buffer.from([1, 2, 3]);
 
-            lastfmApiMock
-                .setup((x) => x.getAlbumInfoAsync(It.isAnyString(), It.isAnyString(), false, 'EN'))
-                .returns(() => Promise.resolve(lastfmAlbum));
+            downloadServiceMock
+                .setup((x) => x.getAlbumArtworkUrlAsync(It.isAnyString(), It.isAnyString()))
+                .returns(() => Promise.resolve(artworkUrl));
 
             imageProcessorMock
                 .setup((x) => x.convertOnlineImageToBufferAsync('http://images.com/image.png'))
@@ -196,9 +192,9 @@ describe('OnlineAlbumArtworkGetter', () => {
             // Arrange
             const expectedAlbumArtwork: Buffer = Buffer.from([1, 2, 3]);
 
-            lastfmApiMock
-                .setup((x) => x.getAlbumInfoAsync(It.isAnyString(), It.isAnyString(), false, 'EN'))
-                .returns(() => Promise.resolve(lastfmAlbum));
+            downloadServiceMock
+                .setup((x) => x.getAlbumArtworkUrlAsync(It.isAnyString(), It.isAnyString()))
+                .returns(() => Promise.resolve(artworkUrl));
 
             imageProcessorMock
                 .setup((x) => x.convertOnlineImageToBufferAsync('http://images.com/image.png'))
@@ -221,9 +217,9 @@ describe('OnlineAlbumArtworkGetter', () => {
             // Arrange
             const expectedAlbumArtwork: Buffer = Buffer.from([1, 2, 3]);
 
-            lastfmApiMock
-                .setup((x) => x.getAlbumInfoAsync(It.isAnyString(), It.isAnyString(), false, 'EN'))
-                .returns(() => Promise.resolve(lastfmAlbum));
+            downloadServiceMock
+                .setup((x) => x.getAlbumArtworkUrlAsync(It.isAnyString(), It.isAnyString()))
+                .returns(() => Promise.resolve(artworkUrl));
 
             imageProcessorMock
                 .setup((x) => x.convertOnlineImageToBufferAsync('http://images.com/image.png'))
@@ -244,9 +240,9 @@ describe('OnlineAlbumArtworkGetter', () => {
 
         it('should return undefined if converting file to data throws error', async () => {
             // Arrange
-            lastfmApiMock
-                .setup((x) => x.getAlbumInfoAsync(It.isAnyString(), It.isAnyString(), false, 'EN'))
-                .returns(() => Promise.resolve(lastfmAlbum));
+            downloadServiceMock
+                .setup((x) => x.getAlbumArtworkUrlAsync(It.isAnyString(), It.isAnyString()))
+                .returns(() => Promise.resolve(artworkUrl));
 
             imageProcessorMock.setup((x) => x.convertOnlineImageToBufferAsync(It.isAnyString())).throws(new Error('An error occurred'));
 
@@ -267,8 +263,8 @@ describe('OnlineAlbumArtworkGetter', () => {
             // Arrange
             const expectedAlbumArtwork: Buffer = Buffer.from([1, 2, 3]);
 
-            lastfmApiMock
-                .setup((x) => x.getAlbumInfoAsync(It.isAnyString(), It.isAnyString(), false, 'EN'))
+            downloadServiceMock
+                .setup((x) => x.getAlbumArtworkUrlAsync(It.isAnyString(), It.isAnyString()))
                 .throws(new Error('An error occurred'));
 
             imageProcessorMock

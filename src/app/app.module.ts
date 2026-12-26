@@ -27,6 +27,9 @@ import { AppComponent } from './app.component';
 import { FanartApi } from './common/api/fanart/fanart.api';
 import { GitHubApi } from './common/api/git-hub/git-hub.api';
 import { LastfmApi } from './common/api/lastfm/lastfm.api';
+import { DownloadServiceBase } from './services/download/download.service.base';
+import { DownloadService } from './services/download/download.service';
+import { LastfmDownloadProvider } from './services/download/lastfm-download.provider';
 import { AlbumKeyGenerator } from './data/album-key-generator';
 import { DatabaseFactory } from './data/database-factory';
 import { DatabaseMigrator } from './data/database-migrator';
@@ -545,6 +548,8 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         ImageProcessor,
         CachedAlbumArtworkGetter,
         LastfmApi,
+        LastfmDownloadProvider,
+        { provide: DownloadServiceBase, useClass: DownloadService },
         ListenbrainzApi,
         Logger,
         Hacks,

@@ -1,16 +1,15 @@
 import { Injectable } from '@angular/core';
-import { LastfmAlbum } from '../../common/api/lastfm/lastfm-album';
-import { LastfmApi } from '../../common/api/lastfm/lastfm.api';
 import { ImageProcessor } from '../../common/image-processor';
 import { Logger } from '../../common/logger';
 import { IFileMetadata } from '../../common/metadata/i-file-metadata';
 import { StringUtils } from '../../common/utils/string-utils';
+import { DownloadServiceBase } from '../download/download.service.base';
 
 @Injectable()
 export class OnlineAlbumArtworkGetter {
     public constructor(
         private imageProcessor: ImageProcessor,
-        private lastfmApi: LastfmApi,
+        private downloadService: DownloadServiceBase,
         private logger: Logger,
     ) {}
 
@@ -49,42 +48,40 @@ export class OnlineAlbumArtworkGetter {
 
         for (const artist of artists) {
             if (isCancelled()) return undefined;
-            let lastfmAlbum: LastfmAlbum | undefined;
+            let artworkUrl: string = '';
 
             try {
-                lastfmAlbum = await this.lastfmApi.getAlbumInfoAsync(artist, title, false, 'EN');
+                artworkUrl = await this.downloadService.getAlbumArtworkUrlAsync(artist, title);
             } catch (e: unknown) {
                 this.logger.error(
                     e,
-                    `Could not get album info for artist='${artist}' and title='${title}'`,
+                    `Could not get album artwork URL for artist='${artist}' and title='${title}'`,
                     'OnlineAlbumArtworkGetter',
                     'getOnlineArtworkAsync',
                 );
             }
 
             if (isCancelled()) return undefined;
-            if (lastfmAlbum != undefined) {
-                if (!StringUtils.isNullOrWhiteSpace(lastfmAlbum.largestImage())) {
-                    let artworkData: Buffer;
+            if (!StringUtils.isNullOrWhiteSpace(artworkUrl)) {
+                let artworkData: Buffer;
 
-                    try {
-                        artworkData = await this.imageProcessor.convertOnlineImageToBufferAsync(lastfmAlbum.largestImage());
+                try {
+                    artworkData = await this.imageProcessor.convertOnlineImageToBufferAsync(artworkUrl);
 
-                        this.logger.info(
-                            `Downloaded online artwork for artist='${artist}' and title='${title}'`,
-                            'OnlineAlbumArtworkGetter',
-                            'getOnlineArtworkAsync',
-                        );
+                    this.logger.info(
+                        `Downloaded online artwork for artist='${artist}' and title='${title}'`,
+                        'OnlineAlbumArtworkGetter',
+                        'getOnlineArtworkAsync',
+                    );
 
-                        return artworkData;
-                    } catch (e: unknown) {
-                        this.logger.error(
-                            e,
-                            `Could not convert file '${lastfmAlbum.largestImage()}' to data`,
-                            'OnlineAlbumArtworkGetter',
-                            'getOnlineArtworkAsync',
-                        );
-                    }
+                    return artworkData;
+                } catch (e: unknown) {
+                    this.logger.error(
+                        e,
+                        `Could not convert file '${artworkUrl}' to data`,
+                        'OnlineAlbumArtworkGetter',
+                        'getOnlineArtworkAsync',
+                    );
                 }
             }
         }
