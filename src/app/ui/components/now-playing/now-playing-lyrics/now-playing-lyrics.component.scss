@@ -20,18 +20,6 @@
     filter: $picture-shadow;
 }
 
-// Fixed height, so nothing moves when the toggle button appears or disappears.
-.app-now-playing-lyrics__source {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 25px;
-}
-
-.app-now-playing-lyrics__toggle {
-    margin-left: auto;
-}
-
 .app-now-playing-lyrics__spinner {
     display: flex;
     flex: 1;

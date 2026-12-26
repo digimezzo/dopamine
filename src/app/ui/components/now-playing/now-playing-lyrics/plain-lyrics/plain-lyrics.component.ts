@@ -12,27 +12,24 @@ import { LyricsModel } from '../../../../../services/lyrics/lyrics-model';
 export class PlainLyricsComponent {
     @Input() public lyrics: LyricsModel | undefined;
     @Input() public fontSize: number = 1.5;
-    @Input() public minFontSizePx: number = 0;
-    @Input() public alignment: string = '';
+    @Input() public fontSizePx: number = 0;
     @Input() public forceWhiteText: boolean = false;
+
+    public get lines(): string[] {
+        const text: string = this.lyrics?.plainText.trim() ?? '';
+
+        return text === '' ? [] : text.split(/\r\n?|\n/).map((line) => line.trim());
+    }
 
     public get fontSizeInVmin(): string {
         return `${Math.round(this.fontSize * 1.5 * 100) / 100}vmin`;
     }
 
     public get resolvedFontSize(): string {
-        if (this.minFontSizePx > 0) {
-            return `max(${this.minFontSizePx}px, ${this.fontSizeInVmin})`;
+        if (this.fontSizePx > 0) {
+            return `${this.fontSizePx}px`;
         }
 
         return this.fontSizeInVmin;
-    }
-
-    public get currentAlignment(): string {
-        if (this.alignment !== '') {
-            return this.alignment;
-        }
-
-        return 'left';
     }
 }
