@@ -120,6 +120,8 @@
     "pin": "Pin",
     "unpin": "Unpin",
     "playback-speed": "Playback speed",
+    "preserve-pitch": "Διατήρηση τονικού ύψους",
+    "preserve-pitch-unavailable-with-gapless-playback": "Μη διαθέσιμο με αναπαραγωγή χωρίς κενά",
     "confirm-delete-folder": "Διαγραφή φακέλου?",
     "confirm-delete-folder-long": "Είσαι σίγουρος σχετικά με την διαγραφή του φακέλου '{{folderPath}}'?",
     "error": "Σφάλμα",

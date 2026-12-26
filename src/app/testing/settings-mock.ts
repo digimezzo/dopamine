@@ -138,6 +138,7 @@ export class SettingsMock implements SettingsBase {
     public richLyricsFontSize: number;
     public showRefreshNotificationAtStartup: boolean;
     public playOnSingleClick: boolean;
+    public preservePitch: boolean = false;
     public albumBrowserViewType: number = 2;
     public albumBrowserShowLyrics: boolean = true;
     public miniPlayerShowLyrics: boolean = false;

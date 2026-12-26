@@ -120,6 +120,8 @@
     "pin": "Pin",
     "unpin": "Unpin",
     "playback-speed": "Playback speed",
+    "preserve-pitch": "Bevara tonhöjden",
+    "preserve-pitch-unavailable-with-gapless-playback": "Inte tillgängligt vid gapless-uppspelning",
     "confirm-delete-folder": "Radera mapp?",
     "confirm-delete-folder-long": "Är du säker på att du vill ta bort mappen '{{folderPath}}'?",
     "error": "Fel",

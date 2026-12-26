@@ -120,6 +120,8 @@
     "pin": "Pin",
     "unpin": "Unpin",
     "playback-speed": "Vitesse de lecture",
+    "preserve-pitch": "Conserver la hauteur du son",
+    "preserve-pitch-unavailable-with-gapless-playback": "Indisponible avec la lecture sans blanc",
     "confirm-delete-folder": "Supprimer dossier?",
     "confirm-delete-folder-long": "Voulez-vous vraiment supprimer le dossier '{{folderPath}}'?",
     "error": "Erreur",

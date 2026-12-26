@@ -263,6 +263,14 @@ export class LegacyAudioPlayer implements IAudioPlayer {
         this._audio.playbackRate = rate;
     }
 
+    public readonly canPreservePitch: boolean = true;
+
+    public setPreservesPitch(preservesPitch: boolean): void {
+        // The two elements swap roles on every track change, so both need it.
+        this._audio.preservesPitch = preservesPitch;
+        this._nextAudio.preservesPitch = preservesPitch;
+    }
+
     // eslint-disable-next-line @typescript-eslint/require-await
     public async skipToSecondsAsync(seconds: number): Promise<void> {
         if (this._isLoading) {

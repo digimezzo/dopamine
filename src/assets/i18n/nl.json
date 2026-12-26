@@ -120,6 +120,8 @@
     "pin": "Pin",
     "unpin": "Unpin",
     "playback-speed": "Afspelsnelheid",
+    "preserve-pitch": "Toonhoogte behouden",
+    "preserve-pitch-unavailable-with-gapless-playback": "Niet beschikbaar bij naadloos afspelen",
     "confirm-delete-folder": "Map verwijderen?",
     "error": "Fout",
     "confirm-delete-folder-long": "Weet u zeker dat u de map '{{folderPath}}' wilt verwijderen?",

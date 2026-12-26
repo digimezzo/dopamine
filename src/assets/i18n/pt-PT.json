@@ -120,6 +120,8 @@
     "pin": "Pin",
     "unpin": "Unpin",
     "playback-speed": "Playback speed",
+    "preserve-pitch": "Preservar o tom",
+    "preserve-pitch-unavailable-with-gapless-playback": "Não disponível com reprodução sem intervalos",
     "confirm-delete-folder": "Eliminar pasta?",
     "confirm-delete-folder-long": "Tens a certeza de que queres eliminar a pasta '{{folderPath}}'?",
     "error": "Erro",

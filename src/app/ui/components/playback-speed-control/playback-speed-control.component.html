@@ -48,5 +48,15 @@
         </button>
       }
     </div>
+    <app-toggle-switch
+      class="app-playback-speed-control__preserve-pitch"
+      [isChecked]="canPreservePitch && preservePitch"
+      [isDisabled]="!canPreservePitch"
+      (isCheckedChange)="preservePitch = $event"
+      matTooltip="{{ 'preserve-pitch-unavailable-with-gapless-playback' | translate }}"
+      [matTooltipDisabled]="canPreservePitch"
+    >
+      {{ 'preserve-pitch' | translate }}</app-toggle-switch
+    >
   </div>
 </ng-template>

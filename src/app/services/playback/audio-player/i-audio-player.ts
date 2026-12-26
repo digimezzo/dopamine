@@ -16,6 +16,9 @@ export interface IAudioPlayer {
     resumeAsync(): Promise<void>;
     setVolume(volume: number, replayGainMultiplier?: number): void;
     setPlaybackRate(rate: number): void;
+    readonly canPreservePitch: boolean;
+    /** When true, the pitch doesn't change with the playback speed. */
+    setPreservesPitch(preservesPitch: boolean): void;
     skipToSecondsAsync(seconds: number): Promise<void>;
     /** Pass undefined to forget the preloaded track. */
     preloadNext(track: TrackModel | undefined): void;

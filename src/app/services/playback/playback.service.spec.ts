@@ -482,6 +482,18 @@ describe('PlaybackService', () => {
             audioPlayerMock.verify((x) => x.setPlaybackRate(1), Times.once());
         });
 
+        it('should save and apply the pitch preservation setting', () => {
+            // Arrange
+            const service: PlaybackService = createService();
+
+            // Act
+            service.preservePitch = true;
+
+            // Assert
+            expect(service.preservePitch).toBeTruthy();
+            audioPlayerMock.verify((x) => x.setPreservesPitch(true), Times.once());
+        });
+
         it('should clamp and round playback speed to 0.05x steps', () => {
             // Arrange
             const service: PlaybackService = createService();

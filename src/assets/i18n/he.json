@@ -120,6 +120,8 @@
     "pin": "Pin",
     "unpin": "Unpin",
     "playback-speed": "Playback speed",
+    "preserve-pitch": "שמירה על גובה הצליל",
+    "preserve-pitch-unavailable-with-gapless-playback": "לא זמין בניגון ללא רווחים",
     "confirm-delete-folder": "למחוק את התיקייה?",
     "confirm-delete-folder-long": "למחוק את התיקייה ‚{{folderPath}}’?",
     "error": "שגיאה",

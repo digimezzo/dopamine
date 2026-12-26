@@ -120,6 +120,8 @@
     "pin": "Pin",
     "unpin": "Unpin",
     "playback-speed": "Playback speed",
+    "preserve-pitch": "Mantieni l'intonazione",
+    "preserve-pitch-unavailable-with-gapless-playback": "Non disponibile con la riproduzione senza pause",
     "confirm-delete-folder": "Rimuovere cartella?",
     "confirm-delete-folder-long": "Sei sicuro di voler rimuovere la cartella '{{folderPath}}'?",
     "error": "Errore",

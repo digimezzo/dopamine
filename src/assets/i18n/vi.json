@@ -120,6 +120,8 @@
     "pin": "Ghim",
     "unpin": "Bỏ ghim",
     "playback-speed": "Tốc độ phát",
+    "preserve-pitch": "Giữ nguyên cao độ",
+    "preserve-pitch-unavailable-with-gapless-playback": "Không khả dụng khi phát liền mạch",
     "confirm-delete-folder": "Xóa thư mục?",
     "confirm-delete-folder-long": "Bạn có chắc muốn xóa thư mục '{{folderPath}}'?",
     "error": "Lỗi",

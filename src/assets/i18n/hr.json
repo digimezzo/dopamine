@@ -120,6 +120,8 @@
     "pin": "Pin",
     "unpin": "Unpin",
     "playback-speed": "Playback speed",
+    "preserve-pitch": "Zadrži visinu tona",
+    "preserve-pitch-unavailable-with-gapless-playback": "Nije dostupno uz reprodukciju bez stanki",
     "confirm-delete-folder": "Izbrisati mapu?",
     "confirm-delete-folder-long": "Sigurno želiš izbrisati mapu '{{folderPath}}'?",
     "error": "Greška",

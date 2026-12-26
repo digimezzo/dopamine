@@ -120,6 +120,8 @@
     "pin": "Pin",
     "unpin": "Unpin",
     "playback-speed": "Playback speed",
+    "preserve-pitch": "حفظ زیر و بمی صدا",
+    "preserve-pitch-unavailable-with-gapless-playback": "در پخش بدون وقفه در دسترس نیست",
     "confirm-delete-folder": "پوشه حذف شود؟",
     "confirm-delete-folder-long": "آیا مطمئن هستید که می خواهید پوشه \"{{folderPath}}\" را حذف کنید؟",
     "error": "خطا",

@@ -120,6 +120,8 @@
     "pin": "Pin",
     "unpin": "Unpin",
     "playback-speed": "播放速度",
+    "preserve-pitch": "保持音调",
+    "preserve-pitch-unavailable-with-gapless-playback": "无缝播放时不可用",
     "confirm-delete-folder": "移除文件夹？",
     "confirm-delete-folder-long": "确定移除文件夹 '{{folderPath}}'？",
     "error": "错误",

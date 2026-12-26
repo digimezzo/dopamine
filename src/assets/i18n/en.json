@@ -120,6 +120,8 @@
     "pin": "Pin",
     "unpin": "Unpin",
     "playback-speed": "Playback speed",
+    "preserve-pitch": "Preserve pitch",
+    "preserve-pitch-unavailable-with-gapless-playback": "Not available with gapless playback",
     "confirm-delete-folder": "Delete folder?",
     "confirm-delete-folder-long": "Are you sure you want to delete the folder '{{folderPath}}'?",
     "error": "Error",

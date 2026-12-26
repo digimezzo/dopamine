@@ -243,6 +243,8 @@ describe('validate i18n', () => {
         'play-on-single-click',
         'playback-queue',
         'playback-speed',
+        'preserve-pitch',
+        'preserve-pitch-unavailable-with-gapless-playback',
         'playback-state',
         'playing',
         'playing-with-dopamine',

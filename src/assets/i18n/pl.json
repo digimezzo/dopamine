@@ -120,6 +120,8 @@
     "pin": "Pin",
     "unpin": "Unpin",
     "playback-speed": "Playback speed",
+    "preserve-pitch": "Zachowaj wysokość dźwięku",
+    "preserve-pitch-unavailable-with-gapless-playback": "Niedostępne przy odtwarzaniu bez przerw",
     "confirm-delete-folder": "Usunąć folder?",
     "confirm-delete-folder-long": "Czy na pewno chcesz usunąć folder '{{folderPath}}'?",
     "error": "Błąd",

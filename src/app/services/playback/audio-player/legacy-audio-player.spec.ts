@@ -53,6 +53,12 @@ describe('LegacyAudioPlayer', () => {
         Object.assign(globalThis, originalGlobals);
     });
 
+    it('should apply pitch preservation to both audio elements', () => {
+        player.setPreservesPitch(false);
+
+        expect(audios.map((x) => x.preservesPitch)).toEqual([false, false]);
+    });
+
     it('should play all tracks with the same 2 audio elements', async () => {
         for (let number = 1; number <= 4; number++) {
             player.setVolume(number / 10);

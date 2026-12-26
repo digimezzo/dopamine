@@ -134,6 +134,7 @@ export abstract class SettingsBase {
     public abstract richLyricsFontSize: number;
     public abstract showRefreshNotificationAtStartup: boolean;
     public abstract playOnSingleClick: boolean;
+    public abstract preservePitch: boolean;
     public abstract albumBrowserViewType: number;
     public abstract albumBrowserShowLyrics: boolean;
     public abstract miniPlayerShowLyrics: boolean;

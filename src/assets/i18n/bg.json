@@ -120,6 +120,8 @@
     "pin": "Pin",
     "unpin": "Unpin",
     "playback-speed": "Playback speed",
+    "preserve-pitch": "Запазване на височината на тона",
+    "preserve-pitch-unavailable-with-gapless-playback": "Не е налично при възпроизвеждане без паузи",
     "confirm-delete-folder": "Изтрий папка?",
     "confirm-delete-folder-long": "Наистина ли искате да изтриете папката '{{folderPath}}'?",
     "error": "Грешка",

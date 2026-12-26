@@ -120,6 +120,8 @@
     "pin": "Pin",
     "unpin": "Unpin",
     "playback-speed": "Playback speed",
+    "preserve-pitch": "Zachovat výšku tónu",
+    "preserve-pitch-unavailable-with-gapless-playback": "Není dostupné při přehrávání bez mezer",
     "confirm-delete-folder": "Odstranit složku?",
     "confirm-delete-folder-long": "Opravdu chcete odstranit složku '{{folderPath}}'?",
     "error": "Chyba",

@@ -120,6 +120,8 @@
     "pin": "고정",
     "unpin": "고정 해제",
     "playback-speed": "Playback speed",
+    "preserve-pitch": "음높이 유지",
+    "preserve-pitch-unavailable-with-gapless-playback": "갭리스 재생에서는 사용할 수 없습니다",
     "confirm-delete-folder": "폴더 삭제?",
     "confirm-delete-folder-long": "폴더를 삭제 하시겠습니까? '{{folderPath}}'?",
     "error": "오류",

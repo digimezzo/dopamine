@@ -120,6 +120,8 @@
     "pin": "Pin",
     "unpin": "Unpin",
     "playback-speed": "Playback speed",
+    "preserve-pitch": "Tonhöhe beibehalten",
+    "preserve-pitch-unavailable-with-gapless-playback": "Bei lückenloser Wiedergabe nicht verfügbar",
     "confirm-delete-folder": "Ordner löschen?",
     "confirm-delete-folder-long": "Bist du sicher, dass du den Ordner '{{folderPath}}' löschen willst?",
     "error": "Fehler",

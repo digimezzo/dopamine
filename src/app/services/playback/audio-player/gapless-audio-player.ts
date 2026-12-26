@@ -215,6 +215,13 @@ export class GaplessAudioPlayer implements IAudioPlayer {
             this.scheduleNextSourceNode();
         }
     }
+    // AudioBufferSourceNode can't time-stretch: its pitch always changes with the playback rate.
+    public readonly canPreservePitch: boolean = false;
+
+    public setPreservesPitch(): void {
+        // Not supported by the gapless audio player.
+    }
+
     public async skipToSecondsAsync(seconds: number): Promise<void> {
         if (this._isLoading) {
             this.skipSecondsAfterStarting = seconds;

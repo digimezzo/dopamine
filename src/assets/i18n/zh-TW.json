@@ -120,6 +120,8 @@
     "pin": "Pin",
     "unpin": "Unpin",
     "playback-speed": "播放速度",
+    "preserve-pitch": "保持音調",
+    "preserve-pitch-unavailable-with-gapless-playback": "無縫播放時無法使用",
     "confirm-delete-folder": "刪除資料夾？",
     "confirm-delete-folder-long": "確定要刪除資料夾「{{folderPath}}」？",
     "error": "錯誤",

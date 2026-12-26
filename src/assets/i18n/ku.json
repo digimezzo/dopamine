@@ -120,6 +120,8 @@
     "pin": "Pin",
     "unpin": "Unpin",
     "playback-speed": "Playback speed",
+    "preserve-pitch": "Bilindiya deng biparêze",
+    "preserve-pitch-unavailable-with-gapless-playback": "Bi lêdana bêvalahî re tune ye",
     "confirm-delete-folder": "Peldankê jê bibe?",
     "confirm-delete-folder-long": "Tu dixwazî peldanka '{{folderPath}}' jê bibî?",
     "error": "Şaşetî",

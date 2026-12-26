@@ -1251,6 +1251,15 @@ export class Settings implements SettingsBase {
         this.set('playOnSingleClick', v);
     }
 
+    // preservePitch
+    public get preservePitch(): boolean {
+        return this.get<boolean>('preservePitch') ?? false;
+    }
+
+    public set preservePitch(v: boolean) {
+        this.set('preservePitch', v);
+    }
+
     // albumBrowserViewType
     public get albumBrowserViewType(): number {
         return this.get<number>('albumBrowserViewType') ?? 2;
