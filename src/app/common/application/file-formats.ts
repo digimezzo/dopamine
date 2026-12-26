@@ -11,6 +11,9 @@ export class FileFormats {
     public static readonly aac: string = '.aac';
     public static readonly m4r: string = '.m4r';
     public static readonly oga: string = '.oga';
+    public static readonly aif: string = '.aif';
+    public static readonly aiff: string = '.aiff';
+    public static readonly aifc: string = '.aifc';
 
     public static readonly supportedAudioExtensions: string[] = [
         FileFormats.mp3,
@@ -24,6 +27,9 @@ export class FileFormats {
         FileFormats.aac,
         FileFormats.m4r,
         FileFormats.oga,
+        FileFormats.aif,
+        FileFormats.aiff,
+        FileFormats.aifc,
     ];
 
     // Playlist extensions

@@ -87,6 +87,11 @@ const config = {
             description: 'OGA Files',
             ext: 'oga',
         },
+        {
+            name: 'AIFF Files',
+            description: 'AIFF Files',
+            ext: ['aif', 'aiff', 'aifc'],
+        },
     ],
     nsis: {
         shortcutName: 'Dopamine 3',

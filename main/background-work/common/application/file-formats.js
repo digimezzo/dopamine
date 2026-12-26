@@ -11,6 +11,9 @@ class FileFormats {
     static aac = '.aac';
     static m4r = '.m4r';
     static oga = '.oga';
+    static aif = '.aif';
+    static aiff = '.aiff';
+    static aifc = '.aifc';
 
     static supportedAudioExtensions = [
         FileFormats.mp3,
@@ -24,6 +27,9 @@ class FileFormats {
         FileFormats.aac,
         FileFormats.m4r,
         FileFormats.oga,
+        FileFormats.aif,
+        FileFormats.aiff,
+        FileFormats.aifc,
     ];
 
     // Playlist extensions

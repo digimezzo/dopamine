@@ -1,21 +1,21 @@
 import log from 'electron-log';
 import { alacToWavAsync } from './alac/alac-to-wav';
 import { readMp4AlacTrack } from './alac/mp4-alac-reader';
-import { cafToWavPartsAsync } from './caf/caf-to-wav';
+import { aiffToWavPartsAsync, cafToWavPartsAsync } from './aiff-caf/aiff-caf-to-wav';
 import { readFlacWithoutInvalidPicturesAsync } from './flac/flac-pictures';
 import { repairMp3 } from './mp3/mp3-repair';
 
 // Current, preloaded and previous track
 const MAX_CACHED_SOURCES = 3;
 
-// Chromium can't play ALAC or any CAF file, so these are converted to an in-memory WAV file.
+// Chromium can't play ALAC, or any CAF or AIFF file, so these are converted to an in-memory WAV file.
 // It also can't play FLAC files with an invalid picture, so these are played from memory without that picture.
 // It stops in the middle of some damaged MP3 files, so these are played from memory without the damaged data.
 export class DecodedAudioSource {
     private static sources: Map<string, Promise<string>> = new Map();
 
     public static mayNeedDecoding(url: string): boolean {
-        return /\.(m4a|m4r)$/i.test(url) || this.isCaf(url) || this.isFlac(url) || this.isMp3(url);
+        return /\.(m4a|m4r)$/i.test(url) || this.isCaf(url) || this.isAiff(url) || this.isFlac(url) || this.isMp3(url);
     }
 
     // Returns a playable URL. This is the given URL if the file doesn't need decoding or cannot be decoded.
@@ -44,6 +44,10 @@ export class DecodedAudioSource {
 
     private static isCaf(url: string): boolean {
         return url.toLowerCase().endsWith('.caf');
+    }
+
+    private static isAiff(url: string): boolean {
+        return /\.(aif|aiff|aifc)$/i.test(url);
     }
 
     private static isFlac(url: string): boolean {
@@ -76,6 +80,8 @@ export class DecodedAudioSource {
 
             if (this.isCaf(url)) {
                 wavParts = await cafToWavPartsAsync(data);
+            } else if (this.isAiff(url)) {
+                wavParts = await aiffToWavPartsAsync(data);
             } else {
                 const track = readMp4AlacTrack(data);
 
