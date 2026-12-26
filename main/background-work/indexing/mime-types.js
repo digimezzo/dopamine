@@ -24,6 +24,10 @@ class MimeTypes {
             case FileFormats.mid:
             case FileFormats.midi:
                 return 'audio/midi';
+            case FileFormats.aif:
+            case FileFormats.aiff:
+            case FileFormats.aifc:
+                return 'audio/x-aiff';
             default:
                 return '';
         }

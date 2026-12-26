@@ -13,6 +13,9 @@ class FileFormats {
     static oga = '.oga';
     static mid = '.mid';
     static midi = '.midi';
+    static aif = '.aif';
+    static aiff = '.aiff';
+    static aifc = '.aifc';
 
     static supportedAudioExtensions = [
         FileFormats.mp3,
@@ -28,6 +31,9 @@ class FileFormats {
         FileFormats.oga,
         FileFormats.mid,
         FileFormats.midi,
+        FileFormats.aif,
+        FileFormats.aiff,
+        FileFormats.aifc,
     ];
 
     // Playlist extensions

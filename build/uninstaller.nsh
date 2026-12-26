@@ -83,5 +83,8 @@
     !insertmacro restoreFileAssociation "aac" "AAC Files"
     !insertmacro restoreFileAssociation "m4r" "M4R Files"
     !insertmacro restoreFileAssociation "oga" "OGA Files"
+    !insertmacro restoreFileAssociation "aif" "AIFF Files"
+    !insertmacro restoreFileAssociation "aiff" "AIFF Files"
+    !insertmacro restoreFileAssociation "aifc" "AIFF Files"
   ${endif}
 !macroend

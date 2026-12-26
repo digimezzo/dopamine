@@ -92,6 +92,11 @@ const config = {
             description: 'MIDI Files',
             ext: ['mid', 'midi'],
         },
+        {
+            name: 'AIFF Files',
+            description: 'AIFF Files',
+            ext: ['aif', 'aiff', 'aifc'],
+        },
     ],
     nsis: {
         shortcutName: 'Dopamine 3',

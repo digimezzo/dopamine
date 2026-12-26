@@ -13,6 +13,9 @@ export class FileFormats {
     public static readonly oga: string = '.oga';
     public static readonly mid: string = '.mid';
     public static readonly midi: string = '.midi';
+    public static readonly aif: string = '.aif';
+    public static readonly aiff: string = '.aiff';
+    public static readonly aifc: string = '.aifc';
 
     public static readonly supportedAudioExtensions: string[] = [
         FileFormats.mp3,
@@ -28,6 +31,9 @@ export class FileFormats {
         FileFormats.oga,
         FileFormats.mid,
         FileFormats.midi,
+        FileFormats.aif,
+        FileFormats.aiff,
+        FileFormats.aifc,
     ];
 
     // Playlist extensions
