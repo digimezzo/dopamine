@@ -88,6 +88,11 @@ const config = {
             ext: 'oga',
         },
         {
+            name: 'MIDI Files',
+            description: 'MIDI Files',
+            ext: ['mid', 'midi'],
+        },
+        {
             name: 'AIFF Files',
             description: 'AIFF Files',
             ext: ['aif', 'aiff', 'aifc'],
@@ -107,7 +112,8 @@ const config = {
     directories: {
         output: 'release',
     },
-    files: ['**/*'],
+    // The build output already contains the SoundFont
+    files: ['**/*', '!src/assets/soundfonts'],
     extraResources: ['LICENSE'],
     win: {
         target: ['nsis'],

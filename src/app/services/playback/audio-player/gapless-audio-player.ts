@@ -6,6 +6,7 @@ import { Logger } from '../../../common/logger';
 import { TrackModel } from '../../track/track-model';
 import { PathUtils } from '../../../common/utils/path-utils';
 import { DecodedAudioSource } from '../decoded-audio-source';
+import { MidiSynthesisProgress } from '../midi/midi-synthesis-progress';
 import { AudioEqualizer } from './audio-equalizer';
 import { EqualizerServiceBase } from '../../equalizer/equalizer.service.base';
 import { SettingsBase } from '../../../common/settings/settings.base';
@@ -139,9 +140,11 @@ export class GaplessAudioPlayer implements IAudioPlayer {
             return;
         }
 
+        MidiSynthesisProgress.waitFor(playableAudioFilePath);
         this.loadAudioWithWebAudio(playableAudioFilePath, false);
     }
     public stop(): void {
+        MidiSynthesisProgress.waitFor(undefined);
         this._isPlaying = false;
         this.cancelPendingLoad();
 

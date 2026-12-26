@@ -11,6 +11,8 @@ class FileFormats {
     static aac = '.aac';
     static m4r = '.m4r';
     static oga = '.oga';
+    static mid = '.mid';
+    static midi = '.midi';
     static aif = '.aif';
     static aiff = '.aiff';
     static aifc = '.aifc';
@@ -27,6 +29,8 @@ class FileFormats {
         FileFormats.aac,
         FileFormats.m4r,
         FileFormats.oga,
+        FileFormats.mid,
+        FileFormats.midi,
         FileFormats.aif,
         FileFormats.aiff,
         FileFormats.aifc,

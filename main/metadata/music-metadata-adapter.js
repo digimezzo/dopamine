@@ -1,5 +1,6 @@
 // Keep ESM loading in the external Node loader, including in Angular's bundle.
 const { loadEsm } = require('load-esm');
+const { promises: fs } = require('fs');
 exports.updateFile = async (path, patch, rating) => {
     const { MediaFile, updateFile } = await loadEsm('music-metadata');
     const id3 = /\.(mp3|wav|aac)$/i.test(path);
@@ -102,8 +103,20 @@ const readExtraCafTags = (tags) => {
 
 // music-metadata splits values at null characters for ID3 tags, but not for Vorbis comments (e.g. FLAC).
 const splitAtNull = (values) => values.flatMap((value) => value.split('\0')).filter((value) => value !== '');
+// music-metadata doesn't support MIDI files
+const readMidi = async (path) => {
+    const { BasicMIDI } = await loadEsm('spessasynth_core');
+    const midi = BasicMIDI.fromArrayBuffer(new Uint8Array(await fs.readFile(path)).buffer);
+    return {
+        common: { title: midi.getName()?.trim() },
+        // Includes the 2 seconds which the player adds to let the last notes ring out
+        format: { duration: midi.duration + 2 },
+        native: {},
+    };
+};
+
 exports.readMetadata = async (path, options) => {
-    const { common, format: f, native } = await parse(path, options);
+    const { common, format: f, native } = /\.midi?$/i.test(path) ? await readMidi(path) : await parse(path, options);
     const c = native.CAF ? { ...readExtraCafTags(native.CAF), ...common } : common;
     const frames = Object.entries(native)
         .filter(([key]) => key.startsWith('ID3v2'))
