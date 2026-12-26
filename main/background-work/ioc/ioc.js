@@ -99,6 +99,7 @@ class Ioc {
                 Ioc.get('FileAccess'),
                 Ioc.get('WorkerProxy'),
                 Ioc.get('Logger'),
+                Ioc.get('FolderRepository'),
             ),
         );
 

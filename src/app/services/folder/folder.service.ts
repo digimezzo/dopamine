@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
 import { Folder } from '../../data/entities/folder';
+import { ExcludedFolder } from '../../data/entities/excluded-folder';
 import { Logger } from '../../common/logger';
 import { FolderModel } from './folder-model';
 import { SubfolderModel } from './subfolder-model';
@@ -50,6 +51,31 @@ export class FolderService implements FolderServiceBase {
             await this.notificationService.folderAlreadyAddedAsync();
             this.logger.info(`Folder with path '${path}' was already added`, 'FolderService', 'addNewFolderAsync');
         }
+    }
+
+    public getExcludedFolders(): ExcludedFolder[] {
+        return this.folderRepository.getExcludedFolders() ?? [];
+    }
+
+    public addExcludedFolder(folder: FolderModel, path: string): boolean {
+        const root: string = this.normalizePathForComparison(folder.path).replace(/\/$/, '');
+
+        // Only subfolders of the collection folder can be excluded.
+        if (!this.normalizePathForComparison(path).startsWith(`${root}/`)) {
+            return false;
+        }
+
+        this.folderRepository.addExcludedFolder(new ExcludedFolder(folder.folderId, path));
+        this.logger.info(`Excluded folder with path '${path}'`, 'FolderService', 'addExcludedFolder');
+        this.onFoldersChanged();
+
+        return true;
+    }
+
+    public deleteExcludedFolder(excludedFolder: ExcludedFolder): void {
+        this.folderRepository.deleteExcludedFolder(excludedFolder.excludedFolderId);
+        this.logger.info(`Stopped excluding folder with path '${excludedFolder.path}'`, 'FolderService', 'deleteExcludedFolder');
+        this.onFoldersChanged();
     }
 
     public getFolders(): FolderModel[] {
@@ -104,7 +130,13 @@ export class FolderService implements FolderServiceBase {
             }
         }
 
+        const excludedPaths: Set<string> = new Set(this.getExcludedFolders().map((x) => this.normalizePathForComparison(x.path)));
+
         for (const subfolderPath of subfolderPaths) {
+            if (excludedPaths.has(this.normalizePathForComparison(subfolderPath))) {
+                continue;
+            }
+
             subfolders.push(new SubfolderModel(subfolderPath, false));
         }
 

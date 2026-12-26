@@ -52,10 +52,11 @@ export class Desktop implements DesktopBase, OnDestroy {
     public accentColorChanged$: Observable<void> = this.accentColorChanged.asObservable();
     public nativeThemeUpdated$: Observable<void> = this.nativeThemeUpdated.asObservable();
 
-    public async showSelectFolderDialogAsync(dialogTitle: string): Promise<string> {
+    public async showSelectFolderDialogAsync(dialogTitle: string, defaultPath?: string): Promise<string> {
         const openDialogReturnValue: OpenDialogReturnValue = await remote.dialog.showOpenDialog({
             title: dialogTitle,
             properties: ['openDirectory'],
+            defaultPath,
         });
 
         if (
