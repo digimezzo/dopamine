@@ -52,6 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Memory use grows with every song played in the normal player (Thank you @Jasco4)
 - With gapless playback, the song position isn't shown immediately after restarting the app (Thank you @Jasco4)
 - Cover player queue search box goes out of bounds
+- Multi-item selections don't look too great
 
 ## [3.0.14] - 2026-12-23
 
