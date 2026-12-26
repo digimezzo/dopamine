@@ -4,8 +4,9 @@ const { promises: fs } = require('fs');
 exports.updateFile = async (path, patch, rating) => {
     const { MediaFile, updateFile } = await loadEsm('music-metadata');
     const id3 = /\.(mp3|wav|aac)$/i.test(path);
-    const file = id3 ? await MediaFile.open(path) : undefined;
-    const legacy = file?.metadata.format.tagTypes.some((type) => ['ID3v2.2', 'ID3v2.3'].includes(type));
+    const metadata = await parseFirstOfSeveralId3Tags(path);
+    const file = metadata ? new MediaFile(path, metadata) : id3 ? await MediaFile.open(path) : undefined;
+    const replaceId3 = metadata || file?.metadata.format.tagTypes.some((type) => ['ID3v2.2', 'ID3v2.3'].includes(type));
     if (patch.picture) {
         const { fileTypeFromBuffer } = await loadEsm('file-type');
         const pictures = await Promise.all(
@@ -38,7 +39,7 @@ exports.updateFile = async (path, patch, rating) => {
         }
     }
     // Replacement needs the full parsed common tags. Ordinary edits can patch just the changed fields.
-    if (legacy) {
+    if (replaceId3) {
         Object.assign(file.metadata.common, patch);
         return file.save({ replaceId3: true });
     }
@@ -47,12 +48,67 @@ exports.updateFile = async (path, patch, rating) => {
 
 const { RatingConverter } = require('../background-work/indexing/rating-converter');
 const owner = 'Windows Media Player 9 Series';
+
+// An ID3v2 tag starts with 'ID3', 2 bytes for the version, 1 byte for the flags and 4 bytes for the size.
+// See https://id3.org/id3v2.4.0-structure
+const ID3_IDENTIFIER = 'ID3';
+const ID3_FLAGS_OFFSET = 5;
+const ID3_SIZE_OFFSET = 6;
+const ID3_HEADER_SIZE = 10;
+const ID3_FOOTER_SIZE = 10;
+const ID3_FOOTER_FLAG = 0b00010000;
+const ID3_TITLE_FRAMES = ['TIT2', 'TT2']; // TT2 is used by ID3v2.2
+
+async function findId3TagsAtStart(path) {
+    const tags = [];
+    const file = await fs.open(path);
+    try {
+        const header = Buffer.alloc(ID3_HEADER_SIZE);
+        let start = 0;
+        while (
+            (await file.read(header, 0, ID3_HEADER_SIZE, start)).bytesRead === ID3_HEADER_SIZE &&
+            header.toString('latin1', 0, ID3_IDENTIFIER.length) === ID3_IDENTIFIER
+        ) {
+            // Only the lower 7 bits of each byte are used for the size
+            const size = header.subarray(ID3_SIZE_OFFSET).reduce((total, byte) => (total << 7) | byte, 0);
+            const hasFooter = (header[ID3_FLAGS_OFFSET] & ID3_FOOTER_FLAG) !== 0;
+            const end = start + ID3_HEADER_SIZE + size + (hasFooter ? ID3_FOOTER_SIZE : 0);
+            tags.push({ start, end });
+            start = end;
+        }
+    } finally {
+        await file.close();
+    }
+    return tags;
+}
+
+// Files can start with several ID3v2 tags. music-metadata combines these and prefers the one with the highest ID3 version, but the
+// first one is the newest, because programs add tags at the start. So, only use the first one which has a title.
+async function parseFirstOfSeveralId3Tags(path, options) {
+    const tags = /\.(mp3|aac)$/i.test(path) ? await findId3TagsAtStart(path) : [];
+    if (tags.length <= 1) {
+        return undefined;
+    }
+    const { parseBuffer } = await loadEsm('music-metadata');
+    const data = await fs.readFile(path);
+    const audio = data.subarray(tags.at(-1).end);
+    for (const { start, end } of tags) {
+        const metadata = await parseBuffer(Buffer.concat([data.subarray(start, end), audio]), { path }, options);
+        const frames = Object.values(metadata.native).flat();
+        if (frames.some((frame) => ID3_TITLE_FRAMES.includes(frame.id))) {
+            return metadata;
+        }
+    }
+    return undefined;
+}
+
 async function parse(path, options) {
     const { parseFile } = await loadEsm('music-metadata');
     const { duration = true, ...other } = options ?? {};
     // Headers provide the duration of most files. Without one, a constant bitrate MPEG stream takes it from the file size;
     // only other streams, such as VBR MPEG without a VBR header, count their frames.
-    return parseFile(path, duration ? { ...other, duration: true, estimateCbrDuration: true } : { ...other, duration: false });
+    const parseOptions = duration ? { ...other, duration: true, estimateCbrDuration: true } : { ...other, duration: false };
+    return (await parseFirstOfSeveralId3Tags(path, parseOptions)) ?? parseFile(path, parseOptions);
 }
 const number = (value) => (Number.isFinite(value) ? value : 0);
 

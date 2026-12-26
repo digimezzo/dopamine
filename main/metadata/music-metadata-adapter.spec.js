@@ -1,3 +1,4 @@
+const { promises: fs } = require('fs');
 const { loadEsm } = require('load-esm');
 const { readMetadata, updateFile } = require('./music-metadata-adapter');
 const { FileMetadataFactory } = require('../background-work/indexing/file-metadata.factory');
@@ -6,11 +7,15 @@ const { TrackFieldCreator } = require('../background-work/indexing/track-field-c
 
 jest.mock('load-esm', () => ({ loadEsm: jest.fn() }));
 
+const mockFileWithoutId3Tag = () =>
+    jest.spyOn(fs, 'open').mockResolvedValue({ read: async () => ({ bytesRead: 0 }), close: async () => {} });
+
 describe('metadata read policies', () => {
     let parseFile;
 
     beforeEach(() => {
         jest.resetAllMocks();
+        mockFileWithoutId3Tag();
         parseFile = jest.fn().mockResolvedValue({ common: {}, format: {}, native: {} });
         loadEsm.mockResolvedValue({ parseFile });
     });
@@ -201,6 +206,8 @@ describe('metadata read policies', () => {
 });
 
 describe('ratings', () => {
+    beforeEach(mockFileWithoutId3Tag);
+
     it.each(['track.m4a', 'track.m4r'])('are written as an iTunes tag in %s', async (path) => {
         const update = jest.fn();
         loadEsm.mockResolvedValue({ updateFile: update });
