@@ -4,16 +4,20 @@ class DirectoryWalker {
     constructor(fileAccess) {
         this.fileAccess = fileAccess;
     }
-    async getFilesInDirectoryAsync(directoryPath) {
+    async getFilesInDirectoryAsync(directoryPath, exclusions) {
         const filePaths = [];
         const errors = [];
 
-        await this.recursivelyGetFilesInDirectoryAsync(directoryPath, filePaths, errors);
+        await this.recursivelyGetFilesInDirectoryAsync(directoryPath, filePaths, errors, exclusions);
 
         return new DirectoryWalkResult(filePaths, errors);
     }
 
-    async recursivelyGetFilesInDirectoryAsync(directoryPath, filePaths, errors) {
+    async recursivelyGetFilesInDirectoryAsync(directoryPath, filePaths, errors, exclusions) {
+        if (exclusions?.isExcludedDirectory(directoryPath)) {
+            return;
+        }
+
         try {
             // Process the files found in the directory
             let filePathsInDirectory = [];
@@ -52,7 +56,7 @@ class DirectoryWalker {
             if (subdirectoryPathsInDirectory.length > 0) {
                 for (const subdirectoryPath of subdirectoryPathsInDirectory) {
                     try {
-                        await this.recursivelyGetFilesInDirectoryAsync(subdirectoryPath, filePaths, errors);
+                        await this.recursivelyGetFilesInDirectoryAsync(subdirectoryPath, filePaths, errors, exclusions);
                     } catch (e) {
                         if (e instanceof Error) {
                             errors.push(e);

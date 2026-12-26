@@ -6,6 +6,7 @@
 import { Injectable } from '@angular/core';
 import { DatabaseFactory } from '../database-factory';
 import { Folder } from '../entities/folder';
+import { ExcludedFolder } from '../entities/excluded-folder';
 import { FolderRepositoryBase } from './folder-repository.base';
 
 @Injectable()
@@ -49,6 +50,9 @@ export class FolderRepository implements FolderRepositoryBase {
     public deleteFolder(folderId: number): void {
         const database: any = this.databaseFactory.create();
 
+        // Folder IDs can be reused, so exclusions must not outlive their folder.
+        database.prepare('DELETE FROM ExcludedFolder WHERE FolderID=?;').run(folderId);
+
         const statement = database.prepare('DELETE FROM Folder WHERE FolderID=?;');
         statement.run(folderId);
     }
@@ -65,5 +69,29 @@ export class FolderRepository implements FolderRepositoryBase {
 
         const statement = database.prepare('UPDATE Folder SET ShowInCollection=?;');
         statement.run(showInCollection);
+    }
+
+    public addExcludedFolder(excludedFolder: ExcludedFolder): void {
+        const database: any = this.databaseFactory.create();
+
+        const statement = database.prepare('INSERT OR IGNORE INTO ExcludedFolder (FolderID, Path) VALUES (?, ?);');
+        statement.run(excludedFolder.folderId, excludedFolder.path);
+    }
+
+    public getExcludedFolders(): ExcludedFolder[] | undefined {
+        const database: any = this.databaseFactory.create();
+
+        const statement = database.prepare(
+            'SELECT ExcludedFolderID as excludedFolderId, FolderID as folderId, Path as path FROM ExcludedFolder ORDER BY Path;',
+        );
+
+        return statement.all();
+    }
+
+    public deleteExcludedFolder(excludedFolderId: number): void {
+        const database: any = this.databaseFactory.create();
+
+        const statement = database.prepare('DELETE FROM ExcludedFolder WHERE ExcludedFolderID=?;');
+        statement.run(excludedFolderId);
     }
 }

@@ -33,6 +33,7 @@ describe('indexing worker integration', () => {
         const database = new Database(databaseFile);
         database.exec(`
             CREATE TABLE Folder (FolderID INTEGER PRIMARY KEY, Path TEXT, ShowInCollection INTEGER);
+            CREATE TABLE ExcludedFolder (ExcludedFolderID INTEGER PRIMARY KEY, FolderID INTEGER, Path TEXT);
             CREATE TABLE FolderTrack (FolderID INTEGER, TrackID INTEGER);
             CREATE TABLE RemovedTrack (TrackID INTEGER, Path TEXT, DateRemoved INTEGER);
             CREATE TABLE Track (
@@ -114,6 +115,29 @@ describe('indexing worker integration', () => {
             `);
             await runWorker('always');
             expect(getSampleRates()).toEqual([8000, 1]);
+
+            // Excluding an indexed folder removes its tracks; including it again adds them back.
+            database.exec('DROP TRIGGER reject_update;');
+            const skipped = path.join(music, 'skip');
+            const skippedFile = path.join(skipped, 'track3.wav');
+            fs.mkdirSync(skipped);
+            fs.writeFileSync(skippedFile, wav);
+            const getPaths = () => database.prepare('SELECT Path FROM Track ORDER BY Path').pluck().all();
+
+            await runWorker('always');
+            expect(getPaths()).toContain(skippedFile);
+
+            database.prepare('INSERT INTO ExcludedFolder (FolderID, Path) VALUES (1, ?)').run(skipped);
+            await runWorker('outdated');
+            expect(getPaths()).toEqual([file, secondFile]);
+            expect(database.prepare('SELECT COUNT(*) FROM FolderTrack').pluck().get()).toBe(2);
+            expect(database.prepare('SELECT COUNT(*) FROM RemovedTrack').pluck().get()).toBe(0);
+
+            database.exec('DELETE FROM ExcludedFolder;');
+            await runWorker('outdated');
+            expect(getPaths()).toContain(skippedFile);
+            fs.unlinkSync(skippedFile);
+            fs.rmdirSync(skipped);
         } finally {
             database.close();
             fs.unlinkSync(file);
