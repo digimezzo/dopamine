@@ -12,6 +12,7 @@
     <div
       class="app-artist__name ellipsis px-1"
       [ngClass]="{ 'selected-item-background-important': artist.isSelected, 'with-artist-image': settings.showArtistImages }"
+      [class.list-row-gap]="!settings.showArtistImages"
       matRipple
       [matRippleTrigger]="trigger"
       #trigger

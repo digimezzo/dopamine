@@ -38,7 +38,7 @@
                 (contextmenu)="onSubfolderContextMenu($event, subfolder)"
                 >
                 <div
-                  class="subfolder d-flex flex-row align-items-center flex-grow p-1"
+                  class="subfolder list-row-gap d-flex flex-row align-items-center flex-grow p-1"
                   [ngClass]="{ 'selected-item-background-important': subfolder === selectedSubfolder }"
                   >
                   @if (!subfolder.isPlaying) {

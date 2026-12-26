@@ -19,6 +19,16 @@
     background: var(--theme-hovered-item-background);
 }
 
+/* Transparent cell borders don't work here: the row background shows through them */
+.tracks-table--gapped {
+    border-collapse: separate;
+    border-spacing: 0 2px;
+}
+
+.tracks-table--gapped .tracks-table-row {
+    height: 26px; /* plus 2px spacing matches the virtual scroll itemSize of 28 */
+}
+
 .tracks-table-header {
     height: 28px;
 }

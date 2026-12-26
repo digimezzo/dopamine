@@ -16,6 +16,13 @@
     background-color: var(--theme-selected-item-background) !important;
 }
 
+.list-row-gap {
+    box-sizing: border-box;
+    border-top: 1px solid transparent;
+    border-bottom: 1px solid transparent;
+    background-clip: padding-box !important;
+}
+
 .hovered-item-background {
     background-color: var(--theme-hovered-item-background);
 }
