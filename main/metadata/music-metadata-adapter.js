@@ -1,10 +1,12 @@
 // Keep ESM loading in the external Node loader, including in Angular's bundle.
 const { loadEsm } = require('load-esm');
+const { promises: fs } = require('fs');
 exports.updateFile = async (path, patch, rating) => {
     const { MediaFile, updateFile } = await loadEsm('music-metadata');
     const id3 = /\.(mp3|wav|aac)$/i.test(path);
-    const file = id3 ? await MediaFile.open(path) : undefined;
-    const legacy = file?.metadata.format.tagTypes.some((type) => ['ID3v2.2', 'ID3v2.3'].includes(type));
+    const metadata = await parseFirstOfSeveralId3Tags(path);
+    const file = metadata ? new MediaFile(path, metadata) : id3 ? await MediaFile.open(path) : undefined;
+    const replaceId3 = metadata || file?.metadata.format.tagTypes.some((type) => ['ID3v2.2', 'ID3v2.3'].includes(type));
     if (patch.picture) {
         const { fileTypeFromBuffer } = await loadEsm('file-type');
         const pictures = await Promise.all(
@@ -37,7 +39,7 @@ exports.updateFile = async (path, patch, rating) => {
         }
     }
     // Replacement needs the full parsed common tags. Ordinary edits can patch just the changed fields.
-    if (legacy) {
+    if (replaceId3) {
         Object.assign(file.metadata.common, patch);
         return file.save({ replaceId3: true });
     }
@@ -46,12 +48,46 @@ exports.updateFile = async (path, patch, rating) => {
 
 const { RatingConverter } = require('../background-work/indexing/rating-converter');
 const owner = 'Windows Media Player 9 Series';
+// Files can start with several ID3v2 tags. music-metadata combines these and prefers the one with the highest ID3 version, but the
+// first one is the newest, because programs add tags at the start. So, only use the first one which has a title.
+async function parseFirstOfSeveralId3Tags(path, options) {
+    if (!/\.(mp3|aac)$/i.test(path)) {
+        return undefined;
+    }
+    const offsets = [0];
+    const file = await fs.open(path);
+    try {
+        const header = Buffer.alloc(10);
+        while ((await file.read(header, 0, 10, offsets.at(-1))).bytesRead === 10 && header.toString('latin1', 0, 3) === 'ID3') {
+            const size = header.subarray(6).reduce((total, byte) => total * 128 + byte, 0);
+            const footerSize = (header[5] & 0x10) === 0 ? 0 : 10;
+            offsets.push(offsets.at(-1) + 10 + size + footerSize);
+        }
+    } finally {
+        await file.close();
+    }
+    if (offsets.length < 3) {
+        return undefined;
+    }
+    const { parseBuffer } = await loadEsm('music-metadata');
+    const data = await fs.readFile(path);
+    const audio = data.subarray(offsets.pop());
+    for (const [index, offset] of offsets.entries()) {
+        const tag = data.subarray(offset, offsets[index + 1] ?? data.length - audio.length);
+        const metadata = await parseBuffer(Buffer.concat([tag, audio]), { path }, options);
+        if (Object.values(metadata.native).some((tags) => tags.some(({ id }) => id === 'TIT2' || id === 'TT2'))) {
+            return metadata;
+        }
+    }
+    return undefined;
+}
 async function parse(path, options) {
     const { parseFile } = await loadEsm('music-metadata');
     const { duration = true, ...other } = options ?? {};
     // Headers provide the duration of most files. Without one, a constant bitrate MPEG stream takes it from the file size;
     // only other streams, such as VBR MPEG without a VBR header, count their frames.
-    return parseFile(path, duration ? { ...other, duration: true, estimateCbrDuration: true } : { ...other, duration: false });
+    const parseOptions = duration ? { ...other, duration: true, estimateCbrDuration: true } : { ...other, duration: false };
+    return (await parseFirstOfSeveralId3Tags(path, parseOptions)) ?? parseFile(path, parseOptions);
 }
 const number = (value) => (Number.isFinite(value) ? value : 0);
 

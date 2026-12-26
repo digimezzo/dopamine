@@ -155,6 +155,41 @@ test('legacy ID3 upgrades to v2.4 while preserving audio', async (t) => {
     assert.deepEqual((await fs.readFile(file)).subarray(-payload.length), payload);
 });
 
+function id3Tag(version, frames) {
+    const body = Buffer.concat(
+        Object.entries(frames).map(([id, text]) =>
+            Buffer.concat([Buffer.from([...Buffer.from(id), 0, 0, 0, text.length + 1, 0, 0, 0]), Buffer.from(text)]),
+        ),
+    );
+    return Buffer.concat([Buffer.from([...Buffer.from('ID3'), version, 0, 0, 0, 0, body.length >> 7, body.length & 127]), body]);
+}
+
+for (const [name, tags] of [
+    ['an older version', [id3Tag(3, { TIT2: 'New', TPE1: 'New artist' }), id3Tag(4, { TIT2: 'Old', TPE1: 'Old artist', TALB: 'Old' })]],
+    ['the same version', [id3Tag(4, { TIT2: 'New', TPE1: 'New artist' }), id3Tag(4, { TIT2: 'Old', TPE1: 'Old artist', TALB: 'Old' })]],
+    [
+        'a tag without a title in front',
+        [id3Tag(4, { TKEY: 'Am' }), id3Tag(3, { TIT2: 'New', TPE1: 'New artist' }), id3Tag(4, { TIT2: 'Old' })],
+    ],
+]) {
+    test(`only the first of several ID3 tags is read and kept when editing, with ${name}`, async (t) => {
+        const frame = Buffer.alloc(417);
+        frame.set([0xff, 0xfb, 0x90, 0]);
+        const payload = Buffer.concat([frame, frame, frame]);
+        const file = await fixture(t, Buffer.concat([...tags, payload]), 'track.mp3');
+        const metadata = await readMetadata(file);
+        assert.deepEqual([metadata.title, metadata.artists, metadata.album], ['New', ['New artist'], '']);
+        assert.ok(metadata.durationInMilliseconds > 0);
+
+        await updateFile(file, { album: 'Edited' });
+        const edited = await readMetadata(file);
+        assert.deepEqual([edited.title, edited.artists, edited.album], ['New', ['New artist'], 'Edited']);
+        const saved = await fs.readFile(file);
+        assert.equal(saved.indexOf('ID3', 1), -1);
+        assert.deepEqual(saved.subarray(-payload.length), payload);
+    });
+}
+
 require('ts-node').register({ transpileOnly: true, compilerOptions: { module: 'commonjs', moduleResolution: 'node' } });
 const { MusicFileMetadata } = require('../src/app/common/metadata/music-file-metadata');
 
