@@ -19,6 +19,7 @@ import { PlaybackService } from '../../../../services/playback/playback.service'
 import { SettingsMock } from '../../../../testing/settings-mock';
 import { TrackServiceBase } from '../../../../services/track/track.service.base';
 import { TrackModels } from '../../../../services/track/track-models';
+import { TrackModel } from '../../../../services/track/track-model';
 import { DialogServiceBase } from '../../../../services/dialog/dialog.service.base';
 import { ScrollPositionService } from '../../../../services/scroll-position/scroll-position.service';
 import { SearchServiceBase } from '../../../../services/search/search.service.base';
@@ -952,6 +953,7 @@ describe('AlbumBrowserComponent', () => {
     describe('lyrics background', () => {
         it('should show the cover only when there is an image and it is not disabled', () => {
             const component: AlbumBrowserComponent = createComponent();
+            component.selectedViewType = AlbumBrowserViewType.Lyrics;
             expect(component.showCoverBackground).toBe(false);
 
             component.coverImageUrl = 'file:///cover.jpg';
@@ -973,6 +975,39 @@ describe('AlbumBrowserComponent', () => {
 
             component.setLyricsBackgroundType('cover');
             expect(component.coverBackgroundFilter).toBe('brightness(0.5)');
+        });
+    });
+
+    describe('lyrics pane while changing tracks', () => {
+        const lyrics = (text: string): LyricsModel => LyricsModel.plain(undefined, '', LyricsSourceType.embedded, text);
+
+        async function changeTrackAsync(newLyricsText: string, oldLyricsText: string = 'Old words'): Promise<boolean[]> {
+            const component: AlbumBrowserComponent = createComponent();
+            component.selectedViewType = AlbumBrowserViewType.Smart;
+            component.currentLyrics = lyrics(oldLyricsText);
+
+            let resolve: (value: LyricsModel) => void = () => {};
+            lyricsServiceMock.reset();
+            lyricsServiceMock.setup((x) => x.getLyricsAsync(It.isAny())).returns(() => new Promise<LyricsModel>((r) => (resolve = r)));
+
+            const loading: Promise<void> = component.loadLyricsForCurrentTrackAsync({ path: 'next.mp3' } as TrackModel);
+            const visibleWhileLoading: boolean = component.isLyricsViewVisible;
+            resolve(lyrics(newLyricsText));
+            await loading;
+
+            return [visibleWhileLoading, component.isLyricsViewVisible];
+        }
+
+        it('should stay open when the next track has lyrics', async () => {
+            expect(await changeTrackAsync('New words')).toEqual([true, true]);
+        });
+
+        it('should close only after finding that the next track has no lyrics', async () => {
+            expect(await changeTrackAsync('')).toEqual([true, false]);
+        });
+
+        it('should open the pane for a track with lyrics', async () => {
+            expect(await changeTrackAsync('New words', '')).toEqual([false, true]);
         });
     });
 

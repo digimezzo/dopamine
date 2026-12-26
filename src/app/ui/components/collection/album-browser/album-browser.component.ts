@@ -1,4 +1,3 @@
-import { animate, style, transition, trigger } from '@angular/animations';
 import { AfterViewInit, Component, ElementRef, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ViewChild } from '@angular/core';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { MatMenuTrigger } from '@angular/material/menu';
@@ -47,17 +46,6 @@ export enum AlbumBrowserViewType {
     templateUrl: './album-browser.component.html',
     styleUrls: ['./album-browser.component.scss'],
     providers: [SelectionWatcher],
-    animations: [
-        trigger('lyricsSlide', [
-            transition(':enter', [
-                style({ flexGrow: 0, marginTop: 0, opacity: 0, transform: 'translateY(24px)' }),
-                animate('250ms ease-out', style({ flexGrow: '*', marginTop: '*', opacity: 1, transform: 'translateY(0)' })),
-            ]),
-            transition(':leave', [
-                animate('250ms ease-in', style({ flexGrow: 0, marginTop: 0, opacity: 0, transform: 'translateY(24px)' })),
-            ]),
-        ]),
-    ],
     standalone: false,
 })
 export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements OnInit, AfterViewInit, OnChanges, OnDestroy {
@@ -109,8 +97,12 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
 
     public coverImageUrl: string = '';
 
-    // Only toggling the lyrics is animated, not changing tracks or views.
-    public animateLyrics: boolean = false;
+    public isLoadingLyrics: boolean = false;
+    public isLyricsSpinnerVisible: boolean = false;
+
+    // While the next track's lyrics load, the pane stays as it was, so that it does not flicker.
+    private keepLyricsPaneOpen: boolean = false;
+    private lyricsSpinnerTimeout: ReturnType<typeof setTimeout> | undefined;
 
     @ViewChild('lyricsBackgroundMenuAnchor', { read: MatMenuTrigger, static: false })
     public lyricsBackgroundMenu: MatMenuTrigger | undefined;
@@ -137,18 +129,21 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
     public get isLyricsViewVisible(): boolean {
         return (
             this.selectedViewType === AlbumBrowserViewType.Lyrics ||
-            (this.selectedViewType === AlbumBrowserViewType.Smart && this.hasLyrics && this.settings.albumBrowserShowLyrics)
+            (this.selectedViewType === AlbumBrowserViewType.Smart &&
+                (this.hasLyrics || this.keepLyricsPaneOpen) &&
+                this.settings.albumBrowserShowLyrics)
         );
     }
 
     // Only the smart view can do without lyrics. The lyrics view would be left empty.
     public get canToggleLyrics(): boolean {
-        return this.selectedViewType === AlbumBrowserViewType.Smart && this.hasLyrics;
+        return this.selectedViewType === AlbumBrowserViewType.Smart && (this.hasLyrics || this.keepLyricsPaneOpen);
     }
 
     public get showCoverBackground(): boolean {
         return (
-            this.hasLyrics &&
+            // In the split view the cover stays while the pane slides out.
+            (this.selectedViewType === AlbumBrowserViewType.Smart || this.hasLyrics || this.keepLyricsPaneOpen) &&
             this.settings.albumBrowserLyricsBackgroundType !== 'coverless' &&
             this.coverImageUrl !== '' &&
             this.coverImageUrl !== Constants.emptyImage
@@ -193,7 +188,6 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
     }
 
     public applyViewType = (type: AlbumBrowserViewType): void => {
-        this.animateLyrics = false;
         this.selectedViewType = type;
         this.settings.albumBrowserViewType = type;
 
@@ -220,21 +214,24 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
         );
     }
 
-    public onLyricsAnimationDone(): void {
+    public onLyricsTransitionEnd(event: TransitionEvent): void {
+        // Only the pane growing or shrinking matters, not the transitions of its content.
+        if (event.target !== event.currentTarget || event.propertyName !== 'flex-grow') {
+            return;
+        }
+
         // The synced lyrics could not center the current line while the pane was still growing.
         this.richLyrics?.scrollToCurrentLyric(true);
         this.refreshAlbumsViewport();
     }
 
     public toggleLyrics(): void {
-        this.animateLyrics = true;
         this.settings.albumBrowserShowLyrics = !this.settings.albumBrowserShowLyrics;
         this.refreshAlbumsViewport();
     }
 
     public async loadLyricsForCurrentTrackAsync(track?: TrackModel): Promise<void> {
         const requestId: number = ++this.lyricsRequestId;
-        this.animateLyrics = false;
         let targetTrack: TrackModel | undefined = track ?? this.playbackService.currentTrack;
 
         if (targetTrack == undefined) {
@@ -249,13 +246,12 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
 
         if (targetTrack == undefined) {
             this.currentLyrics = undefined;
-            this.refreshAlbumsViewportIfSmart();
+            this.finishLoadingLyrics();
             return;
         }
 
         if (this.currentLyrics?.track?.path !== targetTrack.path) {
-            this.currentLyrics = undefined;
-            this.refreshAlbumsViewportIfSmart();
+            this.startLoadingLyrics();
         }
 
         try {
@@ -275,7 +271,34 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
             this.currentLyrics = undefined;
         }
 
+        this.finishLoadingLyrics();
+    }
+
+    private startLoadingLyrics(): void {
+        this.keepLyricsPaneOpen = this.isLyricsViewVisible;
+        this.currentLyrics = undefined;
+        this.isLoadingLyrics = true;
+
+        // Lyrics that load quickly should not make a spinner flash by.
+        this.clearLyricsSpinner();
+        this.lyricsSpinnerTimeout = setTimeout(() => (this.isLyricsSpinnerVisible = true), 300);
+    }
+
+    private finishLoadingLyrics(): void {
+        this.resetLyricsLoading();
+
         this.refreshAlbumsViewportIfSmart();
+    }
+
+    private resetLyricsLoading(): void {
+        this.clearLyricsSpinner();
+        this.isLoadingLyrics = false;
+        this.keepLyricsPaneOpen = false;
+    }
+
+    private clearLyricsSpinner(): void {
+        clearTimeout(this.lyricsSpinnerTimeout);
+        this.isLyricsSpinnerVisible = false;
     }
 
     private refreshAlbumsViewportIfSmart(): void {
@@ -311,6 +334,7 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
 
     public ngOnDestroy(): void {
         this.isDestroyed = true;
+        this.clearLyricsSpinner();
         this.disposeScrollPosition(this.scrollPositionKey);
 
         this.destroy$.next();
@@ -409,9 +433,9 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
 
         this.playbackInformationService.playingNoTrack$.pipe(takeUntil(this.destroy$)).subscribe(() => {
             this.lyricsRequestId++;
-            this.animateLyrics = false;
             this.currentLyrics = undefined;
             this.coverImageUrl = '';
+            this.resetLyricsLoading();
             this.refreshAlbumsViewportIfSmart();
         });
     }

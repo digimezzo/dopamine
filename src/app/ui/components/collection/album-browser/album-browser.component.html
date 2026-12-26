@@ -1,4 +1,4 @@
-<div class="h-100 w-100 d-flex flex-column" #albumBrowserElement [@.disabled]="!this.animateLyrics">
+<div class="h-100 w-100 d-flex flex-column" #albumBrowserElement>
   <div class="pane-header h-24px align-items-center justify-content-between d-flex flex-row m-1">
     <div class="d-flex flex-row align-items-center">
       <div class="mr-2 accent-color">{{ this.albums.length }}</div>
@@ -102,11 +102,12 @@
       </div>
     </div>
   </cdk-virtual-scroll-viewport>
-  @if (this.isLyricsViewVisible) {
+  <!-- The pane stays in the page and is collapsed when not visible, so that it can slide both ways. -->
+  @if (this.selectedViewType !== albumBrowserViewTypeEnum.Albums) {
     <div
       class="album-browser__lyrics mt-2 overflow-hidden"
-      @lyricsSlide
-      (@lyricsSlide.done)="this.onLyricsAnimationDone()"
+      [class.album-browser__lyrics--closed]="!this.isLyricsViewVisible"
+      (transitionend)="this.onLyricsTransitionEnd($event)"
       (contextmenu)="this.onLyricsContextMenu($event)"
       [class.album-browser__lyrics--split]="this.selectedViewType === albumBrowserViewTypeEnum.Smart"
     >
@@ -132,7 +133,12 @@
             [forceWhiteText]="this.showCoverBackground"
           ></app-plain-lyrics>
         }
-        @if (!this.hasLyrics) {
+        @if (this.isLyricsSpinnerVisible) {
+          <div class="d-flex align-items-center justify-content-center h-100">
+            <mat-spinner [diameter]="40"></mat-spinner>
+          </div>
+        }
+        @if (!this.hasLyrics && !this.isLoadingLyrics && this.isLyricsViewVisible) {
           <div class="secondary-text p-4 d-flex flex-column align-items-center justify-content-center h-100">
             <i class="las la-music font-32px mb-2"></i>
             <div>{{ 'no-lyrics-found' | translate }}</div>

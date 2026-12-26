@@ -7,10 +7,26 @@
     flex: 1 1 0;
     min-height: 0;
     position: relative;
+    transition:
+        flex-grow 250ms ease,
+        margin-top 250ms ease,
+        opacity 250ms ease,
+        transform 250ms ease,
+        visibility 250ms;
 }
 
 .album-browser__lyrics--split {
     border-top: 1px solid rgba(128, 128, 128, 0.2);
+}
+
+.album-browser__lyrics.album-browser__lyrics--closed {
+    flex-grow: 0;
+    // !important, because of the margin utility class on the pane
+    margin-top: 0 !important;
+    border-top-width: 0;
+    opacity: 0;
+    transform: translateY(24px);
+    visibility: hidden;
 }
 
 // The global "*" color rule keeps the icon from inheriting the accent color of the button.
@@ -44,4 +60,17 @@
 .album-browser__lyrics-content {
     position: relative;
     height: 100%;
+
+    app-rich-lyrics,
+    app-plain-lyrics {
+        display: block;
+        height: 100%;
+        animation: album-browser-lyrics-fade-in 250ms ease-out;
+    }
+}
+
+@keyframes album-browser-lyrics-fade-in {
+    from {
+        opacity: 0;
+    }
 }
