@@ -13,6 +13,11 @@ import { SettingsBase } from '../../../common/settings/settings.base';
 
 // Sources are started slightly in the future, because the exact time at which a source starts is only known if it's not started immediately.
 const START_DELAY_SECONDS = 0.05;
+const PRELOAD_SECONDS_BEFORE_END = 30;
+// Decoding the beginning of these files gives exactly the same samples as decoding the whole file.
+const CAN_START_WITH_FIRST_PART = /\.(wav|flac|mp3)$/i;
+const FIRST_PART_MIN_SECONDS = 8;
+const FIRST_PART_MIN_BYTES = 1024 * 1024;
 
 @Injectable({
     providedIn: 'root',
@@ -32,6 +37,12 @@ export class GaplessAudioPlayer implements IAudioPlayer {
     private _sourceNode: AudioBufferSourceNode | undefined;
     private _nextSourceNode: AudioBufferSourceNode | undefined;
     private _nextStartTime: number = 0;
+    private _nextLoadTimeoutId: ReturnType<typeof setTimeout> | undefined;
+    private _trackToLoadNext: TrackModel | undefined;
+    // Only set during the short time in which playback moves from the first part to the whole track
+    private _firstPartSourceNode: AudioBufferSourceNode | undefined;
+    // The first part of the track is playing while the whole track is still being decoded
+    private _isPlayingFirstPart: boolean = false;
     private _gainNode: GainNode;
     private _preloadedTrack: TrackModel | undefined;
     private _unplayablePath: string | undefined;
@@ -122,7 +133,7 @@ export class GaplessAudioPlayer implements IAudioPlayer {
     }
 
     public get totalSeconds(): number {
-        if (this._isLoading) {
+        if (this._isLoading || this._isPlayingFirstPart) {
             return this._loadingTrackSeconds;
         }
 
@@ -171,6 +182,10 @@ export class GaplessAudioPlayer implements IAudioPlayer {
     }
 
     public pause(): void {
+        if (this._isPlayingFirstPart) {
+            this.waitForWholeTrack(this.progressSeconds);
+        }
+
         // While the track is still being decoded, it will be prepared in a paused state once decoding completes.
         if (!this._isLoading) {
             this._audioPausedAt = this.progressSeconds;
@@ -212,10 +227,21 @@ export class GaplessAudioPlayer implements IAudioPlayer {
         if (this._sourceNode) {
             this._sourceNode.playbackRate.setValueAtTime(rate, changeTime);
             this._audioStartTime = changeTime - progressSeconds / rate;
+
+            if (this._firstPartSourceNode) {
+                void this.playWebAudioAsync(progressSeconds);
+                return;
+            }
+
             this.scheduleNextSourceNode();
         }
     }
     public async skipToSecondsAsync(seconds: number): Promise<void> {
+        if (this._isPlayingFirstPart) {
+            this.waitForWholeTrack(seconds);
+            return;
+        }
+
         if (this._isLoading) {
             this.skipSecondsAfterStarting = seconds;
             return;
@@ -235,13 +261,8 @@ export class GaplessAudioPlayer implements IAudioPlayer {
         this.cancelNextSourceNode();
         this._nextBuffer = undefined;
         this._preloadedTrack = track;
-
-        if (track == undefined) {
-            return;
-        }
-
-        const playableAudioFilePath: string = PathUtils.createPlayableAudioFilePath(track.path);
-        this.loadAudioWithWebAudio(playableAudioFilePath, true);
+        this._trackToLoadNext = track;
+        this.scheduleNextSourceNode();
     }
 
     private async fetchAudioFile(url: string): Promise<Blob> {
@@ -261,7 +282,7 @@ export class GaplessAudioPlayer implements IAudioPlayer {
             // Make sure to stop any previous sourceNode if it's still playing
             this.stopSourceNodes();
 
-            const startTime: number = this._audioContext.currentTime + START_DELAY_SECONDS;
+            const startTime: number = this.getStartTime();
             this._sourceNode = this.createSourceNode(this._currentBuffer);
             this._sourceNode.start(startTime, offset);
 
@@ -276,6 +297,93 @@ export class GaplessAudioPlayer implements IAudioPlayer {
         } catch (e) {
             this.logger.error(e, `Could not play with web audio`, 'GaplessAudioPlayer', 'playWebAudio');
         }
+    }
+
+    private getStartTime(): number {
+        const startTime: number = this._audioContext.currentTime + START_DELAY_SECONDS;
+        // Times like these have no rounding error. Otherwise, Chromium slightly changes some samples, because it thinks that the
+        // source starts between two samples.
+        const exactStartTime: number = Math.ceil(startTime * 128) / 128;
+
+        return Number.isInteger(exactStartTime * this._audioContext.sampleRate) ? exactStartTime : startTime;
+    }
+
+    // Decoding a whole track takes a while, so playback already starts with the first part of it.
+    private async playFirstPartAsync(audioFilePath: string, arrayBuffer: ArrayBuffer, loadRequestId: number): Promise<void> {
+        if (!CAN_START_WITH_FIRST_PART.test(audioFilePath) || !this.canStartWithFirstPart(loadRequestId)) {
+            return;
+        }
+
+        // Longer tracks take longer to decode
+        const requiredSeconds: number = Math.max(FIRST_PART_MIN_SECONDS, this._loadingTrackSeconds / 50);
+
+        // The first part can contain large covers, so its size in bytes doesn't tell how much audio it contains.
+        for (let bytes: number = FIRST_PART_MIN_BYTES; bytes < arrayBuffer.byteLength / 2; bytes *= 2) {
+            const firstPart: AudioBuffer | undefined = await this._audioContext
+                .decodeAudioData(arrayBuffer.slice(0, bytes))
+                .catch(() => undefined);
+
+            if (!this.canStartWithFirstPart(loadRequestId)) {
+                return;
+            }
+
+            // The end can be damaged, because the file is cut at a random position.
+            const usableSeconds: number = Math.floor((firstPart?.duration ?? 0) - 1);
+
+            if (firstPart && usableSeconds >= requiredSeconds) {
+                this._currentBuffer = this.copyStart(firstPart, usableSeconds);
+                this._isLoading = false;
+                this._isPlayingFirstPart = true;
+                void this.playWebAudioAsync(0);
+                return;
+            }
+        }
+    }
+
+    private canStartWithFirstPart(loadRequestId: number): boolean {
+        return loadRequestId === this._loadRequestId && !this._isPaused && this.skipSecondsAfterStarting === 0;
+    }
+
+    private copyStart(buffer: AudioBuffer, seconds: number): AudioBuffer {
+        const start: AudioBuffer = this._audioContext.createBuffer(buffer.numberOfChannels, seconds * buffer.sampleRate, buffer.sampleRate);
+
+        for (let channel: number = 0; channel < buffer.numberOfChannels; channel++) {
+            start.copyToChannel(buffer.getChannelData(channel).subarray(0, start.length), channel);
+        }
+
+        return start;
+    }
+
+    private waitForWholeTrack(seconds: number): void {
+        this.stopSourceNodes();
+        this._isPlayingFirstPart = false;
+        this._isLoading = true;
+        this.skipSecondsAfterStarting = seconds;
+    }
+
+    // Continues with the whole track at the exact sample at which the first part stops.
+    private continueWithWholeTrack(wholeTrack: AudioBuffer): void {
+        const firstPartSourceNode: AudioBufferSourceNode = this._sourceNode!;
+        // Both parts have a whole number of samples in a quarter of a second
+        const playedSeconds: number = Math.min(
+            Math.ceil((this._audioContext.currentTime + START_DELAY_SECONDS - this._audioStartTime) * 4) / 4,
+            this._currentBuffer!.duration / this._playbackRate,
+        );
+        const switchTime: number = this._audioStartTime + playedSeconds;
+
+        this._isPlayingFirstPart = false;
+        this._currentBuffer = wholeTrack;
+        this._sourceNode = this.createSourceNode(wholeTrack);
+        this._sourceNode.start(switchTime, playedSeconds * this._playbackRate);
+
+        this._firstPartSourceNode = firstPartSourceNode;
+        firstPartSourceNode.onended = () => {
+            firstPartSourceNode.disconnect();
+            this._firstPartSourceNode = undefined;
+        };
+        firstPartSourceNode.stop(switchTime);
+
+        this.scheduleNextSourceNode();
     }
 
     private async playHtml5AudioAsync(): Promise<void> {
@@ -298,6 +406,11 @@ export class GaplessAudioPlayer implements IAudioPlayer {
         sourceNode.connect(this._gainNode);
 
         sourceNode.onended = () => {
+            if (this._isPlayingFirstPart) {
+                this.waitForWholeTrack(this._currentBuffer!.duration);
+                return;
+            }
+
             const preloadedTrack: TrackModel | undefined = this._preloadedTrack;
 
             if (this._nextBuffer && preloadedTrack) {
@@ -316,7 +429,12 @@ export class GaplessAudioPlayer implements IAudioPlayer {
     private scheduleNextSourceNode(): void {
         this.cancelNextSourceNode();
 
-        if (!this._isPlaying || this._isPaused || this._isLoading || !this._currentBuffer || !this._nextBuffer) {
+        if (!this._isPlaying || this._isPaused || this._isLoading || this._isPlayingFirstPart || !this._currentBuffer) {
+            return;
+        }
+
+        if (!this._nextBuffer) {
+            this.loadNextTrackBeforeEnd(this._currentBuffer);
             return;
         }
 
@@ -325,13 +443,37 @@ export class GaplessAudioPlayer implements IAudioPlayer {
         this._nextSourceNode.start(this._nextStartTime);
     }
 
+    // Decoded tracks use a lot of memory, so the next track isn't loaded earlier than needed.
+    private loadNextTrackBeforeEnd(currentBuffer: AudioBuffer): void {
+        const track: TrackModel | undefined = this._trackToLoadNext;
+
+        if (track == undefined) {
+            return;
+        }
+
+        const remainingSeconds: number = (currentBuffer.duration - this.progressSeconds) / this._playbackRate;
+        // Longer tracks take longer to load
+        const secondsBeforeEnd: number = Math.max(PRELOAD_SECONDS_BEFORE_END, track.durationInMilliseconds / 1000 / 20);
+
+        this._nextLoadTimeoutId = setTimeout(
+            () => {
+                this._trackToLoadNext = undefined;
+                this.loadAudioWithWebAudio(PathUtils.createPlayableAudioFilePath(track.path), true);
+            },
+            Math.max(0, remainingSeconds - secondsBeforeEnd) * 1000,
+        );
+    }
+
     private cancelNextSourceNode(): void {
+        clearTimeout(this._nextLoadTimeoutId);
         this.stopSourceNode(this._nextSourceNode);
         this._nextSourceNode = undefined;
     }
 
     private stopSourceNodes(): void {
         this.stopSourceNode(this._sourceNode);
+        this.stopSourceNode(this._firstPartSourceNode);
+        this._firstPartSourceNode = undefined;
         this.cancelNextSourceNode();
     }
 
@@ -374,6 +516,7 @@ export class GaplessAudioPlayer implements IAudioPlayer {
 
         if (!preload) {
             this._isLoading = true;
+            this._isPlayingFirstPart = false;
         }
 
         const source: Promise<string> = DecodedAudioSource.mayNeedDecoding(audioFilePath)
@@ -404,10 +547,16 @@ export class GaplessAudioPlayer implements IAudioPlayer {
                                 this.scheduleNextSourceNode();
                             }
                         } else {
+                            await this.playFirstPartAsync(audioFilePath, arrayBuffer, loadRequestId);
                             const decodedBuffer: AudioBuffer = await this._audioContext.decodeAudioData(arrayBuffer);
 
                             if (loadRequestId !== this._loadRequestId) {
                                 // A newer track was requested, or playback was stopped, while this one was loading.
+                                return;
+                            }
+
+                            if (this._isPlayingFirstPart) {
+                                this.continueWithWholeTrack(decodedBuffer);
                                 return;
                             }
 
@@ -429,7 +578,9 @@ export class GaplessAudioPlayer implements IAudioPlayer {
                                 return;
                             }
 
+                            this.stopSourceNodes();
                             this._isLoading = false;
+                            this._isPlayingFirstPart = false;
                             this.skipSecondsAfterStarting = 0;
                         }
 
@@ -471,6 +622,7 @@ export class GaplessAudioPlayer implements IAudioPlayer {
     private cancelPendingLoad(): void {
         this._loadRequestId++;
         this._isLoading = false;
+        this._isPlayingFirstPart = false;
         this.skipSecondsAfterStarting = 0;
     }
 
