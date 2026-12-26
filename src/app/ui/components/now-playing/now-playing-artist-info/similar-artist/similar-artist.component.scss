@@ -17,6 +17,10 @@
     height: 120px;
 }
 
+.similar-artist__picture img {
+    object-fit: cover;
+}
+
 .similar-artist__picture--logo {
     display: flex;
     justify-content: center;

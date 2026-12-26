@@ -23,10 +23,10 @@ import { PlaybackService } from '../../../services/playback/playback.service';
                 transform: 'translateY(0px)',
             })),
             state('up', style({
-                transform: 'translateY(-100%)',
+                transform: 'translateY(calc(-100% - 2px))',
             })),
             state('animated-up', style({
-                transform: 'translateY(-100%)',
+                transform: 'translateY(calc(-100% - 2px))',
             })),
             transition('down => animated-up', animate(`${Constants.playbackInfoSwitchAnimationMilliseconds}ms ease-out`)),
             transition('up => animated-down', animate(`${Constants.playbackInfoSwitchAnimationMilliseconds}ms ease-out`)),
@@ -58,22 +58,6 @@ export class PlaybackCoverArtComponent implements OnInit, OnDestroy {
 
     public get hasCurrentImage(): boolean {
         return this.currentImageUrl !== '' && this.currentImageUrl !== Constants.emptyImage;
-    }
-
-    public get topImageBackgroundClass(): string {
-        if (this.topImageUrl !== Constants.emptyImage) {
-            return 'app-playback-cover-art__content-background';
-        }
-
-        return '';
-    }
-
-    public get bottomImageBackgroundClass(): string {
-        if (this.bottomImageUrl !== Constants.emptyImage) {
-            return 'app-playback-cover-art__content-background';
-        }
-
-        return '';
     }
 
     public ngOnDestroy(): void {
@@ -135,9 +119,11 @@ export class PlaybackCoverArtComponent implements OnInit, OnDestroy {
     private async switchUp(newImage: string): Promise<void> {
         if (this.contentAnimation !== 'down') {
             this.topImageUrl = this.currentImageUrl;
+            this.currentImageUrl = newImage;
 
             this.contentAnimation = 'down';
             await this.scheduler.sleepAsync(100);
+            newImage = this.currentImageUrl; // Another track may have started in the meantime
         }
 
         this.bottomImageUrl = newImage;
@@ -150,9 +136,11 @@ export class PlaybackCoverArtComponent implements OnInit, OnDestroy {
         if (performAnimation) {
             if (this.contentAnimation !== 'up') {
                 this.bottomImageUrl = this.currentImageUrl;
+                this.currentImageUrl = newImage;
 
                 this.contentAnimation = 'up';
                 await this.scheduler.sleepAsync(100);
+                newImage = this.currentImageUrl; // Another track may have started in the meantime
             }
         }
 

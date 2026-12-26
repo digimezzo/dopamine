@@ -33,6 +33,7 @@ export class GaplessAudioPlayer implements IAudioPlayer {
     private _nextStartTime: number = 0;
     private _gainNode: GainNode;
     private _preloadedTrack: TrackModel | undefined;
+    private _unplayablePath: string | undefined;
     private _isPlaying: boolean = false;
     private _isPaused: boolean = false;
     private _isLoading: boolean = false;
@@ -130,6 +131,13 @@ export class GaplessAudioPlayer implements IAudioPlayer {
         this._tempAudio.playbackRate = this._playbackRate;
         this._tempAudio.muted = false;
         this._tempAudio.src = playableAudioFilePath;
+
+        if (playableAudioFilePath === this._unplayablePath) {
+            // Preloading already failed. Failing before the track is loaded again prevents that it's shown as playing.
+            this._unplayablePath = undefined;
+            this._playbackFailed.next(playableAudioFilePath);
+            return;
+        }
 
         this.loadAudioWithWebAudio(playableAudioFilePath, false);
     }
@@ -413,17 +421,24 @@ export class GaplessAudioPlayer implements IAudioPlayer {
                         }
 
                         this.logger.error(e, `Could not decode audio data`, 'GaplessAudioPlayer', 'loadAudioWithWebAudio');
-                        this._playbackFailed.next(audioFilePath);
+
+                        if (preload) {
+                            // The current track must keep playing. This track fails when it's its turn.
+                            this._unplayablePath = audioFilePath;
+                        } else {
+                            this._playbackFailed.next(audioFilePath);
+                        }
                     }
                 };
             })
             .catch((e: unknown) => {
+                this.logger.error(e, `Could not load with web audio`, 'GaplessAudioPlayer', 'loadAudioWithWebAudio');
+
                 if (!preload && loadRequestId === this._loadRequestId) {
                     this._isLoading = false;
                     this.skipSecondsAfterStarting = 0;
+                    this._playbackFailed.next(audioFilePath);
                 }
-
-                this.logger.error(e, `Could not load with web audio`, 'GaplessAudioPlayer', 'loadAudioWithWebAudio');
             });
     }
 

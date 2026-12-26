@@ -32,7 +32,7 @@ describe('TrackUpdater', () => {
             const track = new Track('I:\\Music\\song.opus');
             track.rating = 8;
             track.love = love;
-            const repository = { getAllTracks: () => [track], updateTrack: jest.fn() };
+            const repository = { getAllTracks: () => [track], updateTracks: jest.fn().mockReturnValue([]) };
             const logger = { info: jest.fn(), error: jest.fn() };
             const filler = new TrackFiller(
                 { create: () => ({ rating: 0 }) },
@@ -56,7 +56,7 @@ describe('TrackUpdater', () => {
             await updater.updateTracksThatAreOutOfDateAsync(true);
 
             expect(logger.error).not.toHaveBeenCalled();
-            expect(repository.updateTrack).toHaveBeenCalledWith(expect.objectContaining({ rating: 8, love, indexingSuccess: 1 }));
+            expect(repository.updateTracks).toHaveBeenCalledWith([expect.objectContaining({ rating: 8, love, indexingSuccess: 1 })]);
         });
 
         it('should get all tracks from the database', async () => {
@@ -256,10 +256,7 @@ describe('TrackUpdater', () => {
             await sut.updateTracksThatAreOutOfDateAsync();
 
             // Assert
-            expect(trackRepositoryMock.updateTrackCalls.filter((x) => x === filledTrack1.path)).toHaveLength(1);
-            expect(trackRepositoryMock.updateTrackCalls.filter((x) => x === filledTrack2.path)).toHaveLength(1);
-            expect(trackRepositoryMock.updateTrackCalls.filter((x) => x === track1.path)).toHaveLength(0);
-            expect(trackRepositoryMock.updateTrackCalls.filter((x) => x === track2.path)).toHaveLength(0);
+            expect(trackRepositoryMock.updateTracksCalls).toEqual([[filledTrack1.path, filledTrack2.path]]);
         });
 
         it('should not update a track in the database if it does not need indexing and is not out of date.', async () => {
@@ -284,7 +281,7 @@ describe('TrackUpdater', () => {
             await sut.updateTracksThatAreOutOfDateAsync();
 
             // Assert
-            expect(trackRepositoryMock.updateTrackCalls).toHaveLength(0);
+            expect(trackRepositoryMock.updateTracksCalls).toHaveLength(0);
         });
 
         it('should notify only once that tracks are being updated, if tracks need indexing or out of date.', async () => {
@@ -355,6 +352,50 @@ describe('TrackUpdater', () => {
 
             // Assert
             expect(workerProxyMock.postMessageCalls.filter((x) => x.type === 'updatingTracks')).toHaveLength(0);
+        });
+    });
+
+    describe.each(['updateTracksThatAreOutOfDateAsync', 'reindexReplayGainForExistingTracks'])('saving in %s', (method) => {
+        const tracks = Array.from({ length: 250 }, (_, i) => new Track(`/home/user/Music/Track ${i}.mp3`));
+        let logger;
+        let sut;
+
+        beforeEach(() => {
+            trackRepositoryMock.getAllTracksReturnValue = tracks;
+            logger = { info: jest.fn(), error: jest.fn() };
+            const filler = { addFileMetadataToTrack: async (track) => track, addReplayGainMetadataToTrack: async (track) => track };
+            sut = new TrackUpdater(trackRepositoryMock, trackVerifierMock, filler, workerProxyMock, logger);
+        });
+
+        it('should save all tracks in batches of 100', async () => {
+            await sut[method](true);
+
+            expect(trackRepositoryMock.updateTracksCalls.map((x) => x.length)).toEqual([100, 100, 50]);
+            expect(trackRepositoryMock.updateTracksCalls.flat()).toEqual(tracks.map((x) => x.path));
+            expect(logger.info).toHaveBeenCalledWith(expect.stringMatching(/tracks: 250\./), 'TrackUpdater', method);
+        });
+
+        it('should log and not count tracks which could not be saved', async () => {
+            const error = new Error('failure');
+            jest.spyOn(trackRepositoryMock, 'updateTracks').mockReturnValueOnce([{ track: tracks[3], error }]);
+
+            await sut[method](true);
+
+            expect(logger.error).toHaveBeenCalledTimes(1);
+            expect(logger.error).toHaveBeenCalledWith(error, expect.stringContaining(tracks[3].path), 'TrackUpdater', method);
+            expect(logger.info).toHaveBeenCalledWith(expect.stringMatching(/tracks: 249\./), 'TrackUpdater', method);
+        });
+
+        it('should continue with the next batch when a batch could not be saved', async () => {
+            jest.spyOn(trackRepositoryMock, 'updateTracks').mockImplementationOnce(() => {
+                throw new Error('database is locked');
+            });
+
+            await sut[method](true);
+
+            expect(trackRepositoryMock.updateTracks).toHaveBeenCalledTimes(3);
+            expect(logger.error).toHaveBeenCalledTimes(1);
+            expect(logger.info).toHaveBeenCalledWith(expect.stringMatching(/tracks: 150\./), 'TrackUpdater', method);
         });
     });
 });

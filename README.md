@@ -43,7 +43,7 @@ The menu discovers new files when opened. A user file with the same name as a bu
 
 ## ALAC playback
 
-Chromium can't play Apple Lossless (ALAC) audio, so Dopamine decodes ALAC `.m4a` files itself. The decoded audio is kept in memory as WAV and handed to the audio players. AAC `.m4a` files are played by Chromium directly.
+Chromium can't play Apple Lossless (ALAC) audio, so Dopamine decodes ALAC `.m4a` and `.m4r` files itself. The decoded audio is kept in memory as WAV and handed to the audio players. AAC `.m4a` and `.m4r` files are played by Chromium directly.
 
 The decoder is Dopamine's own TypeScript port of the decoder in [Apple's ALAC reference implementation](https://github.com/macosforge/alac), licensed under the [Apache License 2.0](src/app/services/playback/alac/LICENSE-APACHE). It is not an npm dependency. It lives in [src/app/services/playback/alac](src/app/services/playback/alac):
 
