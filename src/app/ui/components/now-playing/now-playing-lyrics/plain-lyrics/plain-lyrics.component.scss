@@ -1,8 +1,52 @@
+// Looks like the synced lyrics, see rich-lyrics.component.scss
 .app-plain-lyrics {
-    line-height: 1.6;
-    white-space: pre-line;
     height: 100%;
     overflow-y: auto;
+    overflow-x: hidden;
     padding: 0 16px;
+    text-align: center;
     box-sizing: border-box;
+
+    &::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: var(--theme-scroll-bars);
+        border-radius: 4px;
+    }
+}
+
+.app-plain-lyrics .app-plain-lyrics__line {
+    // The global "*" rule would otherwise override the lyrics font size and the text color.
+    font-size: inherit;
+    color: inherit;
+    padding: 0.75em 14px;
+    line-height: 1.2;
+    font-weight: 700;
+    word-break: break-word;
+    opacity: 0.6;
+
+    // Blank lines only add a little extra space between verses.
+    &.app-plain-lyrics__line--empty {
+        height: 0.75em;
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+}
+
+.app-plain-lyrics--force-white {
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+
+    &::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.16);
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 255, 255, 0.3);
+    }
 }

@@ -121,8 +121,11 @@ export class CoverPlayerComponent implements OnInit, AfterViewInit, OnDestroy {
         );
     }
 
-    public get showSyncedLyrics(): boolean {
-        return this.hasRichLyrics && !this.settings.showFullLyrics;
+    // The window is too small for font sizes that scale with it, so each lyrics font size setting has a fixed size here.
+    public get lyricsFontSizePx(): number {
+        const sizes: Record<number, number> = { 1: 13, 1.5: 15, 2: 18, 2.5: 21 };
+
+        return sizes[this.settings.richLyricsFontSize] ?? 15;
     }
 
     public get isLyricsActive(): boolean {
@@ -249,18 +252,8 @@ export class CoverPlayerComponent implements OnInit, AfterViewInit, OnDestroy {
         }
     }
 
-    public toggleFullLyrics(): void {
-        this.settings.showFullLyrics = !this.settings.showFullLyrics;
-        this.detectChangesSafely();
-    }
-
     public setLyricsBackgroundType(type: string): void {
         this.settings.miniPlayerLyricsBackgroundType = type;
-        this.detectChangesSafely();
-    }
-
-    public setLyricsAlignment(alignment: string): void {
-        this.settings.miniPlayerLyricsAlignment = alignment;
         this.detectChangesSafely();
     }
 

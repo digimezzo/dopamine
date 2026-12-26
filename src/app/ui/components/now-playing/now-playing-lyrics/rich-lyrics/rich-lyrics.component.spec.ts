@@ -118,24 +118,13 @@ describe('RichLyricsComponent', () => {
         component.ngOnDestroy();
     });
 
-    it('should respect richLyricsLineCount window and minFontSizePx and default alignment to center', () => {
-        settingsMock.miniPlayerLyricsAlignment = 'left';
+    it('should use a fixed font size when configured', () => {
         settingsMock.richLyricsFontSize = 1;
-        settingsMock.richLyricsLineCount = 1;
 
         const component = createComponent();
-        component.currentIndex = 2;
-        component.minFontSizePx = 15;
+        component.fontSizePx = 15;
 
-        expect(component.currentAlignment).toEqual('center');
-        expect(component.resolvedFontSize).toEqual('max(15px, 1.5vmin)');
-        expect(component.isOutsideLineCountWindow(0)).toBe(true);
-        expect(component.isOutsideLineCountWindow(1)).toBe(false);
-        expect(component.isOutsideLineCountWindow(3)).toBe(false);
-        expect(component.isOutsideLineCountWindow(4)).toBe(true);
-
-        component.isUserScrolling = true;
-        expect(component.isOutsideLineCountWindow(0)).toBe(false);
+        expect(component.resolvedFontSize).toEqual('15px');
 
         component.ngOnDestroy();
     });

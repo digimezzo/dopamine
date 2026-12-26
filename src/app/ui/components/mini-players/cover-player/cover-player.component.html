@@ -40,21 +40,21 @@
     }
 
     @if (isLyricsActive) {
-      <div class="cover-player-cover-pane__lyrics">
-        @if (showSyncedLyrics) {
+      <div
+        class="cover-player-cover-pane__lyrics"
+        [class.cover-player-cover-pane__lyrics--coverless]="settings.miniPlayerLyricsBackgroundType === 'coverless'"
+      >
+        @if (hasRichLyrics) {
           <app-rich-lyrics
             [lyrics]="currentLyrics!"
-            [alignment]="settings.miniPlayerLyricsAlignment"
-            [minFontSizePx]="15"
+            [fontSizePx]="lyricsFontSizePx"
             [forceWhiteText]="true"
           ></app-rich-lyrics>
         }
-        @if (!showSyncedLyrics) {
+        @if (!hasRichLyrics) {
           <app-plain-lyrics
             [lyrics]="currentLyrics"
-            [fontSize]="1.4"
-            [minFontSizePx]="13"
-            [alignment]="settings.miniPlayerLyricsAlignment"
+            [fontSizePx]="lyricsFontSizePx"
             [forceWhiteText]="true"
           ></app-plain-lyrics>
         }
@@ -146,13 +146,6 @@
 
 <mat-menu #lyricsViewMenu="matMenu">
   <ng-template matMenuContent>
-    @if (hasRichLyrics) {
-      <button mat-menu-item (click)="toggleFullLyrics()">
-        <i class="las mr-2" [ngClass]="showSyncedLyrics ? 'la-align-left' : 'la-stream'"></i>
-        <span>{{ (showSyncedLyrics ? 'show-full-lyrics' : 'show-synced-lyrics') | translate }}</span>
-      </button>
-      <mat-divider></mat-divider>
-    }
     <div class="menu-section-header px-3 py-1 font-12px secondary-text">
       {{ 'lyrics-background' | translate }}
     </div>
@@ -189,22 +182,5 @@
       </div>
     }
 
-    <mat-divider></mat-divider>
-
-    <div class="menu-section-header px-3 py-1 font-12px secondary-text">
-      {{ 'lyrics-alignment' | translate }}
-    </div>
-    <button mat-menu-item (click)="setLyricsAlignment('left')">
-      <i class="las la-check accent-color mr-2" [style.visibility]="settings.miniPlayerLyricsAlignment === 'left' ? 'visible' : 'hidden'"></i>
-      <span>{{ 'align-left' | translate }}</span>
-    </button>
-    <button mat-menu-item (click)="setLyricsAlignment('center')">
-      <i class="las la-check accent-color mr-2" [style.visibility]="settings.miniPlayerLyricsAlignment === 'center' ? 'visible' : 'hidden'"></i>
-      <span>{{ 'align-center' | translate }}</span>
-    </button>
-    <button mat-menu-item (click)="setLyricsAlignment('right')">
-      <i class="las la-check accent-color mr-2" [style.visibility]="settings.miniPlayerLyricsAlignment === 'right' ? 'visible' : 'hidden'"></i>
-      <span>{{ 'align-right' | translate }}</span>
-    </button>
   </ng-template>
 </mat-menu>

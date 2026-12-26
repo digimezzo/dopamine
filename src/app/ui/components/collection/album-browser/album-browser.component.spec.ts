@@ -949,6 +949,33 @@ describe('AlbumBrowserComponent', () => {
         });
     });
 
+    describe('lyrics background', () => {
+        it('should show the cover only when there is an image and it is not disabled', () => {
+            const component: AlbumBrowserComponent = createComponent();
+            expect(component.showCoverBackground).toBe(false);
+
+            component.coverImageUrl = 'file:///cover.jpg';
+            expect(component.showCoverBackground).toBe(false);
+
+            component.currentLyrics = LyricsModel.plain(undefined, '', LyricsSourceType.embedded, 'Hello world');
+            expect(component.showCoverBackground).toBe(true);
+
+            component.setLyricsBackgroundType('coverless');
+            expect(component.showCoverBackground).toBe(false);
+        });
+
+        it('should blur the cover by the configured amount', () => {
+            const component: AlbumBrowserComponent = createComponent();
+
+            component.setLyricsBackgroundType('blurred');
+            component.onBlurAmountChange(75);
+            expect(component.coverBackgroundFilter).toBe('blur(30px) brightness(0.45)');
+
+            component.setLyricsBackgroundType('cover');
+            expect(component.coverBackgroundFilter).toBe('brightness(0.5)');
+        });
+    });
+
     describe('applyViewType', () => {
         it('should switch to lyrics and smart views and persist setting', () => {
             const component: AlbumBrowserComponent = createComponent();
@@ -1005,14 +1032,6 @@ describe('AlbumBrowserComponent', () => {
             component.toggleLyrics();
 
             expect(component.isLyricsViewVisible).toBe(true);
-        });
-
-        it('should toggle full lyrics setting', () => {
-            settingsMock.showFullLyrics = false;
-            const component: AlbumBrowserComponent = createComponent();
-
-            component.toggleFullLyrics();
-            expect(settingsMock.showFullLyrics).toBe(true);
         });
 
         it('should ignore stale lyrics responses when tracks change rapidly', async () => {

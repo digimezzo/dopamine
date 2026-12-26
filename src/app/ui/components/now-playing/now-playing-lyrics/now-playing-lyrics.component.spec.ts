@@ -228,52 +228,6 @@ describe('NowPlayingLyricsComponent', () => {
         });
     });
 
-    describe('toggleFullLyrics', () => {
-        it.each([
-            [false, true],
-            [true, false],
-        ])('should change showFullLyrics from %s to %s', (before, after) => {
-            // Arrange
-            const settings = { showFullLyrics: before } as SettingsBase;
-            const component: NowPlayingLyricsComponent = new NowPlayingLyricsComponent(
-                appearanceServiceMock.object,
-                playbackInformationServiceMock.object,
-                lyricsServiceMock.object,
-                applicationMock.object,
-                settings,
-            );
-
-            // Act
-            component.toggleFullLyrics();
-
-            // Assert
-            expect(settings.showFullLyrics).toBe(after);
-        });
-    });
-
-    describe('showSyncedLyrics', () => {
-        it.each([
-            [false, true],
-            [true, false],
-        ])('should depend on showFullLyrics being %s for timed lyrics', async (showFullLyrics, expected) => {
-            // Arrange
-            const trackModel: TrackModel = MockCreator.createTrackModel('path1', 'title', ';artist1;');
-            const lyricsModel: LyricsModel = LyricsModel.timed(trackModel, '', LyricsSourceType.lrc, 'text', ['text'], [1]);
-            settingsMock.setup((x) => x.showFullLyrics).returns(() => showFullLyrics);
-            lyricsServiceMock.setup((x) => x.getLyricsAsync(trackModel)).returns(() => Promise.resolve(lyricsModel));
-            playbackInformationServiceMock
-                .setup((x) => x.getCurrentPlaybackInformationAsync())
-                .returns(() => Promise.resolve(new PlaybackInformation(trackModel, 'imageUrl')));
-            const component: NowPlayingLyricsComponent = createComponent();
-
-            // Act
-            await component.ngOnInit();
-
-            // Assert
-            expect(component.showSyncedLyrics).toBe(expected);
-        });
-    });
-
     describe('hasLyrics', () => {
         it('should return true if there are lyrics and the lyrics text is not empty', async () => {
             // Arrange

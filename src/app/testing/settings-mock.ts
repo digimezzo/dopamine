@@ -133,17 +133,16 @@ export class SettingsMock implements SettingsBase {
     public miniPlayerAlwaysOnTop: boolean;
     public miniPlayerLockPosition: boolean;
     public miniPlayerAlwaysShowSong: boolean;
-    public showFullLyrics: boolean;
-    public richLyricsLineCount: number;
     public richLyricsFontSize: number;
     public showRefreshNotificationAtStartup: boolean;
     public playOnSingleClick: boolean;
     public albumBrowserViewType: number = 2;
     public albumBrowserShowLyrics: boolean = true;
+    public albumBrowserLyricsBackgroundType: string = 'blurred';
+    public albumBrowserLyricsBlurAmount: number = 50;
     public miniPlayerShowLyrics: boolean = false;
     public miniPlayerLyricsBackgroundType: string = 'blurred';
     public miniPlayerLyricsBlurAmount: number = 50;
-    public miniPlayerLyricsAlignment: string = 'center';
 
     public get albumKeyIndex(): string {
         return this.albumKeyIndexMock;

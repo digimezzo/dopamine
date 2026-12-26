@@ -1,23 +1,16 @@
 <div
     class="rich-lyrics-container"
     [class.rich-lyrics-container--force-white]="this.forceWhiteText"
-    [ngClass]="{
-        'align-left': this.currentAlignment === 'left',
-        'align-center': this.currentAlignment === 'center',
-        'align-right': this.currentAlignment === 'right',
-    }"
     #lyricsContainer
     (wheel)="onUserInteraction()"
     (touchmove)="onUserInteraction()"
 >
-    <div class="rich-lyrics-padding top-padding"></div>
     @for (line of this.lyricsLines; track i; let i = $index) {
         <div
             class="rich-lyric-line"
             [attr.data-lyric-index]="i"
             [class.rich-lyric-line--active]="i === this.currentIndex"
             [class.rich-lyric-line--inactive]="i !== this.currentIndex"
-            [class.rich-lyric-line--distant]="this.isOutsideLineCountWindow(i)"
             [class.rich-lyric-line--empty]="this.isEmptyLine(line)"
             [class.past]="i < this.currentIndex"
             [class.future]="i > this.currentIndex"

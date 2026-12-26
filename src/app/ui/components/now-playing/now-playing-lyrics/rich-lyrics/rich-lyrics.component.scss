@@ -3,38 +3,13 @@
     height: 100%;
     display: flex;
     flex-direction: column;
+    align-items: center;
+    text-align: center;
     overflow-y: auto;
     overflow-x: hidden;
     scroll-behavior: smooth;
     padding: 0 16px;
     box-sizing: border-box;
-
-    &.align-left {
-        align-items: flex-start;
-        text-align: left;
-
-        .rich-lyric-line {
-            transform-origin: left center;
-        }
-    }
-
-    &.align-center {
-        align-items: center;
-        text-align: center;
-
-        .rich-lyric-line {
-            transform-origin: center center;
-        }
-    }
-
-    &.align-right {
-        align-items: flex-end;
-        text-align: right;
-
-        .rich-lyric-line {
-            transform-origin: right center;
-        }
-    }
 
     &::-webkit-scrollbar {
         width: 6px;
@@ -56,11 +31,12 @@
 }
 
 .rich-lyric-line {
-    margin: 6px 0;
-    padding: 6px 14px;
+    margin: 0;
+    padding: 0.75em 14px;
     border-radius: 8px;
     cursor: pointer;
-    line-height: 1.5;
+    line-height: 1.2;
+    font-weight: 700;
     user-select: none;
     width: fit-content;
     max-width: 100%;
@@ -69,12 +45,12 @@
     z-index: 10;
     transition:
         color 0.3s ease,
-        font-weight 0.2s ease,
-        transform 0.3s cubic-bezier(0.2, 0, 0, 1),
-        opacity 0.3s ease,
-        background-color 0.2s ease;
+        opacity 0.3s ease;
 
     .rich-lyric-line__text {
+        // The global "*" rule would otherwise override the lyrics font size and the line color.
+        font-size: inherit;
+        color: inherit;
         display: inline-block;
         white-space: pre-wrap;
         word-break: break-word;
@@ -89,33 +65,23 @@
     }
 
     &.rich-lyric-line--inactive {
-        color: var(--theme-secondary-text);
-        opacity: 0.7;
-        font-weight: 500;
-        transform: scale(0.97);
+        color: var(--theme-primary-text);
+        opacity: 0.35;
 
-        &.rich-lyric-line--distant {
-            opacity: 0.28;
+        // Lines already sung are fainter than the upcoming ones. Hovering restores them.
+        &.past:not(:hover) {
+            opacity: 0.18;
         }
 
         &:hover {
             opacity: 0.95;
             color: var(--theme-primary-text);
-            background-color: var(--theme-hovered-item-background);
-            transform: scale(0.99);
         }
     }
 
     &.rich-lyric-line--active {
         color: var(--theme-primary-text);
         opacity: 1;
-        font-weight: 700;
-        transform: scale(1.04);
-        background-color: var(--theme-selected-item-background);
-
-        &:hover {
-            background-color: var(--theme-hovered-item-background);
-        }
     }
 }
 
@@ -130,31 +96,22 @@
 
     .rich-lyric-line {
         &.rich-lyric-line--inactive {
-            color: rgba(255, 255, 255, 0.55);
+            color: #ffffff;
             text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
 
             &:hover {
                 color: #ffffff;
-                background-color: rgba(255, 255, 255, 0.1);
             }
         }
 
         &.rich-lyric-line--active {
             color: #ffffff;
-            background-color: rgba(255, 255, 255, 0.12);
             text-shadow: 0 0 16px rgba(255, 255, 255, 0.35);
-
-            &:hover {
-                background-color: rgba(255, 255, 255, 0.18);
-            }
         }
     }
 }
 
-// Lines without text get no highlight box. Keep this last, so that it wins over the highlight and hover styles above.
-.rich-lyrics-container .rich-lyric-line.rich-lyric-line--empty {
-    &,
-    &:hover {
-        background-color: transparent;
-    }
+// Timestamps without text mark breaks in the song. They show a music note, so they can still be seen and clicked.
+.rich-lyric-line--empty::before {
+    content: '\266A';
 }

@@ -11,5 +11,37 @@
 
 .album-browser__lyrics--split {
     border-top: 1px solid rgba(128, 128, 128, 0.2);
-    padding-top: 8px;
+}
+
+// The global "*" color rule keeps the icon from inheriting the accent color of the button.
+.album-browser__lyrics-toggle.accent-color ::ng-deep .app-icon-button-icon {
+    color: var(--theme-accent-color);
+}
+
+.album-browser__lyrics-cover,
+.album-browser__lyrics-backdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.album-browser__lyrics-cover {
+    object-fit: cover;
+
+    // Enlarged, so that the soft edges of the blur fall outside the pane.
+    &.album-browser__lyrics-cover--blurred {
+        transform: scale(1.15);
+    }
+}
+
+.album-browser__lyrics-backdrop {
+    background: rgba(0, 0, 0, 0.4);
+}
+
+.album-browser__lyrics-content {
+    position: relative;
+    height: 100%;
 }

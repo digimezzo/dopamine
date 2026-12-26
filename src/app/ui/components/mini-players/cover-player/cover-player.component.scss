@@ -161,3 +161,11 @@
 .cover-player-playback-controls__buttons {
     font-size: 18px;
 }
+
+// Without a cover behind them, the lyrics get the standard scrollbar.
+.cover-player-cover-pane__lyrics.cover-player-cover-pane__lyrics--coverless {
+    .rich-lyrics-container::-webkit-scrollbar-thumb,
+    .app-plain-lyrics::-webkit-scrollbar-thumb {
+        background: var(--theme-scroll-bars);
+    }
+}

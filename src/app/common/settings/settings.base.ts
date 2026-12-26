@@ -129,15 +129,14 @@ export abstract class SettingsBase {
     public abstract miniPlayerAlwaysOnTop: boolean;
     public abstract miniPlayerLockPosition: boolean;
     public abstract miniPlayerAlwaysShowSong: boolean;
-    public abstract showFullLyrics: boolean;
-    public abstract richLyricsLineCount: number;
     public abstract richLyricsFontSize: number;
     public abstract showRefreshNotificationAtStartup: boolean;
     public abstract playOnSingleClick: boolean;
     public abstract albumBrowserViewType: number;
     public abstract albumBrowserShowLyrics: boolean;
+    public abstract albumBrowserLyricsBackgroundType: string;
+    public abstract albumBrowserLyricsBlurAmount: number;
     public abstract miniPlayerShowLyrics: boolean;
     public abstract miniPlayerLyricsBackgroundType: string;
     public abstract miniPlayerLyricsBlurAmount: number;
-    public abstract miniPlayerLyricsAlignment: string;
 }

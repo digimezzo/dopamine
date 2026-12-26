@@ -1,3 +1,4 @@
+import { animate, style, transition, trigger } from '@angular/animations';
 import { AfterViewInit, Component, ElementRef, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ViewChild } from '@angular/core';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { MatMenuTrigger } from '@angular/material/menu';
@@ -32,6 +33,7 @@ import { PlaybackInformation } from '../../../../services/playback-information/p
 import { TrackModel } from '../../../../services/track/track-model';
 import { StringUtils } from '../../../../common/utils/string-utils';
 import { PromiseUtils } from '../../../../common/utils/promise-utils';
+import { RichLyricsComponent } from '../../now-playing/now-playing-lyrics/rich-lyrics/rich-lyrics.component';
 
 export enum AlbumBrowserViewType {
     Albums = 0,
@@ -45,6 +47,17 @@ export enum AlbumBrowserViewType {
     templateUrl: './album-browser.component.html',
     styleUrls: ['./album-browser.component.scss'],
     providers: [SelectionWatcher],
+    animations: [
+        trigger('lyricsSlide', [
+            transition(':enter', [
+                style({ flexGrow: 0, marginTop: 0, opacity: 0, transform: 'translateY(24px)' }),
+                animate('250ms ease-out', style({ flexGrow: '*', marginTop: '*', opacity: 1, transform: 'translateY(0)' })),
+            ]),
+            transition(':leave', [
+                animate('250ms ease-in', style({ flexGrow: 0, marginTop: 0, opacity: 0, transform: 'translateY(24px)' })),
+            ]),
+        ]),
+    ],
     standalone: false,
 })
 export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements OnInit, AfterViewInit, OnChanges, OnDestroy {
@@ -94,6 +107,16 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
     public currentLyrics: LyricsModel | undefined;
     public useCompactYearView: boolean = false;
 
+    public coverImageUrl: string = '';
+
+    // Only toggling the lyrics is animated, not changing tracks or views.
+    public animateLyrics: boolean = false;
+
+    @ViewChild('lyricsBackgroundMenuAnchor', { read: MatMenuTrigger, static: false })
+    public lyricsBackgroundMenu: MatMenuTrigger | undefined;
+
+    @ViewChild(RichLyricsComponent) public richLyrics: RichLyricsComponent | undefined;
+
     public albumCoverSize: number = 130;
 
     public readonly viewTypeKey = (type: AlbumBrowserViewType): string => {
@@ -123,11 +146,54 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
         return this.selectedViewType === AlbumBrowserViewType.Smart && this.hasLyrics;
     }
 
+    public get showCoverBackground(): boolean {
+        return (
+            this.hasLyrics &&
+            this.settings.albumBrowserLyricsBackgroundType !== 'coverless' &&
+            this.coverImageUrl !== '' &&
+            this.coverImageUrl !== Constants.emptyImage
+        );
+    }
+
+    public get coverBackgroundFilter(): string {
+        if (this.settings.albumBrowserLyricsBackgroundType === 'blurred') {
+            return `blur(${this.settings.albumBrowserLyricsBlurAmount * 0.4}px) brightness(0.45)`;
+        }
+
+        return 'brightness(0.5)';
+    }
+
+    public onLyricsContextMenu(event: MouseEvent): void {
+        event.preventDefault();
+
+        if (this.lyricsBackgroundMenu != undefined) {
+            this.contextMenuOpener.open(this.lyricsBackgroundMenu, event, undefined);
+        }
+    }
+
+    public setLyricsBackgroundType(type: string): void {
+        this.settings.albumBrowserLyricsBackgroundType = type;
+    }
+
+    public onBlurAmountChange(blurAmount: number): void {
+        this.settings.albumBrowserLyricsBlurAmount = blurAmount;
+    }
+
+    private async loadCurrentCoverImageAsync(): Promise<void> {
+        const information: PlaybackInformation | undefined = await this.playbackInformationService.getCurrentPlaybackInformationAsync();
+
+        // A track that started in the meantime has already set its own image.
+        if (this.coverImageUrl === '') {
+            this.coverImageUrl = information?.imageUrl ?? '';
+        }
+    }
+
     private get shouldLoadLyrics(): boolean {
         return this.selectedViewType === AlbumBrowserViewType.Lyrics || this.selectedViewType === AlbumBrowserViewType.Smart;
     }
 
     public applyViewType = (type: AlbumBrowserViewType): void => {
+        this.animateLyrics = false;
         this.selectedViewType = type;
         this.settings.albumBrowserViewType = type;
 
@@ -154,21 +220,21 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
         );
     }
 
-    public get showSyncedLyrics(): boolean {
-        return this.hasRichLyrics && !this.settings.showFullLyrics;
+    public onLyricsAnimationDone(): void {
+        // The synced lyrics could not center the current line while the pane was still growing.
+        this.richLyrics?.scrollToCurrentLyric(true);
+        this.refreshAlbumsViewport();
     }
 
     public toggleLyrics(): void {
+        this.animateLyrics = true;
         this.settings.albumBrowserShowLyrics = !this.settings.albumBrowserShowLyrics;
         this.refreshAlbumsViewport();
     }
 
-    public toggleFullLyrics(): void {
-        this.settings.showFullLyrics = !this.settings.showFullLyrics;
-    }
-
     public async loadLyricsForCurrentTrackAsync(track?: TrackModel): Promise<void> {
         const requestId: number = ++this.lyricsRequestId;
+        this.animateLyrics = false;
         let targetTrack: TrackModel | undefined = track ?? this.playbackService.currentTrack;
 
         if (targetTrack == undefined) {
@@ -317,6 +383,8 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
             PromiseUtils.noAwait(this.loadLyricsForCurrentTrackAsync());
         }
 
+        PromiseUtils.noAwait(this.loadCurrentCoverImageAsync());
+
         this.indexingService.albumArtworkChanged$.pipe(takeUntil(this.destroy$)).subscribe(({ albumKey, artworkId }) => {
             for (const album of this.albums) {
                 if (album.albumKey === albumKey) album.artworkId = artworkId;
@@ -324,12 +392,16 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
         });
 
         this.playbackInformationService.playingNextTrack$.pipe(takeUntil(this.destroy$)).subscribe((info: PlaybackInformation) => {
+            this.coverImageUrl = info?.imageUrl ?? '';
+
             if (this.shouldLoadLyrics) {
                 PromiseUtils.noAwait(this.loadLyricsForCurrentTrackAsync(info?.track));
             }
         });
 
         this.playbackInformationService.playingPreviousTrack$.pipe(takeUntil(this.destroy$)).subscribe((info: PlaybackInformation) => {
+            this.coverImageUrl = info?.imageUrl ?? '';
+
             if (this.shouldLoadLyrics) {
                 PromiseUtils.noAwait(this.loadLyricsForCurrentTrackAsync(info?.track));
             }
@@ -337,7 +409,9 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
 
         this.playbackInformationService.playingNoTrack$.pipe(takeUntil(this.destroy$)).subscribe(() => {
             this.lyricsRequestId++;
+            this.animateLyrics = false;
             this.currentLyrics = undefined;
+            this.coverImageUrl = '';
             this.refreshAlbumsViewportIfSmart();
         });
     }

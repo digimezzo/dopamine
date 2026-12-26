@@ -1206,24 +1206,6 @@ export class Settings implements SettingsBase {
         this.set('miniPlayerAlwaysShowSong', v);
     }
 
-    // showFullLyrics
-    public get showFullLyrics(): boolean {
-        return this.get<boolean>('showFullLyrics');
-    }
-
-    public set showFullLyrics(v: boolean) {
-        this.set('showFullLyrics', v);
-    }
-
-    // richLyricsLineCount
-    public get richLyricsLineCount(): number {
-        return this.get<number>('richLyricsLineCount');
-    }
-
-    public set richLyricsLineCount(v: number) {
-        this.set('richLyricsLineCount', v);
-    }
-
     // richLyricsFontSize
     public get richLyricsFontSize(): number {
         return this.get<number>('richLyricsFontSize');
@@ -1269,9 +1251,28 @@ export class Settings implements SettingsBase {
         this.set('albumBrowserShowLyrics', v);
     }
 
+    // albumBrowserLyricsBackgroundType
+    public get albumBrowserLyricsBackgroundType(): string {
+        const val = this.get<string>('albumBrowserLyricsBackgroundType');
+        return val != undefined && val !== '' ? val : 'blurred';
+    }
+
+    public set albumBrowserLyricsBackgroundType(v: string) {
+        this.set('albumBrowserLyricsBackgroundType', v);
+    }
+
+    // albumBrowserLyricsBlurAmount
+    public get albumBrowserLyricsBlurAmount(): number {
+        return this.get<number>('albumBrowserLyricsBlurAmount') ?? 50;
+    }
+
+    public set albumBrowserLyricsBlurAmount(v: number) {
+        this.set('albumBrowserLyricsBlurAmount', v);
+    }
+
     // miniPlayerShowLyrics
     public get miniPlayerShowLyrics(): boolean {
-        return this.get<boolean>('miniPlayerShowLyrics') ?? false;
+        return this.get<boolean>('miniPlayerShowLyrics') ?? true;
     }
 
     public set miniPlayerShowLyrics(v: boolean) {
@@ -1296,15 +1297,5 @@ export class Settings implements SettingsBase {
 
     public set miniPlayerLyricsBlurAmount(v: number) {
         this.set('miniPlayerLyricsBlurAmount', v);
-    }
-
-    // miniPlayerLyricsAlignment
-    public get miniPlayerLyricsAlignment(): string {
-        const val = this.get<string>('miniPlayerLyricsAlignment');
-        return val != undefined && val !== '' ? val : 'center';
-    }
-
-    public set miniPlayerLyricsAlignment(v: string) {
-        this.set('miniPlayerLyricsAlignment', v);
     }
 }

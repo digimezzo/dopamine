@@ -1,8 +1,10 @@
 <div
-    class="app-plain-lyrics break-on-newline"
+    class="app-plain-lyrics"
+    [class.app-plain-lyrics--force-white]="this.forceWhiteText"
     [class.white-color-important]="this.forceWhiteText"
     [style.font-size]="this.resolvedFontSize"
-    [style.text-align]="this.currentAlignment"
 >
-    {{ this.lyrics?.plainText }}
+    @for (line of this.lines; track $index) {
+        <div class="app-plain-lyrics__line" [class.app-plain-lyrics__line--empty]="line === ''">{{ line }}</div>
+    }
 </div>

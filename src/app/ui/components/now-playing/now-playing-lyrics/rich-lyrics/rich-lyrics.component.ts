@@ -29,9 +29,8 @@ import { StringUtils } from '../../../../../common/utils/string-utils';
 })
 export class RichLyricsComponent implements OnChanges, OnDestroy {
     @Input() public lyrics!: LyricsModel;
-    @Input() public alignment: string = '';
     @Input() public forceWhiteText: boolean = false;
-    @Input() public minFontSizePx: number = 0;
+    @Input() public fontSizePx: number = 0;
 
     @ViewChild('lyricsContainer') public lyricsContainer: ElementRef<HTMLElement> | undefined;
     @ViewChild('lyricContextMenuAnchor', { read: MatMenuTrigger, static: false }) public lyricContextMenu!: MatMenuTrigger;
@@ -60,14 +59,6 @@ export class RichLyricsComponent implements OnChanges, OnDestroy {
         public contextMenuOpener: ContextMenuOpener,
     ) {}
 
-    public get currentAlignment(): string {
-        if (this.alignment !== '') {
-            return this.alignment;
-        }
-
-        return 'center';
-    }
-
     public get lyricFontSize(): number {
         return this.settings.richLyricsFontSize > 0 ? this.settings.richLyricsFontSize : 2;
     }
@@ -85,8 +76,8 @@ export class RichLyricsComponent implements OnChanges, OnDestroy {
     }
 
     public get resolvedFontSize(): string {
-        if (this.minFontSizePx > 0) {
-            return `max(${this.minFontSizePx}px, ${this.fontSizeInVmin})`;
+        if (this.fontSizePx > 0) {
+            return `${this.fontSizePx}px`;
         }
 
         return this.fontSizeInVmin;
@@ -94,15 +85,6 @@ export class RichLyricsComponent implements OnChanges, OnDestroy {
 
     public isEmptyLine(line: string): boolean {
         return StringUtils.isNullOrWhiteSpace(line);
-    }
-
-    public isOutsideLineCountWindow(index: number): boolean {
-        if (this.isUserScrolling || this.currentIndex < 0) {
-            return false;
-        }
-
-        const radius: number = this.settings.richLyricsLineCount > 0 ? this.settings.richLyricsLineCount : 2;
-        return Math.abs(index - this.currentIndex) > radius;
     }
 
     public ngOnChanges(changes: SimpleChanges): void {
@@ -222,6 +204,43 @@ export class RichLyricsComponent implements OnChanges, OnDestroy {
         }, 3500);
     }
 
+    public scrollToCurrentLyric(force: boolean = false): void {
+        if (this.isUserScrolling && !force) {
+            return;
+        }
+
+        if (this.scrollTimeout != undefined) {
+            clearTimeout(this.scrollTimeout);
+        }
+
+        this.scrollTimeout = setTimeout(() => {
+            const container = this.lyricsContainer?.nativeElement;
+
+            if (!container) {
+                return;
+            }
+
+            if (this.currentIndex < 0) {
+                container.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+
+            const element = container.querySelector<HTMLElement>(`[data-lyric-index="${this.currentIndex}"]`);
+
+            if (element) {
+                const containerRect = container.getBoundingClientRect();
+                const elementRect = element.getBoundingClientRect();
+                const targetTop =
+                    elementRect.top - containerRect.top + container.scrollTop - container.clientHeight / 2 + elementRect.height / 2;
+
+                container.scrollTo({
+                    top: Math.max(0, targetTop),
+                    behavior: 'smooth',
+                });
+            }
+        }, 30);
+    }
+
     private startTimers(): void {
         this.subscription.add(
             this.playbackService.playbackSkipped$.subscribe(() => {
@@ -285,43 +304,6 @@ export class RichLyricsComponent implements OnChanges, OnDestroy {
             this.scrollToCurrentLyric(forceScroll);
             this.detectChangesSafely();
         }
-    }
-
-    private scrollToCurrentLyric(force: boolean = false): void {
-        if (this.isUserScrolling && !force) {
-            return;
-        }
-
-        if (this.scrollTimeout != undefined) {
-            clearTimeout(this.scrollTimeout);
-        }
-
-        this.scrollTimeout = setTimeout(() => {
-            const container = this.lyricsContainer?.nativeElement;
-
-            if (!container) {
-                return;
-            }
-
-            if (this.currentIndex < 0) {
-                container.scrollTo({ top: 0, behavior: 'smooth' });
-                return;
-            }
-
-            const element = container.querySelector<HTMLElement>(`[data-lyric-index="${this.currentIndex}"]`);
-
-            if (element) {
-                const containerRect = container.getBoundingClientRect();
-                const elementRect = element.getBoundingClientRect();
-                const targetTop =
-                    elementRect.top - containerRect.top + container.scrollTop - container.clientHeight / 2 + elementRect.height / 2;
-
-                container.scrollTo({
-                    top: Math.max(0, targetTop),
-                    behavior: 'smooth',
-                });
-            }
-        }, 30);
     }
 
     private stopTimers(): void {

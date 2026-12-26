@@ -35,20 +35,14 @@ describe('PlainLyricsComponent', () => {
 
         expect(component.fontSizeInVmin).toEqual('3vmin');
         expect(component.resolvedFontSize).toEqual('3vmin');
-        expect(lyricsElement.textContent?.trim()).toEqual('line one\nline two');
+        const lines: string[] = Array.from(lyricsElement.querySelectorAll('.app-plain-lyrics__line')).map((x) => x.textContent ?? '');
+        expect(lines).toEqual(['line one', 'line two']);
     });
 
-    it('should apply minimum pixel font size when minFontSizePx is configured', () => {
+    it('should use a fixed font size when fontSizePx is configured', () => {
         component.fontSize = 1.4;
-        component.minFontSizePx = 13;
+        component.fontSizePx = 18;
 
-        expect(component.resolvedFontSize).toEqual('max(13px, 2.1vmin)');
-    });
-
-    it('should default alignment to left and respect explicit alignment input', () => {
-        expect(component.currentAlignment).toEqual('left');
-
-        component.alignment = 'right';
-        expect(component.currentAlignment).toEqual('right');
+        expect(component.resolvedFontSize).toEqual('18px');
     });
 });

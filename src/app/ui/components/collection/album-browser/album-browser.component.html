@@ -1,4 +1,4 @@
-<div class="h-100 w-100 d-flex flex-column" #albumBrowserElement>
+<div class="h-100 w-100 d-flex flex-column" #albumBrowserElement [@.disabled]="!this.animateLyrics">
   <div class="pane-header h-24px align-items-center justify-content-between d-flex flex-row m-1">
     <div class="d-flex flex-row align-items-center">
       <div class="mr-2 accent-color">{{ this.albums.length }}</div>
@@ -21,20 +21,11 @@
     <div class="d-flex flex-row align-items-center">
       @if (this.canToggleLyrics) {
         <app-icon-button
-          class="mr-2"
+          class="album-browser__lyrics-toggle mr-2"
           [ngClass]="this.settings.albumBrowserShowLyrics ? 'accent-color' : 'secondary-text'"
           icon="las la-microphone"
-          matTooltip="{{ 'show-lyrics' | translate }}"
+          matTooltip="{{ (this.settings.albumBrowserShowLyrics ? 'hide-lyrics' : 'show-lyrics') | translate }}"
           (click)="this.toggleLyrics()"
-        ></app-icon-button>
-      }
-      @if (this.isLyricsViewVisible && this.hasRichLyrics) {
-        <app-icon-button
-          class="secondary-text"
-          [class.mr-2]="this.isAlbumsViewVisible"
-          [icon]="this.showSyncedLyrics ? 'las la-align-left' : 'las la-stream'"
-          matTooltip="{{ (this.showSyncedLyrics ? 'show-full-lyrics' : 'show-synced-lyrics') | translate }}"
-          (click)="this.toggleFullLyrics()"
         ></app-icon-button>
       }
       @if (this.isAlbumsViewVisible) {
@@ -114,26 +105,87 @@
   @if (this.isLyricsViewVisible) {
     <div
       class="album-browser__lyrics mt-2 overflow-hidden"
+      @lyricsSlide
+      (@lyricsSlide.done)="this.onLyricsAnimationDone()"
+      (contextmenu)="this.onLyricsContextMenu($event)"
       [class.album-browser__lyrics--split]="this.selectedViewType === albumBrowserViewTypeEnum.Smart"
     >
-      @if (this.showSyncedLyrics) {
-        <app-rich-lyrics [lyrics]="this.currentLyrics!"></app-rich-lyrics>
+      @if (this.showCoverBackground) {
+        <img
+          class="album-browser__lyrics-cover"
+          [class.album-browser__lyrics-cover--blurred]="this.settings.albumBrowserLyricsBackgroundType === 'blurred'"
+          [style.filter]="this.coverBackgroundFilter"
+          [src]="this.coverImageUrl"
+          alt=""
+          draggable="false"
+        />
+        <div class="album-browser__lyrics-backdrop"></div>
       }
-      @if (this.hasLyrics && !this.showSyncedLyrics) {
-        <app-plain-lyrics
-          [lyrics]="this.currentLyrics"
-          [fontSize]="this.settings.richLyricsFontSize"
-        ></app-plain-lyrics>
-      }
-      @if (!this.hasLyrics) {
-        <div class="secondary-text p-4 d-flex flex-column align-items-center justify-content-center h-100">
-          <i class="las la-music font-32px mb-2"></i>
-          <div>{{ 'no-lyrics-found' | translate }}</div>
-        </div>
-      }
+      <div class="album-browser__lyrics-content">
+        @if (this.hasRichLyrics) {
+          <app-rich-lyrics [lyrics]="this.currentLyrics!" [forceWhiteText]="this.showCoverBackground"></app-rich-lyrics>
+        }
+        @if (this.hasLyrics && !this.hasRichLyrics) {
+          <app-plain-lyrics
+            [lyrics]="this.currentLyrics"
+            [fontSize]="this.settings.richLyricsFontSize"
+            [forceWhiteText]="this.showCoverBackground"
+          ></app-plain-lyrics>
+        }
+        @if (!this.hasLyrics) {
+          <div class="secondary-text p-4 d-flex flex-column align-items-center justify-content-center h-100">
+            <i class="las la-music font-32px mb-2"></i>
+            <div>{{ 'no-lyrics-found' | translate }}</div>
+          </div>
+        }
+      </div>
     </div>
   }
 </div>
+
+<div
+  #lyricsBackgroundMenuAnchor
+  style="visibility: hidden; position: fixed"
+  [style.left]="contextMenuOpener.positionX"
+  [style.top]="contextMenuOpener.positionY"
+  [matMenuTriggerFor]="lyricsViewMenu"
+></div>
+
+<mat-menu #lyricsViewMenu="matMenu">
+  <ng-template matMenuContent>
+    <div class="menu-section-header px-3 py-1 font-12px secondary-text">
+      {{ 'lyrics-background' | translate }}
+    </div>
+    <button mat-menu-item (click)="setLyricsBackgroundType('blurred')">
+      <i class="las la-check accent-color mr-2" [style.visibility]="settings.albumBrowserLyricsBackgroundType === 'blurred' ? 'visible' : 'hidden'"></i>
+      <span>{{ 'blurred-cover' | translate }}</span>
+    </button>
+    <button mat-menu-item (click)="setLyricsBackgroundType('cover')">
+      <i class="las la-check accent-color mr-2" [style.visibility]="settings.albumBrowserLyricsBackgroundType === 'cover' ? 'visible' : 'hidden'"></i>
+      <span>{{ 'normal-cover' | translate }}</span>
+    </button>
+    <button mat-menu-item (click)="setLyricsBackgroundType('coverless')">
+      <i class="las la-check accent-color mr-2" [style.visibility]="settings.albumBrowserLyricsBackgroundType === 'coverless' ? 'visible' : 'hidden'"></i>
+      <span>{{ 'coverless' | translate }}</span>
+    </button>
+
+    @if (settings.albumBrowserLyricsBackgroundType === 'blurred') {
+      <div class="px-3 py-2" (click)="$event.stopPropagation()" style="min-width: 180px">
+        <div class="d-flex justify-content-between secondary-text font-12px mb-1">
+          <span>{{ 'blur-amount' | translate }}</span>
+          <span>{{ settings.albumBrowserLyricsBlurAmount }}%</span>
+        </div>
+        <app-slider
+          [maximum]="100"
+          [stepSize]="5"
+          [mouseStepSize]="5"
+          [value]="settings.albumBrowserLyricsBlurAmount"
+          (valueChange)="onBlurAmountChange($event)"
+        ></app-slider>
+      </div>
+    }
+  </ng-template>
+</mat-menu>
 
 <div
   #albumContextMenuAnchor
