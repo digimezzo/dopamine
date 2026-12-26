@@ -1,6 +1,6 @@
 import { createHash } from 'crypto';
 import { cafFixtures } from './caf-fixtures';
-import { cafToWavPartsAsync } from './caf-to-wav';
+import { cafToWavPartsAsync } from './aiff-caf-to-wav';
 
 const FLOAT = 1;
 const LITTLE_ENDIAN = 2;

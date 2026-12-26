@@ -170,6 +170,12 @@ export class Constants {
             'https://github.com/jprichardson/node-fs-extra',
             'https://github.com/jprichardson/node-fs-extra/blob/master/LICENSE',
         ),
+        new ExternalComponent(
+            'GeneralUser GS',
+            'A General MIDI SoundFont by S. Christian Collins, used to play MIDI files.',
+            'https://github.com/mrbumpy409/GeneralUser-GS',
+            'https://github.com/mrbumpy409/GeneralUser-GS/blob/main/documentation/LICENSE.txt',
+        ),
         new ExternalComponent('Icons designed by Sharlee', 'Gorgeous Dopamine icons designed by Sharlee.', 'https://www.itssharl.ee/', ''),
         new ExternalComponent(
             'Icons8 Line Awesome',
@@ -230,6 +236,12 @@ export class Constants {
             'Sanitize a string to be safe for use as a filename by removing directory paths and invalid characters.',
             'https://github.com/parshap/node-sanitize-filename',
             'https://github.com/parshap/node-sanitize-filename/blob/master/LICENSE.md',
+        ),
+        new ExternalComponent(
+            'SpessaSynth',
+            'A MIDI and SoundFont synthesizer library for JavaScript.',
+            'https://github.com/spessasus/spessasynth_core',
+            'https://github.com/spessasus/spessasynth_core/blob/master/LICENSE',
         ),
         new ExternalComponent(
             'TinyColor',

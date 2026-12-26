@@ -5,6 +5,7 @@ import { IAudioPlayer } from './i-audio-player';
 import { TrackModel } from '../../track/track-model';
 import { PathUtils } from '../../../common/utils/path-utils';
 import { DecodedAudioSource } from '../decoded-audio-source';
+import { MidiSynthesisProgress } from '../midi/midi-synthesis-progress';
 import { SettingsBase } from '../../../common/settings/settings.base';
 import { AudioEqualizer } from './audio-equalizer';
 import { EqualizerServiceBase } from '../../equalizer/equalizer.service.base';
@@ -126,6 +127,7 @@ export class CrossfadeAudioPlayer implements IAudioPlayer {
 
         const playRequestId: number = ++this._playRequestId;
         let path = PathUtils.createPlayableAudioFilePath(track.path);
+        MidiSynthesisProgress.waitFor(path);
         this._isPaused = false;
 
         if (DecodedAudioSource.mayNeedDecoding(path)) {
@@ -198,6 +200,7 @@ export class CrossfadeAudioPlayer implements IAudioPlayer {
     }
 
     public stop(): void {
+        MidiSynthesisProgress.waitFor(undefined);
         this.stopInternal();
     }
 
