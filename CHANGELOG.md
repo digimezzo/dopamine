@@ -53,6 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - With gapless playback, the song position isn't shown immediately after restarting the app (Thank you @Jasco4)
 - Cover player queue search box goes out of bounds
 - Multi-item selections don't look too great
+- Corrupt embedded covers cannot be displayed
 
 ## [3.0.14] - 2026-12-23
 
