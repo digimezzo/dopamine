@@ -38,6 +38,7 @@ export class GaplessAudioPlayer implements IAudioPlayer {
     private _isPlaying: boolean = false;
     private _isPaused: boolean = false;
     private _isLoading: boolean = false;
+    private _loadingTrackSeconds: number = 0;
     private _loadRequestId: number = 0;
     private skipSecondsAfterStarting: number = 0;
     private _playbackRate: number = 1;
@@ -105,6 +106,10 @@ export class GaplessAudioPlayer implements IAudioPlayer {
     }
 
     public get progressSeconds(): number {
+        if (this._isLoading) {
+            return this.skipSecondsAfterStarting;
+        }
+
         if (this._isPlaying) {
             if (this._isPaused) {
                 return this._audioPausedAt;
@@ -117,6 +122,10 @@ export class GaplessAudioPlayer implements IAudioPlayer {
     }
 
     public get totalSeconds(): number {
+        if (this._isLoading) {
+            return this._loadingTrackSeconds;
+        }
+
         return this._isPlaying ? (this._currentBuffer?.duration ?? 0) : 0;
     }
 
@@ -141,6 +150,7 @@ export class GaplessAudioPlayer implements IAudioPlayer {
         }
 
         MidiSynthesisProgress.waitFor(playableAudioFilePath);
+        this._loadingTrackSeconds = track.durationInMilliseconds / 1000;
         this.loadAudioWithWebAudio(playableAudioFilePath, false);
     }
     public stop(): void {

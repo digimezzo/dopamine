@@ -15,7 +15,7 @@ describe('GaplessAudioPlayer', () => {
     let audioContext: any;
     let player: GaplessAudioPlayer;
 
-    const createTrack = (number: number): TrackModel => ({ path: `/${number}.flac`, number }) as TrackModel;
+    const createTrack = (number: number): TrackModel => ({ path: `/${number}.flac`, number, durationInMilliseconds: 61000 }) as TrackModel;
     const flushAsync = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 50));
 
     beforeEach(async () => {
@@ -154,5 +154,22 @@ describe('GaplessAudioPlayer', () => {
         sourceNodes[0].onended();
 
         expect(finishedCount).toEqual(1);
+    });
+
+    it('should already have the position and length of the track while it is loading', async () => {
+        let finishDecoding: (buffer: object) => void = () => {};
+        audioContext.decodeAudioData.mockReturnValueOnce(new Promise((resolve) => (finishDecoding = resolve)));
+
+        player.stop();
+        await player.startPausedAsync(createTrack(2), 20);
+        await flushAsync();
+        expect([player.progressSeconds, player.totalSeconds]).toEqual([20, 61]);
+
+        await player.skipToSecondsAsync(30);
+        expect(player.progressSeconds).toEqual(30);
+
+        finishDecoding({ duration: 60 });
+        await flushAsync();
+        expect([player.progressSeconds, player.totalSeconds]).toEqual([30, 60]);
     });
 });
