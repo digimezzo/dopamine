@@ -7,7 +7,25 @@
     justify-content: space-between;
 }
 
+// Allow the search box to shrink in narrow windows, such as the cover player.
+.playback-queue__actions {
+    min-width: 0;
+
+    app-icon-button {
+        flex-shrink: 0;
+    }
+}
+
 .playback-queue__search {
     width: 200px;
     max-width: 100%;
+    min-width: 0;
+
+    .app-search-box__input {
+        min-width: 0;
+    }
+
+    .app-search-box__icons {
+        flex-shrink: 0;
+    }
 }
