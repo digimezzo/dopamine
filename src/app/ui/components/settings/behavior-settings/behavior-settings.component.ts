@@ -11,6 +11,7 @@ import { Logger } from '../../../../common/logger';
 import { AudioOutputDeviceService } from '../../../../services/audio-output-device/audio-output-device.service';
 import { AudioOutputDeviceModel } from '../../../../services/audio-output-device/audio-output-device.model';
 import { PlaybackService } from '../../../../services/playback/playback.service';
+import { MetadataService } from '../../../../services/metadata/metadata.service';
 
 @Component({
     selector: 'app-behavior-settings',
@@ -18,7 +19,7 @@ import { PlaybackService } from '../../../../services/playback/playback.service'
     templateUrl: './behavior-settings.component.html',
     styleUrls: ['./behavior-settings.component.scss'],
     encapsulation: ViewEncapsulation.None,
-    standalone: false
+    standalone: false,
 })
 export class BehaviorSettingsComponent implements OnInit {
     public constructor(
@@ -31,6 +32,7 @@ export class BehaviorSettingsComponent implements OnInit {
         private logger: Logger,
         private audioOutputDeviceService: AudioOutputDeviceService,
         private playbackService: PlaybackService,
+        private metadataService: MetadataService,
     ) {}
 
     public ngOnInit(): void {
@@ -45,6 +47,33 @@ export class BehaviorSettingsComponent implements OnInit {
     public sortPrefixes: string[] = [];
     public replayGainModes: string[] = ['track', 'album'];
     public audioOutputDevices: AudioOutputDeviceModel[] = [];
+
+    public isWritingRatings: boolean = false;
+
+    public async writeAllRatingsAsync(): Promise<void> {
+        if (this.isWritingRatings) {
+            return;
+        }
+
+        const title: string = await this.translatorService.getAsync('write-all-ratings');
+        const text: string = await this.translatorService.getAsync('confirm-write-all-ratings');
+        const userHasConfirmed: boolean = await this.dialogService.showConfirmationDialogAsync(title, text);
+
+        // Checked again, because a second click can happen before the dialog opens
+        if (!userHasConfirmed || this.isWritingRatings) {
+            return;
+        }
+
+        this.isWritingRatings = true;
+
+        try {
+            const result = await this.metadataService.writeAllRatingsToFilesAsync();
+            const message: string = await this.translatorService.getAsync('ratings-written-to-files', result);
+            this.dialogService.showInfoDialog(message);
+        } finally {
+            this.isWritingRatings = false;
+        }
+    }
 
     public async loadAudioOutputDevicesAsync(): Promise<void> {
         this.audioOutputDevices = await this.audioOutputDeviceService.getAudioOutputDevicesAsync();

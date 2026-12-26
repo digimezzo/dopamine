@@ -64,6 +64,13 @@
                     {{ 'save-rating-to-audio-files' | translate }}</app-toggle-switch
                     >
                   </div>
+                @if (this.settings.saveRatingToAudioFiles) {
+                <div class="mt-3">
+                    <app-transparent-button (click)="this.writeAllRatingsAsync()">
+                        {{ (this.isWritingRatings ? 'writing-ratings' : 'write-all-ratings-to-files') | translate }}
+                    </app-transparent-button>
+                </div>
+                }
                   <mat-divider class="my-4"></mat-divider>
                   <div class="title">{{ 'love' | translate }}</div>
                   <div>
