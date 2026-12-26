@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Back-up and restore of playcount and skipcount
 - Exclude subfolders from your collection
 - Sort Albums by Folder (Thank you @Miles401)
+- Save ratings to OGG, OPUS and FLAC files
 
 ### Changed
 
