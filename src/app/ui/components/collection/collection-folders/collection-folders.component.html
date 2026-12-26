@@ -1,6 +1,6 @@
 <div class="collection-viewport">
-  <as-split [appPaneWidthLimits]="['list', 'content']" #paneLimits="appPaneWidthLimits" gutterSize="4" unit="percent" direction="horizontal" (dragEnd)="splitDragEnd($event)" #split="asSplit">
-    <as-split-area [size]="paneLimits.sizes(leftPaneSize, rightPaneSize)[0]" [minSize]="paneLimits.minSize()" [maxSize]="paneLimits.maxSize(0)">
+  <as-split [appPaneWidthLimits]="this.dockService.isQueueShown ? ['list', 'content', 'tracks'] : ['list', 'content']" #paneLimits="appPaneWidthLimits" gutterSize="4" unit="percent" direction="horizontal" (dragEnd)="splitDragEnd($event)" #split="asSplit">
+    <as-split-area [size]="paneSizes(paneLimits)[0]" [minSize]="paneLimits.minSize()" [maxSize]="paneLimits.maxSize(0)">
       <div class="left-side-pane">
         <div class="h-100 d-flex flex-column p-3">
           @if (this.folderService.collectionHasFolders) {
@@ -75,7 +75,7 @@
         </div>
       </div>
     </as-split-area>
-    <as-split-area [size]="paneLimits.sizes(leftPaneSize, rightPaneSize)[1]" [minSize]="paneLimits.minSize()" [maxSize]="paneLimits.maxSize(1)">
+    <as-split-area [size]="paneSizes(paneLimits)[1]" [minSize]="paneLimits.minSize()" [maxSize]="paneLimits.maxSize(1)">
       <div class="h-100 d-flex flex-column p-3">
         <div class="d-flex flex-row flex-wrap mb-3">
           @for (subfolderBreadcrumb of subfolderBreadcrumbs; track subfolderBreadcrumb) {
@@ -97,6 +97,13 @@
         ></app-track-browser>
       </div>
     </as-split-area>
+    @if (this.dockService.isQueueShown) {
+      <as-split-area [size]="paneSizes(paneLimits)[2]" [minSize]="paneLimits.minSize()" [maxSize]="paneLimits.maxSize(2)">
+        <div class="right-side-pane">
+          <app-playback-queue class="p-3 fill" [isDocked]="true"></app-playback-queue>
+        </div>
+      </as-split-area>
+    }
   </as-split>
 </div>
 

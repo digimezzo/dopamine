@@ -1,0 +1,23 @@
+.dockable-pane__tab {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 4px 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.dockable-pane__tab--selected {
+    color: var(--theme-accent-color);
+    border-bottom-color: var(--theme-accent-color);
+}
+
+.dockable-pane__body {
+    flex: 1;
+    min-height: 0;
+}
+
+.dockable-pane__body[hidden] {
+    display: none;
+}

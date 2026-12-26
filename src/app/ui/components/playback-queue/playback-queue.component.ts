@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, Optional, ViewChild, ViewEncapsulation } from '@angular/core';
 import { MatMenuTrigger } from '@angular/material/menu';
 import { Subscription } from 'rxjs';
 import { PlaybackStarted } from '../../../services/playback/playback-started';
@@ -14,6 +14,9 @@ import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { SettingsBase } from '../../../common/settings/settings.base';
 import { AddToPlaylistMenu } from '../add-to-playlist-menu';
+import { Router } from '@angular/router';
+import { MatDrawer } from '@angular/material/sidenav';
+import { PlaybackQueueDockService } from '../../../services/playback-queue-dock/playback-queue-dock.service';
 
 @Component({
     selector: 'app-playback-queue',
@@ -37,7 +40,13 @@ export class PlaybackQueueComponent implements OnInit, OnDestroy {
         private navigationService: NavigationServiceBase,
         private searchService: SearchServiceBase,
         public settings: SettingsBase,
+        private dockService: PlaybackQueueDockService,
+        private router: Router,
+        @Optional() private drawer: MatDrawer | null,
     ) {}
+
+    @Input()
+    public isDocked: boolean = false;
 
     @ViewChild('trackContextMenuAnchor', { read: MatMenuTrigger, static: false })
     public trackContextMenu: MatMenuTrigger;
@@ -49,6 +58,20 @@ export class PlaybackQueueComponent implements OnInit, OnDestroy {
     public showTitle: boolean = true;
 
     public searchText: string = '';
+
+    public get canPin(): boolean {
+        // Only the collection has a place to pin the queue to
+        return !this.isDocked && this.router.url.startsWith('/collection');
+    }
+
+    public pin(): void {
+        this.dockService.pin();
+        void this.drawer?.close();
+    }
+
+    public unpin(): void {
+        this.dockService.unpin();
+    }
 
     public get shouldShowList(): boolean {
         return this._shouldShowList;
@@ -104,14 +127,23 @@ export class PlaybackQueueComponent implements OnInit, OnDestroy {
                 // with the drawer open, fixes drawing of all items in the list. This hack is an automatic workaround.
                 // I'm honestly very sick if this. Angular updates and deprecates their versions so quickly, forcing us to upgrade.
                 // But with each upgrade, something major breaks. I'm wasting countless days/weeks on such issues.
-                this._shouldShowList = false;
-                setTimeout(() => {
-                    this._shouldShowList = true;
-                }, 250);
-
-                this.selectionWatcher.initialize(this.playbackService.playbackQueue.tracks);
+                this.refreshList();
             }),
         );
+
+        // A docked queue is not opened through the drawer, so nothing requests a refresh for it.
+        if (this.isDocked) {
+            this.refreshList();
+        }
+    }
+
+    private refreshList(): void {
+        this._shouldShowList = false;
+        setTimeout(() => {
+            this._shouldShowList = true;
+        }, 250);
+
+        this.selectionWatcher.initialize(this.playbackService.playbackQueue.tracks);
     }
 
     public setSelectedTracks(event: MouseEvent, trackToSelect: TrackModel): void {

@@ -5,9 +5,26 @@
 .playback-queue__header {
     gap: 8px;
     justify-content: space-between;
+    flex-wrap: wrap;
 }
 
 .playback-queue__search {
     width: 200px;
     max-width: 100%;
+}
+
+.playback-queue__actions {
+    flex: 1 1 240px;
+    flex-wrap: wrap;
+    row-gap: 8px;
+    justify-content: flex-end;
+}
+
+/* Moves to a line of its own when the pane is too narrow to fit it next to the buttons */
+.playback-queue__actions .playback-queue__search {
+    flex: 1 1 100px;
+}
+
+.playback-queue__search .app-search-box__input {
+    min-width: 0;
 }

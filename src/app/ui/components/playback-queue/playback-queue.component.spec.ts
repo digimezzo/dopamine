@@ -1,3 +1,5 @@
+import { MatDrawer } from '@angular/material/sidenav';
+import { PlaybackQueueDockService } from '../../../services/playback-queue-dock/playback-queue-dock.service';
 import { Observable, Subject } from 'rxjs';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { PlaybackQueueComponent } from './playback-queue.component';
@@ -32,6 +34,9 @@ describe('PlaybackQueueComponent', () => {
     let navigationServiceShowPlaybackQueueRequested: Subject<void>;
     let refreshPlaybackQueueListRequested: Subject<void>;
     let settingsMock: any;
+    let dockServiceMock: IMock<PlaybackQueueDockService>;
+    let drawerMock: IMock<MatDrawer>;
+    let routerStub: any;
 
     function createComponent(): PlaybackQueueComponent {
         return new PlaybackQueueComponent(
@@ -43,6 +48,9 @@ describe('PlaybackQueueComponent', () => {
             navigationServiceMock.object,
             searchServiceMock.object,
             settingsMock,
+            dockServiceMock.object,
+            routerStub,
+            drawerMock.object,
         );
     }
 
@@ -57,6 +65,9 @@ describe('PlaybackQueueComponent', () => {
         dateTimeMock = Mock.ofType<DateTime>();
         translatorServiceMock = Mock.ofType<TranslatorServiceBase>();
         settingsMock = new SettingsMock();
+        dockServiceMock = Mock.ofType<PlaybackQueueDockService>();
+        drawerMock = Mock.ofType<MatDrawer>();
+        routerStub = { url: '/collection' };
 
         searchServiceMock
             .setup((x) =>
@@ -385,6 +396,38 @@ describe('PlaybackQueueComponent', () => {
             // Assert
             playbackServiceMock.verify((x) => x.reorderQueue(It.isAny(), It.isAny()), Times.never());
             selectionWatcherMock.verify((x) => x.initialize(It.isAny()), Times.never());
+        });
+    });
+
+    describe('pinning', () => {
+        it('should be possible to pin the queue from the drawer in the collection', () => {
+            expect(createComponent().canPin).toBeTruthy();
+        });
+
+        it('should not be possible to pin the queue outside of the collection', () => {
+            routerStub.url = '/nowplaying';
+
+            expect(createComponent().canPin).toBeFalsy();
+        });
+
+        it('should not be possible to pin a queue which is already docked', () => {
+            const component: PlaybackQueueComponent = createComponent();
+            component.isDocked = true;
+
+            expect(component.canPin).toBeFalsy();
+        });
+
+        it('should pin the queue and close the drawer', () => {
+            createComponent().pin();
+
+            dockServiceMock.verify((x) => x.pin(), Times.once());
+            drawerMock.verify((x) => x.close(), Times.once());
+        });
+
+        it('should unpin the queue', () => {
+            createComponent().unpin();
+
+            dockServiceMock.verify((x) => x.unpin(), Times.once());
         });
     });
 });

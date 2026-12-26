@@ -22,6 +22,8 @@ export const DEFAULT_SETTINGS = {
     skipBackwardShortcut: 'ArrowLeft',
     skipForwardShortcut: 'ArrowRight',
     albumsRightPaneWidthPercent: 30,
+    pinPlaybackQueue: false,
+    playbackQueuePaneWidthPercent: 25,
     foldersLeftPaneWidthPercent: 30,
     artistsLeftPaneWidthPercent: 25,
     artistsRightPaneWidthPercent: 25,

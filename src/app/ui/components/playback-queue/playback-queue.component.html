@@ -12,7 +12,7 @@
         <div>{{ 'tracks' | translate }}</div>
       }
     </div>
-    <div class="d-flex flex-row align-items-center">
+    <div class="playback-queue__actions d-flex flex-row align-items-center">
       <app-icon-button
         class="mr-2"
         icon="las la-trash"
@@ -31,6 +31,22 @@
         matTooltip="{{ 'jump-to-playing-song' | translate }}"
         (click)="scrollToPlayingTrack()"
       ></app-icon-button>
+      @if (this.isDocked) {
+        <app-icon-button
+          class="mr-2"
+          icon="las la-thumbtack"
+          matTooltip="{{ 'unpin' | translate }}"
+          (click)="unpin()"
+        ></app-icon-button>
+      }
+      @if (this.canPin) {
+        <app-icon-button
+          class="mr-2"
+          icon="las la-thumbtack"
+          matTooltip="{{ 'pin' | translate }}"
+          (click)="pin()"
+        ></app-icon-button>
+      }
       <div class="app-search-box playback-queue__search" [ngClass]="{ 'app-search-box-highlight': this.hasSearchText }">
         <input class="app-search-box__input p-1" [(ngModel)]="this.searchText" />
         <div class="app-search-box__icons">

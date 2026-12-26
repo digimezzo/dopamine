@@ -19,13 +19,13 @@
         ></as-split-area>
         <as-split-area [size]="paneLimits.sizes(leftPaneSize, centerPaneSize, rightPaneSize)[2]" [minSize]="paneLimits.minSize()" [maxSize]="paneLimits.maxSize(2)"
             ><div class="right-side-pane">
-                <app-track-browser
+                <app-dockable-pane><app-track-browser
                     class="p-3 fill"
                     [tracks]="this.tracks | tracksFilter: this.searchService.delayedSearchText"
                     [tracksPersister]="this.tracksPersister"
                     [trackOrders]="this.trackOrders"
                     scrollPositionKey="genres-tracks"
-                ></app-track-browser></div
+                ></app-track-browser></app-dockable-pane></div
         ></as-split-area>
     </as-split>
 </div>
