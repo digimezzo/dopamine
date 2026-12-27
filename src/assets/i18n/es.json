@@ -458,6 +458,7 @@
     "playback-controls": "Playback controls",
     "scrolling": "Scrolling",
     "remember-scroll-position": "Remember scroll position of lists",
+    "remember-scroll-position-after-restart": "Recordar la posición de desplazamiento tras reiniciar",
     "play-on-single-click": "Reproducir canciones con un solo clic",
     "clear-queue": "Clear queue",
     "show-year-on-now-playing-page": "Show year on now playing page",

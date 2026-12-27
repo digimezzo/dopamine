@@ -458,6 +458,7 @@
     "playback-controls": "Controlli di riproduzione",
     "scrolling": "Scorrimento",
     "remember-scroll-position": "Ricorda posizione di scorrimento negli elenchi",
+    "remember-scroll-position-after-restart": "Ricorda la posizione di scorrimento dopo il riavvio",
     "play-on-single-click": "Riproduci i brani con un clic",
     "clear-queue": "Pulisci coda",
     "show-year-on-now-playing-page": "Mostra anno nella pagina Ora in riproduzione",

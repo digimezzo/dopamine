@@ -10,7 +10,8 @@
   }
   @if (!artist.isZoomHeader) {
     <div
-      class="app-artist__name ellipsis px-1"
+      class="app-artist__name list-row-gap ellipsis"
+      [class.px-1]="!settings.showArtistImages"
       [ngClass]="{ 'selected-item-background-important': artist.isSelected, 'with-artist-image': settings.showArtistImages }"
       matRipple
       [matRippleTrigger]="trigger"
@@ -40,8 +41,8 @@
               class="app-artist__image"
               [ngClass]="{ 'app-artist-rounded': !this.settings.showSquareImages }"
               [attr.src]="artist.artworkPath"
-              width="54"
-              height="54"
+              width="60"
+              height="60"
               loading="lazy"
               draggable="false"
               />

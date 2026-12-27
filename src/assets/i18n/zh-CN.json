@@ -458,6 +458,7 @@
     "playback-controls": "播放控件",
     "scrolling": "滚动浏览",
     "remember-scroll-position": "记住列表滚动位置",
+    "remember-scroll-position-after-restart": "重启后记住滚动位置",
     "play-on-single-click": "单击播放歌曲",
     "clear-queue": "清空播放队列",
     "show-year-on-now-playing-page": "在正在播放页显示歌曲年份",

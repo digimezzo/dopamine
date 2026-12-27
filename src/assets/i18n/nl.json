@@ -458,6 +458,7 @@
     "playback-controls": "Afspeelbediening",
     "scrolling": "Scrollen",
     "remember-scroll-position": "Scrollpositie van lijsten onthouden",
+    "remember-scroll-position-after-restart": "Schuifpositie onthouden na herstarten",
     "play-on-single-click": "Nummers afspelen met één klik",
     "clear-queue": "Wachtrij wissen",
     "show-year-on-now-playing-page": "Jaar tonen op de pagina 'Speelt nu'",

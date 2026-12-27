@@ -458,6 +458,7 @@
     "playback-controls": "Playback controls",
     "scrolling": "Scrolling",
     "remember-scroll-position": "Remember scroll position of lists",
+    "remember-scroll-position-after-restart": "Kom ihåg rullningsposition efter omstart",
     "play-on-single-click": "Spela låtar med ett klick",
     "clear-queue": "Clear queue",
     "show-year-on-now-playing-page": "Show year on now playing page",

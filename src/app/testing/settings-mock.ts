@@ -125,6 +125,8 @@ export class SettingsMock implements SettingsBase {
     public logReplayGainAtTrackStart: boolean;
     public jumpToPlayingSong: boolean;
     public rememberScrollPosition: boolean;
+    public rememberScrollPositionAfterRestart: boolean;
+    public scrollPositions: string = '';
     public showSquareImages: boolean;
     public useCompactYearView: boolean;
     public albumCoverSize: number = 130;

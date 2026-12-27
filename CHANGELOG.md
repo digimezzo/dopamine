@@ -3,7 +3,7 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [3.1.0] - 2026-12-26
+## [3.1.0] - 2026-12-27
 
 ### Added
 
@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Exclude subfolders from your collection
 - Sort Albums by Folder (Thank you @Miles401)
 - Save ratings to OGG, OPUS and FLAC files
+- Remember scroll positions after a restart
 
 ### Changed
 
@@ -51,6 +52,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Outdated song information is shown for MP3 files that contain several ID3 tags (Thank you @Jasco4)
 - Memory use grows with every song played in the normal player (Thank you @Jasco4)
 - With gapless playback, the song position isn't shown immediately after restarting the app (Thank you @Jasco4)
+- Cover player queue search box goes out of bounds
+- Multi-item selections don't look too great
+- Corrupt embedded covers cannot be displayed
 
 ## [3.0.14] - 2026-12-23
 

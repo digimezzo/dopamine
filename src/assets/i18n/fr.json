@@ -458,6 +458,7 @@
     "playback-controls": "Contrôles de lecture",
     "scrolling": "Défilement",
     "remember-scroll-position": "Se souvenir de la position de défilement des listes",
+    "remember-scroll-position-after-restart": "Mémoriser la position de défilement après le redémarrage",
     "play-on-single-click": "Lire les morceaux en un clic",
     "clear-queue": "Vider la file d’attente",
     "show-year-on-now-playing-page": "Afficher l'année sur la page 'Lecture en cours'",
