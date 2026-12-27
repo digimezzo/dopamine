@@ -241,6 +241,10 @@ export class PlaylistBrowserComponent extends BaseVirtualScrollBrowser implement
         await this.dialogService.showCreateSmartPlaylistDialogAsync();
     }
 
+    public async onPlayNextAsync(playlist: PlaylistModel): Promise<void> {
+        await this.playbackService.playPlaylistNextAsync(playlist);
+    }
+
     public async onAddToQueueAsync(playlist: PlaylistModel): Promise<void> {
         await this.playbackService.addPlaylistToQueueAsync(playlist);
     }

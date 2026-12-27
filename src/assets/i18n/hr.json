@@ -211,6 +211,7 @@
     "online-preferences": "Reci nam svoje mrežne preferencije",
     "no-playlists": "Nema popisa za reprodukciju",
     "remove-from-playback-queue": "Ukloni iz reda",
+    "play-next": "Reproduciraj sljedeće",
     "add-to-playback-queue": "Dodaj u red",
     "single-track-added-to-playback-queue": "Dodana jedna pjesma u red",
     "multiple-tracks-added-to-playback-queue": "Broj pjesama dodanih u red: {{numberOfAddedTracks}}",

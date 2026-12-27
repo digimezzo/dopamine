@@ -211,6 +211,7 @@
     "online-preferences": "Veuillez nous indiquer vos préférences en ligne.",
     "no-playlists": "Pas de playlists",
     "remove-from-playback-queue": "Supprimer de la file d'attente",
+    "play-next": "Lire ensuite",
     "add-to-playback-queue": "Ajouter à la file d'attente",
     "single-track-added-to-playback-queue": "Ajout de 1 numéro à la file d'attente",
     "multiple-tracks-added-to-playback-queue": "Ajout de {{numberOfAddedTracks}} numéros à la file d'attente",

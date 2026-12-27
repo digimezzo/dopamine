@@ -211,6 +211,7 @@
     "online-preferences": "Vänligen berätta för oss dina uppkopplingspreferenser.",
     "no-playlists": "Inga spellistor",
     "remove-from-playback-queue": "Ta bort från kön",
+    "play-next": "Spela härnäst",
     "add-to-playback-queue": "Lägg till i kön",
     "single-track-added-to-playback-queue": "Lade till 1 låt i kön",
     "multiple-tracks-added-to-playback-queue": "Lade till {{numberOfAddedTracks}} låtar i kön",

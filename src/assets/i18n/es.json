@@ -211,6 +211,7 @@
     "online-preferences": "Por favor, díganos sus preferencias en línea.",
     "no-playlists": "Sin listas de reproducción",
     "remove-from-playback-queue": "Eliminar de la cola",
+    "play-next": "Reproducir a continuación",
     "add-to-playback-queue": "Agregar a la cola",
     "single-track-added-to-playback-queue": "Se agregó 1 canción a la cola",
     "multiple-tracks-added-to-playback-queue": "Se agregaron {{numberOfAddedTracks}} canciones a la cola",

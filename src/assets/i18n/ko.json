@@ -211,6 +211,7 @@
     "online-preferences": "온라인 선호도를 알려주십시오.",
     "no-playlists": "재생 목록이 없습니다",
     "remove-from-playback-queue": "대기열에서 제거하십시오",
+    "play-next": "다음에 재생",
     "add-to-playback-queue": "대기열에 추가하십시오",
     "single-track-added-to-playback-queue": "대기열에 1 곡을 추가했습니다",
     "multiple-tracks-added-to-playback-queue": "{{numberOfAddedTracks}} 를 대기열에 추가했습니다",

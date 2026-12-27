@@ -211,6 +211,7 @@
     "online-preferences": "请告诉我们你的在线偏好。",
     "no-playlists": "无播放列表",
     "remove-from-playback-queue": "从队列中移除",
+    "play-next": "下一首播放",
     "add-to-playback-queue": "添加到队列",
     "single-track-added-to-playback-queue": "已添加一首歌曲到队列",
     "multiple-tracks-added-to-playback-queue": "已添加 {{numberOfAddedTracks}} 首歌曲到队列",

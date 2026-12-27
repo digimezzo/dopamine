@@ -154,6 +154,10 @@ export class PlaylistTrackBrowserComponent extends BaseVirtualScrollBrowser impl
         }
     }
 
+    public async onPlayNextAsync(): Promise<void> {
+        await this.playbackService.playTracksNextAsync(this.selectionWatcher.selectedItems);
+    }
+
     public async onAddToQueueAsync(): Promise<void> {
         await this.playbackService.addTracksToQueueAsync(this.selectionWatcher.selectedItems);
     }

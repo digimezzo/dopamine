@@ -211,6 +211,7 @@
     "online-preferences": "Scegli le tue preferenze per le funzionalità online.",
     "no-playlists": "Nessuna playlist",
     "remove-from-playback-queue": "Rimuovi dalla coda",
+    "play-next": "Riproduci successivo",
     "add-to-playback-queue": "Aggiungi alla coda",
     "single-track-added-to-playback-queue": "1 brano aggiunto alla coda",
     "multiple-tracks-added-to-playback-queue": "{{numberOfAddedTracks}} brani aggiunti alla coda",

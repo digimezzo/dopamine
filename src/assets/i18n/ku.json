@@ -211,6 +211,7 @@
     "online-preferences": "Tika ji me re bêje bijarteyên xwe yên serhêl.",
     "no-playlists": "Lîsteyên lîstinê tune ne",
     "remove-from-playback-queue": "Ji rêzê rake",
+    "play-next": "Ya din bilîzîne",
     "add-to-playback-queue": "Tevlî rêzê bike",
     "single-track-added-to-playback-queue": "1 stran tevlî rêzê bû",
     "multiple-tracks-added-to-playback-queue": "{{numberOfAddedTracks}} stran tevlî rêzê bûn",

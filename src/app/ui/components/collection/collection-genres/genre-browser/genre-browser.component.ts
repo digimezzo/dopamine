@@ -166,6 +166,10 @@ export class GenreBrowserComponent extends BaseVirtualScrollBrowser implements O
         this.contextMenuOpener.open(this.genreContextMenu, event, genre);
     }
 
+    public async onPlayNextAsync(genre: GenreModel): Promise<void> {
+        await this.playbackService.playGenreNextAsync(genre);
+    }
+
     public async onAddToQueueAsync(genre: GenreModel): Promise<void> {
         await this.playbackService.addGenreToQueueAsync(genre);
     }

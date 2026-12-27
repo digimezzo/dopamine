@@ -211,6 +211,7 @@
     "online-preferences": "以下の設定を有効にしますか？",
     "no-playlists": "プレイリストがありません",
     "remove-from-playback-queue": "キューから削除",
+    "play-next": "次に再生",
     "add-to-playback-queue": "キューに追加",
     "single-track-added-to-playback-queue": "曲がキューに追加されました",
     "multiple-tracks-added-to-playback-queue": "キューに {{numberOfAddedTracks}} 曲が追加されました",

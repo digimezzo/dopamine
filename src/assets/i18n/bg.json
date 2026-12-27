@@ -211,6 +211,7 @@
     "online-preferences": "Моля, кажете ни вашите онлайн предпочитания.",
     "no-playlists": "Няма плейлисти",
     "remove-from-playback-queue": "Премахване от опашката",
+    "play-next": "Пусни следващо",
     "add-to-playback-queue": "Добавяне към опашката",
     "single-track-added-to-playback-queue": "Добавена е 1 песен към опашката",
     "multiple-tracks-added-to-playback-queue": "Добавени са {{numberOfAddedTracks}} песни към опашката",

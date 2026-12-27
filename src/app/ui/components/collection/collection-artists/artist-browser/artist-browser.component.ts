@@ -182,6 +182,10 @@ export class ArtistBrowserComponent extends BaseVirtualScrollBrowser implements 
         this.contextMenuOpener.open(this.artistContextMenu, event, artist);
     }
 
+    public async onPlayNextAsync(artist: ArtistModel): Promise<void> {
+        await this.playbackService.playArtistNextAsync(artist, this.selectedArtistType);
+    }
+
     public async onAddToQueueAsync(artist: ArtistModel): Promise<void> {
         await this.playbackService.addArtistToQueueAsync(artist, this.selectedArtistType);
     }

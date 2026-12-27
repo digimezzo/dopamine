@@ -56,6 +56,21 @@ export class Queue {
         this.logger.info(`Added '${tracksToAdd?.length}' tracks`, 'Queue', 'addTracks');
     }
 
+    public addTracksNext(tracksToAdd: TrackModel[], currentTrack: TrackModel | undefined): void {
+        // Is -1 if there is no current track or it was removed from the queue, so we insert at the start.
+        const currentIndex: number = currentTrack == undefined ? -1 : this.getPlaybackOrderIndex(currentTrack);
+        const addedIndices: number[] = [];
+
+        for (const trackToAdd of tracksToAdd) {
+            this._tracks.push(trackToAdd.clone());
+            addedIndices.push(this._tracks.length - 1);
+        }
+
+        this.playbackOrder.splice(currentIndex + 1, 0, ...addedIndices);
+
+        this.logger.info(`Added '${tracksToAdd.length}' tracks to play next`, 'Queue', 'addTracksNext');
+    }
+
     public restoreTracks(tracks: TrackModel[], playbackOrder: number[]): void {
         this._tracks = tracks;
         this.playbackOrder = playbackOrder;

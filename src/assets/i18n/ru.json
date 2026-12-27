@@ -211,6 +211,7 @@
     "online-preferences": "Выберите сетевые настройки.",
     "no-playlists": "Нет плейлистов",
     "remove-from-playback-queue": "Убрать из очереди",
+    "play-next": "Воспроизвести следующим",
     "add-to-playback-queue": "Добавить в очередь",
     "single-track-added-to-playback-queue": "Добавлена 1 песня в очередь",
     "multiple-tracks-added-to-playback-queue": "Добавлено {{numberOfAddedTracks}} песен в очередь",

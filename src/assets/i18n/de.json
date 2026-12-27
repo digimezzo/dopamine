@@ -211,6 +211,7 @@
     "online-preferences": "Wie sind deine Online-Einstellungen?",
     "no-playlists": "Keine Wiedergabelisten",
     "remove-from-playback-queue": "Aus Warteschlange entfernen",
+    "play-next": "Als Nächstes spielen",
     "add-to-playback-queue": "Zur Warteschlange hinzufügen",
     "single-track-added-to-playback-queue": "Song zur Warteschlange hinzugefügt",
     "multiple-tracks-added-to-playback-queue": "{{numberOfAddedTracks}} Songs zur Warteschlange hinzugefügt",

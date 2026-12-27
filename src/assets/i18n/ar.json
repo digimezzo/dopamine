@@ -211,6 +211,7 @@
     "online-preferences": "يرجى إخبارنا بتفضيلاتك عبر الإنترنت.",
     "no-playlists": "لا توجد قوائم تشغيل",
     "remove-from-playback-queue": "إزالة من قائمة الانتظار",
+    "play-next": "تشغيل التالي",
     "add-to-playback-queue": "إضافة إلى قائمة الانتظار",
     "single-track-added-to-playback-queue": "تم إضافة أغنية واحدة إلى قائمة الانتظار",
     "multiple-tracks-added-to-playback-queue": "تم إضافة {{numberOfAddedTracks}} أغنية إلى قائمة الانتظار",
