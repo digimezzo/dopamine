@@ -1,17 +1,25 @@
 import { IMock, Mock } from 'typemoq';
 import { ExternalArtworkPathGetter } from './external-artwork-path-getter';
 import { FileAccessBase } from '../../common/io/file-access.base';
+import { SettingsBase } from '../../common/settings/settings.base';
+import { TrackRepositoryBase } from '../../data/repositories/track-repository.base';
 
 describe('ExternalArtworkPathGetter', () => {
     let fileAccessMock: IMock<FileAccessBase>;
     let externalArtworkPathGetter: ExternalArtworkPathGetter;
+    let trackRepositoryMock: IMock<TrackRepositoryBase>;
 
     const audioFilePath: string = '/home/MyUser/Music/MyMusicFile.mp3';
 
     beforeEach(() => {
         fileAccessMock = Mock.ofType<FileAccessBase>();
 
-        externalArtworkPathGetter = new ExternalArtworkPathGetter(fileAccessMock.object);
+        trackRepositoryMock = Mock.ofType<TrackRepositoryBase>();
+        const settingsMock: IMock<SettingsBase> = Mock.ofType<SettingsBase>();
+        settingsMock.setup((x) => x.albumKeyIndex).returns(() => '');
+        trackRepositoryMock.setup((x) => x.getPathsAndAlbumKeysStartingWith('', '/home/MyUser/Music')).returns(() => []);
+
+        externalArtworkPathGetter = new ExternalArtworkPathGetter(fileAccessMock.object, trackRepositoryMock.object, settingsMock.object);
     });
 
     describe('getExternalArtworkPath', () => {
@@ -159,6 +167,31 @@ describe('ExternalArtworkPathGetter', () => {
             expect(fileNameJpeg1ArtworkPath).toEqual('/home/MyUser/Music/mymusicfile.jpeg');
             expect(fileNameJpeg2ArtworkPath).toEqual('/home/MyUser/Music/MyMusicFile.jpeg');
             expect(fileNameJpeg3ArtworkPath).toEqual('/home/MyUser/Music/MyMusicFile.JPEG');
+        });
+
+        async function getArtworkPathForAlbumsAsync(artworkFileName: string, albumKeys: string[]): Promise<string> {
+            const tracks = albumKeys.map((albumKey, i) => ({ path: `/home/MyUser/Music/${i}.mp3`, albumKey }));
+            trackRepositoryMock.reset();
+            trackRepositoryMock.setup((x) => x.getPathsAndAlbumKeysStartingWith('', '/home/MyUser/Music')).returns(() => tracks);
+
+            const artworkPathPromise: Promise<string> = getExternalArtworkPathAsync(artworkFileName);
+            tracks.forEach((track) =>
+                fileAccessMock.setup((x) => x.getDirectoryPath(track.path)).returns(() => '/home/MyUser/Music'),
+            );
+
+            return await artworkPathPromise;
+        }
+
+        it('should return a folder image if the folder contains a single album', async () => {
+            expect(await getArtworkPathForAlbumsAsync('folder.jpg', ['a', 'a', ''])).toEqual('/home/MyUser/Music/folder.jpg');
+        });
+
+        it('should not return a folder image if the folder contains multiple albums', async () => {
+            expect(await getArtworkPathForAlbumsAsync('folder.jpg', ['a', 'b'])).toEqual('');
+        });
+
+        it('should return an image named after the audio file if the folder contains multiple albums', async () => {
+            expect(await getArtworkPathForAlbumsAsync('MyMusicFile.jpg', ['a', 'b'])).toEqual('/home/MyUser/Music/MyMusicFile.jpg');
         });
 
         it('should not return a external artwork path if there is an artwork file in the same directory that does not match criteria', async () => {

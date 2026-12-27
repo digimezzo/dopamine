@@ -414,6 +414,15 @@ export class TrackRepository implements TrackRepositoryBase {
         return statement.get(albumKey);
     }
 
+    public getPathsAndAlbumKeysStartingWith(albumKeyIndex: string, pathPrefix: string): { path: string; albumKey: string }[] {
+        const database: any = this.databaseFactory.create();
+        const statement = database.prepare(
+            `SELECT Path AS path, AlbumKey${albumKeyIndex} AS albumKey FROM Track WHERE substr(Path, 1, length(?)) = ?;`,
+        );
+
+        return statement.all(pathPrefix, pathPrefix);
+    }
+
     public disableNeedsAlbumArtworkIndexing(albumKey: string): void {
         const database: any = this.databaseFactory.create();
         const statement: any = database.prepare(`UPDATE Track
