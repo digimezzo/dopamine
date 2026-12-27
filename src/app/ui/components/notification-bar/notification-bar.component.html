@@ -1,6 +1,8 @@
 <div
   [@expandCollapse]="isExpanded ? 'expanded' : 'collapsed'"
-  class="notification-bar__background d-flex flex-row justify-content-between align-items-center px-2"
+  class="notification-bar__background d-flex flex-row justify-content-between align-items-center px-3 py-2"
+  [class.notification-bar__background--click-through]="!notificationData?.showCloseButton"
+  role="status"
   >
   <div class="d-flex flex-row align-items-center">
     @if (!notificationData?.animateIcon) {
