@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Refreshing the collection is faster when many songs need updating (Thank you @Jasco4)
 - Updated the Vietnamese translation (Thank you @honhatduy)
+- The notification bar is now a toast
 
 ### Fixed
 
