@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Remember scroll positions after a restart
 - Skip unloved tracks
 - Play next
+- UI zoom (for users on 4K displays)
 
 ### Changed
 
