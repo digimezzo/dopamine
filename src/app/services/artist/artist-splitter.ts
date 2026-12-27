@@ -38,8 +38,11 @@ export class ArtistSplitter {
 
     private splitArtist(artist: string, separators: string[], exceptions: string[]): string[] {
         const artists: string[] = [];
+        const sortedExceptions: string[] = exceptions
+            .filter((exception: string): boolean => exception.length > 0)
+            .sort((a: string, b: string): number => b.length - a.length);
 
-        for (const exception of exceptions) {
+        for (const exception of sortedExceptions) {
             if (StringUtils.includesIgnoreCase(artist, exception)) {
                 artists.push(exception);
                 const escapedException = this.escaped(exception);
