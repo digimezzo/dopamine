@@ -89,6 +89,19 @@ input:checked + .slider:before {
     transform: translateX(16px);
 }
 
+/* A disabled toggle looks like one which is off, without being dimmed a second time */
+.disabled {
+    pointer-events: none;
+}
+
+.disabled .switch {
+    filter: grayscale(1);
+}
+
+.disabled input:checked + .slider:before {
+    filter: brightness(0.5);
+}
+
 .inactive-opacity {
     opacity: 0.4;
 }

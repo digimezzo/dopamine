@@ -36,6 +36,13 @@ export class SettingsStore {
             this.data.downloadArtistImages = this.data.showArtistImages;
             changed = true;
         }
+        if ('downloadArtistInformationFromLastFm' in this.data) {
+            if (!('downloadArtistInformation' in this.data)) {
+                this.data.downloadArtistInformation = this.data.downloadArtistInformationFromLastFm;
+            }
+            delete this.data.downloadArtistInformationFromLastFm;
+            changed = true;
+        }
         if ('artistSortPrefixes' in this.data) {
             if (!('sortPrefixes' in this.data)) {
                 this.data.sortPrefixes = this.data.artistSortPrefixes;

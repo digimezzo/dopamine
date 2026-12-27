@@ -46,6 +46,14 @@ export class NowPlayingArtistInfoComponent implements OnInit, OnDestroy {
         this.destroySubscriptions();
     }
 
+    public async enableArtistInformationDownloadAsync(): Promise<void> {
+        this.settings.downloadArtistInformation = true;
+
+        // Nothing was downloaded for the current artist while downloading was disabled.
+        this.previousArtistName = '';
+        await this.showArtistInfoAsync(this.playbackService.currentTrack);
+    }
+
     private initializeSubscriptions(): void {
         this.subscription.add(
             this.playbackService.playbackStarted$.subscribe((playbackStarted: PlaybackStarted) =>

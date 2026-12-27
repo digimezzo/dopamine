@@ -54,6 +54,17 @@ describe('SettingsStore artist image preferences', () => {
         expect(JSON.parse(String(writeFileSync.mock.calls[0][1])).downloadArtistImages).toBe(showArtistImages);
     });
 
+    it.each([true, false])('migrates the previous artist information download preference %s', (previousValue) => {
+        readFileSync.mockReturnValue(JSON.stringify({ downloadArtistInformationFromLastFm: previousValue }));
+
+        const store = new SettingsStore(new FileAccess());
+
+        expect(store.get('downloadArtistInformation')).toBe(previousValue);
+        const saved = JSON.parse(String(writeFileSync.mock.calls[0][1]));
+        expect(saved.downloadArtistInformation).toBe(previousValue);
+        expect(saved).not.toHaveProperty('downloadArtistInformationFromLastFm');
+    });
+
     it('preserves independent download and display preferences', () => {
         readFileSync.mockReturnValue(JSON.stringify({ showArtistImages: true, downloadArtistImages: false }));
 

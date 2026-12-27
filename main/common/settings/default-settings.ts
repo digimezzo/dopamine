@@ -81,7 +81,7 @@ export const DEFAULT_SETTINGS = {
     showLove: false,
     skipUnlovedTracks: false,
     showAlbumOnNowPlayingPage: true,
-    downloadArtistInformationFromLastFm: false,
+    downloadArtistInformation: false,
     downloadLyricsOnline: false,
     showWaveProgress: true,
     smoothPlaybackProgress: true,

@@ -28,7 +28,7 @@ export class SettingsMock implements SettingsBase {
     public checkForUpdates: boolean;
     public checkForUpdatesIncludesPreReleases: boolean;
     public closeToNotificationArea: boolean;
-    public downloadArtistInformationFromLastFm: boolean;
+    public downloadArtistInformation: boolean;
     public downloadLyricsOnline: boolean;
     public showWaveProgress: boolean = true;
     public smoothPlaybackProgress: boolean = true;

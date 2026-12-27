@@ -818,13 +818,13 @@ export class Settings implements SettingsBase {
         this.set('showYearOnNowPlayingPage', v);
     }
 
-    // downloadArtistInformationFromLastFm
-    public get downloadArtistInformationFromLastFm(): boolean {
-        return this.get<boolean>('downloadArtistInformationFromLastFm');
+    // downloadArtistInformation
+    public get downloadArtistInformation(): boolean {
+        return this.get<boolean>('downloadArtistInformation');
     }
 
-    public set downloadArtistInformationFromLastFm(v: boolean) {
-        this.set('downloadArtistInformationFromLastFm', v);
+    public set downloadArtistInformation(v: boolean) {
+        this.set('downloadArtistInformation', v);
     }
 
     // downloadLyricsOnline

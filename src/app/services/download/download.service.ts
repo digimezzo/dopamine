@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Logger } from '../../common/logger';
+import { SettingsBase } from '../../common/settings/settings.base';
 import { StringUtils } from '../../common/utils/string-utils';
 import { DownloadProvider } from './download-provider';
 import { DownloadServiceBase } from './download.service.base';
@@ -13,12 +14,17 @@ export class DownloadService implements DownloadServiceBase {
 
     public constructor(
         lastfmDownloadProvider: LastfmDownloadProvider,
+        private settings: SettingsBase,
         private logger: Logger,
     ) {
         this.providers = [lastfmDownloadProvider];
     }
 
     public async getArtistAsync(artistName: string, languageCode: string): Promise<OnlineArtist | undefined> {
+        if (!this.settings.downloadArtistInformation) {
+            return undefined;
+        }
+
         return await this.getFromProvidersAsync(
             (provider) => this.getLocalizedArtistAsync(provider, artistName, languageCode),
             (artist) => this.hasBiography(artist),

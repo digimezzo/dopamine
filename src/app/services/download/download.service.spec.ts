@@ -1,5 +1,6 @@
 import { IMock, It, Mock, Times } from 'typemoq';
 import { Logger } from '../../common/logger';
+import { SettingsMock } from '../../testing/settings-mock';
 import { DownloadProvider } from './download-provider';
 import { DownloadService } from './download.service';
 import { LastfmDownloadProvider } from './lastfm-download.provider';
@@ -9,13 +10,14 @@ describe('DownloadService', () => {
     let lastfmDownloadProviderMock: IMock<LastfmDownloadProvider>;
     let backupProviderMock: IMock<DownloadProvider>;
     let loggerMock: IMock<Logger>;
+    let settingsMock: SettingsMock;
 
     function createArtist(biography: string, musicBrainzId: string = ''): OnlineArtist {
         return { name: 'Artist', url: '', musicBrainzId, biography, similarArtists: [] };
     }
 
     function createService(): DownloadService {
-        return new DownloadService(lastfmDownloadProviderMock.object, loggerMock.object);
+        return new DownloadService(lastfmDownloadProviderMock.object, settingsMock, loggerMock.object);
     }
 
     // There is only one real provider for now, so add a second one to test the backup behavior.
@@ -30,9 +32,19 @@ describe('DownloadService', () => {
         lastfmDownloadProviderMock = Mock.ofType<LastfmDownloadProvider>();
         backupProviderMock = Mock.ofType<DownloadProvider>();
         loggerMock = Mock.ofType<Logger>();
+        settingsMock = new SettingsMock();
+        settingsMock.downloadArtistInformation = true;
     });
 
     describe('getArtistAsync', () => {
+        it('should not ask any provider when downloading artist information is disabled', async () => {
+            settingsMock.downloadArtistInformation = false;
+
+            expect(await createServiceWithBackup().getArtistAsync('Artist', 'EN')).toBeUndefined();
+            lastfmDownloadProviderMock.verify((x) => x.getArtistAsync(It.isAny(), It.isAny(), It.isAny()), Times.never());
+            backupProviderMock.verify((x) => x.getArtistAsync(It.isAny(), It.isAny(), It.isAny()), Times.never());
+        });
+
         it('should return the artist with a localized biography', async () => {
             const artist: OnlineArtist = createArtist('German biography');
             lastfmDownloadProviderMock.setup((x) => x.getArtistAsync('Artist', true, 'DE')).returns(() => Promise.resolve(artist));
