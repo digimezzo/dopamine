@@ -48,6 +48,8 @@
     "choose-language": "言語を選択してください",
     "text-size": "文字の大きさ",
     "choose-text-size": "文字の大きさを選択してください",
+    "zoom": "ズーム",
+    "choose-zoom": "画面全体の表示サイズを選択してください",
     "updates": "アップデート",
     "check-for-updates": "アップデートを確認する",
     "also-check-for-pre-releases": "プレリリース版も確認する",

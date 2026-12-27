@@ -71,7 +71,7 @@ describe('PlaylistSessionService', () => {
             .setup((x) => x.saveSession(It.isAny()))
             .callback((x: PlaylistSession) => stored.set(x.playlistPath, JSON.parse(JSON.stringify(x)) as PlaylistSession));
         repositoryMock.setup((x) => x.deleteSession(It.isAny())).callback((x: string) => stored.delete(x));
-        queue = new Queue(Mock.ofType<Shuffler>().object, Mock.ofType<Logger>().object);
+        queue = new Queue(Mock.ofType<Shuffler>().object, Mock.ofType<Logger>().object, settingsMock);
         playbackStarted = new Subject<PlaybackStarted>();
         playedByPlaybackService = [];
         loopMode = LoopMode.None;

@@ -81,6 +81,8 @@ describe('validate i18n', () => {
         'choose-language',
         'choose-order',
         'choose-text-size',
+        'choose-zoom',
+        'zoom',
         'choose-type',
         'click-here-to-download-new-version',
         'close',
