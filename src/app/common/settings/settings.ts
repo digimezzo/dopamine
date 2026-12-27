@@ -131,6 +131,15 @@ export class Settings implements SettingsBase {
         this.set('useSystemTitleBar', v);
     }
 
+    // zoomPercentage
+    public get zoomPercentage(): number {
+        return this.get<number>('zoomPercentage');
+    }
+
+    public set zoomPercentage(v: number) {
+        this.set('zoomPercentage', v);
+    }
+
     // fontSize
     public get fontSize(): number {
         return this.get<number>('fontSize');

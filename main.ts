@@ -96,6 +96,43 @@ function isWindows(): boolean {
     return process.platform === 'win32';
 }
 
+function zoomFactor(): number {
+    const percentage = Number(settings.get('zoomPercentage'));
+    return percentage >= 100 && percentage <= 200 ? percentage / 100 : 1;
+}
+
+// Window sizes are in screen pixels, so they grow with the zoom, but never beyond the screen.
+function zoomedSize(width: number, height: number): [number, number] {
+    const workArea = screen.getDisplayMatching(mainWindow!.getBounds()).workAreaSize;
+    return [
+        Math.min(Math.round(width * zoomFactor()), workArea.width),
+        Math.min(Math.round(height * zoomFactor()), workArea.height),
+    ];
+}
+
+function applyZoom(): void {
+    if (!mainWindow) {
+        return;
+    }
+
+    mainWindow.webContents.setZoomFactor(zoomFactor());
+
+    if (settings.get('playerType') === 'cover') {
+        const [width, height] = zoomedSize(350, 430);
+        mainWindow.setMinimumSize(width, height);
+        mainWindow.setContentSize(width, height);
+        return;
+    }
+
+    const [minWidth, minHeight] = zoomedSize(700, 500);
+    mainWindow.setMinimumSize(minWidth, minHeight);
+
+    const [width, height] = mainWindow.getSize();
+    if (!mainWindow.isMaximized() && !mainWindow.isFullScreen() && (width < minWidth || height < minHeight)) {
+        mainWindow.setSize(Math.max(width, minWidth), Math.max(height, minHeight));
+    }
+}
+
 function titleBarStyle(): 'hiddenInset' | 'default' {
     if (settings.get<boolean>('useSystemTitleBar')) {
         return 'default';
@@ -292,8 +329,9 @@ function setInitialWindowState(mainWindow: BrowserWindow): void {
             mainWindow.maximizable = false;
             // The window minimum size (700x500) is larger than the cover player. On macOS this minimum
             // is strictly enforced, clamping the cover player size, so we lower it before resizing.
-            mainWindow.setMinimumSize(windowState.width, windowState.height);
-            mainWindow.setContentSize(windowState.width, windowState.height);
+            const [width, height] = zoomedSize(windowState.width, windowState.height);
+            mainWindow.setMinimumSize(width, height);
+            mainWindow.setContentSize(width, height);
             if (isMacOS()) {
                 mainWindow.fullScreenable = false;
             }
@@ -301,7 +339,7 @@ function setInitialWindowState(mainWindow: BrowserWindow): void {
             if (isMacOS()) {
                 mainWindow.fullScreenable = true;
             }
-            mainWindow.setMinimumSize(700, 500);
+            mainWindow.setMinimumSize(...zoomedSize(700, 500));
             mainWindow.setSize(windowState.width, windowState.height);
             if (windowState.isMaximized === 1) {
                 mainWindow.maximize();
@@ -398,7 +436,10 @@ function createMainWindow(): void {
     // initialization transiently fails and 'ready-to-show' never fires, leaving the window
     // hidden and the app appearing not to start. Fall back to showing the window once the
     // content has loaded, and use a safety timeout as a last resort.
-    mainWindow.webContents.on('did-finish-load', () => showMainWindow('did-finish-load'));
+    mainWindow.webContents.on('did-finish-load', () => {
+        applyZoom();
+        showMainWindow('did-finish-load');
+    });
     setTimeout(() => showMainWindow('timeout'), 10000);
 
     // Makes links open in external browser
@@ -545,9 +586,10 @@ function setCoverPlayer(mainWindow: BrowserWindow): void {
     mainWindow.maximizable = false;
     // The window minimum size (700x500) is larger than the cover player. On macOS this minimum
     // is strictly enforced, clamping the cover player size, so we lower it before resizing.
-    mainWindow.setMinimumSize(normalizedCoverState.normalized.width, normalizedCoverState.normalized.height);
+    const [width, height] = zoomedSize(normalizedCoverState.normalized.width, normalizedCoverState.normalized.height);
+    mainWindow.setMinimumSize(width, height);
     mainWindow.setPosition(normalizedCoverState.normalized.x, normalizedCoverState.normalized.y);
-    mainWindow.setContentSize(normalizedCoverState.normalized.width, normalizedCoverState.normalized.height);
+    mainWindow.setContentSize(width, height);
 }
 
 function pushFilesToQueue(files: string[], functionName: string): void {
@@ -740,6 +782,8 @@ try {
             app.quit();
         });
 
+        ipcMain.on('apply-zoom', () => applyZoom());
+
         ipcMain.on('set-full-player', (event: any, arg: any) => {
             log.info('[Main] [set-full-player] Setting playerType to full player');
             if (mainWindow) {
@@ -758,7 +802,7 @@ try {
                 mainWindow.resizable = true;
                 mainWindow.maximizable = true;
                 // Restore the full player minimum size, which was lowered for the cover player.
-                mainWindow.setMinimumSize(700, 500);
+                mainWindow.setMinimumSize(...zoomedSize(700, 500));
                 mainWindow.setPosition(normalizedFullState.normalized.x, normalizedFullState.normalized.y);
                 mainWindow.setSize(normalizedFullState.normalized.width, normalizedFullState.normalized.height);
 
