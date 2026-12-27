@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Theme } from './theme/theme';
 import { ThemeAuthor } from './theme/theme-author';
 import { AdwaitaTheme } from './themes/adwaita-theme';
+import { AiryTheme } from './themes/airy-theme';
 import { BeatsTheme } from './themes/beats-theme';
 import { CatppuccinTheme } from './themes/catppuccin-theme';
 import { DopamineTheme } from './themes/dopamine-theme';
@@ -20,6 +21,7 @@ export class DefaultThemesCreator {
     private blackSpiritsAuthor: ThemeAuthor = new ThemeAuthor('BlackSpirits', 'blackspirits@gmail.com');
     private fennyWorksAuthor: ThemeAuthor = new ThemeAuthor('FennyWorks', 'hello@fennyworks.com');
     private johnnyScumbagAuthor: ThemeAuthor = new ThemeAuthor('Johnny Scumbag', '');
+    private unknownAuthor: ThemeAuthor = new ThemeAuthor('', '');
 
     public createAllThemes(): Theme[] {
         return [
@@ -35,6 +37,7 @@ export class DefaultThemesCreator {
             DraculaTheme.create(this.blackSpiritsAuthor),
             KadburyTheme.create(this.fennyWorksAuthor),
             NeonTheme.create(this.johnnyScumbagAuthor),
+            AiryTheme.create(this.unknownAuthor),
         ];
     }
 }

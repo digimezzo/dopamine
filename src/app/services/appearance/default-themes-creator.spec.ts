@@ -23,7 +23,7 @@ describe('DefaultThemesCreator', () => {
             const defaultThemes: Theme[] = defaultThemesCreator.createAllThemes();
 
             // Assert
-            expect(defaultThemes.length).toEqual(12);
+            expect(defaultThemes.length).toEqual(13);
             expect(defaultThemes[0].name).toEqual('Dopamine');
             expect(defaultThemes[1].name).toEqual('Adwaita');
             expect(defaultThemes[2].name).toEqual('Zune');
@@ -102,6 +102,13 @@ describe('DefaultThemesCreator', () => {
                     highlightForeground: '#FFFFFF',
                 },
                 options: { centerAlbumInfoText: true },
+            });
+            expect(defaultThemes[12]).toMatchObject({
+                name: 'Airy',
+                coreColors: { primaryColor: '#027AD4', secondaryColor: '#49CDFC', accentColor: '#027AD4' },
+                darkColors: { mainBackground: '#131415' },
+                lightColors: { mainBackground: '#F0F3F9' },
+                options: { centerAlbumInfoText: false },
             });
         });
     });
