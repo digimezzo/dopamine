@@ -2,7 +2,7 @@
     // Floats above the content, so that showing a notification never moves anything
     position: fixed;
     right: 16px;
-    bottom: 96px; // Clears the playback pane
+    bottom: var(--notification-bar-bottom, 16px);
     max-width: min(420px, calc(100vw - 32px));
     min-height: 36px;
     z-index: 900; // Below the title bar, dialogs and window overlays
