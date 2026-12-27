@@ -80,6 +80,7 @@ export abstract class SettingsBase {
     public abstract listenbrainzUsername: string;
     public abstract listenbrainzToken: string;
     public abstract showLove: boolean;
+    public abstract skipUnlovedTracks: boolean;
     public abstract showAlbumOnNowPlayingPage: boolean;
     public abstract showYearOnNowPlayingPage: boolean;
     public abstract downloadArtistInformationFromLastFm: boolean;

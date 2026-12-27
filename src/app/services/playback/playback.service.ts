@@ -27,6 +27,7 @@ import { Track } from '../../data/entities/track';
 import { Constants } from '../../common/application/constants';
 import { DialogServiceBase } from '../dialog/dialog.service.base';
 import { AudioOutputDeviceService } from '../audio-output-device/audio-output-device.service';
+import { MetadataService } from '../metadata/metadata.service';
 
 interface PlayRequest {
     track: TrackModel;
@@ -70,6 +71,7 @@ export class PlaybackService {
         private dialogService: DialogServiceBase,
         private mediaSessionService: MediaSessionService,
         private audioOutputDeviceService: AudioOutputDeviceService,
+        private metadataService: MetadataService,
         private queuePersister: QueuePersister,
         private trackSorter: TrackSorter,
         private queue: Queue,
@@ -534,8 +536,8 @@ export class PlaybackService {
         return this.queue.getNextTrack(this.currentTrack, this.loopMode === LoopMode.All);
     }
 
-    // Without this, the wrong track would play next after changing the queue, shuffle or loop mode.
-    private updatePreloadedTrack(): void {
+    // Without this, the wrong track would play next after changing the queue, shuffle, loop mode or love.
+    public updatePreloadedTrack(): void {
         if (this.currentTrack == undefined || this.getTrackToPreload() === this._trackToPreload) {
             return;
         }
@@ -724,7 +726,23 @@ export class PlaybackService {
         this.trackService.saveSkipCount(this.currentTrack);
     }
 
+    private updateQueueTrackLove(trackWithUpToDateLove: TrackModel): void {
+        for (const track of this.queue.tracks ?? []) {
+            if (track.path === trackWithUpToDateLove.path) {
+                track.love = trackWithUpToDateLove.love;
+            }
+        }
+
+        this.updatePreloadedTrack();
+    }
+
     private initializeSubscriptions(): void {
+        this.subscription.add(
+            this.metadataService.loveSaved$.subscribe((track: TrackModel) => {
+                this.updateQueueTrackLove(track);
+            }),
+        );
+
         this.subscription.add(
             this.audioPlayer.playbackFinished$.subscribe(() => {
                 void this.playbackFinishedHandlerAsync();

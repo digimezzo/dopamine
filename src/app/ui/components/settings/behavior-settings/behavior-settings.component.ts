@@ -50,6 +50,15 @@ export class BehaviorSettingsComponent implements OnInit {
 
     public isWritingRatings: boolean = false;
 
+    public get skipUnlovedTracks(): boolean {
+        return this.settings.skipUnlovedTracks;
+    }
+
+    public set skipUnlovedTracks(v: boolean) {
+        this.settings.skipUnlovedTracks = v;
+        this.playbackService.updatePreloadedTrack();
+    }
+
     public async writeAllRatingsAsync(): Promise<void> {
         if (this.isWritingRatings) {
             return;

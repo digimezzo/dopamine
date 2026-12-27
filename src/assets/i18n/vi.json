@@ -269,6 +269,7 @@
     "last-fm-login-failed": "Không thể đăng nhập Last.fm",
     "love": "Yêu thích",
     "show-love": "Hiện nút 'Yêu thích'",
+    "skip-unloved-tracks": "Bỏ qua bài hát không thích",
     "save-love-error": "Đã xảy ra lỗi khi lưu 'Yêu thích'. Vui lòng xem tệp log để biết thêm thông tin.",
     "log-file": "Tệp log",
     "something-wrong-look-in-log-file": "Có lỗi xảy ra? Hãy xem vấn đề trong tệp log.",

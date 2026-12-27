@@ -269,6 +269,7 @@
     "last-fm-login-failed": "Last.fm inloggning misslyckades",
     "love": "Älskar",
     "show-love": "Visa 'Älskar'",
+    "skip-unloved-tracks": "Hoppa över ogillade spår",
     "save-love-error": "Ett fel uppstod när 'Älskar' skulle sparas. Vänligen verifiera loggen om du behöver mer information.",
     "log-file": "Loggfil",
     "something-wrong-look-in-log-file": "Gick något fel? Ta en titt i loggfilen.",
