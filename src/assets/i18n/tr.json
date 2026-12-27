@@ -209,6 +209,7 @@
     "online-preferences": "Lütfen çevrimiçi tercihlerinizi bize bildirin.",
     "no-playlists": "Çalma listesi yok",
     "remove-from-playback-queue": "Kuyruktan kaldır",
+    "play-next": "Sıradaki olarak çal",
     "add-to-playback-queue": "Kuyruğa ekle",
     "single-track-added-to-playback-queue": "Kuyruğa 1 şarkı eklendi",
     "multiple-tracks-added-to-playback-queue": "Kuyruğa {{numberOfAddedTracks}} şarkı eklendi",

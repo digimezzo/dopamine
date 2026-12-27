@@ -206,6 +206,9 @@
     <button mat-menu-item [matMenuTriggerFor]="addToPlaylistContextMenu">
       <span>{{ 'add-to-playlist' | translate }}</span>
     </button>
+    <button mat-menu-item (click)="onPlayNextAsync(album)">
+        <span>{{ 'play-next' | translate }}</span>
+    </button>
     <button mat-menu-item (click)="onAddToQueueAsync(album)">
       <span>{{ 'add-to-playback-queue' | translate }}</span>
     </button>

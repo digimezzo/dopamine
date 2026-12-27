@@ -555,6 +555,10 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
         this.contextMenuOpener.open(this.albumContextMenu, event, album);
     }
 
+    public async onPlayNextAsync(album: AlbumModel): Promise<void> {
+        await this.playbackService.playAlbumNextAsync(album);
+    }
+
     public async onAddToQueueAsync(album: AlbumModel): Promise<void> {
         await this.playbackService.addAlbumToQueueAsync(album);
     }

@@ -271,6 +271,53 @@ export class PlaybackService {
         await this.addTracksToQueueAsync(tracksForPlaylist.tracks);
     }
 
+    public async playTracksNextAsync(tracksToAdd: TrackModel[]): Promise<void> {
+        if (tracksToAdd.length === 0) {
+            return;
+        }
+
+        this.queue.addTracksNext(tracksToAdd, this.currentTrack);
+
+        if (!this._isPlaying) {
+            this.mediaSessionService.keepAlive();
+        }
+
+        this.scheduleQueueSave();
+        this.updatePreloadedTrack();
+        await this.notifyOfTracksAddedToPlaybackQueueAsync(tracksToAdd.length);
+    }
+
+    public async playArtistNextAsync(artistToPlay: ArtistModel, artistType: ArtistType): Promise<void> {
+        const tracksForArtists: TrackModels = this.trackService.getTracksForArtists([artistToPlay], artistType);
+        const orderedTracks: TrackModel[] = this.trackSorter.sortByAlbum(tracksForArtists.tracks);
+        await this.playTracksNextAsync(orderedTracks);
+    }
+
+    public async playGenreNextAsync(genreToPlay: GenreModel): Promise<void> {
+        if (genreToPlay == undefined) {
+            return;
+        }
+
+        const tracksForGenre: TrackModels = this.trackService.getTracksForGenres([genreToPlay.name]);
+        const orderedTracks: TrackModel[] = this.trackSorter.sortByAlbum(tracksForGenre.tracks);
+        await this.playTracksNextAsync(orderedTracks);
+    }
+
+    public async playAlbumNextAsync(albumToPlay: AlbumModel): Promise<void> {
+        const tracksForAlbum: TrackModels = this.trackService.getTracksForAlbums([albumToPlay.albumKey]);
+        const orderedTracks: TrackModel[] = this.trackSorter.sortByAlbum(tracksForAlbum.tracks);
+        await this.playTracksNextAsync(orderedTracks);
+    }
+
+    public async playPlaylistNextAsync(playlistToPlay: PlaylistModel): Promise<void> {
+        if (playlistToPlay == undefined) {
+            return;
+        }
+
+        const tracksForPlaylist: TrackModels = await this.playlistService.getTracksAsync([playlistToPlay]);
+        await this.playTracksNextAsync(tracksForPlaylist.tracks);
+    }
+
     public removeFromQueue(tracksToRemove: TrackModel[]): void {
         if (tracksToRemove.length === 0) {
             return;

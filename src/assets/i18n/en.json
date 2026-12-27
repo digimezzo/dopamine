@@ -209,6 +209,7 @@
     "online-preferences": "Please tell us your online preferences.",
     "no-playlists": "No playlists",
     "remove-from-playback-queue": "Remove from queue",
+    "play-next": "Play next",
     "add-to-playback-queue": "Add to queue",
     "single-track-added-to-playback-queue": "Added 1 song to queue",
     "multiple-tracks-added-to-playback-queue": "Added {{numberOfAddedTracks}} songs to queue",

@@ -209,6 +209,7 @@
     "online-preferences": "נא לספר לנו על העדפות הרשת שלך.",
     "no-playlists": "אין רשימות השמעה",
     "remove-from-playback-queue": "הסרה מהתור",
+    "play-next": "ניגון הבא בתור",
     "add-to-playback-queue": "הוספה לתור",
     "single-track-added-to-playback-queue": "שיר אחד נוסף לתור",
     "multiple-tracks-added-to-playback-queue": "נוספו {{numberOfAddedTracks}} שירים לתור",

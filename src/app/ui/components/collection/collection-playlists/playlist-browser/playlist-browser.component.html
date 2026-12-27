@@ -110,6 +110,9 @@
         <span>{{ 'resume-session' | translate }}</span>
       </button>
     }
+    <button mat-menu-item (click)="onPlayNextAsync(playlist)">
+        <span>{{ 'play-next' | translate }}</span>
+    </button>
     <button mat-menu-item (click)="onAddToQueueAsync(playlist)">
       <span>{{ 'add-to-playback-queue' | translate }}</span>
     </button>

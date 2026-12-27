@@ -22,6 +22,7 @@ describe('validate i18n', () => {
         'add-symbol',
         'add-symbol-error',
         'add-to-playback-queue',
+        'play-next',
         'add-to-playlist',
         'added-tracks',
         'advanced',

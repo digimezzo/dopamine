@@ -209,6 +209,7 @@
     "online-preferences": "Indica as tuas preferências online.",
     "no-playlists": "Sem playlists",
     "remove-from-playback-queue": "Remover da fila",
+    "play-next": "Reproduzir a seguir",
     "add-to-playback-queue": "Adicionar à fila",
     "single-track-added-to-playback-queue": "1 música adicionada à fila",
     "multiple-tracks-added-to-playback-queue": "{{numberOfAddedTracks}} músicas adicionadas à fila",

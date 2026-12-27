@@ -1212,4 +1212,49 @@ describe('Queue', () => {
             expect(queue.getNextTrack(queue.tracks[0], false)).toBe(queue.tracks[1]);
         });
     });
+
+    describe('addTracksNext', () => {
+        it('should insert the tracks after the current track', () => {
+            // Arrange
+            const track1: TrackModel = createTrackModel('1');
+            const track2: TrackModel = createTrackModel('2');
+            const queue: Queue = createQueue();
+            const queuedTracks: TrackModel[] = queue.setTracks([track1, track2], false);
+
+            // Act
+            queue.addTracksNext([createTrackModel('3'), createTrackModel('4')], queuedTracks[0]);
+
+            // Assert
+            expect(queue.tracksInPlaybackOrder.map((x) => x.path)).toEqual(['1', '3', '4', '2']);
+        });
+
+        it('should insert the tracks at the start when there is no current track', () => {
+            // Arrange
+            const track1: TrackModel = createTrackModel('1');
+            const track2: TrackModel = createTrackModel('2');
+            const queue: Queue = createQueue();
+            const queuedTracks: TrackModel[] = queue.setTracks([track1, track2], false);
+
+            // Act
+            queue.addTracksNext([createTrackModel('3'), createTrackModel('4')], undefined);
+
+            // Assert
+            expect(queue.tracksInPlaybackOrder.map((x) => x.path)).toEqual(['3', '4', '1', '2']);
+        });
+
+        it('should insert the tracks after the current track when shuffled', () => {
+            // Arrange
+            const track1: TrackModel = createTrackModel('1');
+            const track2: TrackModel = createTrackModel('2');
+            shufflerMock.setup((x) => x.shuffle([0, 1])).returns(() => [1, 0]);
+            const queue: Queue = createQueue();
+            const queuedTracks: TrackModel[] = queue.setTracks([track1, track2], true);
+
+            // Act
+            queue.addTracksNext([createTrackModel('3'), createTrackModel('4')], queuedTracks[1]);
+
+            // Assert
+            expect(queue.tracksInPlaybackOrder.map((x) => x.path)).toEqual(['2', '3', '4', '1']);
+        });
+    });
 });

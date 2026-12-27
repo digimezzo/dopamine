@@ -209,6 +209,7 @@
     "online-preferences": "لطفاً ترجیحات آنلاین خود را به ما بگویید.",
     "no-playlists": "لیست پخش وجود ندارد",
     "remove-from-playback-queue": "حذف از صف",
+    "play-next": "پخش بعدی",
     "add-to-playback-queue": "افزودن به صف",
     "single-track-added-to-playback-queue": "1 آهنگ به صف اضافه شد",
     "multiple-tracks-added-to-playback-queue": "آهنگ های {{numberOfAddedTracks}} را به صف اضافه کرد",

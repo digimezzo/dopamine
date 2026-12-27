@@ -209,6 +209,7 @@
     "online-preferences": "Bạn muốn dùng thao tác trực tuyến nào?",
     "no-playlists": "Chưa có danh sách phát",
     "remove-from-playback-queue": "Xóa khỏi hàng đợi",
+    "play-next": "Phát tiếp theo",
     "add-to-playback-queue": "Thêm vào hàng đợi",
     "single-track-added-to-playback-queue": "Đã thêm 1 bài hát vào hàng đợi",
     "multiple-tracks-added-to-playback-queue": "Đã thêm {{numberOfAddedTracks}} bài hát vào hàng đợi",

@@ -209,6 +209,7 @@
     "online-preferences": "Podaj swoje preferencje sieciowe.",
     "no-playlists": "Brak list odtwarzania",
     "remove-from-playback-queue": "Usuń z kolejki",
+    "play-next": "Odtwórz jako następne",
     "add-to-playback-queue": "Dodaj do kolejki",
     "single-track-added-to-playback-queue": "Dodano utwór do kolejki",
     "multiple-tracks-added-to-playback-queue": "Dodano {{numberOfAddedTracks}} utwory(ów) do kolejki",

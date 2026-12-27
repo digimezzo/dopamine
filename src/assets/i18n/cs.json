@@ -209,6 +209,7 @@
     "online-preferences": "Řekněte nám prosím vaše online předvolby.",
     "no-playlists": "Žádné seznamy skladeb",
     "remove-from-playback-queue": "Odebrat z fronty",
+    "play-next": "Přehrát jako další",
     "add-to-playback-queue": "Přidat do fronty",
     "single-track-added-to-playback-queue": "Do fronty byla přidána 1 skladba",
     "multiple-tracks-added-to-playback-queue": "Do fronty bylo přidáno {{numberOfAddedTracks}} skladeb",
