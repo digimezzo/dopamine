@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Skip unloved tracks
 - Play next
 - UI zoom (for users on 4K displays)
+- Airy theme (Thank you @vp1981-lab)
 
 ### Changed
 
