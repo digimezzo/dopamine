@@ -2,7 +2,7 @@ import log from 'electron-log';
 import { alacToWavAsync } from './alac/alac-to-wav';
 import { readMp4AlacTrack } from './alac/mp4-alac-reader';
 import { aiffToWavPartsAsync, cafToWavPartsAsync } from './aiff-caf/aiff-caf-to-wav';
-import { readFlacWithoutInvalidPicturesAsync } from './flac/flac-pictures';
+import { readPlayableFlacAsync } from './flac/flac-pictures';
 import { MidiSynthesisProgress } from './midi/midi-synthesis-progress';
 import { midiToWavAsync } from './midi/midi-to-wav';
 import { repairMp3 } from './mp3/mp3-repair';
@@ -12,7 +12,7 @@ const MAX_CACHED_SOURCES = 3;
 
 // Chromium can't play ALAC, or any CAF or AIFF file, so these are converted to an in-memory WAV file.
 // MIDI files are synthesized to an in-memory WAV file.
-// It also can't play FLAC files with an invalid picture, so these are played from memory without that picture.
+// It also has trouble with some FLAC files (invalid picture or incomplete frame headers), which are repaired in memory.
 // It stops in the middle of some damaged MP3 files, so these are played from memory without the damaged data.
 export class DecodedAudioSource {
     private static sources: Map<string, Promise<string>> = new Map();
@@ -73,7 +73,7 @@ export class DecodedAudioSource {
 
             if (this.isFlac(url)) {
                 // Reverses PathUtils.createPlayableAudioFilePath()
-                const flac: Buffer | undefined = await readFlacWithoutInvalidPicturesAsync(decodeURIComponent(url.replace('file:///', '')));
+                const flac: Buffer | undefined = await readPlayableFlacAsync(decodeURIComponent(url.replace('file:///', '')));
 
                 return flac == undefined ? url : URL.createObjectURL(new Blob([flac as BlobPart], { type: 'audio/flac' }));
             }
