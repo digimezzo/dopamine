@@ -1,3 +1,6 @@
+import { FileServiceBase } from '../../../services/file/file.service.base';
+import { MatDrawer } from '@angular/material/sidenav';
+import { PlaybackQueueDockService } from '../../../services/playback-queue-dock/playback-queue-dock.service';
 import { Observable, Subject } from 'rxjs';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { PlaybackQueueComponent } from './playback-queue.component';
@@ -32,6 +35,10 @@ describe('PlaybackQueueComponent', () => {
     let navigationServiceShowPlaybackQueueRequested: Subject<void>;
     let refreshPlaybackQueueListRequested: Subject<void>;
     let settingsMock: any;
+    let dockServiceMock: IMock<PlaybackQueueDockService>;
+    let drawerMock: IMock<MatDrawer>;
+    let routerStub: any;
+    let fileServiceMock: IMock<FileServiceBase>;
 
     function createComponent(): PlaybackQueueComponent {
         return new PlaybackQueueComponent(
@@ -43,6 +50,10 @@ describe('PlaybackQueueComponent', () => {
             navigationServiceMock.object,
             searchServiceMock.object,
             settingsMock,
+            dockServiceMock.object,
+            routerStub,
+            fileServiceMock.object,
+            drawerMock.object,
         );
     }
 
@@ -57,6 +68,10 @@ describe('PlaybackQueueComponent', () => {
         dateTimeMock = Mock.ofType<DateTime>();
         translatorServiceMock = Mock.ofType<TranslatorServiceBase>();
         settingsMock = new SettingsMock();
+        dockServiceMock = Mock.ofType<PlaybackQueueDockService>();
+        drawerMock = Mock.ofType<MatDrawer>();
+        routerStub = { url: '/collection' };
+        fileServiceMock = Mock.ofType<FileServiceBase>();
 
         searchServiceMock
             .setup((x) =>
@@ -341,6 +356,8 @@ describe('PlaybackQueueComponent', () => {
 
             // Assert
             expect(component.searchText).toEqual('');
+            // All timers have run, so the highlight is gone again
+            expect(component.isHighlighted(playbackQueue.tracks[1])).toBeFalsy();
         });
     });
 
@@ -385,6 +402,103 @@ describe('PlaybackQueueComponent', () => {
             // Assert
             playbackServiceMock.verify((x) => x.reorderQueue(It.isAny(), It.isAny()), Times.never());
             selectionWatcherMock.verify((x) => x.initialize(It.isAny()), Times.never());
+        });
+    });
+
+    describe('pinning', () => {
+        it('should be possible to pin the queue from the drawer in the collection', () => {
+            expect(createComponent().canPin).toBeTruthy();
+        });
+
+        it('should not be possible to pin the queue outside of the collection', () => {
+            routerStub.url = '/nowplaying';
+
+            expect(createComponent().canPin).toBeFalsy();
+        });
+
+        it('should not be possible to pin a queue which is already docked', () => {
+            const component: PlaybackQueueComponent = createComponent();
+            component.isDocked = true;
+
+            expect(component.canPin).toBeFalsy();
+        });
+
+        it('should pin the queue and close the drawer', () => {
+            createComponent().pin();
+
+            dockServiceMock.verify((x) => x.pin(), Times.once());
+            drawerMock.verify((x) => x.close(), Times.once());
+        });
+
+        it('should unpin the queue', () => {
+            createComponent().unpin();
+
+            dockServiceMock.verify((x) => x.unpin(), Times.once());
+        });
+    });
+
+    describe('dropping files', () => {
+        function createDragEvent(type: string): any {
+            return {
+                dataTransfer: { types: [type], files: [{ name: 'track.mp3' }] },
+                preventDefault: jest.fn(),
+                stopPropagation: jest.fn(),
+            };
+        }
+
+        it('should add dropped files to the queue without letting the window handle them', async () => {
+            const event: any = createDragEvent('Files');
+
+            await createComponent().onDropAsync(event);
+
+            fileServiceMock.verify((x) => x.addDroppedFilesToQueueAsync(It.isAny()), Times.once());
+            expect(event.stopPropagation).toHaveBeenCalled();
+        });
+
+        it('should ignore anything which is not a file', async () => {
+            await createComponent().onDropAsync(createDragEvent('text/plain'));
+
+            fileServiceMock.verify((x) => x.addDroppedFilesToQueueAsync(It.isAny()), Times.never());
+        });
+
+        it('should scroll to the added files and clear the search which could hide them', async () => {
+            jest.useFakeTimers();
+            const component: PlaybackQueueComponent = createComponent();
+            const scrollToIndex = jest.fn();
+            component.viewPort = { scrollToIndex } as any;
+            component.searchText = 'something';
+            fileServiceMock
+                .setup((x) => x.addDroppedFilesToQueueAsync(It.isAny()))
+                .returns(() => {
+                    playbackQueue.addTrack(
+                        new TrackModel(new Track('NewPath'), dateTimeMock.object, translatorServiceMock.object, settingsMock),
+                    );
+                    return Promise.resolve();
+                });
+
+            await component.onDropAsync(createDragEvent('Files'));
+
+            expect(component.isHighlighted(playbackQueue.tracks[0])).toBeFalsy();
+            expect(component.isHighlighted(playbackQueue.tracks[1])).toBeTruthy();
+
+            jest.runAllTimers();
+
+            expect(scrollToIndex).toHaveBeenCalledWith(1, 'smooth');
+            expect(component.searchText).toEqual('');
+            jest.useRealTimers();
+        });
+
+        it('should not scroll when nothing was added', async () => {
+            jest.useFakeTimers();
+            const component: PlaybackQueueComponent = createComponent();
+            const scrollToIndex = jest.fn();
+            component.viewPort = { scrollToIndex } as any;
+
+            await component.onDropAsync(createDragEvent('Files'));
+            jest.runAllTimers();
+
+            expect(scrollToIndex).not.toHaveBeenCalled();
+            jest.useRealTimers();
         });
     });
 });

@@ -1,3 +1,4 @@
+import { PlaybackQueueDockService } from '../../../../services/playback-queue-dock/playback-queue-dock.service';
 import { Observable, Subject } from 'rxjs';
 import { IMock, Mock, Times } from 'typemoq';
 import { CollectionTracksComponent } from './collection-tracks.component';
@@ -40,6 +41,8 @@ describe('CollectionTracksComponent', () => {
             indexingServiceMock.object,
             schedulerMock.object,
             loggerMock.object,
+            Mock.ofType<PlaybackQueueDockService>().object,
+            settingsMock,
         );
 
         return component;

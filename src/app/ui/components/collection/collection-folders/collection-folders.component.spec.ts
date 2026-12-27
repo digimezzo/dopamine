@@ -1,3 +1,4 @@
+import { PlaybackQueueDockService } from '../../../../services/playback-queue-dock/playback-queue-dock.service';
 import { SplitGutterInteractionEvent } from 'angular-split';
 import { Observable, Subject } from 'rxjs';
 import { IMock, It, Mock, Times } from 'typemoq';
@@ -110,6 +111,7 @@ describe('CollectionFoldersComponent', () => {
             desktopMock.object,
             new PathValidator(),
             scrollPositionServiceMock.object,
+            Mock.ofType<PlaybackQueueDockService>().object,
         );
     }
 

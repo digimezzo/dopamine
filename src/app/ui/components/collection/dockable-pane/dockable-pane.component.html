@@ -1,0 +1,31 @@
+@if (this.dockService.isPinned) {
+    <div class="dockable-pane__tabs d-flex flex-row px-3 pt-2" role="tablist">
+        <button
+            type="button"
+            role="tab"
+            class="dockable-pane__tab ellipsis mr-3"
+            [class.dockable-pane__tab--selected]="!this.dockService.isQueueShown"
+            [attr.aria-selected]="!this.dockService.isQueueShown"
+            (click)="this.dockService.hideQueue()"
+        >
+            {{ this.contentTitle | translate }}
+        </button>
+        <button
+            type="button"
+            role="tab"
+            class="dockable-pane__tab ellipsis"
+            [class.dockable-pane__tab--selected]="this.dockService.isQueueShown"
+            [attr.aria-selected]="this.dockService.isQueueShown"
+            (click)="this.dockService.showQueue()"
+        >
+            {{ 'playback-queue' | translate }}
+        </button>
+    </div>
+}
+<!-- Hidden instead of removed, so that selection and scroll position survive switching tabs -->
+<div class="dockable-pane__body" [hidden]="this.dockService.isQueueShown">
+    <ng-content></ng-content>
+</div>
+@if (this.dockService.isQueueShown) {
+    <app-playback-queue class="dockable-pane__body p-3" [isDocked]="true" [showTitle]="false"></app-playback-queue>
+}

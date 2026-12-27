@@ -10,6 +10,8 @@ export class SettingsMock implements SettingsBase {
     public albumsDefinedByTitle: boolean;
     public albumsDefinedByTitleAndArtist: boolean;
     public albumsRightPaneWidthPercent: number;
+    public pinPlaybackQueue: boolean;
+    public playbackQueuePaneWidthPercent: number;
     public albumsTabSelectedAlbum: string;
     public albumsTabSelectedAlbumOrder: string;
     public albumsTabSelectedTrackOrder: string;

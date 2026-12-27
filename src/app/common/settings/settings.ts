@@ -266,6 +266,24 @@ export class Settings implements SettingsBase {
         this.set('albumsRightPaneWidthPercent', v);
     }
 
+    // pinPlaybackQueue
+    public get pinPlaybackQueue(): boolean {
+        return this.get<boolean>('pinPlaybackQueue');
+    }
+
+    public set pinPlaybackQueue(v: boolean) {
+        this.set('pinPlaybackQueue', v);
+    }
+
+    // playbackQueuePaneWidthPercent
+    public get playbackQueuePaneWidthPercent(): number {
+        return this.get<number>('playbackQueuePaneWidthPercent');
+    }
+
+    public set playbackQueuePaneWidthPercent(v: number) {
+        this.set('playbackQueuePaneWidthPercent', v);
+    }
+
     // foldersLeftPaneWidthPercent
     public get foldersLeftPaneWidthPercent(): number {
         return this.get<number>('foldersLeftPaneWidthPercent');

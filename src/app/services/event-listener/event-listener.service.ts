@@ -1,4 +1,4 @@
-import { ipcRenderer } from 'electron';
+import { ipcRenderer, webUtils } from 'electron';
 import { Observable, Subject } from 'rxjs';
 import { EventListenerServiceBase } from './event-listener.service.base';
 
@@ -8,6 +8,11 @@ export class EventListenerService implements EventListenerServiceBase {
 
     public argumentsReceived$: Observable<string[]> = this.argumentsReceived.asObservable();
     public filesDropped$: Observable<string[]> = this.filesDropped.asObservable();
+
+    public getPathForFile(file: File): string {
+        // Electron no longer provides File.path
+        return webUtils.getPathForFile(file);
+    }
 
     public listenToEvents(): void {
         ipcRenderer.on('arguments-received', (event, argv: string[] | undefined) => {
@@ -27,15 +32,7 @@ export class EventListenerService implements EventListenerServiceBase {
                 return;
             }
 
-            const filePaths: string[] = [];
-
-            const files = Array.from(event.dataTransfer.files) as (File & { path: string })[];
-
-            for (const f of files) {
-                filePaths.push(f.path);
-            }
-
-            this.filesDropped.next(filePaths);
+            this.filesDropped.next(Array.from(event.dataTransfer.files).map((file) => this.getPathForFile(file)));
         });
     }
 }

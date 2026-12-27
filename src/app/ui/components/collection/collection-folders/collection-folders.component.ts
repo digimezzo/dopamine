@@ -1,3 +1,5 @@
+import { PaneWidthLimitsDirective } from '../../../directives/pane-width-limits.directive';
+import { PlaybackQueueDockService } from '../../../../services/playback-queue-dock/playback-queue-dock.service';
 import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { SplitGutterInteractionEvent } from 'angular-split';
@@ -70,6 +72,7 @@ export class CollectionFoldersComponent extends BaseVirtualScrollBrowser impleme
         private desktop: DesktopBase,
         private pathValidator: PathValidator,
         scrollPositionService: ScrollPositionService,
+        public dockService: PlaybackQueueDockService,
     ) {
         super(scrollPositionService, searchService);
     }
@@ -93,6 +96,8 @@ export class CollectionFoldersComponent extends BaseVirtualScrollBrowser impleme
 
     public leftPaneSize: number = this.settings.foldersLeftPaneWidthPercent;
     public rightPaneSize: number = 100 - this.settings.foldersLeftPaneWidthPercent;
+
+    public queuePaneSize: number = this.settings.playbackQueuePaneWidthPercent;
 
     public folders: FolderModel[] = [];
     public openedFolder: FolderModel;
@@ -143,8 +148,22 @@ export class CollectionFoldersComponent extends BaseVirtualScrollBrowser impleme
 
     public splitDragEnd(event: SplitGutterInteractionEvent): void {
         this.leftPaneSize = <number>event.sizes[0];
-        this.rightPaneSize = <number>event.sizes[1];
+        this.rightPaneSize = 100 - this.leftPaneSize;
+
+        if (event.sizes.length > 2) {
+            this.queuePaneSize = <number>event.sizes[2];
+            this.settings.playbackQueuePaneWidthPercent = this.queuePaneSize;
+        }
+
         this.settings.foldersLeftPaneWidthPercent = <number>event.sizes[0];
+    }
+
+    public paneSizes(paneLimits: PaneWidthLimitsDirective): number[] {
+        if (!this.dockService.isQueueShown) {
+            return paneLimits.sizes(this.leftPaneSize, this.rightPaneSize);
+        }
+
+        return paneLimits.sizes(this.leftPaneSize, this.rightPaneSize - this.queuePaneSize, this.queuePaneSize);
     }
 
     public getFolders(): void {

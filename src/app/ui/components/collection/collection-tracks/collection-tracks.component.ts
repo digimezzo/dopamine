@@ -1,3 +1,6 @@
+import { SplitGutterInteractionEvent } from 'angular-split';
+import { SettingsBase } from '../../../../common/settings/settings.base';
+import { PlaybackQueueDockService } from '../../../../services/playback-queue-dock/playback-queue-dock.service';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Constants } from '../../../../common/application/constants';
@@ -29,9 +32,18 @@ export class CollectionTracksComponent implements OnInit, OnDestroy {
         private indexingService: IndexingService,
         private scheduler: SchedulerBase,
         private logger: Logger,
+        public dockService: PlaybackQueueDockService,
+        private settings: SettingsBase,
     ) {}
 
     public tracks: TrackModels = new TrackModels();
+
+    public queuePaneSize: number = 25;
+
+    public splitDragEnd(event: SplitGutterInteractionEvent): void {
+        this.queuePaneSize = <number>event.sizes[1];
+        this.settings.playbackQueuePaneWidthPercent = this.queuePaneSize;
+    }
 
     public ngOnDestroy(): void {
         this.subscription.unsubscribe();
@@ -39,6 +51,8 @@ export class CollectionTracksComponent implements OnInit, OnDestroy {
     }
 
     public async ngOnInit(): Promise<void> {
+        this.queuePaneSize = this.settings.playbackQueuePaneWidthPercent;
+
         this.subscription.add(
             this.collectionService.collectionChanged$.subscribe(() => {
                 PromiseUtils.noAwait(this.fillListsAsync());

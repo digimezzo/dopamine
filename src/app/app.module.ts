@@ -318,6 +318,7 @@ import { EditSmartPlaylistDialogComponent } from './ui/components/dialogs/edit-s
 import { HighlightsPlaybackPaneComponent } from './ui/components/highlights/highlights-playback-pane/highlights-playback-pane.component';
 import { WindowDraggableDirective } from './ui/directives/window-draggable.directive';
 import { ControlsVisibilityDirective, ControlTooltipDirective } from './ui/directives/controls-visibility.directive';
+import { DockablePaneComponent } from './ui/components/collection/dockable-pane/dockable-pane.component';
 import { PaneWidthLimitsDirective } from './ui/directives/pane-width-limits.directive';
 import { EditAlbumDialogComponent } from './ui/components/dialogs/edit-album-dialog/edit-album-dialog.component';
 import { ListenbrainzApi } from './common/api/listenbrainz/listenbrainz.api';
@@ -453,6 +454,7 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         AlbumBrowserComponent,
         TrackBrowserComponent,
         PlaybackQueueComponent,
+        DockablePaneComponent,
         NowPlayingComponent,
         HighlightsComponent,
         AlbumPlaceholderComponent,
