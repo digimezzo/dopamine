@@ -62,6 +62,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Multi-item selections don't look too great
 - Corrupt embedded covers cannot be displayed
 - Playback freezes with specific Flac files
+- A seemingly random cover is assigned to songs without cover
 
 ## [3.0.14] - 2026-12-23
 
