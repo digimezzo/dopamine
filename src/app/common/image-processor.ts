@@ -33,6 +33,24 @@ function webp() {
 
 const Jimp = createJimp({ formats: [...defaultFormats, webp], plugins: defaultPlugins });
 
+let jpegDecoderPromise: Promise<typeof import('@jsquash/jpeg/decode.js')> | undefined;
+
+// mozjpeg recovers damaged (e.g. truncated) JPEG data which Jimp's decoder rejects.
+async function decodeDamagedJpegAsync(data: Buffer) {
+    jpegDecoderPromise ??= Promise.all([
+        import('@jsquash/jpeg/decode.js'),
+        import('@jsquash/jpeg/codec/dec/mozjpeg_dec.wasm'),
+    ]).then(async ([decoder, wasm]) => {
+        await decoder.init({ wasmBinary: Buffer.from(wasm.default.split(',')[1], 'base64') });
+        return decoder;
+    });
+
+    const decoder = await jpegDecoderPromise;
+    const bitmap = await decoder.default(new Uint8Array(data).buffer);
+
+    return { width: bitmap.width, height: bitmap.height, data: Buffer.from(new Uint8Array(bitmap.data)) };
+}
+
 @Injectable()
 export class ImageProcessor {
     public constructor(private fileAccess: FileAccessBase) {}
@@ -71,7 +89,7 @@ export class ImageProcessor {
         }
 
         // Fallback using Jimp, which is much slower than NativeImage.
-        const fallbackImage = await Jimp.read(imageBuffer);
+        const fallbackImage = await this.readWithFallbackAsync(imageBuffer);
         if (fallbackImage.bitmap.width > maxWidth || fallbackImage.bitmap.height > maxHeight) {
             const size: Size = this.fitSize(fallbackImage.bitmap, maxWidth, maxHeight);
             fallbackImage.resize({ w: size.width, h: size.height });
@@ -88,9 +106,23 @@ export class ImageProcessor {
             return image.toJPEG(jpegQuality);
         }
 
-        const fallbackImage = await Jimp.read(imageBuffer);
+        const fallbackImage = await this.readWithFallbackAsync(imageBuffer);
 
         return await fallbackImage.getBuffer('image/jpeg', { quality: jpegQuality });
+    }
+
+    private async readWithFallbackAsync(imageBuffer: Buffer) {
+        try {
+            return await Jimp.read(imageBuffer);
+        } catch (e: unknown) {
+            const isJpeg: boolean = imageBuffer[0] === 0xff && imageBuffer[1] === 0xd8;
+
+            if (!isJpeg) {
+                throw e;
+            }
+
+            return Jimp.fromBitmap(await decodeDamagedJpegAsync(imageBuffer));
+        }
     }
 
     private fitSize(size: Size, maxWidth: number, maxHeight: number): Size {

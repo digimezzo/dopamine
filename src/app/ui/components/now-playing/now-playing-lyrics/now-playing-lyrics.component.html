@@ -31,14 +31,6 @@
           {{ this.lyrics?.sourceName }}<i class="secondary-text las la-globe ml-1"></i>
         </div>
       }
-      @if (!this.isBusy && this.hasRichLyrics) {
-        <app-icon-button
-          class="app-now-playing-lyrics__toggle secondary-text"
-          [icon]="this.showSyncedLyrics ? 'las la-align-left' : 'las la-stream'"
-          matTooltip="{{ (this.showSyncedLyrics ? 'show-full-lyrics' : 'show-synced-lyrics') | translate }}"
-          (click)="this.toggleFullLyrics()"
-        ></app-icon-button>
-      }
     </div>
     <app-playback-information
       class="app-now-playing-lyrics__playback-info"
@@ -55,10 +47,10 @@
   }
   @if (!this.isBusy) {
     <div class="app-now-playing-lyrics__text">
-      @if (this.showSyncedLyrics) {
+      @if (this.hasRichLyrics) {
         <app-rich-lyrics [lyrics]="this.lyrics!"></app-rich-lyrics>
       }
-      @if (this.hasLyrics && !this.showSyncedLyrics) {
+      @if (this.hasLyrics && !this.hasRichLyrics) {
         <app-plain-lyrics
           [lyrics]="this.lyrics"
           [fontSize]="this.settings.richLyricsFontSize"

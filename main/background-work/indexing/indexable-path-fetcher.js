@@ -1,4 +1,5 @@
-﻿const { IndexablePath } = require('./indexable-path');
+﻿const { FolderExclusions } = require('./folder-exclusions');
+const { IndexablePath } = require('./indexable-path');
 const { FileFormats } = require('../common/application/file-formats');
 
 class IndexablePathFetcher {
@@ -19,12 +20,16 @@ class IndexablePathFetcher {
             this.logger.error(e, 'An error occurred while getting folders', 'IndexablePathFetcher', 'getIndexablePathsForAllFoldersAsync');
         }
 
+        // Not caught: indexing without the exclusions would add excluded files.
+        const exclusions = new FolderExclusions(this.folderRepository.getExcludedFolders().map((x) => x.path));
+
         for (const folder of folders) {
             if (this.fileAccess.pathExists(folder.path)) {
                 try {
                     const indexablePathsForFolder = await this.getIndexablePathsForSingleFolderAsync(
                         folder,
                         FileFormats.supportedAudioExtensions,
+                        exclusions,
                     );
 
                     indexablePaths.push(...indexablePathsForFolder);
@@ -42,11 +47,11 @@ class IndexablePathFetcher {
         return indexablePaths;
     }
 
-    async getIndexablePathsForSingleFolderAsync(folder, validFileExtensions) {
+    async getIndexablePathsForSingleFolderAsync(folder, validFileExtensions, exclusions) {
         const indexablePaths = [];
 
         try {
-            const directoryWalkResult = await this.directoryWalker.getFilesInDirectoryAsync(folder.path);
+            const directoryWalkResult = await this.directoryWalker.getFilesInDirectoryAsync(folder.path, exclusions);
 
             for (const e of directoryWalkResult.errors) {
                 this.logger.error(

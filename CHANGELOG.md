@@ -3,7 +3,7 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [3.1.0] - 2026-12-26
+## [3.1.0] - 2026-12-27
 
 ### Added
 
@@ -12,11 +12,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MIDI support
 - Interactive scrollable rich lyrics, embedded timed lyrics, album browser lyrics view, and mini player lyrics overlay (Thank you @ProfBackend)
 - Support for BMP playlist images (Thank you @Jasco4)
+- "Preserve pitch" option in the playback speed menu. It is off by default, so the pitch now changes with the playback speed unless you turn it on. It is not available with gapless playback.
+- Back-up and restore of playcount and skipcount
+- Exclude subfolders from your collection
+- Sort Albums by Folder (Thank you @Miles401)
+- Save ratings to OGG, OPUS and FLAC files
+- Remember scroll positions after a restart
+- Skip unloved tracks
 
 ### Changed
 
 - Refreshing the collection is faster when many songs need updating (Thank you @Jasco4)
 - Updated the Vietnamese translation (Thank you @honhatduy)
+- The notification bar is now a toast
 
 ### Fixed
 
@@ -46,6 +54,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Outdated song information is shown for MP3 files that contain several ID3 tags (Thank you @Jasco4)
 - Memory use grows with every song played in the normal player (Thank you @Jasco4)
 - With gapless playback, the song position isn't shown immediately after restarting the app (Thank you @Jasco4)
+- Cover player queue search box goes out of bounds
+- Multi-item selections don't look too great
+- Corrupt embedded covers cannot be displayed
 
 ## [3.0.14] - 2026-12-23
 

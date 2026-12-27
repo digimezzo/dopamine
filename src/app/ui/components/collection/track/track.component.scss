@@ -1,4 +1,5 @@
 .app-track__body {
+    align-items: center; /* keeps the content centred between the row gaps */
     display: flex;
     flex-direction: row;
     height: 46px;

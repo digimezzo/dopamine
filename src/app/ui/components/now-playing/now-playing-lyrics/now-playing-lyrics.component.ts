@@ -64,14 +64,6 @@ export class NowPlayingLyricsComponent implements OnInit, OnDestroy {
         );
     }
 
-    public get showSyncedLyrics(): boolean {
-        return this.hasRichLyrics && !this.settings.showFullLyrics;
-    }
-
-    public toggleFullLyrics(): void {
-        this.settings.showFullLyrics = !this.settings.showFullLyrics;
-    }
-
     public get lyrics(): LyricsModel | undefined {
         return this._lyrics;
     }

@@ -53,3 +53,7 @@
     flex-direction: row;
     height: $titlebar-height;
 }
+
+app-notification-bar {
+    --notification-bar-bottom: 96px; // Clears the playback pane
+}

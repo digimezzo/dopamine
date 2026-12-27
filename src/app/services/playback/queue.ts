@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Logger } from '../../common/logger';
 import { Shuffler } from '../../common/shuffler';
 import { TrackModel } from '../track/track-model';
+import { SettingsBase } from '../../common/settings/settings.base';
 
 @Injectable({ providedIn: 'root' })
 export class Queue {
@@ -11,6 +12,7 @@ export class Queue {
     public constructor(
         private shuffler: Shuffler,
         private logger: Logger,
+        private settings: SettingsBase,
     ) {}
 
     public get tracks(): TrackModel[] {
@@ -107,15 +109,12 @@ export class Queue {
     }
 
     public getFirstTrack(): TrackModel | undefined {
-        if (this.playbackOrder == undefined) {
+        if (this.playbackOrder == undefined || this.playbackOrder.length === 0) {
             return undefined;
         }
 
-        if (this.playbackOrder.length === 0) {
-            return undefined;
-        }
-
-        return this._tracks[this.playbackOrder[0]];
+        // If every track is unloved, the user explicitly chose them, so we still play the first one.
+        return this.findPlayableTrack(0, 1, false) ?? this._tracks[this.playbackOrder[0]];
     }
 
     public getPreviousTrack(currentTrack: TrackModel | undefined, allowWrapAround: boolean): TrackModel | undefined {
@@ -123,28 +122,11 @@ export class Queue {
             return undefined;
         }
 
-        const minimumIndex: number = 0;
-        const maximumIndex: number = this.playbackOrder.length - 1;
-
-        if (currentTrack == undefined) {
-            return this._tracks[this.playbackOrder[minimumIndex]];
+        if (currentTrack == undefined || !this._tracks.includes(currentTrack)) {
+            return this.findPlayableTrack(0, 1, false);
         }
 
-        if (!this._tracks.includes(currentTrack)) {
-            return this._tracks[this.playbackOrder[minimumIndex]];
-        }
-
-        const currentIndex: number = this.getPlaybackOrderIndex(currentTrack);
-
-        if (currentIndex > minimumIndex) {
-            return this._tracks[this.playbackOrder[currentIndex - 1]];
-        }
-
-        if (allowWrapAround) {
-            return this._tracks[this.playbackOrder[maximumIndex]];
-        }
-
-        return undefined;
+        return this.findPlayableTrack(this.getPlaybackOrderIndex(currentTrack) - 1, -1, allowWrapAround);
     }
 
     public getNextTrack(currentTrack: TrackModel | undefined, allowWrapAround: boolean): TrackModel | undefined {
@@ -152,25 +134,32 @@ export class Queue {
             return undefined;
         }
 
-        const minimumIndex: number = 0;
-        const maximumIndex: number = this.playbackOrder.length - 1;
-
-        if (currentTrack == undefined) {
-            return this._tracks[this.playbackOrder[minimumIndex]];
+        if (currentTrack == undefined || !this._tracks.includes(currentTrack)) {
+            return this.findPlayableTrack(0, 1, false);
         }
 
-        if (!this._tracks.includes(currentTrack)) {
-            return this._tracks[this.playbackOrder[minimumIndex]];
-        }
+        return this.findPlayableTrack(this.getPlaybackOrderIndex(currentTrack) + 1, 1, allowWrapAround);
+    }
 
-        const currentIndex: number = this.getPlaybackOrderIndex(currentTrack);
+    private findPlayableTrack(startIndex: number, step: 1 | -1, allowWrapAround: boolean): TrackModel | undefined {
+        const length: number = this.playbackOrder.length;
 
-        if (currentIndex < maximumIndex) {
-            return this._tracks[this.playbackOrder[currentIndex + 1]];
-        }
+        for (let offset: number = 0; offset < length; offset++) {
+            let index: number = startIndex + offset * step;
 
-        if (allowWrapAround) {
-            return this._tracks[this.playbackOrder[minimumIndex]];
+            if (index < 0 || index >= length) {
+                if (!allowWrapAround) {
+                    return undefined;
+                }
+
+                index = (index + length) % length;
+            }
+
+            const track: TrackModel = this._tracks[this.playbackOrder[index]];
+
+            if (!this.settings.skipUnlovedTracks || track.love !== -1) {
+                return track;
+            }
         }
 
         return undefined;

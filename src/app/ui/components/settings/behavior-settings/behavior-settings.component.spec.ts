@@ -1,4 +1,4 @@
-import { IMock, Mock } from 'typemoq';
+import { IMock, Mock, Times } from 'typemoq';
 import { BehaviorSettingsComponent } from './behavior-settings.component';
 import { MediaSessionService } from '../../../../services/media-session/media-session.service';
 import { DockService } from '../../../../services/dock/dock.service';
@@ -9,6 +9,7 @@ import { TranslatorServiceBase } from '../../../../services/translator/translato
 import { Logger } from '../../../../common/logger';
 import { AudioOutputDeviceService } from '../../../../services/audio-output-device/audio-output-device.service';
 import { PlaybackService } from '../../../../services/playback/playback.service';
+import { MetadataService } from '../../../../services/metadata/metadata.service';
 import { SettingsMock } from '../../../../testing/settings-mock';
 
 describe('BehaviorSettingsComponent', () => {
@@ -23,7 +24,10 @@ describe('BehaviorSettingsComponent', () => {
     let audioOutputDeviceServiceMock: IMock<AudioOutputDeviceService>;
     let playbackServiceMock: IMock<PlaybackService>;
 
+    let metadataServiceMock: IMock<MetadataService>;
+
     beforeEach(() => {
+        metadataServiceMock = Mock.ofType<MetadataService>();
         settingsMock = Mock.ofType<SettingsBase>();
         trayServiceMock = Mock.ofType<TrayServiceBase>();
         mediaSessionServiceMock = Mock.ofType<MediaSessionService>();
@@ -45,7 +49,37 @@ describe('BehaviorSettingsComponent', () => {
             loggerMock.object,
             audioOutputDeviceServiceMock.object,
             playbackServiceMock.object,
+            metadataServiceMock.object,
         );
+    });
+
+    describe('writeAllRatingsAsync', () => {
+        beforeEach(() => {
+            translatorServiceMock.setup((x) => x.getAsync('write-all-ratings')).returns(() => Promise.resolve('title'));
+            translatorServiceMock.setup((x) => x.getAsync('confirm-write-all-ratings')).returns(() => Promise.resolve('text'));
+        });
+
+        it('should write all ratings and show the result', async () => {
+            const result = { written: 3, failed: 1 };
+            metadataServiceMock.setup((x) => x.writeAllRatingsToFilesAsync()).returns(() => Promise.resolve(result));
+            translatorServiceMock.setup((x) => x.getAsync('ratings-written-to-files', result)).returns(() => Promise.resolve('done'));
+
+            dialogServiceMock.setup((x) => x.showConfirmationDialogAsync('title', 'text')).returns(() => Promise.resolve(true));
+
+            await component.writeAllRatingsAsync();
+
+            dialogServiceMock.verify((x) => x.showInfoDialog('done'), Times.once());
+            expect(component.isWritingRatings).toBeFalsy();
+        });
+
+        it('should not write ratings if the user does not confirm', async () => {
+            dialogServiceMock.setup((x) => x.showConfirmationDialogAsync('title', 'text')).returns(() => Promise.resolve(false));
+
+            await component.writeAllRatingsAsync();
+
+            metadataServiceMock.verify((x) => x.writeAllRatingsToFilesAsync(), Times.never());
+            expect(component.isWritingRatings).toBeFalsy();
+        });
     });
 
     describe('artist sort prefixes', () => {

@@ -32,6 +32,7 @@ import { PlaybackInformation } from '../../../../services/playback-information/p
 import { TrackModel } from '../../../../services/track/track-model';
 import { StringUtils } from '../../../../common/utils/string-utils';
 import { PromiseUtils } from '../../../../common/utils/promise-utils';
+import { RichLyricsComponent } from '../../now-playing/now-playing-lyrics/rich-lyrics/rich-lyrics.component';
 
 export enum AlbumBrowserViewType {
     Albums = 0,
@@ -94,6 +95,20 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
     public currentLyrics: LyricsModel | undefined;
     public useCompactYearView: boolean = false;
 
+    public coverImageUrl: string = '';
+
+    public isLoadingLyrics: boolean = false;
+    public isLyricsSpinnerVisible: boolean = false;
+
+    // While the next track's lyrics load, the pane stays as it was, so that it does not flicker.
+    private keepLyricsPaneOpen: boolean = false;
+    private lyricsSpinnerTimeout: ReturnType<typeof setTimeout> | undefined;
+
+    @ViewChild('lyricsBackgroundMenuAnchor', { read: MatMenuTrigger, static: false })
+    public lyricsBackgroundMenu: MatMenuTrigger | undefined;
+
+    @ViewChild(RichLyricsComponent) public richLyrics: RichLyricsComponent | undefined;
+
     public albumCoverSize: number = 130;
 
     public readonly viewTypeKey = (type: AlbumBrowserViewType): string => {
@@ -114,13 +129,58 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
     public get isLyricsViewVisible(): boolean {
         return (
             this.selectedViewType === AlbumBrowserViewType.Lyrics ||
-            (this.selectedViewType === AlbumBrowserViewType.Smart && this.hasLyrics && this.settings.albumBrowserShowLyrics)
+            (this.selectedViewType === AlbumBrowserViewType.Smart &&
+                (this.hasLyrics || this.keepLyricsPaneOpen) &&
+                this.settings.albumBrowserShowLyrics)
         );
     }
 
     // Only the smart view can do without lyrics. The lyrics view would be left empty.
     public get canToggleLyrics(): boolean {
-        return this.selectedViewType === AlbumBrowserViewType.Smart && this.hasLyrics;
+        return this.selectedViewType === AlbumBrowserViewType.Smart && (this.hasLyrics || this.keepLyricsPaneOpen);
+    }
+
+    public get showCoverBackground(): boolean {
+        return (
+            // In the split view the cover stays while the pane slides out.
+            (this.selectedViewType === AlbumBrowserViewType.Smart || this.hasLyrics || this.keepLyricsPaneOpen) &&
+            this.settings.albumBrowserLyricsBackgroundType !== 'coverless' &&
+            this.coverImageUrl !== '' &&
+            this.coverImageUrl !== Constants.emptyImage
+        );
+    }
+
+    public get coverBackgroundFilter(): string {
+        if (this.settings.albumBrowserLyricsBackgroundType === 'blurred') {
+            return `blur(${this.settings.albumBrowserLyricsBlurAmount * 0.4}px) brightness(0.45)`;
+        }
+
+        return 'brightness(0.5)';
+    }
+
+    public onLyricsContextMenu(event: MouseEvent): void {
+        event.preventDefault();
+
+        if (this.lyricsBackgroundMenu != undefined) {
+            this.contextMenuOpener.open(this.lyricsBackgroundMenu, event, undefined);
+        }
+    }
+
+    public setLyricsBackgroundType(type: string): void {
+        this.settings.albumBrowserLyricsBackgroundType = type;
+    }
+
+    public onBlurAmountChange(blurAmount: number): void {
+        this.settings.albumBrowserLyricsBlurAmount = blurAmount;
+    }
+
+    private async loadCurrentCoverImageAsync(): Promise<void> {
+        const information: PlaybackInformation | undefined = await this.playbackInformationService.getCurrentPlaybackInformationAsync();
+
+        // A track that started in the meantime has already set its own image.
+        if (this.coverImageUrl === '') {
+            this.coverImageUrl = information?.imageUrl ?? '';
+        }
     }
 
     private get shouldLoadLyrics(): boolean {
@@ -154,17 +214,20 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
         );
     }
 
-    public get showSyncedLyrics(): boolean {
-        return this.hasRichLyrics && !this.settings.showFullLyrics;
+    public onLyricsTransitionEnd(event: TransitionEvent): void {
+        // Only the pane growing or shrinking matters, not the transitions of its content.
+        if (event.target !== event.currentTarget || event.propertyName !== 'flex-grow') {
+            return;
+        }
+
+        // The synced lyrics could not center the current line while the pane was still growing.
+        this.richLyrics?.scrollToCurrentLyric(true);
+        this.refreshAlbumsViewport();
     }
 
     public toggleLyrics(): void {
         this.settings.albumBrowserShowLyrics = !this.settings.albumBrowserShowLyrics;
         this.refreshAlbumsViewport();
-    }
-
-    public toggleFullLyrics(): void {
-        this.settings.showFullLyrics = !this.settings.showFullLyrics;
     }
 
     public async loadLyricsForCurrentTrackAsync(track?: TrackModel): Promise<void> {
@@ -183,13 +246,12 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
 
         if (targetTrack == undefined) {
             this.currentLyrics = undefined;
-            this.refreshAlbumsViewportIfSmart();
+            this.finishLoadingLyrics();
             return;
         }
 
         if (this.currentLyrics?.track?.path !== targetTrack.path) {
-            this.currentLyrics = undefined;
-            this.refreshAlbumsViewportIfSmart();
+            this.startLoadingLyrics();
         }
 
         try {
@@ -209,7 +271,34 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
             this.currentLyrics = undefined;
         }
 
+        this.finishLoadingLyrics();
+    }
+
+    private startLoadingLyrics(): void {
+        this.keepLyricsPaneOpen = this.isLyricsViewVisible;
+        this.currentLyrics = undefined;
+        this.isLoadingLyrics = true;
+
+        // Lyrics that load quickly should not make a spinner flash by.
+        this.clearLyricsSpinner();
+        this.lyricsSpinnerTimeout = setTimeout(() => (this.isLyricsSpinnerVisible = true), 300);
+    }
+
+    private finishLoadingLyrics(): void {
+        this.resetLyricsLoading();
+
         this.refreshAlbumsViewportIfSmart();
+    }
+
+    private resetLyricsLoading(): void {
+        this.clearLyricsSpinner();
+        this.isLoadingLyrics = false;
+        this.keepLyricsPaneOpen = false;
+    }
+
+    private clearLyricsSpinner(): void {
+        clearTimeout(this.lyricsSpinnerTimeout);
+        this.isLyricsSpinnerVisible = false;
     }
 
     private refreshAlbumsViewportIfSmart(): void {
@@ -245,6 +334,7 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
 
     public ngOnDestroy(): void {
         this.isDestroyed = true;
+        this.clearLyricsSpinner();
         this.disposeScrollPosition(this.scrollPositionKey);
 
         this.destroy$.next();
@@ -317,6 +407,8 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
             PromiseUtils.noAwait(this.loadLyricsForCurrentTrackAsync());
         }
 
+        PromiseUtils.noAwait(this.loadCurrentCoverImageAsync());
+
         this.indexingService.albumArtworkChanged$.pipe(takeUntil(this.destroy$)).subscribe(({ albumKey, artworkId }) => {
             for (const album of this.albums) {
                 if (album.albumKey === albumKey) album.artworkId = artworkId;
@@ -324,12 +416,16 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
         });
 
         this.playbackInformationService.playingNextTrack$.pipe(takeUntil(this.destroy$)).subscribe((info: PlaybackInformation) => {
+            this.coverImageUrl = info?.imageUrl ?? '';
+
             if (this.shouldLoadLyrics) {
                 PromiseUtils.noAwait(this.loadLyricsForCurrentTrackAsync(info?.track));
             }
         });
 
         this.playbackInformationService.playingPreviousTrack$.pipe(takeUntil(this.destroy$)).subscribe((info: PlaybackInformation) => {
+            this.coverImageUrl = info?.imageUrl ?? '';
+
             if (this.shouldLoadLyrics) {
                 PromiseUtils.noAwait(this.loadLyricsForCurrentTrackAsync(info?.track));
             }
@@ -338,6 +434,8 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
         this.playbackInformationService.playingNoTrack$.pipe(takeUntil(this.destroy$)).subscribe(() => {
             this.lyricsRequestId++;
             this.currentLyrics = undefined;
+            this.coverImageUrl = '';
+            this.resetLyricsLoading();
             this.refreshAlbumsViewportIfSmart();
         });
     }

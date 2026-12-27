@@ -53,6 +53,18 @@ export class PlaybackSpeedControlComponent {
         this.speed += this.speedStep;
     }
 
+    public get canPreservePitch(): boolean {
+        return this.playbackService.canPreservePitch;
+    }
+
+    public get preservePitch(): boolean {
+        return this.playbackService.preservePitch;
+    }
+
+    public set preservePitch(value: boolean) {
+        this.playbackService.preservePitch = value;
+    }
+
     public togglePopup(): void {
         this.isPopupOpen = !this.isPopupOpen;
     }

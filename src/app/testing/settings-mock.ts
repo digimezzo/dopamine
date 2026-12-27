@@ -86,6 +86,7 @@ export class SettingsMock implements SettingsBase {
     public showGenresPage: boolean;
     public showIconInNotificationArea: boolean;
     public showLove: boolean;
+    public skipUnlovedTracks: boolean;
     public showAlbumOnNowPlayingPage: boolean;
     public showYearOnNowPlayingPage: boolean;
     public showPlaylistsPage: boolean;
@@ -123,6 +124,8 @@ export class SettingsMock implements SettingsBase {
     public logReplayGainAtTrackStart: boolean;
     public jumpToPlayingSong: boolean;
     public rememberScrollPosition: boolean;
+    public rememberScrollPositionAfterRestart: boolean;
+    public scrollPositions: string = '';
     public showSquareImages: boolean;
     public useCompactYearView: boolean;
     public albumCoverSize: number = 130;
@@ -133,17 +136,17 @@ export class SettingsMock implements SettingsBase {
     public miniPlayerAlwaysOnTop: boolean;
     public miniPlayerLockPosition: boolean;
     public miniPlayerAlwaysShowSong: boolean;
-    public showFullLyrics: boolean;
-    public richLyricsLineCount: number;
     public richLyricsFontSize: number;
     public showRefreshNotificationAtStartup: boolean;
     public playOnSingleClick: boolean;
+    public preservePitch: boolean = false;
     public albumBrowserViewType: number = 2;
     public albumBrowserShowLyrics: boolean = true;
+    public albumBrowserLyricsBackgroundType: string = 'blurred';
+    public albumBrowserLyricsBlurAmount: number = 50;
     public miniPlayerShowLyrics: boolean = false;
     public miniPlayerLyricsBackgroundType: string = 'blurred';
     public miniPlayerLyricsBlurAmount: number = 50;
-    public miniPlayerLyricsAlignment: string = 'center';
 
     public get albumKeyIndex(): string {
         return this.albumKeyIndexMock;

@@ -80,6 +80,7 @@ export abstract class SettingsBase {
     public abstract listenbrainzUsername: string;
     public abstract listenbrainzToken: string;
     public abstract showLove: boolean;
+    public abstract skipUnlovedTracks: boolean;
     public abstract showAlbumOnNowPlayingPage: boolean;
     public abstract showYearOnNowPlayingPage: boolean;
     public abstract downloadArtistInformationFromLastFm: boolean;
@@ -119,6 +120,8 @@ export abstract class SettingsBase {
     public abstract logReplayGainAtTrackStart: boolean;
     public abstract jumpToPlayingSong: boolean;
     public abstract rememberScrollPosition: boolean;
+    public abstract rememberScrollPositionAfterRestart: boolean;
+    public abstract scrollPositions: string;
     public abstract showSquareImages: boolean;
     public abstract useCompactYearView: boolean;
     public abstract albumCoverSize: number;
@@ -129,15 +132,15 @@ export abstract class SettingsBase {
     public abstract miniPlayerAlwaysOnTop: boolean;
     public abstract miniPlayerLockPosition: boolean;
     public abstract miniPlayerAlwaysShowSong: boolean;
-    public abstract showFullLyrics: boolean;
-    public abstract richLyricsLineCount: number;
     public abstract richLyricsFontSize: number;
     public abstract showRefreshNotificationAtStartup: boolean;
     public abstract playOnSingleClick: boolean;
+    public abstract preservePitch: boolean;
     public abstract albumBrowserViewType: number;
     public abstract albumBrowserShowLyrics: boolean;
+    public abstract albumBrowserLyricsBackgroundType: string;
+    public abstract albumBrowserLyricsBlurAmount: number;
     public abstract miniPlayerShowLyrics: boolean;
     public abstract miniPlayerLyricsBackgroundType: string;
     public abstract miniPlayerLyricsBlurAmount: number;
-    public abstract miniPlayerLyricsAlignment: string;
 }

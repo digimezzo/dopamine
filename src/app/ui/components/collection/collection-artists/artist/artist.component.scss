@@ -19,7 +19,7 @@
 
 .app-artist__header.size-big {
     margin-top: 29px; // makes all elements the same height (66px)
-    margin-bottom: 10px; // makes all elements the same height (66px)
+    margin-bottom: 13px; // makes all elements the same height (66px)
 }
 
 .app-artist__name {
@@ -37,10 +37,9 @@
 }
 
 .app-artist__name.with-artist-image {
-    height: 60px;
-    line-height: 60px;
-    margin-top: 3px;
-    margin-bottom: 3px;
+    height: 66px;
+    line-height: 64px;
+    padding: 0 2px; /* same spacing around the image as on album tiles */
 }
 
 .app-artist__image {
@@ -52,13 +51,13 @@
 }
 
 .app-artist-image-container {
-    width: 54px;
-    height: 54px;
+    width: 60px;
+    height: 60px;
     background: var(--theme-album-cover-background);
     display: grid;
     grid-template-columns: 1fr;
-    margin-top: 3px;
-    margin-bottom: 3px;
+    margin-top: 2px;
+    margin-bottom: 2px;
     margin-right: 6px;
 
     div {
@@ -68,8 +67,8 @@
 }
 
 .app-artist__image__placeholder {
-    width: 54px;
-    height: 54px;
+    width: 60px;
+    height: 60px;
     display: flex;
     justify-content: center;
     align-items: center;

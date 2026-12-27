@@ -108,11 +108,17 @@ export class MetadataService {
         return Constants.emptyImage;
     }
 
+    private canSaveRatingToFile(path: string): boolean {
+        const supportedFormats: string[] = [FileFormats.mp3, FileFormats.ogg, FileFormats.opus, FileFormats.flac];
+
+        return supportedFormats.includes(this.fileAccess.getFileExtension(path).toLowerCase());
+    }
+
     public async saveTrackRatingAsync(track: TrackModel): Promise<void> {
         try {
             this.trackRepository.updateRating(track.id, track.rating);
 
-            if (this.settings.saveRatingToAudioFiles && this.fileAccess.getFileExtension(track.path).toLowerCase() === FileFormats.mp3) {
+            if (this.settings.saveRatingToAudioFiles && this.canSaveRatingToFile(track.path)) {
                 const fileMetaData: IFileMetadata = await this.fileMetadataFactory.createAsync(track.path);
                 fileMetaData.rating = track.rating;
                 await fileMetaData.save();
@@ -127,6 +133,30 @@ export class MetadataService {
             this.logger.error(e, 'Could not save rating', 'MetadataService', 'saveTrackRating');
             throw new Error(e instanceof Error ? e.message : 'Unknown error');
         }
+    }
+
+    public async writeAllRatingsToFilesAsync(): Promise<{ written: number; failed: number }> {
+        const tracks = this.trackRepository.getVisibleTracks() ?? [];
+        let written: number = 0;
+        let failed: number = 0;
+
+        for (const track of tracks) {
+            if (!track.rating || !this.canSaveRatingToFile(track.path)) {
+                continue;
+            }
+
+            try {
+                const fileMetaData: IFileMetadata = await this.fileMetadataFactory.createAsync(track.path);
+                fileMetaData.rating = track.rating;
+                await fileMetaData.save();
+                written++;
+            } catch (e: unknown) {
+                this.logger.error(e, `Could not write rating to file '${track.path}'`, 'MetadataService', 'writeAllRatingsToFilesAsync');
+                failed++;
+            }
+        }
+
+        return { written, failed };
     }
 
     public saveTrackLove(track: TrackModel): void {

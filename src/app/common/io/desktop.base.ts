@@ -4,7 +4,7 @@ export abstract class DesktopBase {
     public abstract accentColorChanged$: Observable<void>;
     public abstract nativeThemeUpdated$: Observable<void>;
 
-    public abstract showSelectFolderDialogAsync(dialogTitle: string): Promise<string>;
+    public abstract showSelectFolderDialogAsync(dialogTitle: string, defaultPath?: string): Promise<string>;
     public abstract showSelectFileDialogAsync(dialogTitle: string, imageExtensions?: string[]): Promise<string>;
     public abstract showSaveFileDialogAsync(dialogTitle: string, defaultPath: string): Promise<string>;
 

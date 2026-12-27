@@ -1,6 +1,4 @@
 import { IMock, It, Mock, Times } from 'typemoq';
-import { LastfmArtist } from '../../common/api/lastfm/lastfm-artist';
-import { LastfmBiography } from '../../common/api/lastfm/lastfm-biography';
 import { DateTime } from '../../common/date-time';
 import { Logger } from '../../common/logger';
 import { TrackModel } from '../track/track-model';
@@ -8,7 +6,8 @@ import { ArtistInformation } from './artist-information';
 import { ArtistInformationFactory } from './artist-information-factory';
 import { ArtistInformationService } from './artist-information.service';
 import { TranslatorServiceBase } from '../translator/translator.service.base';
-import { LastfmApi } from '../../common/api/lastfm/lastfm.api';
+import { DownloadServiceBase } from '../download/download.service.base';
+import { OnlineArtist } from '../download/online-artist';
 import { ArtistInformationServiceBase } from './artist-information.service.base';
 import { Track } from '../../data/entities/track';
 import { DesktopBase } from '../../common/io/desktop.base';
@@ -19,7 +18,7 @@ describe('ArtistInformationService', () => {
     let translatorServiceMock: IMock<TranslatorServiceBase>;
     let artistInformationFactoryMock: IMock<ArtistInformationFactory>;
     let onlineArtistImageGetterMock: IMock<OnlineArtistImageGetter>;
-    let lastfmApiMock: IMock<LastfmApi>;
+    let downloadServiceMock: IMock<DownloadServiceBase>;
     let loggerMock: IMock<Logger>;
     let dateTimeMock: IMock<DateTime>;
     let settingsMock: any;
@@ -29,7 +28,7 @@ describe('ArtistInformationService', () => {
             translatorServiceMock.object,
             artistInformationFactoryMock.object,
             onlineArtistImageGetterMock.object,
-            lastfmApiMock.object,
+            downloadServiceMock.object,
             loggerMock.object,
         );
     }
@@ -41,69 +40,36 @@ describe('ArtistInformationService', () => {
         return new TrackModel(track, dateTimeMock.object, translatorServiceMock.object, settingsMock);
     }
 
-    function createArtistWithoutBiography(): LastfmArtist {
-        const lastfmArtist = new LastfmArtist();
-        lastfmArtist.name = 'Taylor Swift';
-        lastfmArtist.musicBrainzId = '20244d07-534f-4eff-b4d4-930878889970';
-        lastfmArtist.url = 'TaylorSwiftUrl';
-        lastfmArtist.similarArtists = createSimilarLastfmArtists();
-
-        return lastfmArtist;
+    function createOnlineArtist(name: string, musicBrainzId: string, url: string, biography: string): OnlineArtist {
+        return { name, musicBrainzId, url, biography, similarArtists: [] };
     }
 
-    function createArtistWithGermanBiography(): LastfmArtist {
-        const lastfmArtist = createArtistWithoutBiography();
+    function createTaylorSwift(biography: string): OnlineArtist {
+        const artist: OnlineArtist = createOnlineArtist(
+            'Taylor Swift',
+            '20244d07-534f-4eff-b4d4-930878889970',
+            'TaylorSwiftUrl',
+            biography,
+        );
+        artist.similarArtists = [{ name: 'Olivia Rodrigo' }, { name: 'Gracie Abrams' }];
 
-        const biography = new LastfmBiography();
-        biography.content = 'German biography';
-        lastfmArtist.biography = biography;
-
-        return lastfmArtist;
+        return artist;
     }
 
-    function createArtistWithEnglishBiography(): LastfmArtist {
-        const lastfmArtist = createArtistWithoutBiography();
-
-        const biography = new LastfmBiography();
-        biography.content = 'English biography';
-        lastfmArtist.biography = biography;
-
-        return lastfmArtist;
+    function createArtistWithGermanBiography(): OnlineArtist {
+        return createTaylorSwift('German biography');
     }
 
-    function createSimilarLastfmArtists(): LastfmArtist[] {
-        const similarLastfmArtists: LastfmArtist[] = [];
-
-        similarLastfmArtists.push(createOliviaRodrigoArtist());
-        similarLastfmArtists.push(createGracieAbramsArtist());
-
-        return similarLastfmArtists;
+    function createArtistWithEnglishBiography(): OnlineArtist {
+        return createTaylorSwift('English biography');
     }
 
-    function createOliviaRodrigoArtist(): LastfmArtist {
-        const lastfmArtist = new LastfmArtist();
-        lastfmArtist.name = 'Olivia Rodrigo';
-        lastfmArtist.musicBrainzId = '6925db17-f35e-42f3-a4eb-84ee6bf5d4b0';
-        lastfmArtist.url = 'OliviaRodrigoUrl';
-
-        const biography = new LastfmBiography();
-        biography.content = 'English biography';
-        lastfmArtist.biography = biography;
-
-        return lastfmArtist;
+    function createOliviaRodrigoArtist(): OnlineArtist {
+        return createOnlineArtist('Olivia Rodrigo', '6925db17-f35e-42f3-a4eb-84ee6bf5d4b0', 'OliviaRodrigoUrl', 'English biography');
     }
 
-    function createGracieAbramsArtist(): LastfmArtist {
-        const lastfmArtist = new LastfmArtist();
-        lastfmArtist.name = 'Gracie Abrams';
-        lastfmArtist.musicBrainzId = 'f7441bc7-d7de-4813-a2fc-31a4033d396d';
-        lastfmArtist.url = 'GracieAbramsUrl';
-
-        const biography = new LastfmBiography();
-        biography.content = 'English biography';
-        lastfmArtist.biography = biography;
-
-        return lastfmArtist;
+    function createGracieAbramsArtist(): OnlineArtist {
+        return createOnlineArtist('Gracie Abrams', 'f7441bc7-d7de-4813-a2fc-31a4033d396d', 'GracieAbramsUrl', 'English biography');
     }
 
     function createArtistInformation(biography: string, url: string, imageUrl: string): ArtistInformation {
@@ -116,7 +82,7 @@ describe('ArtistInformationService', () => {
         translatorServiceMock = Mock.ofType<TranslatorServiceBase>();
         artistInformationFactoryMock = Mock.ofType<ArtistInformationFactory>();
         onlineArtistImageGetterMock = Mock.ofType<OnlineArtistImageGetter>();
-        lastfmApiMock = Mock.ofType<LastfmApi>();
+        downloadServiceMock = Mock.ofType<DownloadServiceBase>();
         loggerMock = Mock.ofType<Logger>();
         dateTimeMock = Mock.ofType<DateTime>();
         settingsMock = new SettingsMock();
@@ -193,14 +159,14 @@ describe('ArtistInformationService', () => {
             expect(artist.biography).toEqual('');
         });
 
-        it('should return non-empty ArtistInformation when Last.fm returns artist', async () => {
+        it('should return non-empty ArtistInformation when the artist is found', async () => {
             // Arrange
             const service: ArtistInformationServiceBase = createService();
             const trackModel: TrackModel = createTrackModel('Taylor Swift');
 
             translatorServiceMock.setup((x) => x.get('language-code')).returns(() => 'DE');
-            lastfmApiMock
-                .setup((x) => x.getArtistInfoAsync('Taylor Swift', true, 'DE'))
+            downloadServiceMock
+                .setup((x) => x.getArtistAsync('Taylor Swift', 'DE'))
                 .returns(() => Promise.resolve(createArtistWithGermanBiography()));
 
             onlineArtistImageGetterMock
@@ -227,8 +193,8 @@ describe('ArtistInformationService', () => {
             const trackModel: TrackModel = createTrackModel('Taylor Swift');
 
             translatorServiceMock.setup((x) => x.get('language-code')).returns(() => 'DE');
-            lastfmApiMock
-                .setup((x) => x.getArtistInfoAsync('Taylor Swift', true, 'DE'))
+            downloadServiceMock
+                .setup((x) => x.getArtistAsync('Taylor Swift', 'DE'))
                 .returns(() => Promise.resolve(createArtistWithGermanBiography()));
 
             onlineArtistImageGetterMock
@@ -246,32 +212,18 @@ describe('ArtistInformationService', () => {
             expect(artist.biography).toEqual('German biography');
         });
 
-        it('should return English biography when localized biography not available', async () => {
+        it('should return empty ArtistInformation when the artist is not found', async () => {
             // Arrange
             const service: ArtistInformationServiceBase = createService();
             const trackModel: TrackModel = createTrackModel('Taylor Swift');
-
-            translatorServiceMock.setup((x) => x.get('language-code')).returns(() => 'DE');
-            lastfmApiMock
-                .setup((x) => x.getArtistInfoAsync('Taylor Swift', true, 'DE'))
-                .returns(() => Promise.resolve(createArtistWithoutBiography()));
-            lastfmApiMock
-                .setup((x) => x.getArtistInfoAsync('Taylor Swift', true, 'EN'))
-                .returns(() => Promise.resolve(createArtistWithEnglishBiography()));
-
-            onlineArtistImageGetterMock
-                .setup((x) => x.getResizedArtistImageAsync('20244d07-534f-4eff-b4d4-930878889970', 300))
-                .returns(() => Promise.resolve('TaylorSwiftImageUrl'));
-
-            artistInformationFactoryMock
-                .setup((x) => x.create('Taylor Swift', 'TaylorSwiftUrl', 'TaylorSwiftImageUrl', 'English biography'))
-                .returns(() => createArtistInformation('English biography', 'TaylorSwiftUrl', 'TaylorSwiftImageUrl'));
+            translatorServiceMock.setup((x) => x.get('language-code')).returns(() => 'EN');
+            downloadServiceMock.setup((x) => x.getArtistAsync('Taylor Swift', 'EN')).returns(() => Promise.resolve(undefined));
 
             // Act
             const artist: ArtistInformation = await service.getArtistInformationAsync(trackModel);
 
             // Assert
-            expect(artist.biography).toEqual('English biography');
+            expect(artist.name).toEqual('');
         });
 
         it('should return fanart artist image url when no error', async () => {
@@ -280,8 +232,8 @@ describe('ArtistInformationService', () => {
             const trackModel: TrackModel = createTrackModel('Taylor Swift');
 
             translatorServiceMock.setup((x) => x.get('language-code')).returns(() => 'EN');
-            lastfmApiMock
-                .setup((x) => x.getArtistInfoAsync('Taylor Swift', true, 'EN'))
+            downloadServiceMock
+                .setup((x) => x.getArtistAsync('Taylor Swift', 'EN'))
                 .returns(() => Promise.resolve(createArtistWithEnglishBiography()));
 
             onlineArtistImageGetterMock
@@ -305,8 +257,8 @@ describe('ArtistInformationService', () => {
             const trackModel: TrackModel = createTrackModel('Taylor Swift');
 
             translatorServiceMock.setup((x) => x.get('language-code')).returns(() => 'EN');
-            lastfmApiMock
-                .setup((x) => x.getArtistInfoAsync('Taylor Swift', true, 'EN'))
+            downloadServiceMock
+                .setup((x) => x.getArtistAsync('Taylor Swift', 'EN'))
                 .returns(() => Promise.resolve(createArtistWithEnglishBiography()));
 
             onlineArtistImageGetterMock
@@ -330,15 +282,15 @@ describe('ArtistInformationService', () => {
             const trackModel: TrackModel = createTrackModel('Taylor Swift');
 
             translatorServiceMock.setup((x) => x.get('language-code')).returns(() => 'EN');
-            lastfmApiMock
-                .setup((x) => x.getArtistInfoAsync('Taylor Swift', true, 'EN'))
+            downloadServiceMock
+                .setup((x) => x.getArtistAsync('Taylor Swift', 'EN'))
                 .returns(() => Promise.resolve(createArtistWithEnglishBiography()));
 
-            lastfmApiMock
-                .setup((x) => x.getArtistInfoAsync('Olivia Rodrigo', true, 'EN'))
+            downloadServiceMock
+                .setup((x) => x.getArtistAsync('Olivia Rodrigo', 'EN'))
                 .returns(() => Promise.resolve(createOliviaRodrigoArtist()));
-            lastfmApiMock
-                .setup((x) => x.getArtistInfoAsync('Gracie Abrams', true, 'EN'))
+            downloadServiceMock
+                .setup((x) => x.getArtistAsync('Gracie Abrams', 'EN'))
                 .returns(() => Promise.resolve(createGracieAbramsArtist()));
 
             onlineArtistImageGetterMock
@@ -364,13 +316,13 @@ describe('ArtistInformationService', () => {
             const trackModel: TrackModel = createTrackModel('Taylor Swift');
 
             translatorServiceMock.setup((x) => x.get('language-code')).returns(() => 'EN');
-            lastfmApiMock
-                .setup((x) => x.getArtistInfoAsync('Taylor Swift', true, 'EN'))
+            downloadServiceMock
+                .setup((x) => x.getArtistAsync('Taylor Swift', 'EN'))
                 .returns(() => Promise.resolve(createArtistWithEnglishBiography()));
 
-            lastfmApiMock.setup((x) => x.getArtistInfoAsync('Olivia Rodrigo', true, 'EN')).throws(new Error('An error occurred'));
-            lastfmApiMock
-                .setup((x) => x.getArtistInfoAsync('Gracie Abrams', true, 'EN'))
+            downloadServiceMock.setup((x) => x.getArtistAsync('Olivia Rodrigo', 'EN')).throws(new Error('An error occurred'));
+            downloadServiceMock
+                .setup((x) => x.getArtistAsync('Gracie Abrams', 'EN'))
                 .returns(() => Promise.resolve(createGracieAbramsArtist()));
 
             onlineArtistImageGetterMock
@@ -389,14 +341,14 @@ describe('ArtistInformationService', () => {
             expect(artist.similarArtists[0].name).toEqual('Gracie Abrams');
         });
 
-        it('should return ArtistInformation from Last.fm when there is no cached artist information', async () => {
+        it('should return ArtistInformation from the download service when there is no cached artist information', async () => {
             // Arrange
             const service: ArtistInformationServiceBase = createService();
             const trackModel: TrackModel = createTrackModel('Taylor Swift');
 
             translatorServiceMock.setup((x) => x.get('language-code')).returns(() => 'DE');
-            lastfmApiMock
-                .setup((x) => x.getArtistInfoAsync('Taylor Swift', true, 'DE'))
+            downloadServiceMock
+                .setup((x) => x.getArtistAsync('Taylor Swift', 'DE'))
                 .returns(() => Promise.resolve(createArtistWithGermanBiography()));
 
             onlineArtistImageGetterMock
@@ -411,7 +363,7 @@ describe('ArtistInformationService', () => {
             const artist: ArtistInformation = await service.getArtistInformationAsync(trackModel);
 
             // Assert
-            lastfmApiMock.verify((x) => x.getArtistInfoAsync(trackModel.rawFirstArtist, true, 'DE'), Times.once());
+            downloadServiceMock.verify((x) => x.getArtistAsync(trackModel.rawFirstArtist, 'DE'), Times.once());
             expect(artist.name).toEqual('Taylor Swift');
             expect(artist.url).toEqual('TaylorSwiftUrl');
             expect(artist.imageUrl).toEqual('TaylorSwiftImageUrl');
@@ -424,8 +376,8 @@ describe('ArtistInformationService', () => {
             const trackModel: TrackModel = createTrackModel('Taylor Swift');
 
             translatorServiceMock.setup((x) => x.get('language-code')).returns(() => 'DE');
-            lastfmApiMock
-                .setup((x) => x.getArtistInfoAsync('Taylor Swift', true, 'DE'))
+            downloadServiceMock
+                .setup((x) => x.getArtistAsync('Taylor Swift', 'DE'))
                 .returns(() => Promise.resolve(createArtistWithGermanBiography()));
 
             onlineArtistImageGetterMock
@@ -437,27 +389,27 @@ describe('ArtistInformationService', () => {
                 .returns(() => createArtistInformation('German biography', 'TaylorSwiftUrl', 'TaylorSwiftImageUrl'));
             await service.getArtistInformationAsync(trackModel);
 
-            lastfmApiMock.reset();
+            downloadServiceMock.reset();
 
             // Act
             const artist: ArtistInformation = await service.getArtistInformationAsync(trackModel);
 
             // Assert
-            lastfmApiMock.verify((x) => x.getArtistInfoAsync(It.isAny(), It.isAny(), It.isAny()), Times.never());
+            downloadServiceMock.verify((x) => x.getArtistAsync(It.isAny(), It.isAny()), Times.never());
             expect(artist.name).toEqual('Taylor Swift');
             expect(artist.url).toEqual('TaylorSwiftUrl');
             expect(artist.imageUrl).toEqual('TaylorSwiftImageUrl');
             expect(artist.biography).toEqual('German biography');
         });
 
-        it('should return ArtistInformation from Last.fm when there is cached artist information and the artist has changed', async () => {
+        it('should return ArtistInformation from the download service when there is cached artist information and the artist has changed', async () => {
             // Arrange
             const service: ArtistInformationServiceBase = createService();
             const trackModel: TrackModel = createTrackModel('Taylor Swift');
 
             translatorServiceMock.setup((x) => x.get('language-code')).returns(() => 'DE');
-            lastfmApiMock
-                .setup((x) => x.getArtistInfoAsync('Taylor Swift', true, 'DE'))
+            downloadServiceMock
+                .setup((x) => x.getArtistAsync('Taylor Swift', 'DE'))
                 .returns(() => Promise.resolve(createArtistWithGermanBiography()));
 
             onlineArtistImageGetterMock
@@ -471,16 +423,16 @@ describe('ArtistInformationService', () => {
 
             const trackModel2: TrackModel = createTrackModel('Madonna');
 
-            lastfmApiMock.reset();
-            lastfmApiMock
-                .setup((x) => x.getArtistInfoAsync('Madonna', true, 'DE'))
+            downloadServiceMock.reset();
+            downloadServiceMock
+                .setup((x) => x.getArtistAsync('Madonna', 'DE'))
                 .returns(() => Promise.resolve(createArtistWithGermanBiography()));
 
             // Act
             const artist: ArtistInformation = await service.getArtistInformationAsync(trackModel2);
 
             // Assert
-            lastfmApiMock.verify((x) => x.getArtistInfoAsync(trackModel2.rawFirstArtist, true, 'DE'), Times.once());
+            downloadServiceMock.verify((x) => x.getArtistAsync(trackModel2.rawFirstArtist, 'DE'), Times.once());
             expect(artist.name).toEqual('Taylor Swift');
             expect(artist.url).toEqual('TaylorSwiftUrl');
             expect(artist.imageUrl).toEqual('TaylorSwiftImageUrl');

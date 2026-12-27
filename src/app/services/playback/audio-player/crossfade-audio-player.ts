@@ -234,6 +234,13 @@ export class CrossfadeAudioPlayer implements IAudioPlayer {
         this._nextAudio.playbackRate = rate;
     }
 
+    public readonly canPreservePitch: boolean = true;
+
+    public setPreservesPitch(preservesPitch: boolean): void {
+        this._currentAudio.preservesPitch = preservesPitch;
+        this._nextAudio.preservesPitch = preservesPitch;
+    }
+
     // eslint-disable-next-line @typescript-eslint/require-await
     public async skipToSecondsAsync(seconds: number): Promise<void> {
         this._currentAudio.currentTime = seconds;

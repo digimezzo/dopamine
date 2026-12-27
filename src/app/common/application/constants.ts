@@ -184,6 +184,12 @@ export class Constants {
             'https://github.com/icons8/line-awesome/blob/master/LICENSE.md',
         ),
         new ExternalComponent(
+            'jSquash',
+            'WebAssembly image codecs, used to decode WebP and damaged JPEG artwork.',
+            'https://github.com/jamsinclair/jSquash',
+            'https://github.com/jamsinclair/jSquash/blob/main/LICENSE',
+        ),
+        new ExternalComponent(
             'Jimp',
             'An image processing library written entirely in JavaScript for Node, with zero external or native dependencies.',
             'https://github.com/jimp-dev/jimp',

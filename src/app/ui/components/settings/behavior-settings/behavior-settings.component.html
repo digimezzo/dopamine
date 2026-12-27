@@ -47,6 +47,13 @@
                   {{ 'remember-scroll-position' | translate }}</app-toggle-switch
                   >
                 </div>
+                @if (this.settings.rememberScrollPosition) {
+                  <div>
+                    <app-toggle-switch class="mt-3" [(isChecked)]="this.settings.rememberScrollPositionAfterRestart">
+                      {{ 'remember-scroll-position-after-restart' | translate }}</app-toggle-switch
+                    >
+                  </div>
+                }
                 <mat-divider class="my-4"></mat-divider>
                 <div class="title">{{ 'tracklist' | translate }}</div>
                 <div>
@@ -64,10 +71,22 @@
                     {{ 'save-rating-to-audio-files' | translate }}</app-toggle-switch
                     >
                   </div>
+                @if (this.settings.saveRatingToAudioFiles) {
+                <div class="mt-3">
+                    <app-transparent-button (click)="this.writeAllRatingsAsync()">
+                        {{ (this.isWritingRatings ? 'writing-ratings' : 'write-all-ratings-to-files') | translate }}
+                    </app-transparent-button>
+                </div>
+                }
                   <mat-divider class="my-4"></mat-divider>
                   <div class="title">{{ 'love' | translate }}</div>
                   <div>
                     <app-toggle-switch [(isChecked)]="this.settings.showLove"> {{ 'show-love' | translate }}</app-toggle-switch>
+                  </div>
+                  <div>
+                    <app-toggle-switch class="mt-3" [(isChecked)]="this.skipUnlovedTracks">
+                      {{ 'skip-unloved-tracks' | translate }}</app-toggle-switch
+                    >
                   </div>
                   <mat-divider class="my-4"></mat-divider>
                   <div class="title">{{ 'now-playing' | translate }}</div>

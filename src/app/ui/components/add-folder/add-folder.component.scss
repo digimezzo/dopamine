@@ -25,6 +25,10 @@
     color: var(--theme-accent-color);
 }
 
+.folder {
+    border-radius: 6px;
+}
+
 .folder:hover {
     background: var(--theme-hovered-item-background);
 }
@@ -52,4 +56,18 @@
 
 .folder__checkbox {
     margin-top: -4px !important;
+}
+
+.excluded-folder {
+    padding-left: 48px;
+    opacity: 0.6;
+}
+
+.excluded-folder__icon,
+.excluded-folder__action {
+    font-size: 18px;
+}
+
+.excluded-folder__action {
+    cursor: pointer;
 }

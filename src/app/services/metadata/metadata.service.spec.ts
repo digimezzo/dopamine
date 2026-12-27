@@ -98,7 +98,11 @@ describe('MetadataService', () => {
         ratingBackupServiceMock = Mock.ofType<RatingBackupService>();
 
         fileAccessMock.setup((x) => x.getFileExtension('path1.mp3')).returns(() => '.mp3');
-        fileAccessMock.setup((x) => x.getFileExtension('path2.ogg')).returns(() => '.ogg');
+        fileAccessMock.setup((x) => x.getFileExtension('path1.ogg')).returns(() => '.ogg');
+        fileAccessMock.setup((x) => x.getFileExtension('path1.opus')).returns(() => '.opus');
+        fileAccessMock.setup((x) => x.getFileExtension('path1.flac')).returns(() => '.flac');
+        fileAccessMock.setup((x) => x.getFileExtension('path1.OGG')).returns(() => '.OGG');
+        fileAccessMock.setup((x) => x.getFileExtension('path2.wav')).returns(() => '.wav');
         ratingBackupServiceMock.setup((x) => x.backupTrackRatingAsync(It.isAny())).returns(async () => {});
         ratingBackupServiceMock.setup((x) => x.backupTrackLoveAsync(It.isAny())).returns(async () => {});
     });
@@ -293,12 +297,12 @@ describe('MetadataService', () => {
             expect(fileMetadataStub.isSaved).toBeFalsy();
         });
 
-        it('should not save the rating to the audio file if the setting saveRatingToAudioFiles is true but the file extension is not .mp3', async () => {
+        it('should not save the rating to the audio file if the setting saveRatingToAudioFiles is true but the file extension is not supported', async () => {
             // Arrange
             settingsMock.setup((x) => x.saveRatingToAudioFiles).returns(() => true);
             const fileMetadataStub = new FileMetadataImplementation();
-            fileMetadataFactoryMock.setup((x) => x.createAsync('path2.ogg')).returns(() => Promise.resolve(fileMetadataStub));
-            const track: TrackModel = new TrackModel(new Track('path2.ogg'), dateTimeMock.object, translatorServiceMock.object, '');
+            fileMetadataFactoryMock.setup((x) => x.createAsync('path2.wav')).returns(() => Promise.resolve(fileMetadataStub));
+            const track: TrackModel = new TrackModel(new Track('path2.wav'), dateTimeMock.object, translatorServiceMock.object, '');
 
             const service: MetadataService = createService();
 
@@ -309,21 +313,24 @@ describe('MetadataService', () => {
             expect(fileMetadataStub.isSaved).toBeFalsy();
         });
 
-        it('should save the rating to the audio file if the setting saveRatingToAudioFiles is true and the file extension is .mp3', async () => {
-            // Arrange
-            settingsMock.setup((x) => x.saveRatingToAudioFiles).returns(() => true);
-            const fileMetadataStub = new FileMetadataImplementation();
-            fileMetadataFactoryMock.setup((x) => x.createAsync('path1.mp3')).returns(() => Promise.resolve(fileMetadataStub));
-            const track: TrackModel = new TrackModel(new Track('path1.mp3'), dateTimeMock.object, translatorServiceMock.object, '');
+        it.each(['path1.mp3', 'path1.ogg', 'path1.opus', 'path1.flac', 'path1.OGG'])(
+            'should save the rating to the audio file if the setting saveRatingToAudioFiles is true and the file is %s',
+            async (path: string) => {
+                // Arrange
+                settingsMock.setup((x) => x.saveRatingToAudioFiles).returns(() => true);
+                const fileMetadataStub = new FileMetadataImplementation();
+                fileMetadataFactoryMock.setup((x) => x.createAsync(path)).returns(() => Promise.resolve(fileMetadataStub));
+                const track: TrackModel = new TrackModel(new Track(path), dateTimeMock.object, translatorServiceMock.object, '');
 
-            const service: MetadataService = createService();
+                const service: MetadataService = createService();
 
-            // Act
-            await service.saveTrackRatingAsync(track);
+                // Act
+                await service.saveTrackRatingAsync(track);
 
-            // Assert
-            expect(fileMetadataStub.isSaved).toBeTruthy();
-        });
+                // Assert
+                expect(fileMetadataStub.isSaved).toBeTruthy();
+            },
+        );
 
         it('should notify that rating is saved', async () => {
             // Arrange
@@ -359,6 +366,29 @@ describe('MetadataService', () => {
 
             // Assert
             ratingBackupServiceMock.verify((x) => x.backupTrackRatingAsync(track), Times.once());
+        });
+    });
+
+    describe('writeAllRatingsToFilesAsync', () => {
+        it('should write only rated tracks in supported formats and count failures', async () => {
+            // Arrange
+            const tracks: Track[] = ['path1.mp3', 'path1.ogg', 'path1.opus', 'path1.flac', 'path2.wav'].map((path) => {
+                const track: Track = new Track(path);
+                track.rating = path === 'path1.opus' ? 0 : 6;
+                return track;
+            });
+            trackRepositoryMock.setup((x) => x.getVisibleTracks()).returns(() => tracks);
+            const fileMetadataStub = new FileMetadataImplementation();
+            fileMetadataFactoryMock.setup((x) => x.createAsync('path1.mp3')).returns(() => Promise.resolve(fileMetadataStub));
+            fileMetadataFactoryMock.setup((x) => x.createAsync('path1.ogg')).returns(() => Promise.reject(new Error('locked')));
+            fileMetadataFactoryMock.setup((x) => x.createAsync('path1.flac')).returns(() => Promise.resolve(fileMetadataStub));
+
+            // Act
+            const result = await createService().writeAllRatingsToFilesAsync();
+
+            // Assert
+            expect(result).toEqual({ written: 2, failed: 1 });
+            expect(fileMetadataStub.rating).toEqual(6);
         });
     });
 

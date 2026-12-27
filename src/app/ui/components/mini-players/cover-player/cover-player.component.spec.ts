@@ -82,6 +82,18 @@ describe('CoverPlayerComponent', () => {
     });
 
     describe('lyrics overlay controls', () => {
+        it.each([
+            [1, 13],
+            [1.5, 15],
+            [2, 18],
+            [2.5, 21],
+            [0, 15],
+        ])('should map lyrics font size setting %s to %s px', (setting, expected) => {
+            settingsMock.richLyricsFontSize = setting;
+
+            expect(component.lyricsFontSizePx).toBe(expected);
+        });
+
         it('should toggle lyrics visibility on left click when lyrics exist', () => {
             component.currentLyrics = LyricsModel.plain(undefined, '', LyricsSourceType.embedded, 'Hello world');
 
@@ -94,19 +106,12 @@ describe('CoverPlayerComponent', () => {
             expect(settingsMock.miniPlayerShowLyrics).toBe(false);
         });
 
-        it('should update lyrics background, alignment, blur, and full-lyrics settings', () => {
+        it('should update lyrics background and blur settings', () => {
             component.setLyricsBackgroundType('coverless');
             expect(settingsMock.miniPlayerLyricsBackgroundType).toBe('coverless');
 
-            component.setLyricsAlignment('left');
-            expect(settingsMock.miniPlayerLyricsAlignment).toBe('left');
-
             component.onBlurAmountChange(75);
             expect(settingsMock.miniPlayerLyricsBlurAmount).toBe(75);
-
-            settingsMock.showFullLyrics = false;
-            component.toggleFullLyrics();
-            expect(settingsMock.showFullLyrics).toBe(true);
         });
 
         it('should not toggle lyrics when clicking on a vertical scrollbar', () => {

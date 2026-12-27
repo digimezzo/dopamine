@@ -16,6 +16,13 @@
     background-color: var(--theme-selected-item-background) !important;
 }
 
+.list-row-gap {
+    box-sizing: border-box;
+    border-top: 1px solid transparent;
+    border-bottom: 1px solid transparent;
+    background-clip: padding-box !important;
+}
+
 .hovered-item-background {
     background-color: var(--theme-hovered-item-background);
 }
@@ -36,17 +43,10 @@
 
 .collection-viewport {
     /* The splitter resize gutter is not displayed when the height is not set explicitly */
-    height: calc(100vh - 120px - var(--notification-bar-correction));
-    max-height: calc(100vh - 120px - var(--notification-bar-correction));
+    height: calc(100vh - 120px);
+    max-height: calc(100vh - 120px);
     width: 100vw;
     overflow: hidden;
-}
-
-/* Only animate while the notification bar is expanding/collapsing, not during window resizes */
-:root.notification-bar-animating .collection-viewport {
-    transition:
-        height 150ms ease-in-out,
-        max-height 150ms ease-in-out;
 }
 
 .semantic-zoom-out-viewport {
