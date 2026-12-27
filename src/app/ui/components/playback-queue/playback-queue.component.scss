@@ -56,8 +56,8 @@
     outline-offset: 2px;
 }
 
-.playback-queue__track--added {
-    border-radius: 6px;
+/* On the row itself, not its wrapper, so that the gap and rounded corners between rows remain */
+.playback-queue__track--added .app-track__body {
     animation: playback-queue-added-fade 2.5s ease-in forwards;
 }
 
