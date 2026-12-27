@@ -3,23 +3,35 @@
 }
 
 .playback-queue__header {
+    /* Sits at the top of the drawer, where the window can be dragged */
+    -webkit-app-region: no-drag;
     gap: 8px;
+}
+
+.playback-queue__toolbar {
+    column-gap: 4px;
+    row-gap: 8px;
     justify-content: space-between;
     flex-wrap: wrap;
 }
 
-// Allow the search box to shrink in narrow windows, such as the cover player.
 .playback-queue__actions {
-    min-width: 0;
+    margin-left: auto;
 
     app-icon-button {
         flex-shrink: 0;
     }
+
+    // Lines up the last button with the edge of the search box
+    app-icon-button:last-of-type {
+        margin-right: 0 !important;
+    }
 }
 
-.playback-queue__search {
-    width: 200px;
-    max-width: 100%;
+// Has a line of its own, so that the buttons don't take any space from it
+.playback-queue__header .playback-queue__search {
+    max-width: none; // overrides the default width limit of search boxes
+    width: 100%;
     min-width: 0;
 
     .app-search-box__input {
@@ -31,22 +43,7 @@
     }
 }
 
-.playback-queue__actions {
-    flex: 1 1 240px;
-    flex-wrap: wrap;
-    row-gap: 8px;
-    justify-content: flex-end;
-}
-
-/* Moves to a line of its own when the pane is too narrow to fit it next to the buttons */
-.playback-queue__actions .playback-queue__search {
-    flex: 1 1 100px;
-}
-
-.playback-queue__search .app-search-box__input {
-    min-width: 0;
-}
-
+.playback-queue__search-button--active .app-icon-button-icon,
 .playback-queue__pin--pinned .app-icon-button-icon {
     color: var(--theme-accent-color);
 }

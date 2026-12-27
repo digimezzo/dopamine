@@ -5,66 +5,74 @@
   (dragleave)="onDragLeave($event)"
   (drop)="onDropAsync($event)"
 >
-  @if (this.showTitle) {
-    <div class="title">{{ 'playback-queue' | translate }}</div>
-  }
-  <div class="playback-queue__header d-flex flex-row align-items-center mt-2">
-    <div class="d-flex flex-row m-1">
-      <div class="playback-queue__trackscount mr-2">{{ this.filteredTracks.length }}</div>
-      @if (this.filteredTracks.length === 1) {
-        <div>{{ 'track' | translate }}</div>
-      }
-      @if (this.filteredTracks.length !== 1) {
-        <div>{{ 'tracks' | translate }}</div>
-      }
-    </div>
-    <div class="playback-queue__actions d-flex flex-row align-items-center">
-      <app-icon-button
-        class="mr-2"
-        icon="las la-trash"
-        matTooltip="{{ 'clear-queue' | translate }}"
-        (click)="clearQueue()"
-      ></app-icon-button>
-      <app-icon-button
-        class="mr-2"
-        icon="las la-save"
-        matTooltip="{{ 'add-to-playlist' | translate }}"
-        [matMenuTriggerFor]="saveQueueToPlaylistMenu"
-      ></app-icon-button>
-      <app-icon-button
-        class="mr-2"
-        icon="las la-crosshairs"
-        matTooltip="{{ 'jump-to-playing-song' | translate }}"
-        (click)="scrollToPlayingTrack()"
-      ></app-icon-button>
-      @if (this.isDocked) {
+  <div class="playback-queue__header d-flex flex-column mt-2">
+    <div class="playback-queue__toolbar d-flex flex-row align-items-center mx-1">
+      <div class="d-flex flex-row">
+        <div class="playback-queue__trackscount mr-2">{{ this.filteredTracks.length }}</div>
+        @if (this.filteredTracks.length === 1) {
+          <div>{{ 'track' | translate }}</div>
+        }
+        @if (this.filteredTracks.length !== 1) {
+          <div>{{ 'tracks' | translate }}</div>
+        }
+      </div>
+      <div class="playback-queue__actions d-flex flex-row align-items-center">
         <app-icon-button
-          class="mr-2 playback-queue__pin--pinned"
-          icon="las la-thumbtack"
-          matTooltip="{{ 'unpin' | translate }}"
-          (click)="unpin()"
+          class="mr-1"
+          [class.playback-queue__search-button--active]="this.isSearchShown"
+          icon="las la-search"
+          matTooltip="{{ 'shortcut-search' | translate }}"
+          (click)="toggleSearch()"
         ></app-icon-button>
-      }
-      @if (this.canPin) {
         <app-icon-button
-          class="mr-2"
-          icon="las la-thumbtack"
-          matTooltip="{{ 'pin' | translate }}"
-          (click)="pin()"
+          class="mr-1"
+          icon="las la-trash"
+          matTooltip="{{ 'clear-queue' | translate }}"
+          (click)="clearQueue()"
         ></app-icon-button>
-      }
-      <div class="app-search-box playback-queue__search" [ngClass]="{ 'app-search-box-highlight': this.hasSearchText }">
-        <input class="app-search-box__input p-1" [(ngModel)]="this.searchText" />
-        <div class="app-search-box__icons">
-          @if (!this.hasSearchText) {
-            <i class="las la-search app-search-box-icon"></i>
-          }
-          @if (this.hasSearchText) {
-            <i class="las la-times app-search-box-icon pointer" (click)="clearSearchText()"></i>
-          }
-        </div>
+        <app-icon-button
+          class="mr-1"
+          icon="las la-save"
+          matTooltip="{{ 'add-to-playlist' | translate }}"
+          [matMenuTriggerFor]="saveQueueToPlaylistMenu"
+        ></app-icon-button>
+        <app-icon-button
+          class="mr-1"
+          icon="las la-crosshairs"
+          matTooltip="{{ 'jump-to-playing-song' | translate }}"
+          (click)="scrollToPlayingTrack()"
+        ></app-icon-button>
+        @if (this.isDocked) {
+          <app-icon-button
+            class="mr-1 playback-queue__pin--pinned"
+            icon="las la-thumbtack"
+            matTooltip="{{ 'unpin' | translate }}"
+            (click)="unpin()"
+          ></app-icon-button>
+        }
+        @if (this.canPin) {
+          <app-icon-button
+            class="mr-1"
+            icon="las la-thumbtack"
+            matTooltip="{{ 'pin' | translate }}"
+            (click)="pin()"
+          ></app-icon-button>
+        }
       </div>
     </div>
+    @if (this.isSearchShown) {
+      <div class="app-search-box playback-queue__search" [ngClass]="{ 'app-search-box-highlight': this.hasSearchText }">
+        <input
+          #searchInput
+          class="app-search-box__input p-1"
+          [(ngModel)]="this.searchText"
+          (keydown.escape)="closeSearch(); $event.stopPropagation()"
+        />
+        <div class="app-search-box__icons">
+          <i class="las la-times app-search-box-icon pointer" (click)="closeSearch()"></i>
+        </div>
+      </div>
+    }
   </div>
   @if (this.shouldShowList) {
     <cdk-virtual-scroll-viewport

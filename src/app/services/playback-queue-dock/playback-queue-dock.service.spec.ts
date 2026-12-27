@@ -17,6 +17,17 @@ describe('PlaybackQueueDockService', () => {
         expect(createSut(true).sut.isQueueShown).toBeTruthy();
     });
 
+    it('should switch between the queue and the content', () => {
+        const { sut } = createSut(true);
+        sut.hideQueue();
+
+        expect(sut.isQueueShown).toBeFalsy();
+
+        sut.showQueue();
+
+        expect(sut.isQueueShown).toBeTruthy();
+    });
+
     it('should remember the pinned state and show the queue on pinning', () => {
         const { sut, settings } = createSut(false);
         sut.hideQueue();
@@ -32,16 +43,5 @@ describe('PlaybackQueueDockService', () => {
 
         expect(settings.pinPlaybackQueue).toBeFalsy();
         expect(sut.isQueueShown).toBeFalsy();
-    });
-
-    it('should toggle the queue', () => {
-        const { sut } = createSut(true);
-        sut.toggleQueue();
-
-        expect(sut.isQueueShown).toBeFalsy();
-
-        sut.toggleQueue();
-
-        expect(sut.isQueueShown).toBeTruthy();
     });
 });

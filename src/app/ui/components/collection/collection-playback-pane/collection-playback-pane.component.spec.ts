@@ -60,7 +60,6 @@ describe('CollectionPlaybackPaneComponent', () => {
 
     describe('showPlaybackQueue', () => {
         it('should request to show the playback queue', () => {
-            dockServiceMock.setup((x) => x.isPinned).returns(() => false);
             // Arrange
 
             // Act
@@ -68,18 +67,6 @@ describe('CollectionPlaybackPaneComponent', () => {
 
             // Assert
             navigationServiceMock.verify((x) => x.showPlaybackQueue(), Times.exactly(1));
-        });
-
-        it('should toggle the docked queue instead of the drawer when the queue is pinned', () => {
-            // Arrange
-            dockServiceMock.setup((x) => x.isPinned).returns(() => true);
-
-            // Act
-            component.showPlaybackQueue();
-
-            // Assert
-            dockServiceMock.verify((x) => x.toggleQueue(), Times.exactly(1));
-            navigationServiceMock.verify((x) => x.showPlaybackQueue(), Times.never());
         });
     });
 

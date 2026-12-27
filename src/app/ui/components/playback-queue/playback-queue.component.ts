@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, Optional, ViewChild, ViewEncapsulation } from '@angular/core';
+import { Component, ElementRef, Input, OnDestroy, OnInit, Optional, ViewChild, ViewEncapsulation } from '@angular/core';
 import { MatMenuTrigger } from '@angular/material/menu';
 import { Subscription } from 'rxjs';
 import { PlaybackStarted } from '../../../services/playback/playback-started';
@@ -60,10 +60,14 @@ export class PlaybackQueueComponent implements OnInit, OnDestroy {
     @ViewChild(CdkVirtualScrollViewport)
     public viewPort: CdkVirtualScrollViewport;
 
-    @Input()
-    public showTitle: boolean = true;
+    // Focuses the search box as soon as it appears
+    @ViewChild('searchInput')
+    public set searchInput(input: ElementRef<HTMLInputElement> | undefined) {
+        input?.nativeElement.focus();
+    }
 
     public searchText: string = '';
+    public isSearchShown: boolean = false;
     public isDropTarget: boolean = false;
 
     public get canPin(): boolean {
@@ -104,6 +108,20 @@ export class PlaybackQueueComponent implements OnInit, OnDestroy {
 
             return this.searchService.matchesSearchText(textToSearch, this.searchText);
         });
+    }
+
+    public toggleSearch(): void {
+        if (this.isSearchShown) {
+            this.closeSearch();
+        } else {
+            this.isSearchShown = true;
+        }
+    }
+
+    public closeSearch(): void {
+        // A closed search box must not keep filtering the queue
+        this.clearSearchText();
+        this.isSearchShown = false;
     }
 
     public get hasSearchText(): boolean {

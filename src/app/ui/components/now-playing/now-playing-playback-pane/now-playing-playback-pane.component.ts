@@ -16,7 +16,7 @@ export class NowPlayingPlaybackPaneComponent {
     public constructor(
         private navigationService: NavigationServiceBase,
         private nowPlayingNavigationService: NowPlayingNavigationServiceBase,
-        private dockService: PlaybackQueueDockService,
+        public dockService: PlaybackQueueDockService,
     ) {}
 
     public nowPlayingPageEnum: typeof NowPlayingPage = NowPlayingPage;
@@ -26,11 +26,7 @@ export class NowPlayingPlaybackPaneComponent {
     }
 
     public showPlaybackQueue(): void {
-        if (this.dockService.isPinned) {
-            this.dockService.toggleQueue();
-        } else {
-            this.navigationService.showPlaybackQueue();
-        }
+        this.navigationService.showPlaybackQueue();
     }
 
     public navigateToShowcase(): void {

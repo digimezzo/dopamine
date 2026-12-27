@@ -14,6 +14,7 @@ export class PlaybackQueueDockService {
         return this.settings.pinPlaybackQueue;
     }
 
+    // Only for panes with a queue tab. Elsewhere a pinned queue is always visible.
     public get isQueueShown(): boolean {
         return this.isPinned && this._isQueueShown;
     }
@@ -33,9 +34,5 @@ export class PlaybackQueueDockService {
 
     public hideQueue(): void {
         this._isQueueShown = false;
-    }
-
-    public toggleQueue(): void {
-        this._isQueueShown = !this._isQueueShown;
     }
 }

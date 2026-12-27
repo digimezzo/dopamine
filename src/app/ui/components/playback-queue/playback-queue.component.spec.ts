@@ -405,6 +405,34 @@ describe('PlaybackQueueComponent', () => {
         });
     });
 
+    describe('search', () => {
+        it('should be collapsed by default', () => {
+            expect(createComponent().isSearchShown).toBeFalsy();
+        });
+
+        it('should open and close the search box', () => {
+            const component: PlaybackQueueComponent = createComponent();
+
+            component.toggleSearch();
+
+            expect(component.isSearchShown).toBeTruthy();
+
+            component.toggleSearch();
+
+            expect(component.isSearchShown).toBeFalsy();
+        });
+
+        it('should stop filtering the queue when the search box is closed', () => {
+            const component: PlaybackQueueComponent = createComponent();
+            component.toggleSearch();
+            component.searchText = 'something';
+
+            component.closeSearch();
+
+            expect(component.searchText).toEqual('');
+        });
+    });
+
     describe('pinning', () => {
         it('should be possible to pin the queue from the drawer in the collection', () => {
             expect(createComponent().canPin).toBeTruthy();

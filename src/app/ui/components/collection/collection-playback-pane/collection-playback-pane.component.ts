@@ -19,15 +19,11 @@ export class CollectionPlaybackPaneComponent {
         public settings: SettingsBase,
         private navigationService: NavigationServiceBase,
         private dialogService: DialogServiceBase,
-        private dockService: PlaybackQueueDockService,
+        public dockService: PlaybackQueueDockService,
     ) {}
 
     public showPlaybackQueue(): void {
-        if (this.dockService.isPinned) {
-            this.dockService.toggleQueue();
-        } else {
-            this.navigationService.showPlaybackQueue();
-        }
+        this.navigationService.showPlaybackQueue();
     }
 
     public async showNowPlayingAsync(): Promise<void> {

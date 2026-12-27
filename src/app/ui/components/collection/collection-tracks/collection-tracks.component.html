@@ -1,13 +1,13 @@
 <div class="collection-viewport">
     <as-split
-        [appPaneWidthLimits]="this.dockService.isQueueShown ? ['content', 'tracks'] : ['content']"
+        [appPaneWidthLimits]="this.dockService.isPinned ? ['content', 'tracks'] : ['content']"
         #paneLimits="appPaneWidthLimits"
         gutterSize="4"
         unit="percent"
         direction="horizontal"
         (dragEnd)="splitDragEnd($event)"
     >
-        <as-split-area [size]="this.dockService.isQueueShown ? paneLimits.sizes(100 - queuePaneSize, queuePaneSize)[0] : 100">
+        <as-split-area [size]="this.dockService.isPinned ? paneLimits.sizes(100 - queuePaneSize, queuePaneSize)[0] : 100">
             <div class="p-3 fill">
                 <app-collection-tracks-table
                     class="fill"
@@ -15,7 +15,7 @@
                 ></app-collection-tracks-table>
             </div>
         </as-split-area>
-        @if (this.dockService.isQueueShown) {
+        @if (this.dockService.isPinned) {
             <as-split-area
                 [size]="paneLimits.sizes(100 - queuePaneSize, queuePaneSize)[1]"
                 [minSize]="paneLimits.minSize()"

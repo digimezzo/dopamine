@@ -1,5 +1,5 @@
 <div class="collection-viewport">
-  <as-split [appPaneWidthLimits]="this.dockService.isQueueShown ? ['list', 'content', 'tracks'] : ['list', 'content']" #paneLimits="appPaneWidthLimits" gutterSize="4" unit="percent" direction="horizontal" (dragEnd)="splitDragEnd($event)" #split="asSplit">
+  <as-split [appPaneWidthLimits]="this.dockService.isPinned ? ['list', 'content', 'tracks'] : ['list', 'content']" #paneLimits="appPaneWidthLimits" gutterSize="4" unit="percent" direction="horizontal" (dragEnd)="splitDragEnd($event)" #split="asSplit">
     <as-split-area [size]="paneSizes(paneLimits)[0]" [minSize]="paneLimits.minSize()" [maxSize]="paneLimits.maxSize(0)">
       <div class="left-side-pane">
         <div class="h-100 d-flex flex-column p-3">
@@ -97,7 +97,7 @@
         ></app-track-browser>
       </div>
     </as-split-area>
-    @if (this.dockService.isQueueShown) {
+    @if (this.dockService.isPinned) {
       <as-split-area [size]="paneSizes(paneLimits)[2]" [minSize]="paneLimits.minSize()" [maxSize]="paneLimits.maxSize(2)">
         <div class="right-side-pane">
           <app-playback-queue class="p-3 fill" [isDocked]="true"></app-playback-queue>

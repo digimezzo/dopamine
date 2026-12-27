@@ -159,7 +159,7 @@ export class CollectionFoldersComponent extends BaseVirtualScrollBrowser impleme
     }
 
     public paneSizes(paneLimits: PaneWidthLimitsDirective): number[] {
-        if (!this.dockService.isQueueShown) {
+        if (!this.dockService.isPinned) {
             return paneLimits.sizes(this.leftPaneSize, this.rightPaneSize);
         }
 
