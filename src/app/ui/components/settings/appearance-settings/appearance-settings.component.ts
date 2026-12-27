@@ -5,6 +5,8 @@ import { DesktopBase } from '../../../../common/io/desktop.base';
 import { SettingsBase } from '../../../../common/settings/settings.base';
 import { AudioVisualizerServiceBase } from '../../../../services/audio-visualizer/audio-visualizer.service.base';
 
+import { IpcProxyBase } from '../../../../common/io/ipc-proxy.base';
+
 @Component({
     selector: 'app-appearance-settings',
     host: { style: 'display: block; width: 100%;' },
@@ -20,7 +22,19 @@ export class AppearanceSettingsComponent implements OnInit, OnDestroy {
         public audioVisualizerService: AudioVisualizerServiceBase,
         public settings: SettingsBase,
         private desktop: DesktopBase,
+        private ipcProxy: IpcProxyBase,
     ) {}
+
+    public zoomPercentages: number[] = [100, 125, 150, 175, 200];
+
+    public get selectedZoomPercentage(): number {
+        return this.settings.zoomPercentage;
+    }
+
+    public set selectedZoomPercentage(v: number) {
+        this.settings.zoomPercentage = v;
+        this.ipcProxy.sendToMainProcess('apply-zoom', undefined);
+    }
 
     public ngOnDestroy(): void {
         this.appearanceService.stopWatchingThemesDirectory();

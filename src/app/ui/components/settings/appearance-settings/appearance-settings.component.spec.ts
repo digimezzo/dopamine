@@ -5,6 +5,7 @@ import { TranslatorServiceBase } from '../../../../services/translator/translato
 import { SettingsBase } from '../../../../common/settings/settings.base';
 import { DesktopBase } from '../../../../common/io/desktop.base';
 import { AudioVisualizerServiceBase } from '../../../../services/audio-visualizer/audio-visualizer.service.base';
+import { IpcProxyBase } from '../../../../common/io/ipc-proxy.base';
 
 describe('AppearanceSettingsComponent', () => {
     let appearanceServiceMock: IMock<AppearanceServiceBase>;
@@ -31,6 +32,7 @@ describe('AppearanceSettingsComponent', () => {
             audioVisualizerServiceMock.object,
             settingsMock.object,
             desktopMock.object,
+            Mock.ofType<IpcProxyBase>().object,
         );
     });
 

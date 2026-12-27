@@ -94,6 +94,16 @@
         </mat-select>
     </mat-form-field>
     <mat-divider class="my-4"></mat-divider>
+    <div class="title">{{ 'zoom' | translate }}</div>
+    <div>{{ 'choose-zoom' | translate }}</div>
+    <mat-form-field class="mt-2">
+        <mat-select [(ngModel)]="selectedZoomPercentage">
+            @for (percentage of zoomPercentages; track percentage) {
+                <mat-option [value]="percentage"> {{ percentage }}% </mat-option>
+            }
+        </mat-select>
+    </mat-form-field>
+    <mat-divider class="my-4"></mat-divider>
     <div class="title">{{ 'pages' | translate }}</div>
     <div>{{ 'which-pages-should-be-visible' | translate }}</div>
     <div>

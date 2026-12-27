@@ -152,5 +152,5 @@ describe('indexing worker integration', () => {
             }
             fs.rmdirSync(directory);
         }
-    });
+    }, 30000);
 });

@@ -50,6 +50,7 @@ export class SettingsMock implements SettingsBase {
     public followAlbumCoverColor: boolean;
     public followSystemTheme: boolean;
     public fontSize: number;
+    public zoomPercentage: number;
     public genresLeftPaneWidthPercent: number;
     public genresRightPaneWidthPercent: number;
     public genresTabSelectedAlbum: string;

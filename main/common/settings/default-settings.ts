@@ -4,6 +4,7 @@ export const DEFAULT_SETTINGS = {
     checkForUpdatesIncludesPreReleases: false,
     useSystemTitleBar: false,
     fontSize: 13,
+    zoomPercentage: 100,
     theme: 'Dopamine',
     showWelcome: true,
     followSystemTheme: false,
