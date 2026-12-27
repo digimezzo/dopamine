@@ -1,4 +1,4 @@
-<div class="app-now-playing-showcase">
+<div class="app-now-playing-showcase" (appElementWidth)="onPaneWidthChanged($event)">
   <div class="app-now-playing-showcase__song">
     <div class="app-now-playing-showcase__cover" (click)="openCoverArtOverlay()">
       <app-playback-cover-art [size]="coverArtSize" [borderRadius]="this.settings.showSquareImages ? 0 : 10"></app-playback-cover-art>

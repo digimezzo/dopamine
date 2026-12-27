@@ -1,4 +1,4 @@
-<div class="app-now-playing-lyrics">
+<div class="app-now-playing-lyrics" (appElementWidth)="onPaneWidthChanged($event)">
   <div class="app-now-playing-lyrics__track" [style.width.px]="this.coverArtSize">
     <app-playback-cover-art
       class="app-now-playing-lyrics__picture"

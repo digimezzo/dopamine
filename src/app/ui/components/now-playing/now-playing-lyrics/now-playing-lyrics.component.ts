@@ -38,8 +38,14 @@ export class NowPlayingLyricsComponent implements OnInit, OnDestroy {
     public lyricsSourceTypeEnum: typeof LyricsSourceType = LyricsSourceType;
 
     public coverArtSize: number = 0;
+    private paneWidth: number = 0;
     public largeFontSize: number = this.appearanceService.selectedFontSize * 1.7;
     public smallFontSize: number = this.appearanceService.selectedFontSize;
+
+    public onPaneWidthChanged(paneWidth: number): void {
+        this.paneWidth = paneWidth;
+        this.setSizes();
+    }
 
     @HostListener('window:resize')
     public onResize(): void {
@@ -105,7 +111,8 @@ export class NowPlayingLyricsComponent implements OnInit, OnDestroy {
         const windowControlsHeight: number = 46;
         const horizontalMargin: number = 100;
 
-        const availableWidth: number = applicationWindowSize.width - horizontalMargin;
+        // The pane is narrower than the window when the queue is pinned next to it
+        const availableWidth: number = (this.paneWidth || applicationWindowSize.width) - horizontalMargin;
         const availableHeight: number = applicationWindowSize.height - (playbackControlsHeight + windowControlsHeight);
 
         const meanSize = Math.sqrt(availableWidth * availableHeight);

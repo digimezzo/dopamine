@@ -410,8 +410,14 @@ describe('PlaybackQueueComponent', () => {
             expect(createComponent().canPin).toBeTruthy();
         });
 
-        it('should not be possible to pin the queue outside of the collection', () => {
+        it('should be possible to pin the queue from the drawer on now playing', () => {
             routerStub.url = '/nowplaying';
+
+            expect(createComponent().canPin).toBeTruthy();
+        });
+
+        it('should not be possible to pin the queue outside of the collection and now playing', () => {
+            routerStub.url = '/welcome';
 
             expect(createComponent().canPin).toBeFalsy();
         });

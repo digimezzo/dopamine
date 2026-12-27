@@ -67,8 +67,8 @@ export class PlaybackQueueComponent implements OnInit, OnDestroy {
     public isDropTarget: boolean = false;
 
     public get canPin(): boolean {
-        // Only the collection has a place to pin the queue to
-        return !this.isDocked && this.router.url.startsWith('/collection');
+        // Only the collection and now playing have a place to pin the queue to
+        return !this.isDocked && (this.router.url.startsWith('/collection') || this.router.url.startsWith('/nowplaying'));
     }
 
     public pin(): void {

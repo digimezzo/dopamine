@@ -15,6 +15,8 @@ import { DocumentProxy } from '../../../common/io/document-proxy';
 import { enterLeftToRight, enterRightToLeft } from '../../animations/animations';
 import { AnimatedPage } from '../animated-page';
 import { SettingsBase } from '../../../common/settings/settings.base';
+import { SplitGutterInteractionEvent } from 'angular-split';
+import { PlaybackQueueDockService } from '../../../services/playback-queue-dock/playback-queue-dock.service';
 
 @Component({
     selector: 'app-now-playing',
@@ -81,6 +83,7 @@ export class NowPlayingComponent extends AnimatedPage implements OnInit, AfterVi
         private audioVisualizer: AudioVisualizer,
         private documentProxy: DocumentProxy,
         private settings: SettingsBase,
+        public dockService: PlaybackQueueDockService,
     ) {
         super();
     }
@@ -93,6 +96,12 @@ export class NowPlayingComponent extends AnimatedPage implements OnInit, AfterVi
 
     public pageSwitchAnimation: string = 'fade-out';
     public controlsVisibility: string = 'visible';
+    public queuePaneSize: number = 25;
+
+    public splitDragEnd(event: SplitGutterInteractionEvent): void {
+        this.queuePaneSize = <number>event.sizes[1];
+        this.settings.playbackQueuePaneWidthPercent = this.queuePaneSize;
+    }
 
     @HostListener('document:keyup', ['$event'])
     public handleKeyboardEvent(event: KeyboardEvent): void {
@@ -102,6 +111,8 @@ export class NowPlayingComponent extends AnimatedPage implements OnInit, AfterVi
     }
 
     public ngOnInit(): void {
+        this.queuePaneSize = this.settings.playbackQueuePaneWidthPercent;
+
         this.subscription.add(
             this.playbackService.playbackStarted$.subscribe(() => {
                 PromiseUtils.noAwait(this.setBackgroundsAsync());

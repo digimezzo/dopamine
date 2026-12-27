@@ -32,34 +32,58 @@
     <div class="window-frame__content">
       <div class="app-now-playing">
         <div class="app-now-playing__content">
-          <!-- Nothing playing -->
-          @if (this.leftToRight(0)) {
-            <app-now-playing-nothing-playing [@enterLeftToRight]></app-now-playing-nothing-playing>
-          }
-          @if (this.rightToLeft(0)) {
-            <app-now-playing-nothing-playing [@enterRightToLeft]></app-now-playing-nothing-playing>
-          }
-          <!-- Showcase -->
-          @if (this.leftToRight(1)) {
-            <app-now-playing-showcase [@enterLeftToRight]></app-now-playing-showcase>
-          }
-          @if (this.rightToLeft(1)) {
-            <app-now-playing-showcase [@enterRightToLeft]></app-now-playing-showcase>
-          }
-          <!-- Lyrics -->
-          @if (this.leftToRight(2)) {
-            <app-now-playing-lyrics [@enterLeftToRight]></app-now-playing-lyrics>
-          }
-          @if (this.rightToLeft(2)) {
-            <app-now-playing-lyrics [@enterRightToLeft]></app-now-playing-lyrics>
-          }
-          <!-- Artist info -->
-          @if (this.leftToRight(3)) {
-            <app-now-playing-artist-info [@enterLeftToRight]></app-now-playing-artist-info>
-          }
-          @if (this.rightToLeft(3)) {
-            <app-now-playing-artist-info [@enterRightToLeft]></app-now-playing-artist-info>
-          }
+          <as-split
+            [appPaneWidthLimits]="this.dockService.isQueueShown ? ['content', 'tracks'] : ['content']"
+            #paneLimits="appPaneWidthLimits"
+            gutterSize="4"
+            unit="percent"
+            direction="horizontal"
+            (dragEnd)="splitDragEnd($event)"
+          >
+            <as-split-area [size]="this.dockService.isQueueShown ? paneLimits.sizes(100 - queuePaneSize, queuePaneSize)[0] : 100">
+              <div class="app-now-playing__views" [class.app-now-playing__views--beside-queue]="this.dockService.isQueueShown">
+                <!-- Nothing playing -->
+                @if (this.leftToRight(0)) {
+                  <app-now-playing-nothing-playing [@enterLeftToRight]></app-now-playing-nothing-playing>
+                }
+                @if (this.rightToLeft(0)) {
+                  <app-now-playing-nothing-playing [@enterRightToLeft]></app-now-playing-nothing-playing>
+                }
+                <!-- Showcase -->
+                @if (this.leftToRight(1)) {
+                  <app-now-playing-showcase [@enterLeftToRight]></app-now-playing-showcase>
+                }
+                @if (this.rightToLeft(1)) {
+                  <app-now-playing-showcase [@enterRightToLeft]></app-now-playing-showcase>
+                }
+                <!-- Lyrics -->
+                @if (this.leftToRight(2)) {
+                  <app-now-playing-lyrics [@enterLeftToRight]></app-now-playing-lyrics>
+                }
+                @if (this.rightToLeft(2)) {
+                  <app-now-playing-lyrics [@enterRightToLeft]></app-now-playing-lyrics>
+                }
+                <!-- Artist info -->
+                @if (this.leftToRight(3)) {
+                  <app-now-playing-artist-info [@enterLeftToRight]></app-now-playing-artist-info>
+                }
+                @if (this.rightToLeft(3)) {
+                  <app-now-playing-artist-info [@enterRightToLeft]></app-now-playing-artist-info>
+                }
+              </div>
+            </as-split-area>
+            @if (this.dockService.isQueueShown) {
+              <as-split-area
+                [size]="paneLimits.sizes(100 - queuePaneSize, queuePaneSize)[1]"
+                [minSize]="paneLimits.minSize()"
+                [maxSize]="paneLimits.maxSize(1)"
+              >
+                <div class="app-now-playing__queue">
+                  <app-playback-queue class="p-3 fill" [isDocked]="true"></app-playback-queue>
+                </div>
+              </as-split-area>
+            }
+          </as-split>
         </div>
         <div class="app-now-playing-playback-controls__container">
           <div

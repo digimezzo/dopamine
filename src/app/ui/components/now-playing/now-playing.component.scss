@@ -30,9 +30,24 @@
 .app-now-playing__content {
     background: transparent !important;
     flex: 1;
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
+    min-height: 0;
+}
+
+.app-now-playing__views {
+    box-sizing: border-box;
+    height: 100%;
+    overflow: hidden;
     padding-bottom: 37px;
+}
+
+/* Stays between the title bar and the playback controls. It doesn't fade out with the controls. */
+.app-now-playing__queue {
+    box-sizing: border-box;
+    height: 100%;
+    padding-top: $titlebar-height;
+    padding-bottom: 80px;
+    border-left: 1px solid var(--theme-pane-separators);
 }
 
 .app-now-playing-playback-controls__container {

@@ -2,6 +2,7 @@ import { Component, ViewEncapsulation } from '@angular/core';
 import { NowPlayingPage } from '../../../../services/now-playing-navigation/now-playing-page';
 import { NavigationServiceBase } from '../../../../services/navigation/navigation.service.base';
 import { NowPlayingNavigationServiceBase } from '../../../../services/now-playing-navigation/now-playing-navigation.service.base';
+import { PlaybackQueueDockService } from '../../../../services/playback-queue-dock/playback-queue-dock.service';
 
 @Component({
     selector: 'app-now-playing-playback-pane',
@@ -15,6 +16,7 @@ export class NowPlayingPlaybackPaneComponent {
     public constructor(
         private navigationService: NavigationServiceBase,
         private nowPlayingNavigationService: NowPlayingNavigationServiceBase,
+        private dockService: PlaybackQueueDockService,
     ) {}
 
     public nowPlayingPageEnum: typeof NowPlayingPage = NowPlayingPage;
@@ -24,7 +26,11 @@ export class NowPlayingPlaybackPaneComponent {
     }
 
     public showPlaybackQueue(): void {
-        this.navigationService.showPlaybackQueue();
+        if (this.dockService.isPinned) {
+            this.dockService.toggleQueue();
+        } else {
+            this.navigationService.showPlaybackQueue();
+        }
     }
 
     public navigateToShowcase(): void {

@@ -320,6 +320,7 @@ import { WindowDraggableDirective } from './ui/directives/window-draggable.direc
 import { ControlsVisibilityDirective, ControlTooltipDirective } from './ui/directives/controls-visibility.directive';
 import { DockablePaneComponent } from './ui/components/collection/dockable-pane/dockable-pane.component';
 import { PaneWidthLimitsDirective } from './ui/directives/pane-width-limits.directive';
+import { ElementWidthDirective } from './ui/directives/element-width.directive';
 import { EditAlbumDialogComponent } from './ui/components/dialogs/edit-album-dialog/edit-album-dialog.component';
 import { ListenbrainzApi } from './common/api/listenbrainz/listenbrainz.api';
 import { ArtistArtworkRepositoryBase } from './data/repositories/artist-artwork-repository.base';
@@ -374,6 +375,7 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         WebviewDirective,
         WindowDraggableDirective,
         PaneWidthLimitsDirective,
+        ElementWidthDirective,
         ControlsVisibilityDirective,
         ControlTooltipDirective,
         CdkVirtualScrollViewportPatchDirective,

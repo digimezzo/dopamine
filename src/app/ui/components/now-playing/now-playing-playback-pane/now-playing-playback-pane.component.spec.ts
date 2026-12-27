@@ -1,3 +1,4 @@
+import { PlaybackQueueDockService } from '../../../../services/playback-queue-dock/playback-queue-dock.service';
 import { IMock, Mock, Times } from 'typemoq';
 import { NowPlayingPlaybackPaneComponent } from './now-playing-playback-pane.component';
 import { NowPlayingNavigationServiceBase } from '../../../../services/now-playing-navigation/now-playing-navigation.service.base';
@@ -7,14 +8,21 @@ import { NowPlayingPage } from '../../../../services/now-playing-navigation/now-
 describe('NowPlayingPlaybackPaneComponent', () => {
     let navigationServiceMock: IMock<NavigationServiceBase>;
     let nowPlayingNavigationServiceMock: IMock<NowPlayingNavigationServiceBase>;
+    let dockServiceMock: IMock<PlaybackQueueDockService>;
 
     beforeEach(() => {
+        dockServiceMock = Mock.ofType<PlaybackQueueDockService>();
+        dockServiceMock.setup((x) => x.isPinned).returns(() => false);
         navigationServiceMock = Mock.ofType<NavigationServiceBase>();
         nowPlayingNavigationServiceMock = Mock.ofType<NowPlayingNavigationServiceBase>();
     });
 
     function createComponent(): NowPlayingPlaybackPaneComponent {
-        return new NowPlayingPlaybackPaneComponent(navigationServiceMock.object, nowPlayingNavigationServiceMock.object);
+        return new NowPlayingPlaybackPaneComponent(
+            navigationServiceMock.object,
+            nowPlayingNavigationServiceMock.object,
+            dockServiceMock.object,
+        );
     }
 
     describe('constructor', () => {
@@ -48,6 +56,22 @@ describe('NowPlayingPlaybackPaneComponent', () => {
 
             // Assert
             navigationServiceMock.verify((x) => x.showPlaybackQueue(), Times.exactly(1));
+        });
+    });
+
+    describe('showPlaybackQueue when the queue is pinned', () => {
+        it('should toggle the pinned queue instead of showing the drawer', () => {
+            // Arrange
+            dockServiceMock.reset();
+            dockServiceMock.setup((x) => x.isPinned).returns(() => true);
+            const component: NowPlayingPlaybackPaneComponent = createComponent();
+
+            // Act
+            component.showPlaybackQueue();
+
+            // Assert
+            dockServiceMock.verify((x) => x.toggleQueue(), Times.once());
+            navigationServiceMock.verify((x) => x.showPlaybackQueue(), Times.never());
         });
     });
 

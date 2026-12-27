@@ -1,3 +1,4 @@
+import { PlaybackQueueDockService } from '../../../services/playback-queue-dock/playback-queue-dock.service';
 import { Observable, Subject } from 'rxjs';
 import { IMock, Mock, Times } from 'typemoq';
 import { NowPlayingComponent } from './now-playing.component';
@@ -48,6 +49,7 @@ describe('NowPlayingComponent', () => {
             audioVisualizerMock.object,
             documentProxyMock.object,
             settingsMock.object,
+            Mock.ofType<PlaybackQueueDockService>().object,
         );
     }
 

@@ -27,6 +27,16 @@
     }
 }
 
+.app-now-playing__views--beside-queue .app-now-playing-showcase__song {
+    margin: 100px;
+}
+
+@media (max-width: 1200px) {
+    .app-now-playing__views--beside-queue .app-now-playing-showcase__song {
+        margin: 50px;
+    }
+}
+
 .app-now-playing-showcase__cover {
     // prettier-ignore
     -webkit-box-reflect: below 4px -webkit-linear-gradient(transparent, transparent 80%, rgba(255, 255, 255, 0.3));

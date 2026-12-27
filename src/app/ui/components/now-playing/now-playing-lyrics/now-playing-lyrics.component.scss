@@ -9,6 +9,11 @@
     width: 100%;
 }
 
+.app-now-playing__views--beside-queue .app-now-playing-lyrics {
+    padding-left: 50px;
+    padding-right: 50px;
+}
+
 .app-now-playing-lyrics__track {
     display: flex;
     flex: 0 0 auto;

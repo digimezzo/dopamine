@@ -50,11 +50,17 @@ export class NowPlayingShowcaseComponent implements OnInit, OnDestroy {
     ) {}
 
     public coverArtSize: number = 0;
+    private paneWidth: number = 0;
     public playbackInformationHeight: number = 0;
     public playbackInformationLargeFontSize: number = 0;
     public playbackInformationSmallFontSize: number = 0;
     public coverArtOverlayVisible: boolean = false;
     public currentCoverArtUrl: string = '';
+
+    public onPaneWidthChanged(paneWidth: number): void {
+        this.paneWidth = paneWidth;
+        this.setSizes();
+    }
 
     @HostListener('window:resize')
     public onResize(): void {
@@ -115,7 +121,8 @@ export class NowPlayingShowcaseComponent implements OnInit, OnDestroy {
         const windowControlsHeight: number = 46;
         const horizontalMargin: number = 100;
 
-        const availableWidth: number = applicationWindowSize.width - horizontalMargin;
+        // The pane is narrower than the window when the queue is pinned next to it
+        const availableWidth: number = (this.paneWidth || applicationWindowSize.width) - horizontalMargin;
         const availableHeight: number = applicationWindowSize.height - (playbackControlsHeight + windowControlsHeight);
 
         const meanSize = Math.sqrt(availableWidth * availableHeight);
