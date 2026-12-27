@@ -10,6 +10,7 @@ import { SettingsBase } from '../../common/settings/settings.base';
 import { Track } from '../../data/entities/track';
 import { TrackRepositoryBase } from '../../data/repositories/track-repository.base';
 import { Timer } from '../../common/scheduling/timer';
+import { FileAccessBase } from '../../common/io/file-access.base';
 
 @Injectable({ providedIn: 'root' })
 export class QueuePersister {
@@ -18,6 +19,7 @@ export class QueuePersister {
         private trackRepository: TrackRepositoryBase,
         private trackModelFactory: TrackModelFactory,
         private settings: SettingsBase,
+        private fileAccess: FileAccessBase,
         private logger: Logger,
     ) {}
 
@@ -53,7 +55,7 @@ export class QueuePersister {
         return;
     }
 
-    public restore(): QueueRestoreInfo {
+    public async restoreAsync(): Promise<QueueRestoreInfo> {
         this.logger.info(`Restoring queue`, 'QueuePersister', 'restore');
 
         try {
@@ -64,59 +66,46 @@ export class QueuePersister {
                 return new QueueRestoreInfo([], [], undefined, 0);
             }
 
-            const tracksModels: TrackModel[] = [];
-            const playbackOrder: number[] = new Array<number>(savedQueuedTracks.length).fill(0);
-            let playingTrack: TrackModel | undefined = undefined;
-            let progressSeconds: number = 0;
-
-            const tracks: Track[] | undefined = this.trackRepository.getTracksForPaths(savedQueuedTracks.map((x) => x.path));
-
-            if (!tracks || tracks.length === 0) {
-                this.logger.info(`No tracks found for saved queued tracks.`, 'QueuePersister', 'restore');
-                return new QueueRestoreInfo([], [], undefined, 0);
-            }
-
             const timer = new Timer();
             timer.start();
 
+            const tracks: Track[] = this.trackRepository.getTracksForPaths(savedQueuedTracks.map((x) => x.path)) ?? [];
+            const collectionTracks: Map<string, Track> = new Map(tracks.map((track) => [track.path, track]));
             const albumKeyIndex = this.settings.albumKeyIndex;
 
-            const trackMap = new Map(savedQueuedTracks.map((track) => [track.path, track]));
-            const orderedTracks = tracks
-                .sort((a, b) => {
-                    const orderA = trackMap.get(a.path)?.orderId ?? 0;
-                    const orderB = trackMap.get(b.path)?.orderId ?? 0;
-                    return orderA - orderB;
-                })
-                .map((track) => {
-                    const savedTrack = trackMap.get(track.path);
-                    return {
-                        ...track,
-                        isPlaying: savedTrack?.isPlaying ?? 0,
-                        orderId: savedTrack?.orderId ?? 0,
-                        progressSeconds: savedTrack?.progressSeconds ?? 0,
-                    };
-                });
+            const tracksModels: TrackModel[] = [];
+            let playingTrack: TrackModel | undefined = undefined;
+            let progressSeconds: number = 0;
 
-            for (const orderedTrack of orderedTracks) {
-                const trackModel: TrackModel = this.trackModelFactory.createFromTrack(orderedTrack, albumKeyIndex);
+            for (const savedTrack of [...savedQueuedTracks].sort((a, b) => a.orderId - b.orderId)) {
+                const trackModel: TrackModel | undefined = await this.createTrackModelAsync(
+                    savedTrack.path,
+                    collectionTracks.get(savedTrack.path),
+                    albumKeyIndex,
+                );
+
+                if (trackModel == undefined) {
+                    continue;
+                }
 
                 tracksModels.push(trackModel);
-                playbackOrder[orderedTrack.orderId] = tracksModels.length - 1;
 
-                if (orderedTrack.isPlaying === 1) {
+                if (savedTrack.isPlaying === 1 && playingTrack == undefined) {
                     playingTrack = trackModel;
-                    progressSeconds = orderedTrack.progressSeconds;
+                    progressSeconds = savedTrack.progressSeconds;
                 }
             }
 
             timer.stop();
 
             this.logger.info(
-                `Restored queue of ${savedQueuedTracks.length} tracks. Time required: ${timer.elapsedMilliseconds} ms`,
+                `Restored queue of ${tracksModels.length} tracks. Time required: ${timer.elapsedMilliseconds} ms`,
                 'QueuePersister',
                 'restore',
             );
+
+            // The tracks are restored in playback order
+            const playbackOrder: number[] = tracksModels.map((_, index) => index);
 
             return new QueueRestoreInfo(tracksModels, playbackOrder, playingTrack, progressSeconds);
         } catch (e: unknown) {
@@ -126,5 +115,23 @@ export class QueuePersister {
         }
 
         return new QueueRestoreInfo([], [], undefined, 0);
+    }
+
+    private async createTrackModelAsync(
+        path: string,
+        collectionTrack: Track | undefined,
+        albumKeyIndex: string,
+    ): Promise<TrackModel | undefined> {
+        if (collectionTrack != undefined) {
+            // A copy, because the same track can be queued more than once
+            return this.trackModelFactory.createFromTrack({ ...collectionTrack } as Track, albumKeyIndex);
+        }
+
+        // Files which are not in the collection are read from disk, unless they no longer exist
+        if (!this.fileAccess.pathExists(path)) {
+            return undefined;
+        }
+
+        return await this.trackModelFactory.createFromFileAsync(path, albumKeyIndex);
     }
 }

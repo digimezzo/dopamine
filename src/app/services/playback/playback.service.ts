@@ -973,7 +973,13 @@ export class PlaybackService {
 
         this.logger.info('Restoring playback queue', 'PlaybackService', 'restoreQueue');
 
-        const info: QueueRestoreInfo = this.queuePersister.restore();
+        const info: QueueRestoreInfo = await this.queuePersister.restoreAsync();
+
+        // Playback may have started while the files were being read
+        if (this.currentTrack) {
+            return;
+        }
+
         this.queue.restoreTracks(info.tracks, info.playbackOrder);
         this.logger.info(`Restored ${info.tracks.length} tracks to playback queue`, 'PlaybackService', 'restoreQueue');
 

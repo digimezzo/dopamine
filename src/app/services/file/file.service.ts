@@ -56,6 +56,27 @@ export class FileService implements FileServiceBase {
         await this.enqueueGivenParameterFilesAsync(parameters);
     }
 
+    public async addDroppedFilesToQueueAsync(files: File[]): Promise<void> {
+        try {
+            const filePaths: string[] = this.getPlayableAudioFiles(files.map((file) => this.eventListenerService.getPathForFile(file)));
+
+            // The order in which the operating system hands over files is arbitrary
+            filePaths.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+            const trackModels: TrackModel[] = [];
+            const albumKeyIndex = this.settings.albumKeyIndex;
+
+            for (const filePath of filePaths) {
+                trackModels.push(await this.trackModelFactory.createFromFileAsync(filePath, albumKeyIndex));
+            }
+
+            // The tracks are added immediately. Waiting would also wait for the notification to disappear.
+            PromiseUtils.noAwait(this.playbackService.addTracksToQueueAsync(trackModels));
+        } catch (e: unknown) {
+            this.logger.error(e, 'Could not add dropped files to the queue', 'FileService', 'addDroppedFilesToQueueAsync');
+        }
+    }
+
     private hasPlayableFilesAsGivenParameters(parameters: string[]): boolean {
         this.logger.info(`Found parameters: ${parameters.join(', ')}`, 'FileService', 'hasPlayableFilesAsGivenParameters');
 

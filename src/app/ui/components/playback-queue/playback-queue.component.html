@@ -1,4 +1,10 @@
-<div class="h-100 w-100 d-flex flex-column">
+<div
+  class="h-100 w-100 d-flex flex-column"
+  [class.playback-queue--drop-target]="this.isDropTarget"
+  (dragover)="onDragOver($event)"
+  (dragleave)="onDragLeave($event)"
+  (drop)="onDropAsync($event)"
+>
   @if (this.showTitle) {
     <div class="title">{{ 'playback-queue' | translate }}</div>
   }
@@ -33,7 +39,7 @@
       ></app-icon-button>
       @if (this.isDocked) {
         <app-icon-button
-          class="mr-2"
+          class="mr-2 playback-queue__pin--pinned"
           icon="las la-thumbtack"
           matTooltip="{{ 'unpin' | translate }}"
           (click)="unpin()"
@@ -69,7 +75,13 @@
       [cdkDropListData]="this.filteredTracks"
       [cdkDropListDisabled]="!this.canReorderQueue"
       >
-      <div *cdkVirtualFor="let track of this.filteredTracks" (mousedown)="setSelectedTracks($event, track)" cdkDrag [cdkDragData]="track">
+      <div
+        *cdkVirtualFor="let track of this.filteredTracks"
+        [class.playback-queue__track--added]="isHighlighted(track)"
+        (mousedown)="setSelectedTracks($event, track)"
+        cdkDrag
+        [cdkDragData]="track"
+      >
         <app-track
           [track]="track"
           (dblclick)="this.playbackService.playQueuedTrackAsync(track)"

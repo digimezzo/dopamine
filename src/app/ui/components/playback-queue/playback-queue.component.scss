@@ -28,3 +28,28 @@
 .playback-queue__search .app-search-box__input {
     min-width: 0;
 }
+
+.playback-queue__pin--pinned .app-icon-button-icon {
+    color: var(--theme-accent-color);
+}
+
+.playback-queue--drop-target {
+    outline: 2px dashed var(--theme-accent-color);
+    outline-offset: 2px;
+}
+
+.playback-queue__track--added {
+    border-radius: 6px;
+    animation: playback-queue-added-fade 2.5s ease-in forwards;
+}
+
+@keyframes playback-queue-added-fade {
+    0%,
+    40% {
+        background-color: color-mix(in srgb, var(--theme-accent-color) 35%, transparent);
+    }
+
+    100% {
+        background-color: transparent;
+    }
+}

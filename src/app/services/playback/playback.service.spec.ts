@@ -3091,7 +3091,7 @@ describe('PlaybackService', () => {
         ])('should make sure that media keys work if tracks are restored (%s tracks)', async (count: number, getTracks: () => TrackModel[]) => {
             // Arrange
             settingsStub.rememberPlaybackStateAfterRestart = true;
-            queuePersisterMock.setup((x) => x.restore()).returns(() => new QueueRestoreInfo(getTracks(), [], undefined, 0));
+            queuePersisterMock.setup((x) => x.restoreAsync()).returns(() => Promise.resolve(new QueueRestoreInfo(getTracks(), [], undefined, 0)));
             const service: PlaybackService = createService();
 
             // Act

@@ -14,6 +14,7 @@ import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { SettingsBase } from '../../../common/settings/settings.base';
 import { AddToPlaylistMenu } from '../add-to-playlist-menu';
+import { FileServiceBase } from '../../../services/file/file.service.base';
 import { Router } from '@angular/router';
 import { MatDrawer } from '@angular/material/sidenav';
 import { PlaybackQueueDockService } from '../../../services/playback-queue-dock/playback-queue-dock.service';
@@ -30,6 +31,10 @@ import { PlaybackQueueDockService } from '../../../services/playback-queue-dock/
 export class PlaybackQueueComponent implements OnInit, OnDestroy {
     private subscription: Subscription = new Subscription();
     private _shouldShowList: boolean = false;
+    // Must match the duration of the fade out animation
+    private static readonly highlightDurationMilliseconds: number = 2500;
+    private highlightTimeoutId: ReturnType<typeof setTimeout> | undefined;
+    private highlightedTracks: Set<TrackModel> = new Set();
 
     public constructor(
         public playbackService: PlaybackService,
@@ -42,6 +47,7 @@ export class PlaybackQueueComponent implements OnInit, OnDestroy {
         public settings: SettingsBase,
         private dockService: PlaybackQueueDockService,
         private router: Router,
+        private fileService: FileServiceBase,
         @Optional() private drawer: MatDrawer | null,
     ) {}
 
@@ -58,6 +64,7 @@ export class PlaybackQueueComponent implements OnInit, OnDestroy {
     public showTitle: boolean = true;
 
     public searchText: string = '';
+    public isDropTarget: boolean = false;
 
     public get canPin(): boolean {
         // Only the collection has a place to pin the queue to
@@ -109,6 +116,7 @@ export class PlaybackQueueComponent implements OnInit, OnDestroy {
 
     public ngOnDestroy(): void {
         this.subscription.unsubscribe();
+        clearTimeout(this.highlightTimeoutId);
     }
 
     public ngOnInit(): void {
@@ -135,6 +143,60 @@ export class PlaybackQueueComponent implements OnInit, OnDestroy {
         if (this.isDocked) {
             this.refreshList();
         }
+    }
+
+    public onDragOver(event: DragEvent): void {
+        if (event.dataTransfer?.types.includes('Files')) {
+            event.preventDefault();
+            this.isDropTarget = true;
+        }
+    }
+
+    public onDragLeave(event: DragEvent): void {
+        // Also fires when moving between children of the queue
+        if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) {
+            this.isDropTarget = false;
+        }
+    }
+
+    public async onDropAsync(event: DragEvent): Promise<void> {
+        this.isDropTarget = false;
+
+        if (!event.dataTransfer?.types.includes('Files')) {
+            return;
+        }
+
+        // Stops the window from replacing the queue with the dropped files
+        event.preventDefault();
+        event.stopPropagation();
+
+        const previousNumberOfTracks: number = this.playbackService.playbackQueue.tracks.length;
+
+        await this.fileService.addDroppedFilesToQueueAsync(Array.from(event.dataTransfer.files));
+        this.selectionWatcher.initialize(this.playbackService.playbackQueue.tracks);
+
+        if (this.playbackService.playbackQueue.tracks.length > previousNumberOfTracks) {
+            this.scrollToAddedTracks(previousNumberOfTracks);
+            this.highlightTracks(this.playbackService.playbackQueue.tracks.slice(previousNumberOfTracks));
+        }
+    }
+
+    public isHighlighted(track: TrackModel): boolean {
+        return this.highlightedTracks.has(track);
+    }
+
+    private highlightTracks(tracks: TrackModel[]): void {
+        clearTimeout(this.highlightTimeoutId);
+        this.highlightedTracks = new Set(tracks);
+        this.highlightTimeoutId = setTimeout(() => this.highlightedTracks.clear(), PlaybackQueueComponent.highlightDurationMilliseconds);
+    }
+
+    private scrollToAddedTracks(firstAddedTrackIndex: number): void {
+        // A search filter could hide the added tracks
+        this.clearSearchText();
+
+        // Waits until the list contains the added tracks
+        setTimeout(() => this.viewPort?.scrollToIndex(firstAddedTrackIndex, 'smooth'));
     }
 
     private refreshList(): void {
