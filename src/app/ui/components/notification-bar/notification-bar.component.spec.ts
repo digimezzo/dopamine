@@ -1,7 +1,6 @@
 import { IMock, Mock, Times } from 'typemoq';
 import { NotificationBarComponent } from './notification-bar.component';
 import { NotificationServiceBase } from '../../../services/notification/notification.service.base';
-import { DocumentProxy } from '../../../common/io/document-proxy';
 import { NotificationData } from '../../../services/notification/notification-data';
 import { Observable, Subject } from 'rxjs';
 
@@ -9,21 +8,14 @@ describe('NotificationBarComponent', () => {
     let component: NotificationBarComponent;
 
     let notificationServiceMock: IMock<NotificationServiceBase>;
-    let documentProxyMock: IMock<DocumentProxy>;
 
     let notificationService_showNotification: Subject<NotificationData>;
     let notificationService_dismissNotification: Subject<void>;
-
-    let divElementMock: HTMLDivElement;
 
     const flushPromises = () => new Promise(process.nextTick);
 
     beforeEach(() => {
         notificationServiceMock = Mock.ofType<NotificationServiceBase>();
-        documentProxyMock = Mock.ofType<DocumentProxy>();
-
-        divElementMock = document.createElement('div');
-        documentProxyMock.setup((x) => x.getDocumentElement()).returns(() => divElementMock);
 
         notificationService_showNotification = new Subject();
         const notificationService_showNotification$: Observable<NotificationData> = notificationService_showNotification.asObservable();
@@ -35,7 +27,7 @@ describe('NotificationBarComponent', () => {
     });
 
     function createSut(): NotificationBarComponent {
-        return new NotificationBarComponent(notificationServiceMock.object, documentProxyMock.object);
+        return new NotificationBarComponent(notificationServiceMock.object);
     }
 
     describe('constructor', () => {
@@ -96,7 +88,6 @@ describe('NotificationBarComponent', () => {
             // Assert
             expect(sut.notificationData).toBe(notificationData);
             expect(sut.isExpanded).toBeTruthy();
-            expect(divElementMock.style.getPropertyValue('--notification-bar-correction')).toBe('30px');
         });
 
         it('should show notification if there is a notification on the service', () => {
@@ -112,7 +103,6 @@ describe('NotificationBarComponent', () => {
             // Assert
             expect(sut.notificationData).toBeUndefined();
             expect(sut.isExpanded).toBeFalsy();
-            expect(divElementMock.style.getPropertyValue('--notification-bar-correction')).toBe('');
         });
     });
 
@@ -132,7 +122,6 @@ describe('NotificationBarComponent', () => {
             // Assert
             expect(sut.notificationData).toBe(notificationData);
             expect(sut.isExpanded).toBeTruthy();
-            expect(divElementMock.style.getPropertyValue('--notification-bar-correction')).toBe('30px');
         });
     });
 
@@ -153,12 +142,11 @@ describe('NotificationBarComponent', () => {
             // Assert
             expect(sut.notificationData).toBe(notificationData);
             expect(sut.isExpanded).toBeFalsy();
-            expect(divElementMock.style.getPropertyValue('--notification-bar-correction')).toBe('0px');
         });
     });
 
     describe('ngOnDestroy', () => {
-        it('should stop listening to notifications and release the reserved space', () => {
+        it('should stop listening to notifications', () => {
             // Arrange
             const notificationData: NotificationData = new NotificationData('icon', 'message', true, true);
             notificationServiceMock.setup((x) => x.notificationData).returns(() => notificationData);
@@ -173,7 +161,6 @@ describe('NotificationBarComponent', () => {
             // Assert
             expect(notificationService_showNotification.observed).toBeFalsy();
             expect(notificationService_dismissNotification.observed).toBeFalsy();
-            expect(divElementMock.style.getPropertyValue('--notification-bar-correction')).toBe('0px');
         });
     });
 });

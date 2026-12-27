@@ -24,7 +24,7 @@ describe('Queue', () => {
     });
 
     function createQueue(): Queue {
-        return new Queue(shufflerMock.object, loggerMock.object);
+        return new Queue(shufflerMock.object, loggerMock.object, settingsMock);
     }
 
     function createTrackModel(path: string): TrackModel {
@@ -1158,6 +1158,58 @@ describe('Queue', () => {
             expect(tracks[0].path).toBe(track2.path);
             expect(tracks[1].path).toBe(track3.path);
             expect(tracks[2].path).toBe(track1.path);
+        });
+    });
+
+    describe('skipping unloved tracks', () => {
+        function createQueueWithLove(...loves: number[]): Queue {
+            const tracks: TrackModel[] = loves.map((love, i) => {
+                const track: TrackModel = createTrackModel(`/music/${i}.mp3`);
+                track.love = love;
+                return track;
+            });
+            const queue: Queue = createQueue();
+            queue.setTracks(tracks, false);
+            return queue;
+        }
+
+        beforeEach(() => {
+            settingsMock.skipUnlovedTracks = true;
+        });
+
+        it('should skip consecutive unloved tracks in both directions', () => {
+            const queue: Queue = createQueueWithLove(0, -1, -1, 1);
+
+            expect(queue.getNextTrack(queue.tracks[0], false)).toBe(queue.tracks[3]);
+            expect(queue.getPreviousTrack(queue.tracks[3], false)).toBe(queue.tracks[0]);
+        });
+
+        it('should skip unloved tracks when wrapping around', () => {
+            const queue: Queue = createQueueWithLove(-1, 0, 0, -1);
+
+            expect(queue.getNextTrack(queue.tracks[2], true)).toBe(queue.tracks[1]);
+            expect(queue.getPreviousTrack(queue.tracks[1], true)).toBe(queue.tracks[2]);
+            expect(queue.getNextTrack(queue.tracks[2], false)).toBeUndefined();
+        });
+
+        it('should start at the first track that is not unloved', () => {
+            const queue: Queue = createQueueWithLove(-1, 0);
+
+            expect(queue.getFirstTrack()).toBe(queue.tracks[1]);
+        });
+
+        it('should only play the first track when all tracks are unloved', () => {
+            const queue: Queue = createQueueWithLove(-1, -1);
+
+            expect(queue.getFirstTrack()).toBe(queue.tracks[0]);
+            expect(queue.getNextTrack(queue.tracks[0], true)).toBeUndefined();
+        });
+
+        it('should not skip unloved tracks when the setting is off', () => {
+            settingsMock.skipUnlovedTracks = false;
+            const queue: Queue = createQueueWithLove(0, -1);
+
+            expect(queue.getNextTrack(queue.tracks[0], false)).toBe(queue.tracks[1]);
         });
     });
 });

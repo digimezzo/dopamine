@@ -410,7 +410,7 @@ export class RatingBackupService {
 
                 const existingEntry = backup.ratings[existingIndex];
                 nextEntry.rating = nextEntry.rating > 0 ? nextEntry.rating : existingEntry.rating;
-                nextEntry.love = nextEntry.love > 0 ? nextEntry.love : existingEntry.love;
+                nextEntry.love = nextEntry.love !== 0 ? nextEntry.love : existingEntry.love;
                 nextEntry.playCount = Math.max(nextEntry.playCount ?? 0, existingEntry.playCount ?? 0);
                 nextEntry.skipCount = Math.max(nextEntry.skipCount ?? 0, existingEntry.skipCount ?? 0);
 
@@ -690,7 +690,7 @@ export class RatingBackupService {
 
         return {
             rating: (track.rating ?? 0) === 0 && (entry.rating ?? 0) > 0,
-            love: (track.love ?? 0) === 0 && (entry.love ?? 0) > 0,
+            love: (track.love ?? 0) === 0 && (entry.love ?? 0) !== 0,
             playCount: canRestoreCounts && (entry.playCount ?? 0) > (track.playCount ?? 0),
             skipCount: canRestoreCounts && (entry.skipCount ?? 0) > (track.skipCount ?? 0),
         };
@@ -755,7 +755,7 @@ export class RatingBackupService {
     }
 
     private hasMeaningfulState(...values: (number | undefined | null)[]): boolean {
-        return values.some((value) => (value ?? 0) > 0);
+        return values.some((value) => (value ?? 0) !== 0);
     }
 
     private createEntryFromTrack(track: Track): RatingEntry {

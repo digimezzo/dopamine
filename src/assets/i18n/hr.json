@@ -269,6 +269,7 @@
     "last-fm-login-failed": "Prijava na Last.fm nije uspjela",
     "love": "Volim",
     "show-love": "Prikaži 'Volim'",
+    "skip-unloved-tracks": "Preskoči pjesme koje ne volim",
     "save-love-error": "Dogodila se greška tijekom spremanja oznake 'Volim'. Pogledaj zapisnik, ako trebaš više informacija.",
     "log-file": "Datoteka zapisnika",
     "something-wrong-look-in-log-file": "Nešto je pošlo po zlu? Pogledaj zapisnik za više informacija.",

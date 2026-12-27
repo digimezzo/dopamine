@@ -269,6 +269,7 @@
     "last-fm-login-failed": "Last.fm 登录失败",
     "love": "喜爱",
     "show-love": "显示♡",
+    "skip-unloved-tracks": "跳过不喜欢的曲目",
     "save-love-error": "保存♡时发生错误。请查看日志以获取更多信息。",
     "log-file": "日志文件",
     "something-wrong-look-in-log-file": "是否发生错误了？请在日志文件里查看。",

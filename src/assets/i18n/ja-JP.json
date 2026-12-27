@@ -269,6 +269,7 @@
     "last-fm-login-failed": "Last.fmへのログインに失敗",
     "love": "お気に入り",
     "show-love": "お気に入りを表示",
+    "skip-unloved-tracks": "嫌いな曲をスキップ",
     "save-love-error": "お気に入りの保存中にエラーが発生しました。詳細についてはログを確認してください。",
     "log-file": "ログファイル",
     "something-wrong-look-in-log-file": "何か問題が起きましたか？ログファイルを確認してください。",

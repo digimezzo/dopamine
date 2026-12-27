@@ -18,11 +18,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Sort Albums by Folder (Thank you @Miles401)
 - Save ratings to OGG, OPUS and FLAC files
 - Remember scroll positions after a restart
+- Skip unloved tracks
 
 ### Changed
 
 - Refreshing the collection is faster when many songs need updating (Thank you @Jasco4)
 - Updated the Vietnamese translation (Thank you @honhatduy)
+- The notification bar is now a toast
 
 ### Fixed
 
@@ -55,6 +57,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Cover player queue search box goes out of bounds
 - Multi-item selections don't look too great
 - Corrupt embedded covers cannot be displayed
+- Playback freezes with specific Flac files
 
 ## [3.0.14] - 2026-12-23
 

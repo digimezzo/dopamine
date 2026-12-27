@@ -779,6 +779,15 @@ export class Settings implements SettingsBase {
         this.set('showLove', v);
     }
 
+    // skipUnlovedTracks
+    public get skipUnlovedTracks(): boolean {
+        return this.get<boolean>('skipUnlovedTracks');
+    }
+
+    public set skipUnlovedTracks(v: boolean) {
+        this.set('skipUnlovedTracks', v);
+    }
+
     // showAlbumOnNowPlayingPage
     public get showAlbumOnNowPlayingPage(): boolean {
         const showAlbumOnNowPlayingPage: boolean | undefined = this.get<boolean | undefined>('showAlbumOnNowPlayingPage');

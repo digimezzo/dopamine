@@ -88,6 +88,7 @@ export class SettingsMock implements SettingsBase {
     public showGenresPage: boolean;
     public showIconInNotificationArea: boolean;
     public showLove: boolean;
+    public skipUnlovedTracks: boolean;
     public showAlbumOnNowPlayingPage: boolean;
     public showYearOnNowPlayingPage: boolean;
     public showPlaylistsPage: boolean;

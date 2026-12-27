@@ -1,4 +1,5 @@
 import * as fs from 'fs-extra';
+import { needsFrameHeaderRepair, repairFrameHeaders } from './flac-frame-headers';
 
 const PADDING_BLOCK = 1;
 const PICTURE_BLOCK = 6;
@@ -11,28 +12,46 @@ const PICTURE_INFO_SIZE = 1024;
 // Chromium accepts a few more types. Files with other types are played from memory, which is harmless.
 const SUPPORTED_MIME_TYPES = ['image/jpeg', 'image/jpg', 'image/png'];
 
-// Chromium refuses to play FLAC files which have an invalid picture. If there is one, this returns the
-// contents of the file with that picture turned into padding. Returns undefined if the file is fine.
-export async function readFlacWithoutInvalidPicturesAsync(filePath: string): Promise<Buffer | undefined> {
-    const positions: number[] = await findInvalidPicturesAsync(filePath);
+// Chromium refuses to play FLAC files which have an invalid picture, and stops early in files whose frame headers
+// are incomplete. If needed, this returns a repaired copy of the file. Returns undefined if the file is fine.
+export async function readPlayableFlacAsync(filePath: string): Promise<Buffer | undefined> {
+    const { picturePositions, audioPosition, repairFrames } = await inspectAsync(filePath);
 
-    if (positions.length === 0) {
+    if (picturePositions.length === 0 && !repairFrames) {
         return undefined;
     }
 
     const data: Buffer = await fs.readFile(filePath);
 
-    for (const position of positions) {
+    for (const position of picturePositions) {
         // The highest bit tells if this is the last metadata block
         data[position] = (data[position] & 0x80) | PADDING_BLOCK;
+    }
+
+    if (repairFrames) {
+        // STREAMINFO is always the first block: 20 bits sample rate, 3 bits channels, 5 bits depth
+        const streamInfo: number = data.readUInt32BE(18);
+        const isRepaired: boolean = repairFrameHeaders(data, audioPosition, streamInfo >>> 12, ((streamInfo >>> 4) & 0x1f) + 1);
+
+        if (!isRepaired && picturePositions.length === 0) {
+            return undefined;
+        }
     }
 
     return data;
 }
 
-// Only reads the block headers and picture info, because this is done for each FLAC file which is played.
-async function findInvalidPicturesAsync(filePath: string): Promise<number[]> {
+interface FlacInspection {
+    picturePositions: number[];
+    audioPosition: number;
+    repairFrames: boolean;
+}
+
+// Only reads the block headers, picture info and first frame header, because this is done for each FLAC file which is played.
+async function inspectAsync(filePath: string): Promise<FlacInspection> {
     const positions: number[] = [];
+    let audioPosition: number = 0;
+    let repairFrames: boolean = false;
     const file: number = await fs.open(filePath, 'r');
 
     const readAsync = async (position: number, length: number): Promise<Buffer> => {
@@ -43,7 +62,7 @@ async function findInvalidPicturesAsync(filePath: string): Promise<number[]> {
 
     try {
         if ((await readAsync(0, 4)).toString('latin1') !== 'fLaC') {
-            return [];
+            return { picturePositions: positions, audioPosition, repairFrames };
         }
 
         let position: number = 4;
@@ -73,11 +92,16 @@ async function findInvalidPicturesAsync(filePath: string): Promise<number[]> {
             isLastBlock = (header[0] & 0x80) !== 0;
             position += BLOCK_HEADER_SIZE + blockSize + excessSize;
         }
+
+        if (isLastBlock) {
+            audioPosition = position;
+            repairFrames = needsFrameHeaderRepair(await readAsync(position, 4));
+        }
     } finally {
         await fs.close(file);
     }
 
-    return positions;
+    return { picturePositions: positions, audioPosition, repairFrames };
 }
 
 // Images of 16 MB and more don't fit in a block. Some programs write them anyway, and Chromium supports that.

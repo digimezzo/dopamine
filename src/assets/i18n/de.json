@@ -269,6 +269,7 @@
     "last-fm-login-failed": "Last.fm-Login gescheitert",
     "love": "Gefällt mir!",
     "show-love": "'Gefällt mir!' zeigen",
+    "skip-unloved-tracks": "Titel mit 'Gefällt mir nicht' überspringen",
     "save-love-error": "Ein Fehler trat beim Speichern von 'Gefällt mir!' auf. Details kannst du im Logbuch nachsehen.",
     "log-file": "Logbuch",
     "something-wrong-look-in-log-file": "Ist etwas schief gelaufen? Details kannst du im Logbuch nachsehen.",

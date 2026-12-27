@@ -269,6 +269,7 @@
     "last-fm-login-failed": "Last.fm girişi başarısız oldu",
     "love": "Sevgi",
     "show-love": "'Sevgi' Gösterin",
+    "skip-unloved-tracks": "Sevilmeyen parçaları atla",
     "save-love-error": "''Sevgi'' kaydedilirken bir hata oluştu. Daha fazla bilgiye ihtiyacınız varsa lütfen günlüğü doğrulayın.",
     "log-file": "Günlük dosyası",
     "something-wrong-look-in-log-file": "Bir şeyler mi yanlış gitti? Günlük dosyasına bir göz atın.",

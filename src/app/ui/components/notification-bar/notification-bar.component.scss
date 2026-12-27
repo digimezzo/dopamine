@@ -1,5 +1,18 @@
 .notification-bar__background {
+    // Floats above the content, so that showing a notification never moves anything
+    position: fixed;
+    right: 16px;
+    bottom: var(--notification-bar-bottom, 16px);
+    max-width: min(420px, calc(100vw - 32px));
+    min-height: 36px;
+    z-index: 900; // Below the title bar, dialogs and window overlays
+    border-radius: 6px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
     background: linear-gradient(45deg, var(--theme-primary-color) 30%, var(--theme-secondary-color) 100%);
+}
+
+.notification-bar__background--click-through {
+    pointer-events: none;
 }
 
 .notification-bar__icon {

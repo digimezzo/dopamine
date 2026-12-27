@@ -269,6 +269,7 @@
     "last-fm-login-failed": "Error al iniciar sesión en Last.fm",
     "love": "Me gusta",
     "show-love": "Mostrar 'Me gusta'",
+    "skip-unloved-tracks": "Omitir pistas que no me gustan",
     "save-love-error": "Ocurrió un error al guardar 'Me gusta'. Verifique el registro si necesita más información.",
     "log-file": "Archivo de registro",
     "something-wrong-look-in-log-file": "¿Algo salió mal? Mire el archivo de registro.",

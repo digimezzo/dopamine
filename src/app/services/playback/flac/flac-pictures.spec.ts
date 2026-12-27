@@ -1,9 +1,9 @@
 import * as fs from 'fs-extra';
 import * as os from 'os';
 import * as path from 'path';
-import { readFlacWithoutInvalidPicturesAsync } from './flac-pictures';
+import { readPlayableFlacAsync } from './flac-pictures';
 
-describe('readFlacWithoutInvalidPicturesAsync', () => {
+describe('readPlayableFlacAsync', () => {
     const image: Buffer = Buffer.from('image');
     const audio: Buffer = Buffer.from('audio');
     const streamInfo: Buffer = block(0, Buffer.alloc(34));
@@ -50,7 +50,7 @@ describe('readFlacWithoutInvalidPicturesAsync', () => {
         const filePath: string = path.join(folder, 'a.flac');
         fs.writeFileSync(filePath, Buffer.concat(parts));
 
-        return readFlacWithoutInvalidPicturesAsync(filePath);
+        return readPlayableFlacAsync(filePath);
     }
 
     const signature: Buffer = Buffer.from('fLaC');

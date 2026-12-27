@@ -1,3 +1,4 @@
+import { Subject as LoveSubject } from 'rxjs';
 import { Observable, Subject, Subscription } from 'rxjs';
 import { ExpectedCallType, IMock, It, Mock, Times } from 'typemoq';
 import { DateTime } from '../../common/date-time';
@@ -33,6 +34,7 @@ import { DialogServiceBase } from '../dialog/dialog.service.base';
 import { AudioOutputDeviceService } from '../audio-output-device/audio-output-device.service';
 
 describe('PlaybackService', () => {
+    const metadataServiceMock: any = { loveSaved$: new LoveSubject() };
     let audioPlayerFactoryMock: IMock<AudioPlayerFactory>;
     let audioPlayerMock: IMock<IAudioPlayer>;
     let trackServiceMock: IMock<TrackServiceBase>;
@@ -201,6 +203,7 @@ describe('PlaybackService', () => {
             dialogServiceMock.object,
             mediaSessionServiceMock.object,
             audioOutputDeviceServiceMock.object,
+            metadataServiceMock,
             queuePersisterMock.object,
             trackSorterMock.object,
             queueMock.object,
@@ -254,10 +257,12 @@ describe('PlaybackService', () => {
             const service = createService();
             await service.enqueueAndPlayTracksAsync([trackModel1]);
             service.pause();
-            audioPlayerMock.setup((x) => x.skipToSecondsAsync(120)).returns(() => {
-                position = 120;
-                return Promise.resolve();
-            });
+            audioPlayerMock
+                .setup((x) => x.skipToSecondsAsync(120))
+                .returns(() => {
+                    position = 120;
+                    return Promise.resolve();
+                });
 
             await service.skipByFractionOfTotalSecondsAsync(0.5);
             mediaSessionServiceMock.verify((x) => x.updatePlaybackState(240, 120, 1, false), Times.once());
@@ -2991,7 +2996,7 @@ describe('PlaybackService', () => {
                 jest.useFakeTimers();
                 playedPaths = [];
                 unplayablePaths = [];
-                const queue = new Queue(new Shuffler(), loggerMock.object);
+                const queue = new Queue(new Shuffler(), loggerMock.object, settingsStub);
                 queueMock = { object: queue } as IMock<Queue>;
                 audioPlayerMock
                     .setup((x) => x.playAsync(It.isAny()))
@@ -3088,18 +3093,23 @@ describe('PlaybackService', () => {
         it.each([
             [1, () => [trackModel1]],
             [0, () => []],
-        ])('should make sure that media keys work if tracks are restored (%s tracks)', async (count: number, getTracks: () => TrackModel[]) => {
-            // Arrange
-            settingsStub.rememberPlaybackStateAfterRestart = true;
-            queuePersisterMock.setup((x) => x.restoreAsync()).returns(() => Promise.resolve(new QueueRestoreInfo(getTracks(), [], undefined, 0)));
-            const service: PlaybackService = createService();
+        ])(
+            'should make sure that media keys work if tracks are restored (%s tracks)',
+            async (count: number, getTracks: () => TrackModel[]) => {
+                // Arrange
+                settingsStub.rememberPlaybackStateAfterRestart = true;
+                queuePersisterMock
+                    .setup((x) => x.restoreAsync())
+                    .returns(() => Promise.resolve(new QueueRestoreInfo(getTracks(), [], undefined, 0)));
+                const service: PlaybackService = createService();
 
-            // Act
-            await service.RestoreQueueIfNeededAsync();
+                // Act
+                await service.RestoreQueueIfNeededAsync();
 
-            // Assert
-            mediaSessionServiceMock.verify((x) => x.keepAlive(), Times.exactly(count));
-        });
+                // Assert
+                mediaSessionServiceMock.verify((x) => x.keepAlive(), Times.exactly(count));
+            },
+        );
     });
 
     describe('stopIfPlaying', () => {

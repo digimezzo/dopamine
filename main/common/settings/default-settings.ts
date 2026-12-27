@@ -78,6 +78,7 @@ export const DEFAULT_SETTINGS = {
     listenbrainzToken: '',
     listenbrainzUsername: '',
     showLove: false,
+    skipUnlovedTracks: false,
     showAlbumOnNowPlayingPage: true,
     downloadArtistInformationFromLastFm: false,
     downloadLyricsOnline: false,

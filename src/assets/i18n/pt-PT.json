@@ -269,6 +269,7 @@
     "last-fm-login-failed": "Falha no início de sessão do Last.fm",
     "love": "Gosto",
     "show-love": "Mostrar 'Gosto'",
+    "skip-unloved-tracks": "Ignorar faixas de que não gosto",
     "save-love-error": "Ocorreu um erro ao guardar o 'Gosto'. Consulta o registo para mais informações.",
     "log-file": "Ficheiro de registo",
     "something-wrong-look-in-log-file": "Algo correu mal? Consulta o ficheiro de registo.",
