@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Sort Albums by Folder (Thank you @Miles401)
 - Save ratings to OGG, OPUS and FLAC files
 - Remember scroll positions after a restart
+- Skip unloved tracks
 
 ### Changed
 
