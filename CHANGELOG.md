@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Save ratings to OGG, OPUS and FLAC files
 - Remember scroll positions after a restart
 - Skip unloved tracks
+- Play next
 
 ### Changed
 
