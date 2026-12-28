@@ -85,6 +85,7 @@ describe('LastfmApi', () => {
 
         await api.getMobileSessionAsync('user', 'password');
         await api.getArtistInfoAsync('Artist', true, 'EN');
+        await api.getSimilarArtistsAsync('Artist', true);
         await api.getAlbumInfoAsync('Artist', 'Album', false, 'EN');
         await api.scrobbleTrackAsync('session', 'Artist', 'Title', '', new Date());
         await api.updateTrackNowPlayingAsync('session', 'Artist', 'Title', '', 60);
@@ -93,7 +94,7 @@ describe('LastfmApi', () => {
 
         const urls: string[] = fetchMock.mock.calls.map((call) => call[0]);
 
-        expect(urls.length).toEqual(7);
+        expect(urls.length).toEqual(8);
         expect(urls.filter((url) => !url.startsWith('https://'))).toEqual([]);
     });
 });

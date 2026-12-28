@@ -93,7 +93,7 @@ export class LastfmApi {
             ['api_key', this.settings.lastFmApiKey],
         ]);
 
-        const jsonResponse: any = await this.performGetRequestAsync(method, parameters, false);
+        const jsonResponse: any = await this.performGetRequestAsync(method, parameters);
 
         if (!this.isJsonResponseValid(jsonResponse)) {
             return [];
