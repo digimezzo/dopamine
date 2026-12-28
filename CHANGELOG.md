@@ -58,15 +58,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The system media controls can keep showing the previous song's cover (Thank you @Jasco4)
 - The date a song was added is reset when its file is updated or its information is re-read (Thank you @Jasco4)
 - Installing on Windows into a folder with other files can cause them to be deleted on update or uninstall (Thank you @Jasco4)
-- Outdated song information is shown for MP3 files that contain several ID3 tags (Thank you @Jasco4)
-- Memory use grows with every song played in the normal player (Thank you @Jasco4)
-- With gapless playback, the song position isn't shown immediately after restarting the app (Thank you @Jasco4)
-- Cover player queue search box goes out of bounds
-- Multi-item selections don't look too great
+eat
 - Corrupt embedded covers cannot be displayed
 - Playback freezes with specific Flac files
 - A seemingly random cover is assigned to songs without cover
-
+- Artist names are split incorrectly when one artist split exception is part of another (Thank you @vefose)
 ## [3.0.14] - 2026-12-23
 
 ### Added
