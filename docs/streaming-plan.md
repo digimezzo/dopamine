@@ -28,7 +28,7 @@ Each step is one commit that builds, passes lint and keeps existing playback wor
 - [x] 1. Playlist resolver: URL, `.pls` or `.m3u` to a list of stream URLs. Unit tests, including bad and empty files.
 - [x] 2. Shared audio output class (context, equalizer, analyser, output device), used by `RadioPlayer` only.
 - [x] 3. `RadioPlayer` with connecting, playing, stopped and failed states. Tries the next URL on failure. A newer play request cancels an older one.
-- [ ] 4. `RadioPlaybackService` and coordinator. Visualizer and volume follow the active player.
+- [x] 4. `RadioPlaybackService` and coordinator. Visualizer and volume follow the active player.
 - [ ] 5. Temporary way to paste a URL and play it.
 
 Check: SomaFM and Radio Paradise play; equalizer and visualizer react; starting a track stops radio and the reverse.
@@ -63,3 +63,4 @@ Note: the reader may open a second connection to the stream. Check the extra ban
 - Step 1: `services/radio`. Playlists are recognized by the `.pls` or `.m3u` extension only; any other URL is treated as a stream. Nothing in the app uses it yet.
 - Step 2: `AudioOutput` in `services/playback/audio-player`. Volume is not part of it: `RadioPlayer` sets it on its audio element, like the legacy player.
 - Step 3: `RadioPlayer.playAsync` takes the resolved stream URLs. Checked in Electron under Linux: a cross-origin MP3 stream without CORS headers reaches the analyser with `webSecurity: false`. A stream which stalls without ending or erroring is not detected yet (handle in step 15).
+- Step 4: `PlaybackCoordinator` pauses tracks for radio and stops radio when a track starts or resumes. Nothing calls `playStationAsync` yet. Play/pause controls, space bar and media keys still act on tracks, so they stop the radio (steps 9 and 10).

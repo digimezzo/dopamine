@@ -1,0 +1,72 @@
+import { Injectable } from '@angular/core';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { Logger } from '../../common/logger';
+import { RadioPlayer, RadioPlayerStatus } from '../playback/audio-player/radio-player';
+import { PlaylistResolver } from './playlist-resolver';
+import { RadioStation } from './radio-station';
+
+@Injectable({ providedIn: 'root' })
+export class RadioPlaybackService {
+    private readonly _status: BehaviorSubject<RadioPlayerStatus> = new BehaviorSubject<RadioPlayerStatus>('stopped');
+    private _currentStation: RadioStation | undefined;
+    private _requestId: number = 0;
+
+    public constructor(
+        private radioPlayer: RadioPlayer,
+        private playlistResolver: PlaylistResolver,
+        private logger: Logger,
+    ) {
+        this.radioPlayer.status$.subscribe((status) => this._status.next(status));
+    }
+
+    public readonly status$: Observable<RadioPlayerStatus> = this._status.asObservable();
+
+    public get status(): RadioPlayerStatus {
+        return this._status.value;
+    }
+
+    public get currentStation(): RadioStation | undefined {
+        return this._currentStation;
+    }
+
+    public get analyser(): AnalyserNode {
+        return this.radioPlayer.analyser;
+    }
+
+    public async playAsync(station: RadioStation): Promise<void> {
+        this.radioPlayer.stop();
+        const requestId: number = ++this._requestId;
+        this._currentStation = station;
+        this._status.next('connecting');
+
+        let streamUrls: string[];
+
+        try {
+            streamUrls = await this.playlistResolver.resolveStreamUrlsAsync(station.url);
+        } catch (e: unknown) {
+            if (requestId === this._requestId) {
+                this.logger.error(e, `Could not get the streams of '${station.url}'`, 'RadioPlaybackService', 'playAsync');
+                this._status.next('failed');
+            }
+
+            return;
+        }
+
+        if (requestId === this._requestId) {
+            await this.radioPlayer.playAsync(streamUrls);
+        }
+    }
+
+    public stop(): void {
+        this._requestId++;
+        this.radioPlayer.stop();
+    }
+
+    public setVolume(linearVolume: number): void {
+        this.radioPlayer.setVolume(linearVolume);
+    }
+
+    public async setAudioOutputDeviceAsync(deviceId: string): Promise<void> {
+        await this.radioPlayer.setAudioOutputDeviceAsync(deviceId);
+    }
+}

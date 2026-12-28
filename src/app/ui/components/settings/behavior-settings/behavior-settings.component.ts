@@ -11,6 +11,7 @@ import { Logger } from '../../../../common/logger';
 import { AudioOutputDeviceService } from '../../../../services/audio-output-device/audio-output-device.service';
 import { AudioOutputDeviceModel } from '../../../../services/audio-output-device/audio-output-device.model';
 import { PlaybackService } from '../../../../services/playback/playback.service';
+import { PlaybackCoordinator } from '../../../../services/playback/playback-coordinator';
 import { MetadataService } from '../../../../services/metadata/metadata.service';
 
 @Component({
@@ -32,6 +33,7 @@ export class BehaviorSettingsComponent implements OnInit {
         private logger: Logger,
         private audioOutputDeviceService: AudioOutputDeviceService,
         private playbackService: PlaybackService,
+        private playbackCoordinator: PlaybackCoordinator,
         private metadataService: MetadataService,
     ) {}
 
@@ -90,7 +92,7 @@ export class BehaviorSettingsComponent implements OnInit {
 
     public async onAudioOutputDeviceChangeAsync(deviceId: string): Promise<void> {
         this.settings.preferredAudioOutputDeviceId = deviceId;
-        await this.playbackService.audioPlayer.setAudioOutputDeviceAsync(deviceId);
+        await this.playbackCoordinator.setAudioOutputDeviceAsync(deviceId);
     }
 
     public onGaplessPlaybackChange(isEnabled: boolean): void {

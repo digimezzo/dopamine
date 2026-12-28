@@ -42,6 +42,7 @@ export class PlaybackService {
     private playbackStarted: Subject<PlaybackStarted> = new Subject();
     private playbackPaused: Subject<void> = new Subject();
     private playbackResumed: Subject<void> = new Subject();
+    private volumeChanged: Subject<number> = new Subject();
     private playbackStopped: Subject<void> = new Subject();
     private playbackSkipped: Subject<void> = new Subject();
     private playbackFinished: Subject<TrackModel> = new Subject();
@@ -166,6 +167,7 @@ export class PlaybackService {
     public playbackStarted$: Observable<PlaybackStarted> = this.playbackStarted.asObservable();
     public playbackPaused$: Observable<void> = this.playbackPaused.asObservable();
     public playbackResumed$: Observable<void> = this.playbackResumed.asObservable();
+    public volumeChanged$: Observable<number> = this.volumeChanged.asObservable();
     public playbackStopped$: Observable<void> = this.playbackStopped.asObservable();
     public playbackSkipped$: Observable<void> = this.playbackSkipped.asObservable();
     public playbackFinished$: Observable<TrackModel> = this.playbackFinished.asObservable();
@@ -601,16 +603,13 @@ export class PlaybackService {
         this._trackToPreload = nextTrack;
 
         if (nextTrack) {
-            this._preloadTimeoutId = setTimeout(
-                () => {
-                    if (this.currentTrack === undefined) {
-                        return;
-                    }
-                    this._audioPlayer.preloadNext(nextTrack);
-                    this.logger.info(`Preloaded '${nextTrack.path}'`, 'PlaybackService', 'preloadNextTrackAfterDelay');
-                },
-                delayMilliseconds,
-            );
+            this._preloadTimeoutId = setTimeout(() => {
+                if (this.currentTrack === undefined) {
+                    return;
+                }
+                this._audioPlayer.preloadNext(nextTrack);
+                this.logger.info(`Preloaded '${nextTrack.path}'`, 'PlaybackService', 'preloadNextTrackAfterDelay');
+            }, delayMilliseconds);
         }
     }
 
@@ -850,6 +849,7 @@ export class PlaybackService {
         this._volume = volumeToSet;
         this.settings.volume = volumeToSet;
         this.applyEffectiveVolumeForCurrentTrack();
+        this.volumeChanged.next(volumeToSet);
     }
 
     private applyEffectiveVolumeForCurrentTrack(): void {
