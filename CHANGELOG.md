@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Airy theme (Thank you @vp1981-lab)
 - Wikipedia as an extra artist biography source as Last.fm became a paid subscription
 - New visualization page on now playing screen
+- Lyrics editing to "Edit song" dialog
 
 ### Changed
 
