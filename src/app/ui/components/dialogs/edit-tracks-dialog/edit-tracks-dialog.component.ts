@@ -65,6 +65,7 @@ export class EditTracksDialogComponent implements OnInit {
     public composers: string = '';
     public conductor: string = '';
     public beatsPerMinute: string = '';
+    public lyrics: string = '';
 
     public get canExportImage(): boolean {
         return (
@@ -198,6 +199,7 @@ export class EditTracksDialogComponent implements OnInit {
             );
             this.conductor = this._fileMetaDatas[0].conductor;
             this.beatsPerMinute = this.saveGetNumberAsString(this._fileMetaDatas[0].beatsPerMinute);
+            this.lyrics = this._fileMetaDatas[0].lyrics;
         } else if (this._fileMetaDatas.length > 1) {
             const allTitlesSame = this._fileMetaDatas.every((track) => track.title === this._fileMetaDatas[0].title);
             this.title = allTitlesSame ? this._fileMetaDatas[0].title : this._multipleValuesText;
@@ -310,6 +312,11 @@ export class EditTracksDialogComponent implements OnInit {
                 }
                 if (this.beatsPerMinute !== this._multipleValuesText) {
                     fileMetaData.beatsPerMinute = this.saveSetNumberFromString(this.beatsPerMinute);
+                }
+
+                // Lyrics belong to a single song, so they can't be edited for several songs at once
+                if (this.data.length === 1) {
+                    fileMetaData.lyrics = StringUtils.isNullOrWhiteSpace(this.lyrics) ? '' : this.lyrics;
                 }
 
                 if (this._shouldRemoveImages) {

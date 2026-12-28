@@ -40,3 +40,34 @@
     font-size: 14px;
     line-height: 14px;
 }
+
+.edit-tracks__tabs {
+    min-width: 640px;
+    --mat-tab-active-label-text-color: var(--theme-primary-text);
+    --mat-tab-inactive-label-text-color: var(--theme-secondary-text);
+    --mat-tab-active-indicator-color: var(--theme-accent-color);
+    --mat-tab-divider-color: var(--theme-settings-separators);
+}
+
+.edit-tracks__tabs .mat-mdc-tab-body-wrapper {
+    padding-top: 16px;
+}
+
+.edit-tracks__lyrics {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 50vh;
+    padding: 8px;
+    resize: none;
+    font: inherit;
+    line-height: 1.5;
+    color: var(--theme-primary-text);
+    background: transparent;
+    border: 1px solid var(--theme-settings-separators);
+    outline: none;
+}
+
+.edit-tracks__lyrics:focus {
+    border-color: var(--theme-accent-color);
+}

@@ -64,6 +64,7 @@ export class MusicFileMetadata implements IFileMetadata {
             composers: [...this.composers],
             conductors: this.conductor.length > 0 ? this.conductor : null,
             bpm: this.beatsPerMinute > 0 ? this.beatsPerMinute : null,
+            lyrics: this.lyrics.length > 0 ? this.lyrics : null,
             picture: this.picture ? [{ data: Buffer.from(this.picture), type: 'Cover (front)' }] : null,
         };
     }

@@ -226,6 +226,31 @@ describe('EditTracksDialogComponent', () => {
             expect(second.save).toHaveBeenCalledTimes(1);
         });
 
+        it('loads and saves the lyrics of a single track', async () => {
+            const metadata = new MusicFileMetadata('first');
+            metadata.lyrics = 'Old line';
+            await initialize([metadata]);
+            expect(component.lyrics).toBe('Old line');
+
+            component.lyrics = 'New line\nSecond line';
+            await component.saveMetadataAsync();
+
+            expect(metadata.lyrics).toBe('New line\nSecond line');
+        });
+
+        it('does not change lyrics when editing multiple tracks', async () => {
+            const first = new MusicFileMetadata('first');
+            const second = new MusicFileMetadata('second');
+            first.lyrics = 'First';
+            second.lyrics = 'Second';
+            await initialize([first, second]);
+
+            await component.saveMetadataAsync();
+
+            expect(first.lyrics).toBe('First');
+            expect(second.lyrics).toBe('Second');
+        });
+
         it('only indexes files which were saved', async () => {
             const first = new MusicFileMetadata('first');
             const second = new MusicFileMetadata('second');
