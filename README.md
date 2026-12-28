@@ -25,6 +25,8 @@ Dopamine icons created by <a href="https://www.itssharl.ee/">Sharlee</a>.
 
 ![Dopaminescreenshot 3](Dopamine.screenshot.5.png)
 
+![Dopaminescreenshot 3](Dopamine.screenshot.6.png)
+
 ![Dopaminescreenshot 3](Dopamine.screenshot.3.png)
 
 ## Custom translations
