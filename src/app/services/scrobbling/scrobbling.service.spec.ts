@@ -136,6 +136,29 @@ describe('ScrobblingService', () => {
     });
 
     describe('PlaybackService.playbackStarted', () => {
+        it('should update now playing for a provider which was enabled and signed in after initializing', async () => {
+            // Arrange
+            let isSignedIn: boolean = false;
+            lastfmProviderMock.setup((x) => x.isProviderEnabled).returns(() => isSignedIn);
+            lastfmProviderMock.setup((x) => x.signInState).returns(() => (isSignedIn ? SignInState.SignedIn : SignInState.SignedOut));
+            listenbrainzProviderMock.setup((x) => x.isProviderEnabled).returns(() => false);
+            listenbrainzProviderMock.setup((x) => x.signInState).returns(() => SignInState.SignedOut);
+
+            const service: ScrobblingService = createService();
+            service.initialize();
+            isSignedIn = true;
+
+            // Act
+            playbackService_playbackStarted.next(
+                new PlaybackStarted(createTrackModel('path1', ';artist1;', 'title1', 'albumTitle1', 300000), false),
+            );
+            await flushPromises();
+
+            // Assert
+            lastfmProviderMock.verify((x) => x.updateNowPlayingAsync(It.isAny()), Times.once());
+            listenbrainzProviderMock.verify((x) => x.updateNowPlayingAsync(It.isAny()), Times.never());
+        });
+
         it('should update now playing for signed in providers when artist and title are known', async () => {
             // Arrange
             lastfmProviderMock.setup((x) => x.signInState).returns(() => SignInState.SignedIn);

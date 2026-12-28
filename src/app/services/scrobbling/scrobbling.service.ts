@@ -61,10 +61,6 @@ export class ScrobblingService {
     }
 
     private initializeSubscriptions(): void {
-        if (!this.providers.some((provider) => provider.isProviderEnabled)) {
-            return;
-        }
-
         this.subscription.add(
             this.playbackService.playbackStarted$.subscribe((playbackStarted: PlaybackStarted) =>
                 PromiseUtils.noAwait(this.handlePlaybackStartedAsync(playbackStarted)),
