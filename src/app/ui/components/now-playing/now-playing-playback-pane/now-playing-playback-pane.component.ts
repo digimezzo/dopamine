@@ -40,4 +40,8 @@ export class NowPlayingPlaybackPaneComponent {
     public navigateToArtistInformation(): void {
         this.nowPlayingNavigationService.navigate(NowPlayingPage.artistInformation);
     }
+
+    public navigateToVisualization(): void {
+        this.nowPlayingNavigationService.navigate(NowPlayingPage.visualization);
+    }
 }

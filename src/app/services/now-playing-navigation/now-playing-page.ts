@@ -3,4 +3,5 @@ export enum NowPlayingPage {
     showcase = 1,
     lyrics = 2,
     artistInformation = 3,
+    visualization = 4,
 }

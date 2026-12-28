@@ -132,6 +132,7 @@ import { NowPlayingLyricsComponent } from './ui/components/now-playing/now-playi
 import { PlainLyricsComponent } from './ui/components/now-playing/now-playing-lyrics/plain-lyrics/plain-lyrics.component';
 import { RichLyricsComponent } from './ui/components/now-playing/now-playing-lyrics/rich-lyrics/rich-lyrics.component';
 import { NowPlayingPlaybackPaneComponent } from './ui/components/now-playing/now-playing-playback-pane/now-playing-playback-pane.component';
+import { NowPlayingVisualizationComponent } from './ui/components/now-playing/now-playing-visualization/now-playing-visualization.component';
 import { NowPlayingShowcaseComponent } from './ui/components/now-playing/now-playing-showcase/now-playing-showcase.component';
 import { NowPlayingComponent } from './ui/components/now-playing/now-playing.component';
 import { PlaybackControlsComponent } from './ui/components/playback-controls/playback-controls.component';
@@ -483,6 +484,7 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         CollectionTracksTableComponent,
         CollectionTracksTableHeaderComponent,
         NowPlayingShowcaseComponent,
+        NowPlayingVisualizationComponent,
         NowPlayingArtistInfoComponent,
         NowPlayingLyricsComponent,
         PlainLyricsComponent,

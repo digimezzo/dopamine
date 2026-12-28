@@ -282,6 +282,7 @@
     "save-love-error": "حدث خطأ أثناء حفظ 'الإعجاب'. يرجى التحقق من السجل إذا كنت بحاجة إلى مزيد من المعلومات.",
     "log-file": "ملف السجل",
     "something-wrong-look-in-log-file": "هل حدث خطأ ما؟ ألق نظرة على ملف السجل.",
+    "visualization": "Visualization",
     "showcase": "العرض",
     "artist-information": "معلومات الفنان",
     "download-artist-information": "تحميل معلومات الفنان",

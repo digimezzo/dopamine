@@ -22,4 +22,18 @@ export class AlbumAccentColorService {
 
         return '';
     }
+
+    public async getPaletteAsync(imageUrl: string): Promise<string[]> {
+        try {
+            const palette = await Vibrant.from(imageUrl).getPalette();
+
+            return [palette.Vibrant, palette.LightVibrant, palette.LightMuted]
+                .map((swatch) => swatch?.hex ?? '')
+                .filter((hex: string) => hex !== '');
+        } catch (e) {
+            this.logger.error(e, 'Could not extract colors from album cover', 'AlbumAccentColorService', 'getPaletteAsync');
+        }
+
+        return [];
+    }
 }

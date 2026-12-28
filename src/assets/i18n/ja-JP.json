@@ -282,6 +282,7 @@
     "save-love-error": "お気に入りの保存中にエラーが発生しました。詳細についてはログを確認してください。",
     "log-file": "ログファイル",
     "something-wrong-look-in-log-file": "何か問題が起きましたか？ログファイルを確認してください。",
+    "visualization": "Visualization",
     "showcase": "再生中",
     "artist-information": "アーティスト情報",
     "download-artist-information": "アーティスト情報をダウンロードする",

@@ -282,6 +282,7 @@
     "save-love-error": "An error occurred while saving 'Love'. Please verify the log if you need more information.",
     "log-file": "Log file",
     "something-wrong-look-in-log-file": "Did something go wrong? Have a look in the log file.",
+    "visualization": "Visualization",
     "showcase": "Showcase",
     "artist-information": "Artist information",
     "download-artist-information": "Download artist information",

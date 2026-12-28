@@ -41,6 +41,11 @@
     padding-bottom: 37px;
 }
 
+/* The visualization reaches the bottom of the window and makes room for the controls itself */
+.app-now-playing__views--full-height {
+    padding-bottom: 0;
+}
+
 /* Stays between the title bar and the playback controls. It doesn't fade out with the controls. */
 .app-now-playing__queue {
     box-sizing: border-box;

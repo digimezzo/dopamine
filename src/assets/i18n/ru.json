@@ -282,6 +282,7 @@
     "save-love-error": "Произошла ошибка при сохранении избранного. Пожалуйста, проверьте журнал, если вам нужны подробности.",
     "log-file": "Файл журнала",
     "something-wrong-look-in-log-file": "Что-то пошло не так? Загляните в файл журнала.",
+    "visualization": "Visualization",
     "showcase": "Витрина",
     "artist-information": "Сведения об исполнителе",
     "download-artist-information": "Загружать сведения об исполнителях",

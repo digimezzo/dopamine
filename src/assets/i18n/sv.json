@@ -282,6 +282,7 @@
     "save-love-error": "Ett fel uppstod när 'Älskar' skulle sparas. Vänligen verifiera loggen om du behöver mer information.",
     "log-file": "Loggfil",
     "something-wrong-look-in-log-file": "Gick något fel? Ta en titt i loggfilen.",
+    "visualization": "Visualization",
     "showcase": "Presentation",
     "artist-information": "Artistinformation",
     "download-artist-information": "Ladda ner artistinformation",

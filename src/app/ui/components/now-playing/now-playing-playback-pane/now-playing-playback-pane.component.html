@@ -28,6 +28,12 @@
             (click)="this.navigateToArtistInformation()"
             matTooltip="{{ 'artist-information' | translate }}"
           ></i>
+          <i
+            class="app-now-playing__button las la-wave-square pointer mx-2"
+            [ngClass]="{ 'accent-color-important': this.currentNowPlayingPage === nowPlayingPageEnum.visualization }"
+            (click)="this.navigateToVisualization()"
+            matTooltip="{{ 'visualization' | translate }}"
+          ></i>
         </div>
       }
     </div>

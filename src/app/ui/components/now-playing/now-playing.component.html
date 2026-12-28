@@ -41,7 +41,11 @@
             (dragEnd)="splitDragEnd($event)"
           >
             <as-split-area [size]="this.dockService.isPinned ? paneLimits.sizes(100 - queuePaneSize, queuePaneSize)[0] : 100">
-              <div class="app-now-playing__views" [class.app-now-playing__views--beside-queue]="this.dockService.isPinned">
+              <div
+                class="app-now-playing__views"
+                [class.app-now-playing__views--beside-queue]="this.dockService.isPinned"
+                [class.app-now-playing__views--full-height]="this.page === 4"
+              >
                 <!-- Nothing playing -->
                 @if (this.leftToRight(0)) {
                   <app-now-playing-nothing-playing [@enterLeftToRight]></app-now-playing-nothing-playing>
@@ -70,6 +74,13 @@
                 @if (this.rightToLeft(3)) {
                   <app-now-playing-artist-info [@enterRightToLeft]></app-now-playing-artist-info>
                 }
+                <!-- Visualization -->
+                @if (this.leftToRight(4)) {
+                  <app-now-playing-visualization [@enterLeftToRight] [controlsHidden]="controlsVisibility === 'hidden'"></app-now-playing-visualization>
+                }
+                @if (this.rightToLeft(4)) {
+                  <app-now-playing-visualization [@enterRightToLeft] [controlsHidden]="controlsVisibility === 'hidden'"></app-now-playing-visualization>
+                }
               </div>
             </as-split-area>
             @if (this.dockService.isPinned) {
@@ -93,6 +104,7 @@
           <canvas
             id="nowPlayingAudioVisualizer"
             class="app-now-playing-playback-controls__audio-visualizer"
+            [style.visibility]="this.page === 4 ? 'hidden' : 'visible'"
             (click)="this.audioVisualizerService.cycleVisualizerStyle()"
           ></canvas>
           <app-now-playing-playback-pane
