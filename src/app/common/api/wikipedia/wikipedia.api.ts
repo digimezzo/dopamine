@@ -4,7 +4,7 @@ import { ProductInformation } from '../../application/product-information';
 
 export interface WikipediaArticle {
     url: string;
-    // Plain text. Empty when the article has no introduction.
+    // Plain text. The start of the article, which is more than its introduction when that one is short.
     introduction: string;
 }
 
@@ -18,6 +18,12 @@ interface ExtractResponse {
 
 @Injectable()
 export class WikipediaApi {
+    // An introduction shorter than this is extended with the paragraphs which follow it, up to the preferred length
+    private readonly shortIntroductionLength: number = 300;
+    private readonly preferredLength: number = 600;
+    // Shorter lines are list items or titles rather than paragraphs
+    private readonly minimumParagraphLength: number = 80;
+
     // Wikimedia heavily limits applications which don't identify themselves
     private readonly userAgent: string = `${ProductInformation.applicationName}/${ProductInformation.applicationVersion} (https://github.com/digimezzo/dopamine)`;
 
@@ -38,21 +44,52 @@ export class WikipediaApi {
             return undefined;
         }
 
-        const extractParameters = new URLSearchParams({
+        let introduction: string = await this.getExtractAsync(language, sitelink.title, true);
+
+        if (introduction.length < this.shortIntroductionLength) {
+            introduction = this.extend(introduction, await this.getExtractAsync(language, sitelink.title, false));
+        }
+
+        return { url: sitelink.url, introduction };
+    }
+
+    private async getExtractAsync(language: string, title: string, introductionOnly: boolean): Promise<string> {
+        const parameters = new URLSearchParams({
             action: 'query',
             prop: 'extracts',
-            exintro: '1',
             explaintext: '1',
             redirects: '1',
-            titles: sitelink.title,
+            titles: title,
             format: 'json',
             formatversion: '2',
         });
-        const extractResponse = await this.getAsync<ExtractResponse>(
-            `https://${language}.wikipedia.org/w/api.php?${extractParameters.toString()}`,
-        );
 
-        return { url: sitelink.url, introduction: extractResponse.query?.pages?.[0]?.extract ?? '' };
+        if (introductionOnly) {
+            parameters.set('exintro', '1');
+        }
+
+        const response = await this.getAsync<ExtractResponse>(`https://${language}.wikipedia.org/w/api.php?${parameters.toString()}`);
+
+        return response.query?.pages?.[0]?.extract?.trim() ?? '';
+    }
+
+    private extend(introduction: string, article: string): string {
+        let text: string = introduction;
+
+        // The article starts with the introduction. Section headings look like "== Title ==".
+        for (const line of article.slice(introduction.length).split('\n')) {
+            const paragraph: string = line.trim();
+
+            if (text.length >= this.preferredLength) {
+                break;
+            }
+
+            if (paragraph.length >= this.minimumParagraphLength && !paragraph.startsWith('==')) {
+                text = text === '' ? paragraph : `${text}\n\n${paragraph}`;
+            }
+        }
+
+        return text;
     }
 
     private async getAsync<T>(url: string): Promise<T> {
