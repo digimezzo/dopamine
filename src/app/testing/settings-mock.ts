@@ -62,7 +62,6 @@ export class SettingsMock implements SettingsBase {
     public keepPlaybackControlsVisibleOnNowPlayingPage: boolean;
     public showStopButton: boolean;
     public language: string;
-    public lastFmPassword: string;
     public lastFmSessionKey: string;
     public lastFmApiKey: string;
     public lastFmUsername: string;

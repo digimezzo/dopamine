@@ -76,15 +76,9 @@ describe('ScrobblingService', () => {
         );
     }
 
-    function createSettingsMock(
-        enableLastFmScrobbling: boolean,
-        lastFmUsername: string,
-        lastFmPassword: string,
-        lastFmSessionKey: string,
-    ): IMock<SettingsBase> {
+    function createSettingsMock(enableLastFmScrobbling: boolean, lastFmUsername: string, lastFmSessionKey: string): IMock<SettingsBase> {
         settingsMock.setup((x) => x.enableLastFmScrobbling).returns(() => enableLastFmScrobbling);
         settingsMock.setup((x) => x.lastFmUsername).returns(() => lastFmUsername);
-        settingsMock.setup((x) => x.lastFmPassword).returns(() => lastFmPassword);
         settingsMock.setup((x) => x.lastFmSessionKey).returns(() => lastFmSessionKey);
 
         return settingsMock;
