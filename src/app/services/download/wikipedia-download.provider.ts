@@ -37,7 +37,7 @@ export class WikipediaDownloadProvider implements DownloadProvider {
             name: correctName ? artist.name : artistName,
             url: article?.url ?? '',
             musicBrainzId: artist.id,
-            biography: this.escapeHtml(article?.introduction ?? ''),
+            biography: this.escapeHtml(this.separateParagraphs(article?.introduction ?? '')),
             source: 'Wikipedia',
         };
     }
@@ -68,6 +68,15 @@ export class WikipediaDownloadProvider implements DownloadProvider {
         }
 
         return language === 'jp' ? 'ja' : language;
+    }
+
+    // Wikipedia puts each paragraph on its own line. An empty line between them keeps them apart on screen.
+    private separateParagraphs(text: string): string {
+        return text
+            .split('\n')
+            .map((x) => x.trim())
+            .filter((x) => x !== '')
+            .join('\n\n');
     }
 
     // Biographies are displayed as HTML

@@ -29,6 +29,16 @@ describe('WikipediaDownloadProvider', () => {
         expect(artist).toEqual({ name: 'Artist', url: 'url', musicBrainzId: 'id', biography: 'A &lt;b&gt; &amp; C', source: 'Wikipedia' });
     });
 
+    it('should separate the paragraphs with exactly one empty line', async () => {
+        wikipediaApiMock
+            .setup((x) => x.getArticleAsync('Q1', 'en'))
+            .returns(() => Promise.resolve({ url: 'url', introduction: 'First.\nSecond.\n\n\nThird.' }));
+
+        const artist: OnlineArtist | undefined = await provider.getArtistAsync('artist', true, 'EN');
+
+        expect(artist?.biography).toEqual('First.\n\nSecond.\n\nThird.');
+    });
+
     it.each([
         ['EN', 'en'],
         ['pt-BR', 'pt'],
