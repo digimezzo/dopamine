@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Play next
 - UI zoom (for users on 4K displays)
 - Airy theme (Thank you @vp1981-lab)
+- Wikipedia as an extra artist biography source as Last.fm became a paid subscription
 
 ### Changed
 
