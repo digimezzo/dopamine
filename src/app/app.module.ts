@@ -10,7 +10,6 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatTabsModule } from '@angular/material/tabs';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
@@ -525,7 +524,6 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         MatProgressSpinnerModule,
         MatFormFieldModule,
         MatInputModule,
-        MatTabsModule,
         MatSelectModule,
         MatTooltipModule,
         MatRippleModule,

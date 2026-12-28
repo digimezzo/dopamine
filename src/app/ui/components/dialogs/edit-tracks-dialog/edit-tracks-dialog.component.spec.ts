@@ -17,6 +17,7 @@ import { CommonModule } from '@angular/common';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import * as fs from 'node:fs';
@@ -80,7 +81,7 @@ describe('EditTracksDialogComponent', () => {
         beforeEach(() => {
             TestBed.configureTestingModule({
                 declarations: [EditTracksDialogComponent],
-                imports: [CommonModule, FormsModule, TranslateModule.forRoot()],
+                imports: [CommonModule, FormsModule, NoopAnimationsModule, TranslateModule.forRoot()],
                 providers: [
                     { provide: DialogServiceBase, useValue: dialogServiceMock.object },
                     { provide: TranslatorServiceBase, useValue: translatorServiceMock.object },

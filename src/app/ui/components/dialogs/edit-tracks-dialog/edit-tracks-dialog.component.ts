@@ -16,15 +16,18 @@ import { OnlineAlbumArtworkGetter } from '../../../../services/indexing/online-a
 import { ImageProcessor } from '../../../../common/image-processor';
 import { IndexingService } from '../../../../services/indexing/indexing.service';
 import { MetadataPatcher } from '../../../../common/metadata/metadata-patcher';
+import { AnimatedPage } from '../../animated-page';
+import { enterLeftToRight, enterRightToLeft } from '../../../animations/animations';
 
 @Component({
     selector: 'app-edit-tracks-dialog',
     templateUrl: './edit-tracks-dialog.component.html',
     styleUrls: ['./edit-tracks-dialog.component.scss'],
     encapsulation: ViewEncapsulation.None,
+    animations: [enterLeftToRight, enterRightToLeft],
     standalone: false
 })
-export class EditTracksDialogComponent implements OnInit {
+export class EditTracksDialogComponent extends AnimatedPage implements OnInit {
     private _tracks: TrackModel[];
     private _fileMetaDatas: IFileMetadata[] = [];
     private _multipleValuesText: string = '';
@@ -43,7 +46,9 @@ export class EditTracksDialogComponent implements OnInit {
         private desktop: DesktopBase,
         private imageProcessor: ImageProcessor,
         @Inject(MAT_DIALOG_DATA) public data: TrackModel[],
-    ) {}
+    ) {
+        super();
+    }
 
     public imageComparisonStatus: ImageComparisonStatus = ImageComparisonStatus.None;
     public imageComparisonStatusEnum: typeof ImageComparisonStatus = ImageComparisonStatus;

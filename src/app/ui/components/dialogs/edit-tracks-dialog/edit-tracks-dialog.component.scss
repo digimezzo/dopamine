@@ -41,15 +41,26 @@
     line-height: 14px;
 }
 
-.edit-tracks__tabs {
-    min-width: 640px;
-    --mat-tab-active-label-text-color: var(--theme-primary-text);
-    --mat-tab-inactive-label-text-color: var(--theme-secondary-text);
-    --mat-tab-active-indicator-color: var(--theme-accent-color);
-    --mat-tab-divider-color: var(--theme-settings-separators);
+.mat-mdc-dialog-content.edit-tracks__content {
+    max-height: none;
+    overflow: hidden;
 }
 
-.edit-tracks__tabs .mat-mdc-tab-body-wrapper {
+.edit-tracks__body {
+    width: 640px;
+    max-width: 100%;
+}
+
+/* A fixed height, so the dialog doesn't resize when switching tabs. It fits the minimum window height. */
+.edit-tracks__pages {
+    height: min(55vh, calc(100vh - 260px));
+    overflow: hidden;
+}
+
+.edit-tracks__page {
+    box-sizing: border-box;
+    height: 100%;
+    overflow: hidden auto;
     padding-top: 16px;
 }
 
@@ -57,7 +68,7 @@
     display: block;
     box-sizing: border-box;
     width: 100%;
-    height: 50vh;
+    height: 100%;
     padding: 8px;
     resize: none;
     font: inherit;
@@ -70,4 +81,22 @@
 
 .edit-tracks__lyrics:focus {
     border-color: var(--theme-accent-color);
+}
+
+/* The dialog has room for text labels, so don't switch to icons in narrow windows like the collection header does. */
+.edit-tracks__body app-sub-menu .sub-menu__item {
+    padding: 0 24px;
+}
+
+.edit-tracks__body app-sub-menu .sub-menu__item-text {
+    display: inline;
+}
+
+.edit-tracks__body app-sub-menu .sub-menu__item-icon {
+    display: none;
+}
+
+/* Aligns the first tab label with the dialog content */
+.edit-tracks__body app-sub-menu {
+    margin-left: -24px;
 }
