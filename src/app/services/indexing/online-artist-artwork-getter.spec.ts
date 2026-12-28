@@ -5,7 +5,6 @@ import { OnlineArtistArtworkGetter } from './online-artist-artwork-getter';
 import { DownloadServiceBase } from '../download/download.service.base';
 import { Constants } from '../../common/application/constants';
 import { MusicBrainzApi } from '../../common/api/musicbrainz/musicbrainz.api';
-import {FanartApi} from "../../common/api/fanart/fanart.api";
 
 const artist = 'metallica';
 const providerMusicBrainzId = '123';
@@ -13,7 +12,6 @@ const expectedArtistArtwork: Buffer = Buffer.from([1, 2, 3]);
 const imageUrl = 'https://images.com/image.png';
 
 describe('OnlineArtistArtworkGetter', () => {
-    let fanartApiMock: IMock<FanartApi>;
     let imageProcessorMock: IMock<ImageProcessor>;
     let downloadServiceMock: IMock<DownloadServiceBase>;
     let musicBrainzApiMock: IMock<MusicBrainzApi>;
@@ -21,14 +19,12 @@ describe('OnlineArtistArtworkGetter', () => {
     let onlineArtistArtworkGetter: OnlineArtistArtworkGetter;
 
     beforeEach(() => {
-        fanartApiMock = Mock.ofType<FanartApi>();
         imageProcessorMock = Mock.ofType<ImageProcessor>();
         downloadServiceMock = Mock.ofType<DownloadServiceBase>();
         musicBrainzApiMock = Mock.ofType<MusicBrainzApi>();
         loggerMock = Mock.ofType<Logger>();
 
         onlineArtistArtworkGetter = new OnlineArtistArtworkGetter(
-            fanartApiMock.object,
             imageProcessorMock.object,
             downloadServiceMock.object,
             musicBrainzApiMock.object,
@@ -40,7 +36,7 @@ describe('OnlineArtistArtworkGetter', () => {
         it('should find artist image via the download service', async () => {
             // Arrange
             downloadServiceMock.setup((x) => x.getArtistMusicBrainzIdAsync(It.isAnyString())).returns(() => Promise.resolve(providerMusicBrainzId));
-            fanartApiMock.setup((x) => x.getAllArtistThumbnailsAsync(providerMusicBrainzId)).returns(() => Promise.resolve([imageUrl]));
+            downloadServiceMock.setup((x) => x.getArtistImageUrlsAsync(artist, providerMusicBrainzId)).returns(() => Promise.resolve([imageUrl]));
             imageProcessorMock
                 .setup((x) => x.convertOnlineImageToBufferAsync(It.isAnyString()))
                 .returns(() => Promise.resolve(expectedArtistArtwork));
@@ -55,13 +51,13 @@ describe('OnlineArtistArtworkGetter', () => {
         it('should use MusicBrainz API as fallback', async () => {
             // Arrange
             downloadServiceMock.setup((x) => x.getArtistMusicBrainzIdAsync(It.isAnyString())).returns(() => Promise.resolve(providerMusicBrainzId));
-            fanartApiMock.setup((x) => x.getAllArtistThumbnailsAsync(providerMusicBrainzId)).returns(() => Promise.resolve([]));
+            downloadServiceMock.setup((x) => x.getArtistImageUrlsAsync(artist, providerMusicBrainzId)).returns(() => Promise.resolve([]));
 
             const alternativeMusicBrainzId = '456';
             musicBrainzApiMock
                 .setup((x) => x.getMusicBrainzIdAsync(It.isAnyString()))
                 .returns(() => Promise.resolve(alternativeMusicBrainzId));
-            fanartApiMock.setup((x) => x.getAllArtistThumbnailsAsync(alternativeMusicBrainzId)).returns(() => Promise.resolve([imageUrl]));
+            downloadServiceMock.setup((x) => x.getArtistImageUrlsAsync(artist, alternativeMusicBrainzId)).returns(() => Promise.resolve([imageUrl]));
             imageProcessorMock
                 .setup((x) => x.convertOnlineImageToBufferAsync(It.isAnyString()))
                 .returns(() => Promise.resolve(expectedArtistArtwork));
@@ -77,7 +73,7 @@ describe('OnlineArtistArtworkGetter', () => {
             // Arrange
             downloadServiceMock.setup((x) => x.getArtistMusicBrainzIdAsync(It.isAnyString())).returns(() => Promise.resolve(providerMusicBrainzId));
             musicBrainzApiMock.setup((x) => x.getMusicBrainzIdAsync(It.isAnyString())).returns(() => Promise.resolve(''));
-            fanartApiMock.setup((x) => x.getAllArtistThumbnailsAsync(providerMusicBrainzId)).returns(() => Promise.resolve(['']));
+            downloadServiceMock.setup((x) => x.getArtistImageUrlsAsync(artist, providerMusicBrainzId)).returns(() => Promise.resolve(['']));
 
             // Act
             const actualArtistArtwork: Buffer | undefined = await onlineArtistArtworkGetter.getOnlineArtworkAsync(artist);
@@ -102,7 +98,7 @@ describe('OnlineArtistArtworkGetter', () => {
             downloadServiceMock
                 .setup((x) => x.getArtistMusicBrainzIdAsync(It.isAnyString()))
                 .returns(() => Promise.resolve(providerMusicBrainzId));
-            fanartApiMock.setup((x) => x.getAllArtistThumbnailsAsync(providerMusicBrainzId)).returns(() => Promise.resolve([imageUrl]));
+            downloadServiceMock.setup((x) => x.getArtistImageUrlsAsync(artist, providerMusicBrainzId)).returns(() => Promise.resolve([imageUrl]));
             imageProcessorMock
                 .setup((x) => x.convertOnlineImageToBufferAsync(imageUrl))
                 .returns(() => Promise.reject(new Error('Download failed')));
@@ -117,7 +113,7 @@ describe('OnlineArtistArtworkGetter', () => {
         it('should return undefined if converting file to data throws error', async () => {
             // Arrange
             downloadServiceMock.setup((x) => x.getArtistMusicBrainzIdAsync(It.isAnyString())).returns(() => Promise.resolve(providerMusicBrainzId));
-            fanartApiMock.setup((x) => x.getAllArtistThumbnailsAsync(providerMusicBrainzId)).returns(() => Promise.resolve([imageUrl]));
+            downloadServiceMock.setup((x) => x.getArtistImageUrlsAsync(artist, providerMusicBrainzId)).returns(() => Promise.resolve([imageUrl]));
             imageProcessorMock.setup((x) => x.convertOnlineImageToBufferAsync(imageUrl)).throws(new Error('An error occurred'));
 
             // Act

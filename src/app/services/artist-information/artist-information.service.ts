@@ -60,9 +60,8 @@ export class ArtistInformationService implements ArtistInformationServiceBase {
         let artistImageUrl: string = '';
 
         try {
-            if (!StringUtils.isNullOrWhiteSpace(onlineArtist.musicBrainzId)) {
-                artistImageUrl = (await this.onlineArtistImageGetter.getResizedArtistImageAsync(onlineArtist.musicBrainzId, 300)) ?? '';
-            }
+            artistImageUrl =
+                (await this.onlineArtistImageGetter.getResizedArtistImageAsync(onlineArtist.name, onlineArtist.musicBrainzId, 300)) ?? '';
         } catch (e: unknown) {
             this.logger.error(e, 'Could not get artistImageUrl', 'ArtistInformationService', 'getArtistInformationAsync');
         }
@@ -88,9 +87,7 @@ export class ArtistInformationService implements ArtistInformationServiceBase {
                     // Last.fm was so nice to break their artist image API. So we need to get images from elsewhere.
                     let similarArtistImageUrl: string = '';
                     try {
-                        if (!StringUtils.isNullOrWhiteSpace(artist.musicBrainzId)) {
-                            similarArtistImageUrl = (await this.onlineArtistImageGetter.getArtistImageAsync(artist.musicBrainzId)) ?? '';
-                        }
+                        similarArtistImageUrl = (await this.onlineArtistImageGetter.getArtistImageAsync(artist.name, artist.musicBrainzId)) ?? '';
                     } catch (e: unknown) {
                         this.logger.warn(
                             `Could not get image for similar artist '${similarArtist.name}': ${String(e)}`,

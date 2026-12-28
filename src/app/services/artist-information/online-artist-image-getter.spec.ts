@@ -1,19 +1,19 @@
 import { OnlineArtistImageGetter } from './online-artist-image-getter';
-import { IMock, Mock, Times } from 'typemoq';
+import { IMock, It, Mock, Times } from 'typemoq';
 import { ImageProcessor } from '../../common/image-processor';
-import { FanartApi } from '../../common/api/fanart/fanart.api';
+import { DownloadServiceBase } from '../download/download.service.base';
 
 describe('OnlineArtistImageGetter', () => {
     let imageProcessorMock: IMock<ImageProcessor>;
-    let fanartApiMock: IMock<FanartApi>;
+    let downloadServiceMock: IMock<DownloadServiceBase>;
 
     beforeEach(() => {
         imageProcessorMock = Mock.ofType<ImageProcessor>();
-        fanartApiMock = Mock.ofType<FanartApi>();
+        downloadServiceMock = Mock.ofType<DownloadServiceBase>();
     });
 
     function createSut(): OnlineArtistImageGetter {
-        return new OnlineArtistImageGetter(imageProcessorMock.object, fanartApiMock.object);
+        return new OnlineArtistImageGetter(imageProcessorMock.object, downloadServiceMock.object);
     }
 
     describe('constructor', () => {
@@ -27,24 +27,24 @@ describe('OnlineArtistImageGetter', () => {
     });
 
     describe('getArtistImageAsync', () => {
-        it('should get artist image from fanart', async () => {
+        it('should get artist image from the download service', async () => {
             // Arrange
-            fanartApiMock.setup((x) => x.getArtistThumbnailAsync('musicBrainzId')).returns(() => Promise.resolve('thumbnailLink'));
+            downloadServiceMock.setup((x) => x.getArtistImageUrlsAsync('artist', 'musicBrainzId')).returns(() => Promise.resolve(['thumbnailLink']));
             const service: OnlineArtistImageGetter = createSut();
 
             // Act
-            const artistImage: string = await service.getArtistImageAsync('musicBrainzId');
+            const artistImage: string = await service.getArtistImageAsync('artist', 'musicBrainzId');
 
             // Assert
-            fanartApiMock.verify((x) => x.getArtistThumbnailAsync('musicBrainzId'), Times.once());
+            downloadServiceMock.verify((x) => x.getArtistImageUrlsAsync('artist', 'musicBrainzId'), Times.once());
             expect(artistImage).toEqual('thumbnailLink');
         });
     });
 
     describe('resizeArtistImageAsync', () => {
-        it('should get resized artist image from fanart', async () => {
+        it('should get resized artist image from the download service', async () => {
             // Arrange
-            fanartApiMock.setup((x) => x.getArtistThumbnailAsync('musicBrainzId')).returns(() => Promise.resolve('thumbnailLink'));
+            downloadServiceMock.setup((x) => x.getArtistImageUrlsAsync('artist', 'musicBrainzId')).returns(() => Promise.resolve(['thumbnailLink']));
             const artistImageAsBuffer: Buffer = Buffer.from([1, 2, 3]);
             const resizedArtistImageAsBuffer: Buffer = Buffer.from([1, 2, 3]);
             imageProcessorMock
@@ -58,14 +58,21 @@ describe('OnlineArtistImageGetter', () => {
             const service: OnlineArtistImageGetter = createSut();
 
             // Act
-            const artistImage: string = await service.getResizedArtistImageAsync('musicBrainzId', 300);
+            const artistImage: string = await service.getResizedArtistImageAsync('artist', 'musicBrainzId', 300);
 
             // Assert
-            fanartApiMock.verify((x) => x.getArtistThumbnailAsync('musicBrainzId'), Times.once());
+            downloadServiceMock.verify((x) => x.getArtistImageUrlsAsync('artist', 'musicBrainzId'), Times.once());
             imageProcessorMock.verify((x) => x.convertOnlineImageToBufferAsync('thumbnailLink'), Times.once());
             imageProcessorMock.verify((x) => x.toResizedJpegBufferAsync(artistImageAsBuffer, 300, 300, 80), Times.once());
             imageProcessorMock.verify((x) => x.convertBufferToImageUrl(resizedArtistImageAsBuffer), Times.once());
             expect(artistImage).toEqual('imageUrl');
         });
+    });
+
+    it('should not process an image when none is found', async () => {
+        downloadServiceMock.setup((x) => x.getArtistImageUrlsAsync('artist', '')).returns(() => Promise.resolve([]));
+
+        expect(await createSut().getResizedArtistImageAsync('artist', '', 300)).toEqual('');
+        imageProcessorMock.verify((x) => x.convertOnlineImageToBufferAsync(It.isAny()), Times.never());
     });
 });

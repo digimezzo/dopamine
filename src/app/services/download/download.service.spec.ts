@@ -3,12 +3,14 @@ import { Logger } from '../../common/logger';
 import { SettingsMock } from '../../testing/settings-mock';
 import { DownloadProvider } from './download-provider';
 import { DownloadService } from './download.service';
+import { FanartDownloadProvider } from './fanart-download.provider';
 import { LastfmDownloadProvider } from './lastfm-download.provider';
 import { OnlineArtist } from './online-artist';
 
 describe('DownloadService', () => {
     let lastfmDownloadProviderMock: IMock<LastfmDownloadProvider>;
-    let backupProviderMock: IMock<DownloadProvider>;
+    let backupProviderMock: IMock<Required<DownloadProvider>>;
+    let fanartDownloadProviderMock: IMock<FanartDownloadProvider>;
     let loggerMock: IMock<Logger>;
     let settingsMock: SettingsMock;
 
@@ -17,7 +19,7 @@ describe('DownloadService', () => {
     }
 
     function createService(): DownloadService {
-        return new DownloadService(lastfmDownloadProviderMock.object, settingsMock, loggerMock.object);
+        return new DownloadService(lastfmDownloadProviderMock.object, fanartDownloadProviderMock.object, settingsMock, loggerMock.object);
     }
 
     // There is only one real provider for now, so add a second one to test the backup behavior.
@@ -29,13 +31,31 @@ describe('DownloadService', () => {
     }
 
     beforeEach(() => {
-        lastfmDownloadProviderMock = Mock.ofType<LastfmDownloadProvider>();
-        backupProviderMock = Mock.ofType<DownloadProvider>();
+        lastfmDownloadProviderMock = Mock.ofType(LastfmDownloadProvider);
+        backupProviderMock = Mock.ofType<Required<DownloadProvider>>();
+        fanartDownloadProviderMock = Mock.ofType(FanartDownloadProvider);
+        fanartDownloadProviderMock.setup((x) => x.isAvailable()).returns(() => true);
         lastfmDownloadProviderMock.setup((x) => x.isAvailable()).returns(() => true);
         backupProviderMock.setup((x) => x.isAvailable()).returns(() => true);
         loggerMock = Mock.ofType<Logger>();
         settingsMock = new SettingsMock();
         settingsMock.downloadArtistInformation = true;
+    });
+
+    describe('getArtistImageUrlsAsync', () => {
+        it('should return the images of a provider which supports them, even without a Last.fm key', async () => {
+            lastfmDownloadProviderMock.reset();
+            lastfmDownloadProviderMock.setup((x) => x.isAvailable()).returns(() => false);
+            fanartDownloadProviderMock.setup((x) => x.getArtistImageUrlsAsync('Artist', 'id')).returns(() => Promise.resolve(['url']));
+
+            expect(await createService().getArtistImageUrlsAsync('Artist', 'id')).toEqual(['url']);
+        });
+
+        it('should return an empty list when no provider has images', async () => {
+            fanartDownloadProviderMock.setup((x) => x.getArtistImageUrlsAsync('Artist', '')).returns(() => Promise.resolve([]));
+
+            expect(await createService().getArtistImageUrlsAsync('Artist', '')).toEqual([]);
+        });
     });
 
     describe('unavailable providers', () => {

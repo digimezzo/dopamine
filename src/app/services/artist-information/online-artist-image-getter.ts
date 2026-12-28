@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { FanartApi } from '../../common/api/fanart/fanart.api';
+import { DownloadServiceBase } from '../download/download.service.base';
+import { StringUtils } from '../../common/utils/string-utils';
 import { ImageProcessor } from '../../common/image-processor';
 import { Constants } from '../../common/application/constants';
 
@@ -7,16 +8,22 @@ import { Constants } from '../../common/application/constants';
 export class OnlineArtistImageGetter {
     public constructor(
         private imageProcessor: ImageProcessor,
-        private fanartApi: FanartApi,
+        private downloadService: DownloadServiceBase,
     ) {}
 
-    public async getArtistImageAsync(musicBrainzId: string): Promise<string> {
+    public async getArtistImageAsync(artistName: string, musicBrainzId: string): Promise<string> {
         // Last.fm was so nice to break their artist image API. So we need to get images from elsewhere.
-        return await this.fanartApi.getArtistThumbnailAsync(musicBrainzId);
+        const imageUrls: string[] = await this.downloadService.getArtistImageUrlsAsync(artistName, musicBrainzId);
+
+        return imageUrls[0] ?? '';
     }
 
-    public async getResizedArtistImageAsync(musicBrainzId: string, maximumSize: number): Promise<string> {
-        const artistImageUrl: string = await this.fanartApi.getArtistThumbnailAsync(musicBrainzId);
+    public async getResizedArtistImageAsync(artistName: string, musicBrainzId: string, maximumSize: number): Promise<string> {
+        const artistImageUrl: string = await this.getArtistImageAsync(artistName, musicBrainzId);
+
+        if (StringUtils.isNullOrWhiteSpace(artistImageUrl)) {
+            return '';
+        }
 
         return await this.resizeArtistImageAsync(artistImageUrl, maximumSize);
     }

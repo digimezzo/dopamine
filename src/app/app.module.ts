@@ -30,6 +30,7 @@ import { LastfmApi } from './common/api/lastfm/lastfm.api';
 import { DownloadServiceBase } from './services/download/download.service.base';
 import { DownloadService } from './services/download/download.service';
 import { LastfmDownloadProvider } from './services/download/lastfm-download.provider';
+import { FanartDownloadProvider } from './services/download/fanart-download.provider';
 import { AlbumKeyGenerator } from './data/album-key-generator';
 import { DatabaseFactory } from './data/database-factory';
 import { DatabaseMigrator } from './data/database-migrator';
@@ -555,6 +556,7 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         CachedAlbumArtworkGetter,
         LastfmApi,
         LastfmDownloadProvider,
+        FanartDownloadProvider,
         { provide: DownloadServiceBase, useClass: DownloadService },
         ListenbrainzApi,
         Logger,

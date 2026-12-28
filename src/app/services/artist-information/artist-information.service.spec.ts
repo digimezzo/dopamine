@@ -170,7 +170,7 @@ describe('ArtistInformationService', () => {
                 .returns(() => Promise.resolve(createArtistWithGermanBiography()));
 
             onlineArtistImageGetterMock
-                .setup((x) => x.getResizedArtistImageAsync('20244d07-534f-4eff-b4d4-930878889970', 300))
+                .setup((x) => x.getResizedArtistImageAsync('Taylor Swift', '20244d07-534f-4eff-b4d4-930878889970', 300))
                 .returns(() => Promise.resolve('TaylorSwiftImageUrl'));
 
             artistInformationFactoryMock
@@ -198,7 +198,7 @@ describe('ArtistInformationService', () => {
                 .returns(() => Promise.resolve(createArtistWithGermanBiography()));
 
             onlineArtistImageGetterMock
-                .setup((x) => x.getResizedArtistImageAsync('20244d07-534f-4eff-b4d4-930878889970', 300))
+                .setup((x) => x.getResizedArtistImageAsync('Taylor Swift', '20244d07-534f-4eff-b4d4-930878889970', 300))
                 .returns(() => Promise.resolve('TaylorSwiftImageUrl'));
 
             artistInformationFactoryMock
@@ -240,7 +240,7 @@ describe('ArtistInformationService', () => {
                 .returns(() => Promise.resolve(createArtistWithEnglishBiography()));
 
             onlineArtistImageGetterMock
-                .setup((x) => x.getResizedArtistImageAsync('20244d07-534f-4eff-b4d4-930878889970', 300))
+                .setup((x) => x.getResizedArtistImageAsync('Taylor Swift', '20244d07-534f-4eff-b4d4-930878889970', 300))
                 .returns(() => Promise.resolve('TaylorSwiftImageUrl'));
 
             artistInformationFactoryMock
@@ -265,7 +265,7 @@ describe('ArtistInformationService', () => {
                 .returns(() => Promise.resolve(createArtistWithEnglishBiography()));
 
             onlineArtistImageGetterMock
-                .setup((x) => x.getResizedArtistImageAsync('20244d07-534f-4eff-b4d4-930878889970', 300))
+                .setup((x) => x.getResizedArtistImageAsync('Taylor Swift', '20244d07-534f-4eff-b4d4-930878889970', 300))
                 .throws(new Error('An error occurred'));
 
             artistInformationFactoryMock
@@ -297,7 +297,7 @@ describe('ArtistInformationService', () => {
                 .returns(() => Promise.resolve(createGracieAbramsArtist()));
 
             onlineArtistImageGetterMock
-                .setup((x) => x.getResizedArtistImageAsync('20244d07-534f-4eff-b4d4-930878889970', 300))
+                .setup((x) => x.getResizedArtistImageAsync('Taylor Swift', '20244d07-534f-4eff-b4d4-930878889970', 300))
                 .returns(() => Promise.resolve('TaylorSwiftImageUrl'));
 
             artistInformationFactoryMock
@@ -329,7 +329,7 @@ describe('ArtistInformationService', () => {
                 .returns(() => Promise.resolve(createGracieAbramsArtist()));
 
             onlineArtistImageGetterMock
-                .setup((x) => x.getResizedArtistImageAsync('20244d07-534f-4eff-b4d4-930878889970', 300))
+                .setup((x) => x.getResizedArtistImageAsync('Taylor Swift', '20244d07-534f-4eff-b4d4-930878889970', 300))
                 .returns(() => Promise.resolve('TaylorSwiftImageUrl'));
 
             artistInformationFactoryMock
@@ -355,7 +355,7 @@ describe('ArtistInformationService', () => {
                 .returns(() => Promise.resolve(createArtistWithGermanBiography()));
 
             onlineArtistImageGetterMock
-                .setup((x) => x.getResizedArtistImageAsync('20244d07-534f-4eff-b4d4-930878889970', 300))
+                .setup((x) => x.getResizedArtistImageAsync('Taylor Swift', '20244d07-534f-4eff-b4d4-930878889970', 300))
                 .returns(() => Promise.resolve('TaylorSwiftImageUrl'));
 
             artistInformationFactoryMock
@@ -384,7 +384,7 @@ describe('ArtistInformationService', () => {
                 .returns(() => Promise.resolve(createArtistWithGermanBiography()));
 
             onlineArtistImageGetterMock
-                .setup((x) => x.getResizedArtistImageAsync('20244d07-534f-4eff-b4d4-930878889970', 300))
+                .setup((x) => x.getResizedArtistImageAsync('Taylor Swift', '20244d07-534f-4eff-b4d4-930878889970', 300))
                 .returns(() => Promise.resolve('TaylorSwiftImageUrl'));
 
             artistInformationFactoryMock
@@ -416,7 +416,7 @@ describe('ArtistInformationService', () => {
                 .returns(() => Promise.resolve(createArtistWithGermanBiography()));
 
             onlineArtistImageGetterMock
-                .setup((x) => x.getResizedArtistImageAsync('20244d07-534f-4eff-b4d4-930878889970', 300))
+                .setup((x) => x.getResizedArtistImageAsync('Taylor Swift', '20244d07-534f-4eff-b4d4-930878889970', 300))
                 .returns(() => Promise.resolve('TaylorSwiftImageUrl'));
 
             artistInformationFactoryMock

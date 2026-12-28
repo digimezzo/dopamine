@@ -6,12 +6,10 @@ import { DownloadServiceBase } from '../download/download.service.base';
 import { Constants } from '../../common/application/constants';
 import { MusicBrainzApi } from '../../common/api/musicbrainz/musicbrainz.api';
 import { ArrayUtils } from '../../common/utils/array-utils';
-import { FanartApi } from '../../common/api/fanart/fanart.api';
 
 @Injectable()
 export class OnlineArtistArtworkGetter {
     public constructor(
-        private fanartApi: FanartApi,
         private imageProcessor: ImageProcessor,
         private downloadService: DownloadServiceBase,
         private musicBrainzApi: MusicBrainzApi,
@@ -90,20 +88,16 @@ export class OnlineArtistArtworkGetter {
     }
 
     private async getAllImageUrlsByMusicBrainzIdAsync(artistName: string, musicBrainzId: string): Promise<string[]> {
-        if (!StringUtils.isNullOrWhiteSpace(musicBrainzId)) {
-            try {
-                return await this.fanartApi.getAllArtistThumbnailsAsync(musicBrainzId);
-            } catch (error: unknown) {
-                this.logger.warn(
-                    `Could not get artist image URL from Fanart for '${artistName}': ${String(error)}`,
-                    'OnlineArtistArtworkGetter',
-                    'getAllImageUrlsByMusicBrainzIdAsync',
-                );
-                return [];
-            }
+        try {
+            return await this.downloadService.getArtistImageUrlsAsync(artistName, musicBrainzId);
+        } catch (error: unknown) {
+            this.logger.warn(
+                `Could not get artist image URLs for '${artistName}': ${String(error)}`,
+                'OnlineArtistArtworkGetter',
+                'getAllImageUrlsByMusicBrainzIdAsync',
+            );
+            return [];
         }
-
-        return [];
     }
 
     private async downloadImageAsync(artistName: string, imageUrl: string): Promise<Buffer | undefined> {
