@@ -25,7 +25,7 @@ Later: recording, podcasts, music servers. HLS (`.m3u8`) only if testing shows i
 Each step is one commit that builds, passes lint and keeps existing playback working.
 
 ### A. Hear a station
-- [ ] 1. Playlist resolver: URL, `.pls` or `.m3u` to a list of stream URLs. Unit tests, including bad and empty files.
+- [x] 1. Playlist resolver: URL, `.pls` or `.m3u` to a list of stream URLs. Unit tests, including bad and empty files.
 - [ ] 2. Shared audio output class (context, equalizer, analyser, output device), used by `RadioPlayer` only.
 - [ ] 3. `RadioPlayer` with connecting, playing, stopped and failed states. Tries the next URL on failure. A newer play request cancels an older one.
 - [ ] 4. `RadioPlaybackService` and coordinator. Visualizer and volume follow the active player.
@@ -61,4 +61,4 @@ Note: the reader may open a second connection to the stream. Check the extra ban
 - Codec support per platform, especially AAC.
 
 ## Notes
-(Add findings and changes here after each step.)
+- Step 1: `services/radio`. Playlists are recognized by the `.pls` or `.m3u` extension only; any other URL is treated as a stream. Nothing in the app uses it yet.
