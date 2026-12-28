@@ -1,0 +1,64 @@
+# Streaming / radio implementation plan
+
+Issue: https://github.com/digimezzo/dopamine/issues/4
+Code checked at commit `01049225` (migrations only; the rest at `c1e1310`).
+
+## How to resume (for a new session)
+1. Read this file.
+2. Take the first unchecked step. Do only that step.
+3. Deliver it as a patch against the pushed feature branch (`feature/radio-streaming`).
+4. Tick the step and update "Notes" in the same commit.
+
+## Scope
+First release: play radio stations (direct URL, `.pls`, `.m3u`), save them, show song titles, search Radio Browser.
+Later: recording, podcasts, music servers. HLS (`.m3u8`) only if testing shows it is needed.
+
+## Decisions (proposed, change before step 1 if needed)
+- `RadioPlayer` does not implement `IAudioPlayer`.
+- `RadioPlaybackService` handles stations. A small coordinator ensures only one of radio or tracks plays and tells the UI which is active.
+- Radio has Play and Stop. No seeking, queue, shuffle, rating or play counts.
+- Saved stations go in the database (`Migration16`; check the latest number again before step 6).
+- A saved station keeps its source URL (for example the `.pls`), which is resolved again at play time.
+- Screen: sources, stations, station details. Right pane collapsible.
+
+## Steps
+Each step is one commit that builds, passes lint and keeps existing playback working.
+
+### A. Hear a station
+- [ ] 1. Playlist resolver: URL, `.pls` or `.m3u` to a list of stream URLs. Unit tests, including bad and empty files.
+- [ ] 2. Shared audio output class (context, equalizer, analyser, output device), used by `RadioPlayer` only.
+- [ ] 3. `RadioPlayer` with connecting, playing, stopped and failed states. Tries the next URL on failure. A newer play request cancels an older one.
+- [ ] 4. `RadioPlaybackService` and coordinator. Visualizer and volume follow the active player.
+- [ ] 5. Temporary way to paste a URL and play it.
+
+Check: SomaFM and Radio Paradise play; equalizer and visualizer react; starting a track stops radio and the reverse.
+
+### B. Streaming screen
+- [ ] 6. Station entity, repository and migration, with tests.
+- [ ] 7. Streaming page in the sub menu, with a show/hide setting (follow `showFoldersPage`).
+- [ ] 8. Panes: My stations and Favorites, add, edit and remove. Remove the temporary input from step 5.
+- [ ] 9. Playback controls show station name and "Live".
+- [ ] 10. Media keys and system media info. Decide Discord and scrobbling behavior.
+
+Check: stations survive a restart; switching pages does not stop playback.
+
+### C. Song titles
+- [ ] 11. ICY metadata reader, separate from the player. Test where it should run (renderer or main process). Stations without metadata must still work.
+- [ ] 12. Show current and recent titles in the right pane.
+
+Note: the reader may open a second connection to the stream. Check the extra bandwidth and whether titles drift from the audio.
+
+### D. Discovery
+- [ ] 13. Radio Browser client: server lookup with fallback, a `Dopamine/<version>` user agent, click reporting.
+- [ ] 14. Browse source: search, genre, country and quality filters, paging, save to favorites.
+
+### E. Finish
+- [ ] 15. Translations, offline and dead-stream messages, recently played.
+- [ ] 16. Test on Windows, Linux and macOS, including output device switching and sleep/resume.
+
+## Not yet verified
+- Cross-origin streams through Web Audio (`webSecurity: false` should allow it). Verify in step 3.
+- Codec support per platform, especially AAC.
+
+## Notes
+(Add findings and changes here after each step.)
