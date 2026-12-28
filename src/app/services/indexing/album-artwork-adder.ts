@@ -190,7 +190,7 @@ export class AlbumArtworkAdder {
 
         started = performance.now();
         try {
-            this.trackRepository.disableNeedsAlbumArtworkIndexing(albumKey);
+            this.trackRepository.disableNeedsAlbumArtworkIndexing(albumKeyIndex, albumKey);
             const newAlbumArtwork: AlbumArtwork = new AlbumArtwork(albumKey, albumArtworkCacheId.id);
             this.albumArtworkRepository.addAlbumArtwork(newAlbumArtwork);
             timings.added++;

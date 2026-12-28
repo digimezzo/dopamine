@@ -17,6 +17,7 @@ import { CommonModule } from '@angular/common';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import * as fs from 'node:fs';
@@ -80,7 +81,7 @@ describe('EditTracksDialogComponent', () => {
         beforeEach(() => {
             TestBed.configureTestingModule({
                 declarations: [EditTracksDialogComponent],
-                imports: [CommonModule, FormsModule, TranslateModule.forRoot()],
+                imports: [CommonModule, FormsModule, NoopAnimationsModule, TranslateModule.forRoot()],
                 providers: [
                     { provide: DialogServiceBase, useValue: dialogServiceMock.object },
                     { provide: TranslatorServiceBase, useValue: translatorServiceMock.object },
@@ -176,7 +177,7 @@ describe('EditTracksDialogComponent', () => {
             metadataPatcherMock
                 .setup((x) => x.joinUnsplittableMetadata(It.isAny()))
                 .returns((values) => new MetadataPatcher().joinUnsplittableMetadata(values));
-            indexingServiceMock.setup((x) => x.indexAfterTagChangeAsync(It.isAny())).returns(() => Promise.resolve());
+            indexingServiceMock.setup((x) => x.indexAfterTagChangeAsync(It.isAny(), It.isAny())).returns(() => Promise.resolve());
 
             await component.ngOnInit();
         }
@@ -226,6 +227,31 @@ describe('EditTracksDialogComponent', () => {
             expect(second.save).toHaveBeenCalledTimes(1);
         });
 
+        it('loads and saves the lyrics of a single track', async () => {
+            const metadata = new MusicFileMetadata('first');
+            metadata.lyrics = 'Old line';
+            await initialize([metadata]);
+            expect(component.lyrics).toBe('Old line');
+
+            component.lyrics = 'New line\nSecond line';
+            await component.saveMetadataAsync();
+
+            expect(metadata.lyrics).toBe('New line\nSecond line');
+        });
+
+        it('does not change lyrics when editing multiple tracks', async () => {
+            const first = new MusicFileMetadata('first');
+            const second = new MusicFileMetadata('second');
+            first.lyrics = 'First';
+            second.lyrics = 'Second';
+            await initialize([first, second]);
+
+            await component.saveMetadataAsync();
+
+            expect(first.lyrics).toBe('First');
+            expect(second.lyrics).toBe('Second');
+        });
+
         it('only indexes files which were saved', async () => {
             const first = new MusicFileMetadata('first');
             const second = new MusicFileMetadata('second');
@@ -234,7 +260,7 @@ describe('EditTracksDialogComponent', () => {
 
             await component.saveMetadataAsync();
 
-            indexingServiceMock.verify((x) => x.indexAfterTagChangeAsync([second]), Times.once());
+            indexingServiceMock.verify((x) => x.indexAfterTagChangeAsync([second], false), Times.once());
         });
 
         it.each(arrayFields)('detects different lengths in %s', async (field) => {

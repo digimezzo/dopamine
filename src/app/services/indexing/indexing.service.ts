@@ -134,8 +134,7 @@ export class IndexingService implements OnDestroy {
         }
     }
 
-    public async indexAfterTagChangeAsync(fileMetaDatas: IFileMetadata[]): Promise<void> {
-        this.onlineAlbumArtworkIndexer.cancel();
+    public async indexAfterTagChangeAsync(fileMetaDatas: IFileMetadata[], albumArtworkHasChanged: boolean): Promise<void> {
         const tracks: Track[] | undefined = this.trackRepository.getTracksForPaths(fileMetaDatas.map((f) => f.path));
 
         if (!tracks) {
@@ -143,6 +142,7 @@ export class IndexingService implements OnDestroy {
         }
 
         const updatedTracks: Track[] = [];
+        let shouldIndexAlbumArtwork: boolean = false;
 
         // Update track metadata in the database
         for (const track of tracks) {
@@ -152,23 +152,56 @@ export class IndexingService implements OnDestroy {
                 continue;
             }
 
+            // The filler overwrites these, so remember them first
+            const previousAlbumKey: string | undefined = this.getAlbumKey(track);
+            const previousFlag: number | undefined = track.needsAlbumArtworkIndexing;
+
             const updatedTrack: Track = await this.trackFiller.addGivenFileMetadataToTrackAsync(track, fileMetaData, false);
+
+            const artworkIsOutdated: boolean = albumArtworkHasChanged || this.getAlbumKey(updatedTrack) !== previousAlbumKey;
+            updatedTrack.needsAlbumArtworkIndexing = artworkIsOutdated ? 1 : previousFlag;
+            shouldIndexAlbumArtwork ||= artworkIsOutdated;
 
             this.trackRepository.updateTrack(updatedTrack);
             updatedTracks.push(updatedTrack);
         }
 
-        // Trigger album artwork indexing
-        await this.indexAlbumArtworkOnlyAsync(false);
+        if (shouldIndexAlbumArtwork) {
+            this.onlineAlbumArtworkIndexer.cancel();
+            await this.runAlbumArtworkIndexingAsync();
+        }
 
         // Refresh UI
         this.playbackService.updateQueueTracks(updatedTracks);
         this.finishIndexing(true);
     }
 
+    private getAlbumKey(track: Track): string | undefined {
+        switch (this.settings.albumKeyIndex) {
+            case '2':
+                return track.albumKey2;
+            case '3':
+                return track.albumKey3;
+            default:
+                return track.albumKey;
+        }
+    }
+
     public async indexAlbumArtworkOnlyAsync(onlyWhenHasNoCover: boolean, overwriteManuallyEditedCovers: boolean = false): Promise<void> {
+        await this.runAlbumArtworkIndexingAsync(() => {
+            const albumKeyIndex = this.settings.albumKeyIndex;
+
+            if (overwriteManuallyEditedCovers) {
+                this.albumArtworkRepository.clearManuallySetFlag();
+            }
+
+            this.trackRepository.enableNeedsAlbumArtworkIndexingForAllTracks(onlyWhenHasNoCover, albumKeyIndex);
+        });
+    }
+
+    private async runAlbumArtworkIndexingAsync(flagTracks?: () => void): Promise<void> {
         if (this.isIndexingCollection) {
-            this.logger.info('Already indexing.', 'IndexingService', 'indexAlbumArtworkOnlyAsync');
+            this.logger.info('Already indexing.', 'IndexingService', 'runAlbumArtworkIndexingAsync');
 
             return;
         }
@@ -176,15 +209,9 @@ export class IndexingService implements OnDestroy {
         this.isIndexingCollection = true;
         this.foldersHaveChanged = false;
 
-        this.logger.info('Indexing collection.', 'IndexingService', 'indexAlbumArtworkOnlyAsync');
+        this.logger.info('Indexing collection.', 'IndexingService', 'runAlbumArtworkIndexingAsync');
 
-        const albumKeyIndex = this.settings.albumKeyIndex;
-
-        if (overwriteManuallyEditedCovers) {
-            this.albumArtworkRepository.clearManuallySetFlag();
-        }
-
-        this.trackRepository.enableNeedsAlbumArtworkIndexingForAllTracks(onlyWhenHasNoCover, albumKeyIndex);
+        flagTracks?.();
         this.albumArtworkRepository.deleteAlbumArtworkWithoutCover();
 
         await this.albumArtworkIndexer.indexAlbumArtworkAsync();

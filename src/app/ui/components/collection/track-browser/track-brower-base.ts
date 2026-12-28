@@ -65,6 +65,12 @@ export class TrackBrowserBase extends BaseVirtualScrollBrowser {
 
     public async onEdit(): Promise<void> {
         const tracks: TrackModel[] = this.selectionWatcher.selectedItems;
+
+        // The list can be reloaded while the context menu is open, which clears the selection
+        if (tracks.length === 0) {
+            return;
+        }
+
         const userHasConfirmed: boolean = await this.dialogService.showEditTracksAsync(tracks);
 
         if (userHasConfirmed) {

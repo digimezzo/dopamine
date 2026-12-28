@@ -29,7 +29,6 @@ describe('editor metadata writes', () => {
         const metadata = new MusicFileMetadata(path);
         metadata.title = '中文 title';
         metadata.artists = ['One', 'Two'];
-        metadata.lyrics = 'Existing lyrics';
         let saved = false;
         const saving = metadata.save().then(() => {
             saved = true;
@@ -42,6 +41,17 @@ describe('editor metadata writes', () => {
         finish();
         await saving;
         expect(saved).toBe(true);
+    });
+
+    it('writes changed lyrics and removes cleared lyrics', async () => {
+        const metadata = new MusicFileMetadata('track.mp3');
+
+        metadata.lyrics = 'New lyrics';
+        await metadata.save();
+        metadata.lyrics = '';
+        await metadata.save();
+
+        expect((updateFile as jest.Mock).mock.calls.map((call) => call[1])).toEqual([{ lyrics: 'New lyrics' }, { lyrics: null }]);
     });
 
     it.each(['track.flac', 'track.mp4', 'track.m4a'])('propagates %s write failures', async (path) => {

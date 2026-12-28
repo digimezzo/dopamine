@@ -44,6 +44,7 @@ describe('validate i18n', () => {
         'back',
         'bars',
         'behavior',
+        'tags',
         'keyboard-shortcuts',
         'shortcut-instructions',
         'shortcut-search',

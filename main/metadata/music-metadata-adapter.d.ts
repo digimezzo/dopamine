@@ -17,6 +17,7 @@ export interface MetadataPatch {
     composers?: string[];
     conductors?: string | null;
     bpm?: number | null;
+    lyrics?: string | null;
     picture?: { data: Uint8Array; type: 'Cover (front)' }[] | null;
 }
 export function updateFile(path: string, patch: MetadataPatch, rating?: number): Promise<unknown>;

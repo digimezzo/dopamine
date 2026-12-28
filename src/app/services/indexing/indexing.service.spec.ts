@@ -1,3 +1,5 @@
+import { IFileMetadata } from '../../common/metadata/i-file-metadata';
+import { MusicFileMetadata } from '../../common/metadata/music-file-metadata';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { Logger } from '../../common/logger';
 import { NotificationServiceBase } from '../notification/notification.service.base';
@@ -166,6 +168,40 @@ describe('IndexingService', () => {
         await sut.indexCollectionIfOptionsHaveChangedAsync();
 
         onlineAlbumArtworkIndexerMock.verify((x) => x.start(It.isAny()), Times.once());
+    });
+
+    describe('indexAfterTagChangeAsync', () => {
+        it.each([
+            // grouping, changed field, cover changed, should refresh
+            ['', 'none', false, false],
+            ['', 'none', true, true],
+            ['', 'albumKey', false, true],
+            ['', 'albumKey2', false, false],
+            ['2', 'albumKey2', false, true],
+            ['3', 'albumKey', false, false],
+        ])('refreshes artwork only when needed (grouping "%s", changed %s, cover changed %s)', async (grouping, field, hasChanged, refresh) => {
+            // Arrange
+            const track: Track = Object.assign(new Track('path'), {
+                albumKey: 'a',
+                albumKey2: 'b',
+                albumKey3: 'c',
+                needsAlbumArtworkIndexing: 0,
+            });
+            const fileMetadata: IFileMetadata = new MusicFileMetadata('path');
+            settingsMock.setup((x) => x.albumKeyIndex).returns(() => grouping);
+            trackRepositoryMock.setup((x) => x.getTracksForPaths(['path'])).returns(() => [track]);
+            trackFillerMock
+                .setup((x) => x.addGivenFileMetadataToTrackAsync(track, fileMetadata, false))
+                .returns(() => Promise.resolve(Object.assign(track, { [field]: 'changed', needsAlbumArtworkIndexing: 1 })));
+            const sut: IndexingService = createSut();
+
+            // Act
+            await sut.indexAfterTagChangeAsync([fileMetadata], hasChanged);
+
+            // Assert
+            expect(track.needsAlbumArtworkIndexing).toEqual(refresh ? 1 : 0);
+            albumArtworkIndexerMock.verify((x) => x.indexAlbumArtworkAsync(), refresh ? Times.once() : Times.never());
+        });
     });
 
     describe('indexArtistArtworkOnlyAsync', () => {

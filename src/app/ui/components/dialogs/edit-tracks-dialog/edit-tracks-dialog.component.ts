@@ -16,15 +16,18 @@ import { OnlineAlbumArtworkGetter } from '../../../../services/indexing/online-a
 import { ImageProcessor } from '../../../../common/image-processor';
 import { IndexingService } from '../../../../services/indexing/indexing.service';
 import { MetadataPatcher } from '../../../../common/metadata/metadata-patcher';
+import { AnimatedPage } from '../../animated-page';
+import { enterLeftToRight, enterRightToLeft } from '../../../animations/animations';
 
 @Component({
     selector: 'app-edit-tracks-dialog',
     templateUrl: './edit-tracks-dialog.component.html',
     styleUrls: ['./edit-tracks-dialog.component.scss'],
     encapsulation: ViewEncapsulation.None,
+    animations: [enterLeftToRight, enterRightToLeft],
     standalone: false
 })
-export class EditTracksDialogComponent implements OnInit {
+export class EditTracksDialogComponent extends AnimatedPage implements OnInit {
     private _tracks: TrackModel[];
     private _fileMetaDatas: IFileMetadata[] = [];
     private _multipleValuesText: string = '';
@@ -43,7 +46,9 @@ export class EditTracksDialogComponent implements OnInit {
         private desktop: DesktopBase,
         private imageProcessor: ImageProcessor,
         @Inject(MAT_DIALOG_DATA) public data: TrackModel[],
-    ) {}
+    ) {
+        super();
+    }
 
     public imageComparisonStatus: ImageComparisonStatus = ImageComparisonStatus.None;
     public imageComparisonStatusEnum: typeof ImageComparisonStatus = ImageComparisonStatus;
@@ -65,6 +70,7 @@ export class EditTracksDialogComponent implements OnInit {
     public composers: string = '';
     public conductor: string = '';
     public beatsPerMinute: string = '';
+    public lyrics: string = '';
 
     public get canExportImage(): boolean {
         return (
@@ -198,6 +204,7 @@ export class EditTracksDialogComponent implements OnInit {
             );
             this.conductor = this._fileMetaDatas[0].conductor;
             this.beatsPerMinute = this.saveGetNumberAsString(this._fileMetaDatas[0].beatsPerMinute);
+            this.lyrics = this._fileMetaDatas[0].lyrics;
         } else if (this._fileMetaDatas.length > 1) {
             const allTitlesSame = this._fileMetaDatas.every((track) => track.title === this._fileMetaDatas[0].title);
             this.title = allTitlesSame ? this._fileMetaDatas[0].title : this._multipleValuesText;
@@ -312,6 +319,11 @@ export class EditTracksDialogComponent implements OnInit {
                     fileMetaData.beatsPerMinute = this.saveSetNumberFromString(this.beatsPerMinute);
                 }
 
+                // Lyrics belong to a single song, so they can't be edited for several songs at once
+                if (this.data.length === 1) {
+                    fileMetaData.lyrics = StringUtils.isNullOrWhiteSpace(this.lyrics) ? '' : this.lyrics;
+                }
+
                 if (this._shouldRemoveImages) {
                     fileMetaData.picture = undefined;
                 } else if (this._newImageBuffer != undefined) {
@@ -340,7 +352,8 @@ export class EditTracksDialogComponent implements OnInit {
         }
 
         try {
-            await this.indexingService.indexAfterTagChangeAsync(savedFileMetaDatas);
+            const albumArtworkHasChanged: boolean = this._shouldRemoveImages || this._newImageBuffer != undefined;
+            await this.indexingService.indexAfterTagChangeAsync(savedFileMetaDatas, albumArtworkHasChanged);
         } catch (e: unknown) {
             if (e instanceof Error) {
                 this.logger.error(e, 'Failed to index', 'EditTracksDialogComponent', 'saveMetadata');
