@@ -7,6 +7,7 @@ import { PlaylistData } from '../../../../services/dialog/playlist-data';
 import { PlaylistServiceBase } from '../../../../services/playlist/playlist.service.base';
 import { TranslatorServiceBase } from '../../../../services/translator/translator.service.base';
 import { DesktopBase } from '../../../../common/io/desktop.base';
+import { SettingsBase } from '../../../../common/settings/settings.base';
 
 @Component({
     selector: 'app-edit-playlist-dialog',
@@ -21,6 +22,7 @@ export class EditPlaylistDialogComponent implements OnInit {
         private playlistService: PlaylistServiceBase,
         private translatorService: TranslatorServiceBase,
         private desktop: DesktopBase,
+        public settings: SettingsBase,
     ) {
         dialogRef.disableClose = true;
     }

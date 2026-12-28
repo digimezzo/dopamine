@@ -18,6 +18,7 @@ import { IndexingService } from '../../../../services/indexing/indexing.service'
 import { MetadataPatcher } from '../../../../common/metadata/metadata-patcher';
 import { AnimatedPage } from '../../animated-page';
 import { enterLeftToRight, enterRightToLeft } from '../../../animations/animations';
+import { SettingsBase } from '../../../../common/settings/settings.base';
 
 @Component({
     selector: 'app-edit-tracks-dialog',
@@ -45,6 +46,7 @@ export class EditTracksDialogComponent extends AnimatedPage implements OnInit {
         private logger: Logger,
         private desktop: DesktopBase,
         private imageProcessor: ImageProcessor,
+        public settings: SettingsBase,
         @Inject(MAT_DIALOG_DATA) public data: TrackModel[],
     ) {
         super();

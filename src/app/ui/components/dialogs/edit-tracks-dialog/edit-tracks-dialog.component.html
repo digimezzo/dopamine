@@ -37,7 +37,7 @@
   <ng-template #tagsPage>
     <div class="d-flex flex-row">
         <div class="d-flex flex-column">
-          <div class="edit-tracks__image pointer">
+          <div class="edit-tracks__image pointer" [ngClass]="{ 'edit-tracks-rounded': !this.settings.showSquareImages }">
             <div
               class="edit-tracks__image__placeholder"
               matTooltip="{{ 'change-image' | translate }}"

@@ -43,7 +43,7 @@ export class EditAlbumDialogComponent {
         private desktop: DesktopBase,
         private fileAccess: FileAccessBase,
         private fileMetadataFactory: FileMetadataFactoryBase,
-        private settings: SettingsBase,
+        public settings: SettingsBase,
         private logger: Logger,
     ) {
         this.album = data[0];

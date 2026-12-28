@@ -2,7 +2,7 @@
 <mat-dialog-content>
   <div class="d-flex flex-row">
     <div class="d-flex flex-column">
-      <div class="edit-album__image pointer" (click)="this.onChange()" matTooltip="{{ 'change-image' | translate }}">
+      <div class="edit-album__image pointer" [ngClass]="{ 'edit-album-rounded': !this.settings.showSquareImages }" (click)="this.onChange()" matTooltip="{{ 'change-image' | translate }}">
         <div class="edit-album__image__placeholder">
           <svg width="256" height="256" viewBox="0 0 256 256">
             <defs>

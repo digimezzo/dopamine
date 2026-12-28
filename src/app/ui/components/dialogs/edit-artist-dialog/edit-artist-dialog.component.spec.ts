@@ -10,6 +10,7 @@ import { ArtistModel } from '../../../../services/artist/artist-model';
 import { ApplicationPaths } from '../../../../common/application/application-paths';
 import { Constants } from '../../../../common/application/constants';
 import { Logger } from '../../../../common/logger';
+import { SettingsBase } from '../../../../common/settings/settings.base';
 
 const artistName: string = 'Metallica';
 const artworkId: string = 'artwork-1';
@@ -23,6 +24,7 @@ describe('EditArtistDialogComponent', () => {
     let onlineArtistArtworkGetterMock: IMock<OnlineArtistArtworkGetter>;
     let dialogServiceMock: IMock<DialogServiceBase>;
     let artistArtworkAdderMock: IMock<ArtistArtworkAdder>;
+    let settingsMock: IMock<SettingsBase>;
     let desktopMock: IMock<DesktopBase>;
     let imageProcessorMock: IMock<ImageProcessor>;
     let loggerMock: IMock<Logger>;
@@ -34,6 +36,7 @@ describe('EditArtistDialogComponent', () => {
         onlineArtistArtworkGetterMock = Mock.ofType<OnlineArtistArtworkGetter>();
         dialogServiceMock = Mock.ofType<DialogServiceBase>();
         artistArtworkAdderMock = Mock.ofType<ArtistArtworkAdder>();
+        settingsMock = Mock.ofType<SettingsBase>();
         desktopMock = Mock.ofType<DesktopBase>();
         imageProcessorMock = Mock.ofType<ImageProcessor>();
         loggerMock = Mock.ofType<Logger>();
@@ -49,6 +52,7 @@ describe('EditArtistDialogComponent', () => {
             desktopMock.object,
             imageProcessorMock.object,
             loggerMock.object,
+            settingsMock.object,
             dataMock,
         );
         component.ngOnInit();

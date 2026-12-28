@@ -9,6 +9,7 @@ import { Logger } from '../../../../common/logger';
 import { SmartPlaylistParser } from '../../../../services/playlist/smart-playlist-parser';
 import { DesktopBase } from '../../../../common/io/desktop.base';
 import { PlaylistFileManager } from '../../../../services/playlist/playlist-file-manager';
+import { SettingsBase } from '../../../../common/settings/settings.base';
 
 describe('EditSmartPlaylistDialogComponent', () => {
     let component: EditSmartPlaylistDialogComponent;
@@ -20,6 +21,7 @@ describe('EditSmartPlaylistDialogComponent', () => {
     let textSanitizerMock: IMock<TextSanitizer>;
     let loggerMock: IMock<Logger>;
     let smartPlaylistParserMock: IMock<SmartPlaylistParser>;
+    let settingsMock: IMock<SettingsBase>;
     let desktopMock: IMock<DesktopBase>;
     let playlistFileManagerMock: IMock<PlaylistFileManager>;
 
@@ -31,6 +33,7 @@ describe('EditSmartPlaylistDialogComponent', () => {
         textSanitizerMock = Mock.ofType<TextSanitizer>();
         loggerMock = Mock.ofType<Logger>();
         smartPlaylistParserMock = Mock.ofType<SmartPlaylistParser>();
+        settingsMock = Mock.ofType<SettingsBase>();
         desktopMock = Mock.ofType<DesktopBase>();
         playlistFileManagerMock = Mock.ofType<PlaylistFileManager>();
 
@@ -45,6 +48,7 @@ describe('EditSmartPlaylistDialogComponent', () => {
             smartPlaylistParserMock.object,
             desktopMock.object,
             playlistFileManagerMock.object,
+            settingsMock.object,
         );
     });
 

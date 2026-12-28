@@ -22,6 +22,7 @@ import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { SettingsBase } from '../../../../common/settings/settings.base';
 
 describe('EditTracksDialogComponent', () => {
     let component: EditTracksDialogComponent;
@@ -34,6 +35,7 @@ describe('EditTracksDialogComponent', () => {
     let fileMetadataFactoryMock: IMock<FileMetadataFactoryBase>;
     let onlineAlbumArtworkGetterMock: IMock<OnlineAlbumArtworkGetter>;
     let loggerMock: IMock<Logger>;
+    let settingsMock: IMock<SettingsBase>;
     let desktopMock: IMock<DesktopBase>;
     let imageProcessorMock: IMock<ImageProcessor>;
     let dataMock: TrackModel[];
@@ -48,6 +50,7 @@ describe('EditTracksDialogComponent', () => {
         fileMetadataFactoryMock = Mock.ofType<FileMetadataFactoryBase>();
         onlineAlbumArtworkGetterMock = Mock.ofType<OnlineAlbumArtworkGetter>();
         loggerMock = Mock.ofType<Logger>();
+        settingsMock = Mock.ofType<SettingsBase>();
         desktopMock = Mock.ofType<DesktopBase>();
         imageProcessorMock = Mock.ofType<ImageProcessor>();
 
@@ -62,6 +65,7 @@ describe('EditTracksDialogComponent', () => {
             loggerMock.object,
             desktopMock.object,
             imageProcessorMock.object,
+            settingsMock.object,
             dataMock,
         );
     });
@@ -93,6 +97,7 @@ describe('EditTracksDialogComponent', () => {
                     { provide: Logger, useValue: loggerMock.object },
                     { provide: DesktopBase, useValue: desktopMock.object },
                     { provide: ImageProcessor, useValue: imageProcessorMock.object },
+                    { provide: SettingsBase, useValue: settingsMock.object },
                     { provide: MAT_DIALOG_DATA, useValue: dataMock },
                 ],
                 schemas: [NO_ERRORS_SCHEMA],
@@ -385,6 +390,7 @@ describe('EditTracksDialogComponent', () => {
                 loggerMock.object,
                 desktopMock.object,
                 imageProcessorMock.object,
+                settingsMock.object,
                 dataMock,
             );
             await component.ngOnInit();

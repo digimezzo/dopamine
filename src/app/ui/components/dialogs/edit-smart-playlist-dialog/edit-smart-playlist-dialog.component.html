@@ -2,7 +2,7 @@
 <mat-dialog-content>
   <div class="p-1 smart-playlist-grid">
     <div class="smart-playlist-grid__image">
-      <div class="edit-playlist__image pointer">
+      <div class="edit-playlist__image pointer" [ngClass]="{ 'edit-playlist-rounded': !this.settings.showSquareImages }">
         <div
           class="edit-playlist__image__placeholder"
           matTooltip="{{ 'change-image' | translate }}"

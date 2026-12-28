@@ -4,6 +4,7 @@ import { EditPlaylistDialogComponent } from './edit-playlist-dialog.component';
 import { PlaylistServiceBase } from '../../../../services/playlist/playlist.service.base';
 import { TranslatorServiceBase } from '../../../../services/translator/translator.service.base';
 import { DesktopBase } from '../../../../common/io/desktop.base';
+import { SettingsBase } from '../../../../common/settings/settings.base';
 
 describe('EditPlaylistDialogComponent', () => {
     let component: EditPlaylistDialogComponent;
@@ -11,12 +12,14 @@ describe('EditPlaylistDialogComponent', () => {
     let dialogRefMock: IMock<MatDialogRef<EditPlaylistDialogComponent>>;
     let playlistServiceMock: IMock<PlaylistServiceBase>;
     let translatorServiceMock: IMock<TranslatorServiceBase>;
+    let settingsMock: IMock<SettingsBase>;
     let desktopMock: IMock<DesktopBase>;
 
     beforeEach(() => {
         dialogRefMock = Mock.ofType<MatDialogRef<EditPlaylistDialogComponent>>();
         playlistServiceMock = Mock.ofType<PlaylistServiceBase>();
         translatorServiceMock = Mock.ofType<TranslatorServiceBase>();
+        settingsMock = Mock.ofType<SettingsBase>();
         desktopMock = Mock.ofType<DesktopBase>();
 
         component = new EditPlaylistDialogComponent(
@@ -25,6 +28,7 @@ describe('EditPlaylistDialogComponent', () => {
             playlistServiceMock.object,
             translatorServiceMock.object,
             desktopMock.object,
+            settingsMock.object,
         );
     });
 

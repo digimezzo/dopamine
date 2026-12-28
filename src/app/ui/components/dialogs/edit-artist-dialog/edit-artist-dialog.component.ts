@@ -11,6 +11,7 @@ import { OnlineArtistArtworkGetter } from '../../../../services/indexing/online-
 import { ArtistArtworkAdder } from '../../../../services/indexing/artist-artwork-adder';
 import { Logger } from '../../../../common/logger';
 import { ArrayUtils } from '../../../../common/utils/array-utils';
+import { SettingsBase } from '../../../../common/settings/settings.base';
 
 @Component({
     selector: 'app-edit-artist-dialog',
@@ -34,6 +35,7 @@ export class EditArtistDialogComponent implements OnInit {
         private desktop: DesktopBase,
         private imageProcessor: ImageProcessor,
         private logger: Logger,
+        public settings: SettingsBase,
         @Inject(MAT_DIALOG_DATA) public data: ArtistModel,
     ) {}
 

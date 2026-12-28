@@ -1,7 +1,7 @@
 <app-dialog-header icon="las la-pen" title="{{ 'edit-artist' | translate }}"></app-dialog-header>
 <mat-dialog-content>
   <div class="d-flex flex-column align-items-center">
-    <div class="edit-artist__image pointer">
+    <div class="edit-artist__image pointer" [ngClass]="{ 'edit-artist-rounded': !this.settings.showSquareImages }">
       <div
         class="edit-artist__image__placeholder"
         matTooltip="{{ 'change-image' | translate }}"
@@ -56,6 +56,7 @@
           }
           <img
             [src]="imageUrl"
+            [ngClass]="{ 'edit-artist-rounded': !this.settings.showSquareImages }"
             width="180"
             height="180"
             loading="lazy"

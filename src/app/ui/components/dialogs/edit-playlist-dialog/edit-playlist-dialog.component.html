@@ -1,7 +1,7 @@
 <app-dialog-header icon="las la-pen" title="{{ this.dialogTitle }}"></app-dialog-header>
 <mat-dialog-content class="overflow-hidden-important">
   <div class="d-flex flex-row">
-    <div class="edit-playlist__image mr-4 pointer">
+    <div class="edit-playlist__image mr-4 pointer" [ngClass]="{ 'edit-playlist-rounded': !this.settings.showSquareImages }">
       <div class="edit-playlist__image__placeholder" matTooltip="{{ 'change-image' | translate }}" (click)="this.changeImageAsync()">
         <svg width="256" height="256" viewBox="0 0 256 256">
           <defs>

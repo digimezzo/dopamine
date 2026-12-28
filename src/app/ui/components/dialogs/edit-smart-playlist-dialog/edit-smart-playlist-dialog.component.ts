@@ -32,6 +32,7 @@ export interface SmartPlaylistFilter {
     operator: SmartPlaylistOperator | undefined;
     value: string;
 }
+import { SettingsBase } from '../../../../common/settings/settings.base';
 
 @Component({
     selector: 'app-edit-playlist-dialog',
@@ -51,6 +52,7 @@ export class EditSmartPlaylistDialogComponent implements OnInit {
         private smartPlaylistParser: SmartPlaylistParser,
         private desktop: DesktopBase,
         private playlistFileManager: PlaylistFileManager,
+        public settings: SettingsBase,
     ) {
         dialogRef.disableClose = true;
     }
