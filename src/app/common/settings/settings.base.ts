@@ -79,7 +79,6 @@ export abstract class SettingsBase {
     public abstract tracksPageColumnsOrder: string;
     public abstract lastFmApiKey: string;
     public abstract lastFmUsername: string;
-    public abstract lastFmPassword: string;
     public abstract lastFmSessionKey: string;
     public abstract listenbrainzUsername: string;
     public abstract listenbrainzToken: string;

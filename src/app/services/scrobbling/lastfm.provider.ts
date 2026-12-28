@@ -45,14 +45,9 @@ export class LastfmProvider implements ScrobbleProvider {
         }
 
         this.username = this.settings.lastFmUsername;
-        this.password = this.settings.lastFmPassword;
         this.sessionKey = this.settings.lastFmSessionKey;
 
-        if (
-            !StringUtils.isNullOrWhiteSpace(this.username) &&
-            !StringUtils.isNullOrWhiteSpace(this.password) &&
-            !StringUtils.isNullOrWhiteSpace(this.sessionKey)
-        ) {
+        if (!StringUtils.isNullOrWhiteSpace(this.username) && !StringUtils.isNullOrWhiteSpace(this.sessionKey)) {
             this._signInState = SignInState.SignedIn;
         } else {
             this._signInState = SignInState.SignedOut;
@@ -65,8 +60,8 @@ export class LastfmProvider implements ScrobbleProvider {
 
             if (!StringUtils.isNullOrWhiteSpace(this.sessionKey)) {
                 this.settings.lastFmUsername = this.username;
-                this.settings.lastFmPassword = this.password;
                 this.settings.lastFmSessionKey = this.sessionKey;
+                this.password = '';
 
                 this.logger.info(`User '${this.username}' successfully signed in to Last.fm.`, 'LastfmProvider', 'signIn');
 

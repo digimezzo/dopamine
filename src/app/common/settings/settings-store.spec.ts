@@ -65,6 +65,16 @@ describe('SettingsStore artist image preferences', () => {
         expect(saved).not.toHaveProperty('downloadArtistInformationFromLastFm');
     });
 
+    it('removes the Last.fm password saved by previous versions and keeps the session', () => {
+        readFileSync.mockReturnValue(JSON.stringify({ lastFmPassword: 'secret', lastFmSessionKey: 'session' }));
+
+        new SettingsStore(new FileAccess());
+
+        const saved = String(writeFileSync.mock.calls[0][1]);
+        expect(saved).not.toContain('secret');
+        expect(JSON.parse(saved).lastFmSessionKey).toBe('session');
+    });
+
     it('preserves independent download and display preferences', () => {
         readFileSync.mockReturnValue(JSON.stringify({ showArtistImages: true, downloadArtistImages: false }));
 

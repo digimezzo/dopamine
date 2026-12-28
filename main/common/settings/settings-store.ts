@@ -50,7 +50,7 @@ export class SettingsStore {
             delete this.data.artistSortPrefixes;
             changed = true;
         }
-        for (const key of ['ignoreArtistSortPrefixes', 'ignoreAlbumSortPrefixes', 'ignoreGenreSortPrefixes']) {
+        for (const key of ['ignoreArtistSortPrefixes', 'ignoreAlbumSortPrefixes', 'ignoreGenreSortPrefixes', 'lastFmPassword']) {
             if (key in this.data) {
                 delete this.data[key];
                 changed = true;

@@ -122,6 +122,10 @@ export class OnlineSettingsComponent implements OnInit, OnDestroy {
         await this.lastfmProvider.signInAsync();
     }
 
+    public signOutFromLastFm(): void {
+        this.lastfmProvider.signOut();
+    }
+
     public get checkForUpdates(): boolean {
         return this.settings.checkForUpdates;
     }

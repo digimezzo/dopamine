@@ -17,7 +17,6 @@ describe('LastFmProvider', () => {
         settingsStub = {
             enableLastFmScrobbling: true,
             lastFmUsername: 'test-user',
-            lastFmPassword: 'test-password',
             lastFmSessionKey: 'test-session-key',
         };
         lastfmApiMock = Mock.ofType<LastfmApi>();
@@ -104,7 +103,6 @@ describe('LastFmProvider', () => {
         it('should sign in when all credentials are provided', () => {
             // Arrange
             settingsStub.lastFmUsername = 'test-user';
-            settingsStub.lastFmPassword = 'test-password';
             settingsStub.lastFmSessionKey = 'test-session-key';
             const provider = createComponent();
 
@@ -132,14 +130,14 @@ describe('LastFmProvider', () => {
             // Assert
             expect(provider.signInState).toBe(SignInState.SignedIn);
             expect(settingsStub.lastFmUsername).toBe('test-user');
-            expect(settingsStub.lastFmPassword).toBe('test-password');
+            expect(JSON.stringify(settingsStub)).not.toContain('test-password');
+            expect(provider.password).toBe('');
             expect(settingsStub.lastFmSessionKey).toBe('test-session-key');
         });
 
         it('should not sign in when session key is not provided', async () => {
             // Arrange
             settingsStub.lastFmUsername = '';
-            settingsStub.lastFmPassword = '';
             settingsStub.lastFmSessionKey = '';
             lastfmApiMock.setup((x) => x.getMobileSessionAsync('test-user', 'test-password')).returns(() => Promise.resolve(''));
             const provider = createComponent();
@@ -152,7 +150,6 @@ describe('LastFmProvider', () => {
             // Assert
             expect(provider.signInState).toBe(SignInState.Error);
             expect(settingsStub.lastFmUsername).toBe('');
-            expect(settingsStub.lastFmPassword).toBe('');
             expect(settingsStub.lastFmSessionKey).toBe('');
         });
     });
@@ -161,7 +158,6 @@ describe('LastFmProvider', () => {
         it('should clear session key', () => {
             // Arrange
             settingsStub.lastFmUsername = 'test-user';
-            settingsStub.lastFmPassword = 'test-password';
             settingsStub.lastFmSessionKey = 'test-session-key';
             const provider = createComponent();
 

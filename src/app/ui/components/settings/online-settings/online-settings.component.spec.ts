@@ -457,6 +457,21 @@ describe('OnlineSettingsComponent', () => {
         });
     });
 
+    describe('signOutFromLastFm', () => {
+        it('should sign out from Last.fm and keep scrobbling enabled', () => {
+            // Arrange
+            settingsStub.enableLastFmScrobbling = true;
+            const component: OnlineSettingsComponent = createComponent();
+
+            // Act
+            component.signOutFromLastFm();
+
+            // Assert
+            lastfmProviderMock.verify((x) => x.signOut(), Times.once());
+            expect(settingsStub.enableLastFmScrobbling).toBeTruthy();
+        });
+    });
+
     describe('signInToListenbrainzAsync', () => {
         it('should sign in to Listenbrainz', async () => {
             // Arrange

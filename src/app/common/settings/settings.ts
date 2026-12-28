@@ -752,15 +752,6 @@ export class Settings implements SettingsBase {
         this.set('lastFmUsername', v);
     }
 
-    // lastFmPassword
-    public get lastFmPassword(): string {
-        return this.get<string>('lastFmPassword');
-    }
-
-    public set lastFmPassword(v: string) {
-        this.set('lastFmPassword', v);
-    }
-
     // lastFmSessionKey
     public get lastFmSessionKey(): string {
         return this.get<string>('lastFmSessionKey');

@@ -75,7 +75,6 @@ export const DEFAULT_SETTINGS = {
     tracksPageColumnsOrder: '',
     lastFmApiKey: '',
     lastFmUsername: '',
-    lastFmPassword: '',
     lastFmSessionKey: '',
     listenbrainzToken: '',
     listenbrainzUsername: '',
