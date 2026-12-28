@@ -285,7 +285,7 @@
     "download-artist-information": "Transferir informação do artista",
     "downloading-of-artist-information-disabled": "A transferência de informação do artista está desativada. Podes ativá-la aqui ou nas definições.",
     "similar": "Semelhantes",
-    "read-more-on-lastfm": "Ler mais no Last.fm",
+    "read-more-on": "Ler mais no {{source}}",
     "lyrics": "Letras",
     "no-lyrics": "Sem letras",
     "embedded-lyrics": "Letras incorporadas",

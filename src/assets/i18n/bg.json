@@ -285,7 +285,7 @@
     "download-artist-information": "Download artist information",
     "downloading-of-artist-information-disabled": "Downloading of artist information is currently disabled. You can enable it here or in the settings.",
     "similar": "Similar",
-    "read-more-on-lastfm": "Read more on Last.fm",
+    "read-more-on": "Read more on {{source}}",
     "lyrics": "Текстове",
     "no-lyrics": "Няма текстове",
     "embedded-lyrics": "Вградени текстове",

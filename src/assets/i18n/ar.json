@@ -285,7 +285,7 @@
     "download-artist-information": "تحميل معلومات الفنان",
     "downloading-of-artist-information-disabled": "تحميل معلومات الفنان معطل حالياً. يمكنك تفعيله هنا أو في الإعدادات.",
     "similar": "مشابه",
-    "read-more-on-lastfm": "اقرأ المزيد على Last.fm",
+    "read-more-on": "اقرأ المزيد على {{source}}",
     "lyrics": "كلمات الأغاني",
     "no-lyrics": "لا توجد كلمات أغاني",
     "embedded-lyrics": "كلمات أغاني مدمجة",

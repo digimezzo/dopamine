@@ -285,7 +285,7 @@
     "download-artist-information": "Ladda ner artistinformation",
     "downloading-of-artist-information-disabled": "Nedladdning av artistinformation är för närvarande inaktiverad. Du kan aktivera det här eller i inställningarna.",
     "similar": "Liknande",
-    "read-more-on-lastfm": "Läs mer på Last.fm",
+    "read-more-on": "Läs mer på {{source}}",
     "lyrics": "Låttexter",
     "no-lyrics": "Inga låttexter",
     "embedded-lyrics": "Inbäddade låttexter",

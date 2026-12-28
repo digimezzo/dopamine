@@ -10,7 +10,6 @@ export class LastfmArtist {
     public imageLarge: string;
     public imageExtraLarge: string;
     public imageMega: string;
-    public similarArtists: LastfmArtist[] = [];
     public biography: LastfmBiography | undefined;
 
     public largestImage(): string {

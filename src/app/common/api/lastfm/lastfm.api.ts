@@ -73,21 +73,6 @@ export class LastfmApi {
             lastfmArtist.imageExtraLarge = this.getArtistImageOfSpecifiedSize(artistImages, 'extralarge');
             lastfmArtist.imageMega = this.getArtistImageOfSpecifiedSize(artistImages, 'mega');
 
-            for (let i = 0; i < jsonResponse.artist.similar.artist.length; i++) {
-                const similarArtistImages: any[] = jsonResponse.artist.similar.artist[i].image;
-                const similarLastfmArtist: LastfmArtist = new LastfmArtist();
-
-                similarLastfmArtist.name = jsonResponse.artist.similar.artist[i].name;
-                similarLastfmArtist.url = jsonResponse.artist.similar.artist[i].url;
-                similarLastfmArtist.imageSmall = this.getArtistImageOfSpecifiedSize(similarArtistImages, 'small');
-                similarLastfmArtist.imageMedium = this.getArtistImageOfSpecifiedSize(similarArtistImages, 'medium');
-                similarLastfmArtist.imageLarge = this.getArtistImageOfSpecifiedSize(similarArtistImages, 'large');
-                similarLastfmArtist.imageExtraLarge = this.getArtistImageOfSpecifiedSize(similarArtistImages, 'extralarge');
-                similarLastfmArtist.imageMega = this.getArtistImageOfSpecifiedSize(similarArtistImages, 'mega');
-
-                lastfmArtist.similarArtists.push(similarLastfmArtist);
-            }
-
             const lastfmBiography: LastfmBiography = new LastfmBiography();
             lastfmBiography.published = jsonResponse.artist.bio.published;
             lastfmBiography.summary = jsonResponse.artist.bio.summary;
@@ -97,6 +82,34 @@ export class LastfmApi {
         }
 
         return lastfmArtist;
+    }
+
+    public async getSimilarArtistsAsync(artist: string, autoCorrect: boolean): Promise<LastfmArtist[]> {
+        const method: string = 'artist.getSimilar';
+        const parameters: Map<string, string> = new Map<string, string>([
+            ['artist', artist],
+            ['autocorrect', autoCorrect ? '1' : '0'],
+            ['limit', '5'],
+            ['api_key', this.settings.lastFmApiKey],
+        ]);
+
+        const jsonResponse: any = await this.performGetRequestAsync(method, parameters, false);
+
+        if (!this.isJsonResponseValid(jsonResponse)) {
+            return [];
+        }
+
+        // http://www.last.fm/api/show/artist.getSimilar
+        const similarArtists: any[] = jsonResponse.similarartists?.artist ?? [];
+
+        return similarArtists.map((x) => {
+            const similarArtist: LastfmArtist = new LastfmArtist();
+            similarArtist.name = x.name;
+            similarArtist.url = x.url;
+            similarArtist.musicBrainzId = x.mbid;
+
+            return similarArtist;
+        });
     }
 
     public async getAlbumInfoAsync(artist: string, album: string, autoCorrect: boolean, languageCode: string): Promise<LastfmAlbum> {

@@ -285,7 +285,7 @@
     "download-artist-information": "下载艺术家信息",
     "downloading-of-artist-information-disabled": "目前无法下载艺术家信息，你可以在此处或设置中启用它。",
     "similar": "相似艺术家",
-    "read-more-on-lastfm": "在 Last.fm 上查看更多",
+    "read-more-on": "在 {{source}} 上查看更多",
     "lyrics": "歌词",
     "no-lyrics": "无歌词",
     "embedded-lyrics": "内嵌歌词",

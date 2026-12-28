@@ -3,6 +3,13 @@ import { loadEsm } from 'load-esm';
 import type { IArtistList, IArtistMatch, MusicBrainzApi as MusicBrainzClient } from 'musicbrainz-api';
 import { ProductInformation } from '../../application/product-information';
 
+export interface MusicBrainzArtist {
+    id: string;
+    name: string;
+    // Empty when MusicBrainz doesn't link to Wikidata
+    wikidataId: string;
+}
+
 @Injectable()
 export class MusicBrainzApi {
     private client: Promise<MusicBrainzClient> | undefined;
@@ -14,6 +21,15 @@ export class MusicBrainzApi {
         const result: IArtistList = await client.search('artist', { query: `artist:"${this.escape(artistName)}"` });
 
         return this.getArtistByNameOrAlias(result.artists ?? [], artistName)?.id ?? '';
+    }
+
+    public async getArtistAsync(musicBrainzId: string): Promise<MusicBrainzArtist> {
+        const client: MusicBrainzClient = await this.getClientAsync();
+        // https://musicbrainz.org/doc/MusicBrainz_API#Lookups
+        const artist = await client.lookup('artist', musicBrainzId, ['url-rels']);
+        const wikidataUrl: string = artist.relations?.find((x) => x.type === 'wikidata')?.url?.resource ?? '';
+
+        return { id: artist.id, name: artist.name, wikidataId: wikidataUrl.split('/').pop() ?? '' };
     }
 
     // musicbrainz-api is ESM-only: load it through the Node loader, and keep one client so its rate limiter covers all requests.

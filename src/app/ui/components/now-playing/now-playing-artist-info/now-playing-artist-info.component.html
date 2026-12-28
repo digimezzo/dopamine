@@ -45,25 +45,22 @@
               <div>
                 <div [innerHTML]="this.artist.biography"></div>
                 <div class="mt-3">
-                  <a (click)="this.artist.browseToUrlAsync()">{{ 'read-more-on-lastfm' | translate }}</a>
+                  <a (click)="this.artist.browseToUrlAsync()">{{ 'read-more-on' | translate: { source: this.artist.source } }}</a>
                 </div>
-                @if (this.artist.hasSimilarArtists) {
-                  <div>
-                    <div class="title mt-4">{{ 'similar' | translate }}</div>
-                    <div class="d-flex flex-wrap">
-                      @for (similarArtist of this.artist.similarArtists; track similarArtist) {
-                        <similar-artist
-                          class="mr-2 mb-2"
-                          [similarArtist]="similarArtist"
-                        ></similar-artist>
-                      }
-                    </div>
-                  </div>
-                }
               </div>
             }
             @if (!this.artist.hasBiography) {
               <div>{{ 'no-biography-found' | translate }}</div>
+            }
+            @if (this.artist.hasSimilarArtists) {
+              <div>
+                <div class="title mt-4">{{ 'similar' | translate }}</div>
+                <div class="d-flex flex-wrap">
+                  @for (similarArtist of this.artist.similarArtists; track similarArtist) {
+                    <similar-artist class="mr-2 mb-2" [similarArtist]="similarArtist"></similar-artist>
+                  }
+                </div>
+              </div>
             }
           </div>
         }

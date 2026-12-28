@@ -63,6 +63,15 @@ describe('LastfmApi', () => {
         verifyWarning('track.scrobble', '200', 'Invalid API key');
     });
 
+    it('should read similar artists', async () => {
+        respond(true, 200, () => Promise.resolve({ similarartists: { artist: [{ name: 'Similar', url: 'url', mbid: 'id' }] } }));
+
+        const artists = await api.getSimilarArtistsAsync('Artist', true);
+
+        expect(artists.map((x) => [x.name, x.url, x.musicBrainzId])).toEqual([['Similar', 'url', 'id']]);
+        expect(fetchMock.mock.calls[0][0]).toContain('method=artist.getSimilar');
+    });
+
     it('should not log a successful request', async () => {
         respond(true, 200, () => Promise.resolve({ session: { key: 'key' } }));
 

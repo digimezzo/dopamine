@@ -285,7 +285,7 @@
     "download-artist-information": "Pobierz informacje o wykonawcy",
     "downloading-of-artist-information-disabled": "Pobieranie informacji o wykonawcach jest obecnie wyłączone. Możesz włączyć to tutaj lub w ustawieniach.",
     "similar": "Podobne",
-    "read-more-on-lastfm": "Dowiedz się więcej na Last.fm",
+    "read-more-on": "Dowiedz się więcej na {{source}}",
     "lyrics": "Tekst utworu",
     "no-lyrics": "Brak tekstu utworu",
     "embedded-lyrics": "Tekst utworu wbudowany w plik",

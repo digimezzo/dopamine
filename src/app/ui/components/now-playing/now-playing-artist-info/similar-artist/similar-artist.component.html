@@ -1,7 +1,7 @@
 <div
   class="similar-artist__picture pointer"
   (click)="this.similarArtist.browseToUrlAsync()"
-  matTooltip="{{ 'read-more-on-lastfm' | translate }}"
+  matTooltip="{{ 'read-more-on' | translate: { source: this.similarArtist.source } }}"
   [ngClass]="{ 'similar-artist-rounded': !this.settings.showSquareImages }"
   >
   <div class="similar-artist__picture--logo">

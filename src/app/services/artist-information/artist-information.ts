@@ -10,6 +10,7 @@ export class ArtistInformation {
         private _url: string,
         private _imageUrl: string,
         private _biography: string,
+        private _source: string = '',
     ) {}
 
     public get name(): string {
@@ -28,6 +29,10 @@ export class ArtistInformation {
         return this._biography;
     }
 
+    public get source(): string {
+        return this._source;
+    }
+
     public get hasBiography(): boolean {
         return !StringUtils.isNullOrWhiteSpace(this._biography);
     }
@@ -40,8 +45,8 @@ export class ArtistInformation {
         return this._similarArtists.length > 0;
     }
 
-    public addSimilarArtist(name: string, url: string, imageUrl: string): void {
-        this._similarArtists.push(new ArtistInformation(this.desktop, name, url, imageUrl, ''));
+    public addSimilarArtist(name: string, url: string, imageUrl: string, source: string): void {
+        this._similarArtists.push(new ArtistInformation(this.desktop, name, url, imageUrl, '', source));
     }
 
     public async browseToUrlAsync(): Promise<void> {

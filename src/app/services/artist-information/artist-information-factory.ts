@@ -6,8 +6,8 @@ import { DesktopBase } from '../../common/io/desktop.base';
 export class ArtistInformationFactory {
     public constructor(private desktop: DesktopBase) {}
 
-    public create(name: string, url: string, imageUrl: string, biography: string): ArtistInformation {
-        return new ArtistInformation(this.desktop, name, url, imageUrl, biography);
+    public create(name: string, url: string, imageUrl: string, biography: string, source: string = ''): ArtistInformation {
+        return new ArtistInformation(this.desktop, name, url, imageUrl, biography, source);
     }
 
     public createEmpty(): ArtistInformation {

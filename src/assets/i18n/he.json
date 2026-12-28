@@ -285,7 +285,7 @@
     "download-artist-information": "הורדת מידע על האומן",
     "downloading-of-artist-information-disabled": "הורדת מידע על אומנים מושבתת כעת. ניתן להפעיל אותה כאן או בהגדרות.",
     "similar": "דומים",
-    "read-more-on-lastfm": "מידע נוסף ב־Last.fm",
+    "read-more-on": "מידע נוסף ב־{{source}}",
     "lyrics": "מילות שיר",
     "no-lyrics": "אין מילות שיר",
     "embedded-lyrics": "מילות שיר מוטמעות",

@@ -285,7 +285,7 @@
     "download-artist-information": "Preuzmi informacije o izvođaču",
     "downloading-of-artist-information-disabled": "Preuzimanje informacija o izvođaču trenutno je onemogućeno. Tu funkciju možeš uključiti ovdje ili u postavkama.",
     "similar": "Slično",
-    "read-more-on-lastfm": "Pročitaj više na servisu Last.fm",
+    "read-more-on": "Pročitaj više na servisu {{source}}",
     "lyrics": "Tekst",
     "no-lyrics": "Nema teksta",
     "embedded-lyrics": "Ugrađeni tekst",

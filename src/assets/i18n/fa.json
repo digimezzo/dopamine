@@ -285,7 +285,7 @@
     "download-artist-information": "اطلاعات هنرمند را دانلود کنید",
     "downloading-of-artist-information-disabled": "دانلود اطلاعات هنرمند در حال حاضر غیرفعال است. ",
     "similar": "مشابه",
-    "read-more-on-lastfm": "در Last.fm بیشتر بخوانید",
+    "read-more-on": "در {{source}} بیشتر بخوانید",
     "lyrics": "متن ترانه",
     "no-lyrics": "بدون شعر",
     "embedded-lyrics": "اشعار تعبیه شده",

@@ -6,20 +6,28 @@ import { DownloadService } from './download.service';
 import { FanartDownloadProvider } from './fanart-download.provider';
 import { LastfmDownloadProvider } from './lastfm-download.provider';
 import { OnlineArtist } from './online-artist';
+import { WikipediaDownloadProvider } from './wikipedia-download.provider';
 
 describe('DownloadService', () => {
     let lastfmDownloadProviderMock: IMock<LastfmDownloadProvider>;
     let backupProviderMock: IMock<Required<DownloadProvider>>;
     let fanartDownloadProviderMock: IMock<FanartDownloadProvider>;
     let loggerMock: IMock<Logger>;
+    let wikipediaDownloadProviderMock: IMock<WikipediaDownloadProvider>;
     let settingsMock: SettingsMock;
 
     function createArtist(biography: string, musicBrainzId: string = ''): OnlineArtist {
-        return { name: 'Artist', url: '', musicBrainzId, biography, similarArtists: [] };
+        return { name: 'Artist', url: '', musicBrainzId, biography, source: 'Test' };
     }
 
     function createService(): DownloadService {
-        return new DownloadService(lastfmDownloadProviderMock.object, fanartDownloadProviderMock.object, settingsMock, loggerMock.object);
+        return new DownloadService(
+            lastfmDownloadProviderMock.object,
+            wikipediaDownloadProviderMock.object,
+            fanartDownloadProviderMock.object,
+            settingsMock,
+            loggerMock.object,
+        );
     }
 
     // There is only one real provider for now, so add a second one to test the backup behavior.
@@ -38,8 +46,37 @@ describe('DownloadService', () => {
         lastfmDownloadProviderMock.setup((x) => x.isAvailable()).returns(() => true);
         backupProviderMock.setup((x) => x.isAvailable()).returns(() => true);
         loggerMock = Mock.ofType<Logger>();
+        wikipediaDownloadProviderMock = Mock.ofType(WikipediaDownloadProvider);
         settingsMock = new SettingsMock();
         settingsMock.downloadArtistInformation = true;
+    });
+
+    it('should prefer a localized biography of a later provider over an English one', async () => {
+        const german: OnlineArtist = createArtist('German biography');
+        lastfmDownloadProviderMock
+            .setup((x) => x.getArtistAsync('Artist', true, 'EN'))
+            .returns(() => Promise.resolve(createArtist('English')));
+        backupProviderMock.setup((x) => x.getArtistAsync('Artist', true, 'DE')).returns(() => Promise.resolve(german));
+
+        expect(await createServiceWithBackup().getArtistAsync('Artist', 'DE')).toBe(german);
+    });
+
+    describe('getSimilarArtistsAsync', () => {
+        const similarArtists = [{ name: 'Similar', url: '', musicBrainzId: '', source: 'Test' }];
+
+        it('should fall back to the next provider when the first one has none', async () => {
+            lastfmDownloadProviderMock.setup((x) => x.getSimilarArtistsAsync('Artist')).returns(() => Promise.resolve([]));
+            backupProviderMock.setup((x) => x.getSimilarArtistsAsync('Artist')).returns(() => Promise.resolve(similarArtists));
+
+            expect(await createServiceWithBackup().getSimilarArtistsAsync('Artist')).toEqual(similarArtists);
+        });
+
+        it('should not ask any provider when downloading artist information is disabled', async () => {
+            settingsMock.downloadArtistInformation = false;
+
+            expect(await createService().getSimilarArtistsAsync('Artist')).toEqual([]);
+            lastfmDownloadProviderMock.verify((x) => x.getSimilarArtistsAsync(It.isAny()), Times.never());
+        });
     });
 
     describe('getArtistImageUrlsAsync', () => {
@@ -139,15 +176,13 @@ describe('DownloadService', () => {
 
     describe('getArtistMusicBrainzIdAsync', () => {
         it('should look up the exact artist name', async () => {
-            lastfmDownloadProviderMock
-                .setup((x) => x.getArtistAsync('Artist', false, 'EN'))
-                .returns(() => Promise.resolve(createArtist('', '123')));
+            lastfmDownloadProviderMock.setup((x) => x.getArtistMusicBrainzIdAsync('Artist')).returns(() => Promise.resolve('123'));
 
             expect(await createService().getArtistMusicBrainzIdAsync('Artist')).toEqual('123');
         });
 
         it('should return an empty string when the artist is not found', async () => {
-            lastfmDownloadProviderMock.setup((x) => x.getArtistAsync('Artist', false, 'EN')).returns(() => Promise.resolve(undefined));
+            lastfmDownloadProviderMock.setup((x) => x.getArtistMusicBrainzIdAsync('Artist')).returns(() => Promise.resolve(''));
 
             expect(await createService().getArtistMusicBrainzIdAsync('Artist')).toEqual('');
         });

@@ -285,7 +285,7 @@
     "download-artist-information": "Загружать сведения об исполнителях",
     "downloading-of-artist-information-disabled": "Загрузка сведений об исполнителях сейчас отключена. Вы можете включить её здесь или в настройках.",
     "similar": "Похожие",
-    "read-more-on-lastfm": "Подробности в Last.fm",
+    "read-more-on": "Подробности в {{source}}",
     "lyrics": "Текст песни",
     "no-lyrics": "Без текста песни",
     "embedded-lyrics": "Встроенный текст песни",

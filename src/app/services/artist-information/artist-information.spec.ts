@@ -72,7 +72,7 @@ describe('ArtistInformation', () => {
         it('should be true when there are similar artists', () => {
             // Arrange
             const artist: ArtistInformation = new ArtistInformation(desktopMock.object, 'name', 'url', 'imageUrl', 'biography');
-            artist.addSimilarArtist('similarName', 'similarUrl', 'similarImageUrl');
+            artist.addSimilarArtist('similarName', 'similarUrl', 'similarImageUrl', 'Test');
 
             // Act, Assert
             expect(artist.hasSimilarArtists).toBeTruthy();
@@ -91,7 +91,7 @@ describe('ArtistInformation', () => {
         it('should add a similar artist', () => {
             // Arrange
             const artist: ArtistInformation = new ArtistInformation(desktopMock.object, 'name', 'url', 'imageUrl', 'biography');
-            artist.addSimilarArtist('similarName', 'similarUrl', 'similarImageUrl');
+            artist.addSimilarArtist('similarName', 'similarUrl', 'similarImageUrl', 'Test');
 
             // Act, Assert
             expect(artist.hasSimilarArtists).toBeTruthy();

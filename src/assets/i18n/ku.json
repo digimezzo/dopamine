@@ -285,7 +285,7 @@
     "download-artist-information": "Zanyariyên hunermend daxîne",
     "downloading-of-artist-information-disabled": "Daxistina zanyariyên hunermendan niha neçalak e. Tu dikarî wê li vir an di sazkariyan de çalak bikî.",
     "similar": "Nêzik",
-    "read-more-on-lastfm": "Betir li ser Last.fm bixwîne",
+    "read-more-on": "Betir li ser {{source}} bixwîne",
     "lyrics": "Peyvên stranan",
     "no-lyrics": "Peyvên stranê tune ne",
     "embedded-lyrics": "Peyvên stranê yên yekgirtî",

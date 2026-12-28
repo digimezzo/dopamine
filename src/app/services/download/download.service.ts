@@ -6,7 +6,8 @@ import { DownloadProvider } from './download-provider';
 import { DownloadServiceBase } from './download.service.base';
 import { FanartDownloadProvider } from './fanart-download.provider';
 import { LastfmDownloadProvider } from './lastfm-download.provider';
-import { OnlineArtist } from './online-artist';
+import { OnlineArtist, OnlineSimilarArtist } from './online-artist';
+import { WikipediaDownloadProvider } from './wikipedia-download.provider';
 
 type ProviderWith<M extends keyof DownloadProvider> = DownloadProvider & Required<Pick<DownloadProvider, M>>;
 
@@ -17,11 +18,12 @@ export class DownloadService implements DownloadServiceBase {
 
     public constructor(
         lastfmDownloadProvider: LastfmDownloadProvider,
+        wikipediaDownloadProvider: WikipediaDownloadProvider,
         fanartDownloadProvider: FanartDownloadProvider,
         private settings: SettingsBase,
         private logger: Logger,
     ) {
-        this.providers = [lastfmDownloadProvider, fanartDownloadProvider];
+        this.providers = [lastfmDownloadProvider, wikipediaDownloadProvider, fanartDownloadProvider];
     }
 
     public async getArtistAsync(artistName: string, languageCode: string): Promise<OnlineArtist | undefined> {
@@ -29,18 +31,44 @@ export class DownloadService implements DownloadServiceBase {
             return undefined;
         }
 
-        return await this.getFromProvidersAsync(
-            'getArtistAsync',
-            (provider) => this.getLocalizedArtistAsync(provider, artistName, languageCode),
-            (artist) => this.hasBiography(artist),
+        const artist: OnlineArtist | undefined = await this.getArtistInLanguageAsync(artistName, languageCode);
+
+        if ((artist != undefined && this.hasBiography(artist)) || languageCode.toUpperCase() === 'EN') {
+            return artist;
+        }
+
+        // No provider has a localized biography, so get an English one.
+        const englishArtist: OnlineArtist | undefined = await this.getArtistInLanguageAsync(artistName, 'EN');
+
+        if (englishArtist != undefined && this.hasBiography(englishArtist)) {
+            return englishArtist;
+        }
+
+        return artist ?? englishArtist;
+    }
+
+    public async getSimilarArtistsAsync(artistName: string): Promise<OnlineSimilarArtist[]> {
+        if (!this.settings.downloadArtistInformation) {
+            return [];
+        }
+
+        const similarArtists: OnlineSimilarArtist[] | undefined = await this.getFromProvidersAsync(
+            'getSimilarArtistsAsync',
+            async (provider) => {
+                const artists: OnlineSimilarArtist[] = await provider.getSimilarArtistsAsync(artistName);
+
+                return artists.length === 0 ? undefined : artists;
+            },
         );
+
+        return similarArtists ?? [];
     }
 
     public async getArtistMusicBrainzIdAsync(artistName: string): Promise<string> {
-        const musicBrainzId: string | undefined = await this.getFromProvidersAsync('getArtistAsync', async (provider) => {
-            const artist: OnlineArtist | undefined = await provider.getArtistAsync(artistName, false, 'EN');
+        const musicBrainzId: string | undefined = await this.getFromProvidersAsync('getArtistMusicBrainzIdAsync', async (provider) => {
+            const id: string = await provider.getArtistMusicBrainzIdAsync(artistName);
 
-            return StringUtils.isNullOrWhiteSpace(artist?.musicBrainzId) ? undefined : artist!.musicBrainzId;
+            return StringUtils.isNullOrWhiteSpace(id) ? undefined : id;
         });
 
         return musicBrainzId ?? '';
@@ -66,19 +94,12 @@ export class DownloadService implements DownloadServiceBase {
         return imageUrls ?? [];
     }
 
-    private async getLocalizedArtistAsync(
-        provider: ProviderWith<'getArtistAsync'>,
-        artistName: string,
-        languageCode: string,
-    ): Promise<OnlineArtist | undefined> {
-        const artist: OnlineArtist | undefined = await provider.getArtistAsync(artistName, true, languageCode);
-
-        if ((artist != undefined && this.hasBiography(artist)) || languageCode.toUpperCase() === 'EN') {
-            return artist;
-        }
-
-        // In case there is no localized biography, get the English one.
-        return await provider.getArtistAsync(artistName, true, 'EN');
+    private async getArtistInLanguageAsync(artistName: string, languageCode: string): Promise<OnlineArtist | undefined> {
+        return await this.getFromProvidersAsync(
+            'getArtistAsync',
+            (provider) => provider.getArtistAsync(artistName, true, languageCode),
+            (artist) => this.hasBiography(artist),
+        );
     }
 
     private hasBiography(artist: OnlineArtist): boolean {

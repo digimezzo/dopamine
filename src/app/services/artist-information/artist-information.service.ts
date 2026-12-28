@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { DownloadServiceBase } from '../download/download.service.base';
-import { OnlineArtist } from '../download/online-artist';
+import { OnlineArtist, OnlineSimilarArtist } from '../download/online-artist';
 import { Logger } from '../../common/logger';
 import { StringUtils } from '../../common/utils/string-utils';
 import { TrackModel } from '../track/track-model';
@@ -45,25 +45,42 @@ export class ArtistInformationService implements ArtistInformationServiceBase {
             return this.cachedArtistInformation;
         }
 
+        // Biography and similar artists are looked up separately: either one can be missing while the other is available.
+        let lookupFailed: boolean = false;
         let onlineArtist: OnlineArtist | undefined;
 
         try {
             onlineArtist = await this.downloadService.getArtistAsync(track.rawFirstArtist, this.translatorService.get('language-code'));
         } catch (e: unknown) {
+            lookupFailed = true;
             this.logger.error(e, 'Could not get artist information', 'ArtistInformationService', 'getArtistInformationAsync');
         }
 
-        if (onlineArtist == undefined) {
-            return this.getQuickArtistInformation(track);
+        artistInformation =
+            onlineArtist == undefined ? this.getQuickArtistInformation(track) : await this.createArtistInformationAsync(onlineArtist);
+
+        try {
+            await this.addSimilarArtistsAsync(artistInformation, track.rawFirstArtist);
+        } catch (e: unknown) {
+            lookupFailed = true;
+            this.logger.error(e, 'Could not get similar artists', 'ArtistInformationService', 'getArtistInformationAsync');
         }
 
+        if (onlineArtist != undefined && !lookupFailed) {
+            this.cachedArtistInformation = artistInformation;
+        }
+
+        return artistInformation;
+    }
+
+    private async createArtistInformationAsync(onlineArtist: OnlineArtist): Promise<ArtistInformation> {
         let artistImageUrl: string = '';
 
         try {
             artistImageUrl =
                 (await this.onlineArtistImageGetter.getResizedArtistImageAsync(onlineArtist.name, onlineArtist.musicBrainzId, 300)) ?? '';
         } catch (e: unknown) {
-            this.logger.error(e, 'Could not get artistImageUrl', 'ArtistInformationService', 'getArtistInformationAsync');
+            this.logger.error(e, 'Could not get artistImageUrl', 'ArtistInformationService', 'createArtistInformationAsync');
         }
 
         let biography: string = '';
@@ -72,44 +89,32 @@ export class ArtistInformationService implements ArtistInformationServiceBase {
             biography = this.removeUrlAndConvertLineBreaks(onlineArtist.biography);
         }
 
-        artistInformation = this.artistInformationFactory.create(onlineArtist.name, onlineArtist.url, artistImageUrl, biography);
+        return this.artistInformationFactory.create(onlineArtist.name, onlineArtist.url, artistImageUrl, biography, onlineArtist.source);
+    }
 
-        // Similar artists
-        if (onlineArtist.similarArtists.length > 0) {
-            for (const similarArtist of onlineArtist.similarArtists) {
-                try {
-                    const artist: OnlineArtist | undefined = await this.downloadService.getArtistAsync(similarArtist.name, 'EN');
+    private async addSimilarArtistsAsync(artistInformation: ArtistInformation, artistName: string): Promise<void> {
+        const similarArtists: OnlineSimilarArtist[] = await this.downloadService.getSimilarArtistsAsync(artistName);
 
-                    if (artist == undefined) {
-                        continue;
-                    }
+        for (const similarArtist of similarArtists) {
+            // Last.fm was so nice to break their artist image API. So we need to get images from elsewhere.
+            let imageUrl: string = '';
 
-                    // Last.fm was so nice to break their artist image API. So we need to get images from elsewhere.
-                    let similarArtistImageUrl: string = '';
-                    try {
-                        similarArtistImageUrl = (await this.onlineArtistImageGetter.getArtistImageAsync(artist.name, artist.musicBrainzId)) ?? '';
-                    } catch (e: unknown) {
-                        this.logger.warn(
-                            `Could not get image for similar artist '${similarArtist.name}': ${String(e)}`,
-                            'ArtistInformationService',
-                            'getArtistInformationAsync',
-                        );
-                    }
-                    artistInformation.addSimilarArtist(artist.name, artist.url, similarArtistImageUrl);
-                } catch (e: unknown) {
-                    this.logger.error(
-                        e,
-                        `Could not get info for similar artist '${similarArtist.name}'`,
-                        'ArtistInformationService',
-                        'getArtistInformationAsync',
-                    );
-                }
+            try {
+                const musicBrainzId: string = StringUtils.isNullOrWhiteSpace(similarArtist.musicBrainzId)
+                    ? await this.downloadService.getArtistMusicBrainzIdAsync(similarArtist.name)
+                    : similarArtist.musicBrainzId;
+
+                imageUrl = (await this.onlineArtistImageGetter.getArtistImageAsync(similarArtist.name, musicBrainzId)) ?? '';
+            } catch (e: unknown) {
+                this.logger.warn(
+                    `Could not get image for similar artist '${similarArtist.name}': ${String(e)}`,
+                    'ArtistInformationService',
+                    'addSimilarArtistsAsync',
+                );
             }
+
+            artistInformation.addSimilarArtist(similarArtist.name, similarArtist.url, imageUrl, similarArtist.source);
         }
-
-        this.cachedArtistInformation = artistInformation;
-
-        return artistInformation;
     }
 
     private removeUrlAndConvertLineBreaks(biography: string): string {

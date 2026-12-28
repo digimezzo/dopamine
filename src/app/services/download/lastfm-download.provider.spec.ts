@@ -31,8 +31,6 @@ describe('LastfmDownloadProvider', () => {
     });
 
     it('should map a Last.fm artist', async () => {
-        const similarArtist = new LastfmArtist();
-        similarArtist.name = 'Similar';
         const biography = new LastfmBiography();
         biography.content = 'Biography';
         const lastfmArtist = new LastfmArtist();
@@ -40,7 +38,6 @@ describe('LastfmDownloadProvider', () => {
         lastfmArtist.url = 'url';
         lastfmArtist.musicBrainzId = '123';
         lastfmArtist.biography = biography;
-        lastfmArtist.similarArtists = [similarArtist];
         lastfmApiMock.setup((x) => x.getArtistInfoAsync('Artist', true, 'EN')).returns(() => Promise.resolve(lastfmArtist));
 
         const artist: OnlineArtist | undefined = await provider.getArtistAsync('Artist', true, 'EN');
@@ -50,7 +47,7 @@ describe('LastfmDownloadProvider', () => {
             url: 'url',
             musicBrainzId: '123',
             biography: 'Biography',
-            similarArtists: [{ name: 'Similar' }],
+            source: 'Last.fm',
         });
     });
 
@@ -58,6 +55,17 @@ describe('LastfmDownloadProvider', () => {
         lastfmApiMock.setup((x) => x.getArtistInfoAsync('Artist', true, 'EN')).returns(() => Promise.resolve(new LastfmArtist()));
 
         expect(await provider.getArtistAsync('Artist', true, 'EN')).toBeUndefined();
+    });
+
+    it('should map similar Last.fm artists', async () => {
+        const similarArtist = new LastfmArtist();
+        similarArtist.name = 'Similar';
+        similarArtist.url = 'url';
+        lastfmApiMock.setup((x) => x.getSimilarArtistsAsync('Artist', true)).returns(() => Promise.resolve([similarArtist]));
+
+        expect(await provider.getSimilarArtistsAsync('Artist')).toEqual([
+            { name: 'Similar', url: 'url', musicBrainzId: '', source: 'Last.fm' },
+        ]);
     });
 
     it('should return the largest album image', async () => {

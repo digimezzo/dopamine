@@ -285,7 +285,7 @@
     "download-artist-information": "Tải thông tin nghệ sĩ",
     "downloading-of-artist-information-disabled": "Việc tải thông tin nghệ sĩ đang bị tắt. Hãy bật lại nó trong cài đặt.",
     "similar": "Tương tự",
-    "read-more-on-lastfm": "Đọc thêm trên Last.fm",
+    "read-more-on": "Đọc thêm trên {{source}}",
     "lyrics": "Lời bài hát",
     "no-lyrics": "Chưa có lời bài hát",
     "embedded-lyrics": "Lời bài hát nhúng",

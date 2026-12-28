@@ -266,7 +266,7 @@ describe('validate i18n', () => {
         'previous',
         'random',
         'rating',
-        'read-more-on-lastfm',
+        'read-more-on',
         'read-tags-error-multiple-files',
         'read-tags-error-single-file',
         'refresh',

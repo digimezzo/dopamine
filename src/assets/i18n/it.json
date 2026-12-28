@@ -285,7 +285,7 @@
     "download-artist-information": "Scarica informazioni artista",
     "downloading-of-artist-information-disabled": "Lo scaricamento delle informazioni artista è attualmente disabilitato. Puoi abilitarlo qui o nelle impostazioni.",
     "similar": "Simili",
-    "read-more-on-lastfm": "Leggi di più su Last.fm",
+    "read-more-on": "Leggi di più su {{source}}",
     "lyrics": "Testo",
     "no-lyrics": "Nessun testo",
     "embedded-lyrics": "Testo incorporato",

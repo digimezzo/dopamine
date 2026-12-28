@@ -7,7 +7,7 @@ import { ArtistInformationFactory } from './artist-information-factory';
 import { ArtistInformationService } from './artist-information.service';
 import { TranslatorServiceBase } from '../translator/translator.service.base';
 import { DownloadServiceBase } from '../download/download.service.base';
-import { OnlineArtist } from '../download/online-artist';
+import { OnlineArtist, OnlineSimilarArtist } from '../download/online-artist';
 import { ArtistInformationServiceBase } from './artist-information.service.base';
 import { Track } from '../../data/entities/track';
 import { DesktopBase } from '../../common/io/desktop.base';
@@ -33,6 +33,12 @@ describe('ArtistInformationService', () => {
         );
     }
 
+    let similarArtists: OnlineSimilarArtist[];
+
+    function createSimilarArtist(name: string, musicBrainzId: string): OnlineSimilarArtist {
+        return { name, url: `${name}Url`, musicBrainzId, source: 'Test' };
+    }
+
     function createTrackModel(artist: string): TrackModel {
         const track: Track = new Track('path');
         track.artists = `;${artist};`;
@@ -41,7 +47,7 @@ describe('ArtistInformationService', () => {
     }
 
     function createOnlineArtist(name: string, musicBrainzId: string, url: string, biography: string): OnlineArtist {
-        return { name, musicBrainzId, url, biography, similarArtists: [] };
+        return { name, musicBrainzId, url, biography, source: 'Test' };
     }
 
     function createTaylorSwift(biography: string): OnlineArtist {
@@ -51,7 +57,6 @@ describe('ArtistInformationService', () => {
             'TaylorSwiftUrl',
             biography,
         );
-        artist.similarArtists = [{ name: 'Olivia Rodrigo' }, { name: 'Gracie Abrams' }];
 
         return artist;
     }
@@ -83,6 +88,8 @@ describe('ArtistInformationService', () => {
         artistInformationFactoryMock = Mock.ofType<ArtistInformationFactory>();
         onlineArtistImageGetterMock = Mock.ofType<OnlineArtistImageGetter>();
         downloadServiceMock = Mock.ofType<DownloadServiceBase>();
+        similarArtists = [];
+        downloadServiceMock.setup((x) => x.getSimilarArtistsAsync('Taylor Swift')).returns(() => Promise.resolve(similarArtists));
         loggerMock = Mock.ofType<Logger>();
         dateTimeMock = Mock.ofType<DateTime>();
         settingsMock = new SettingsMock();
@@ -174,7 +181,7 @@ describe('ArtistInformationService', () => {
                 .returns(() => Promise.resolve('TaylorSwiftImageUrl'));
 
             artistInformationFactoryMock
-                .setup((x) => x.create('Taylor Swift', 'TaylorSwiftUrl', 'TaylorSwiftImageUrl', 'German biography'))
+                .setup((x) => x.create('Taylor Swift', 'TaylorSwiftUrl', 'TaylorSwiftImageUrl', 'German biography', 'Test'))
                 .returns(() => createArtistInformation('German biography', 'TaylorSwiftUrl', 'TaylorSwiftImageUrl'));
 
             // Act
@@ -202,7 +209,7 @@ describe('ArtistInformationService', () => {
                 .returns(() => Promise.resolve('TaylorSwiftImageUrl'));
 
             artistInformationFactoryMock
-                .setup((x) => x.create('Taylor Swift', 'TaylorSwiftUrl', 'TaylorSwiftImageUrl', 'German biography'))
+                .setup((x) => x.create('Taylor Swift', 'TaylorSwiftUrl', 'TaylorSwiftImageUrl', 'German biography', 'Test'))
                 .returns(() => createArtistInformation('German biography', 'TaylorSwiftUrl', 'TaylorSwiftImageUrl'));
 
             // Act
@@ -244,7 +251,7 @@ describe('ArtistInformationService', () => {
                 .returns(() => Promise.resolve('TaylorSwiftImageUrl'));
 
             artistInformationFactoryMock
-                .setup((x) => x.create('Taylor Swift', 'TaylorSwiftUrl', 'TaylorSwiftImageUrl', 'English biography'))
+                .setup((x) => x.create('Taylor Swift', 'TaylorSwiftUrl', 'TaylorSwiftImageUrl', 'English biography', 'Test'))
                 .returns(() => createArtistInformation('English biography', 'TaylorSwiftUrl', 'TaylorSwiftImageUrl'));
 
             // Act
@@ -269,7 +276,7 @@ describe('ArtistInformationService', () => {
                 .throws(new Error('An error occurred'));
 
             artistInformationFactoryMock
-                .setup((x) => x.create('Taylor Swift', 'TaylorSwiftUrl', '', 'English biography'))
+                .setup((x) => x.create('Taylor Swift', 'TaylorSwiftUrl', '', 'English biography', 'Test'))
                 .returns(() => createArtistInformation('English biography', 'TaylorSwiftUrl', ''));
 
             // Act
@@ -279,69 +286,60 @@ describe('ArtistInformationService', () => {
             expect(artist.imageUrl).toEqual('');
         });
 
-        it('should return similar artists when no error', async () => {
-            // Arrange
-            const service: ArtistInformationServiceBase = createService();
-            const trackModel: TrackModel = createTrackModel('Taylor Swift');
-
+        function setupSimilarArtists(biographyArtist: OnlineArtist | undefined): ArtistInformationServiceBase {
             translatorServiceMock.setup((x) => x.get('language-code')).returns(() => 'EN');
-            downloadServiceMock
-                .setup((x) => x.getArtistAsync('Taylor Swift', 'EN'))
-                .returns(() => Promise.resolve(createArtistWithEnglishBiography()));
-
-            downloadServiceMock
-                .setup((x) => x.getArtistAsync('Olivia Rodrigo', 'EN'))
-                .returns(() => Promise.resolve(createOliviaRodrigoArtist()));
-            downloadServiceMock
-                .setup((x) => x.getArtistAsync('Gracie Abrams', 'EN'))
-                .returns(() => Promise.resolve(createGracieAbramsArtist()));
-
-            onlineArtistImageGetterMock
-                .setup((x) => x.getResizedArtistImageAsync('Taylor Swift', '20244d07-534f-4eff-b4d4-930878889970', 300))
-                .returns(() => Promise.resolve('TaylorSwiftImageUrl'));
-
+            downloadServiceMock.setup((x) => x.getArtistAsync('Taylor Swift', 'EN')).returns(() => Promise.resolve(biographyArtist));
             artistInformationFactoryMock
-                .setup((x) => x.create('Taylor Swift', 'TaylorSwiftUrl', 'TaylorSwiftImageUrl', 'English biography'))
-                .returns(() => createArtistInformation('English biography', 'TaylorSwiftUrl', 'TaylorSwiftImageUrl'));
+                .setup((x) => x.create('Taylor Swift', '', '', ''))
+                .returns(() => new ArtistInformation(undefined, 'Taylor Swift', '', '', ''));
+            similarArtists = [createSimilarArtist('Olivia Rodrigo', 'olivia-id'), createSimilarArtist('Gracie Abrams', '')];
 
-            // Act
-            const artist: ArtistInformation = await service.getArtistInformationAsync(trackModel);
+            return createService();
+        }
 
-            // Assert
-            expect(artist.similarArtists.length).toEqual(2);
-            expect(artist.similarArtists[0].name).toEqual('Olivia Rodrigo');
-            expect(artist.similarArtists[1].name).toEqual('Gracie Abrams');
+        it('should return similar artists even when there is no biography', async () => {
+            const service: ArtistInformationServiceBase = setupSimilarArtists(undefined);
+            downloadServiceMock.setup((x) => x.getArtistMusicBrainzIdAsync('Gracie Abrams')).returns(() => Promise.resolve('gracie-id'));
+            onlineArtistImageGetterMock
+                .setup((x) => x.getArtistImageAsync('Olivia Rodrigo', 'olivia-id'))
+                .returns(() => Promise.resolve('oliviaImage'));
+            onlineArtistImageGetterMock
+                .setup((x) => x.getArtistImageAsync('Gracie Abrams', 'gracie-id'))
+                .returns(() => Promise.resolve('gracieImage'));
+
+            const artist: ArtistInformation = await service.getArtistInformationAsync(createTrackModel('Taylor Swift'));
+
+            expect(artist.similarArtists.map((x) => [x.name, x.url, x.imageUrl, x.source])).toEqual([
+                ['Olivia Rodrigo', 'Olivia RodrigoUrl', 'oliviaImage', 'Test'],
+                ['Gracie Abrams', 'Gracie AbramsUrl', 'gracieImage', 'Test'],
+            ]);
+            downloadServiceMock.verify((x) => x.getArtistMusicBrainzIdAsync('Olivia Rodrigo'), Times.never());
         });
 
-        it('should return remaining similar artists when a similar artist has an error', async () => {
-            // Arrange
-            const service: ArtistInformationServiceBase = createService();
-            const trackModel: TrackModel = createTrackModel('Taylor Swift');
+        it('should keep a similar artist whose image cannot be retrieved', async () => {
+            const service: ArtistInformationServiceBase = setupSimilarArtists(undefined);
+            downloadServiceMock.setup((x) => x.getArtistMusicBrainzIdAsync('Gracie Abrams')).throws(new Error('An error occurred'));
 
-            translatorServiceMock.setup((x) => x.get('language-code')).returns(() => 'EN');
+            const artist: ArtistInformation = await service.getArtistInformationAsync(createTrackModel('Taylor Swift'));
+
+            expect(artist.similarArtists.length).toEqual(2);
+        });
+
+        it('should keep the biography when similar artists cannot be retrieved', async () => {
+            const service: ArtistInformationServiceBase = setupSimilarArtists(createArtistWithEnglishBiography());
+            downloadServiceMock.reset();
             downloadServiceMock
                 .setup((x) => x.getArtistAsync('Taylor Swift', 'EN'))
                 .returns(() => Promise.resolve(createArtistWithEnglishBiography()));
-
-            downloadServiceMock.setup((x) => x.getArtistAsync('Olivia Rodrigo', 'EN')).throws(new Error('An error occurred'));
-            downloadServiceMock
-                .setup((x) => x.getArtistAsync('Gracie Abrams', 'EN'))
-                .returns(() => Promise.resolve(createGracieAbramsArtist()));
-
-            onlineArtistImageGetterMock
-                .setup((x) => x.getResizedArtistImageAsync('Taylor Swift', '20244d07-534f-4eff-b4d4-930878889970', 300))
-                .returns(() => Promise.resolve('TaylorSwiftImageUrl'));
-
+            downloadServiceMock.setup((x) => x.getSimilarArtistsAsync('Taylor Swift')).returns(() => Promise.reject(new Error('Failed')));
             artistInformationFactoryMock
-                .setup((x) => x.create('Taylor Swift', 'TaylorSwiftUrl', 'TaylorSwiftImageUrl', 'English biography'))
-                .returns(() => createArtistInformation('English biography', 'TaylorSwiftUrl', 'TaylorSwiftImageUrl'));
+                .setup((x) => x.create('Taylor Swift', 'TaylorSwiftUrl', '', 'English biography', 'Test'))
+                .returns(() => createArtistInformation('English biography', 'TaylorSwiftUrl', ''));
 
-            // Act
-            const artist: ArtistInformation = await service.getArtistInformationAsync(trackModel);
+            const artist: ArtistInformation = await service.getArtistInformationAsync(createTrackModel('Taylor Swift'));
 
-            // Assert
-            expect(artist.similarArtists.length).toEqual(1);
-            expect(artist.similarArtists[0].name).toEqual('Gracie Abrams');
+            expect(artist.biography).toEqual('English biography');
+            expect(artist.hasSimilarArtists).toBeFalsy();
         });
 
         it('should return ArtistInformation from the download service when there is no cached artist information', async () => {
@@ -359,7 +357,7 @@ describe('ArtistInformationService', () => {
                 .returns(() => Promise.resolve('TaylorSwiftImageUrl'));
 
             artistInformationFactoryMock
-                .setup((x) => x.create('Taylor Swift', 'TaylorSwiftUrl', 'TaylorSwiftImageUrl', 'German biography'))
+                .setup((x) => x.create('Taylor Swift', 'TaylorSwiftUrl', 'TaylorSwiftImageUrl', 'German biography', 'Test'))
                 .returns(() => createArtistInformation('German biography', 'TaylorSwiftUrl', 'TaylorSwiftImageUrl'));
 
             // Act
@@ -388,7 +386,7 @@ describe('ArtistInformationService', () => {
                 .returns(() => Promise.resolve('TaylorSwiftImageUrl'));
 
             artistInformationFactoryMock
-                .setup((x) => x.create('Taylor Swift', 'TaylorSwiftUrl', 'TaylorSwiftImageUrl', 'German biography'))
+                .setup((x) => x.create('Taylor Swift', 'TaylorSwiftUrl', 'TaylorSwiftImageUrl', 'German biography', 'Test'))
                 .returns(() => createArtistInformation('German biography', 'TaylorSwiftUrl', 'TaylorSwiftImageUrl'));
             await service.getArtistInformationAsync(trackModel);
 
@@ -420,7 +418,7 @@ describe('ArtistInformationService', () => {
                 .returns(() => Promise.resolve('TaylorSwiftImageUrl'));
 
             artistInformationFactoryMock
-                .setup((x) => x.create('Taylor Swift', 'TaylorSwiftUrl', 'TaylorSwiftImageUrl', 'German biography'))
+                .setup((x) => x.create('Taylor Swift', 'TaylorSwiftUrl', 'TaylorSwiftImageUrl', 'German biography', 'Test'))
                 .returns(() => createArtistInformation('German biography', 'TaylorSwiftUrl', 'TaylorSwiftImageUrl'));
             await service.getArtistInformationAsync(trackModel);
 

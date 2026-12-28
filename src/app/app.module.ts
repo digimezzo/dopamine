@@ -30,6 +30,8 @@ import { LastfmApi } from './common/api/lastfm/lastfm.api';
 import { DownloadServiceBase } from './services/download/download.service.base';
 import { DownloadService } from './services/download/download.service';
 import { LastfmDownloadProvider } from './services/download/lastfm-download.provider';
+import { WikipediaDownloadProvider } from './services/download/wikipedia-download.provider';
+import { WikipediaApi } from './common/api/wikipedia/wikipedia.api';
 import { FanartDownloadProvider } from './services/download/fanart-download.provider';
 import { AlbumKeyGenerator } from './data/album-key-generator';
 import { DatabaseFactory } from './data/database-factory';
@@ -557,6 +559,8 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         LastfmApi,
         LastfmDownloadProvider,
         FanartDownloadProvider,
+        WikipediaDownloadProvider,
+        WikipediaApi,
         { provide: DownloadServiceBase, useClass: DownloadService },
         ListenbrainzApi,
         Logger,

@@ -285,7 +285,7 @@
     "download-artist-information": "Artiestinformatie downloaden",
     "downloading-of-artist-information-disabled": "Het downloaden van artiestinformatie is momenteel uitgeschakeld. Je kunt het hier of in de instellingen inschakelen.",
     "similar": "Vergelijkbaar",
-    "read-more-on-lastfm": "Lees meer op Last.fm",
+    "read-more-on": "Lees meer op {{source}}",
     "lyrics": "Songtekst",
     "no-lyrics": "Geen songteksten",
     "embedded-lyrics": "Ingebedde songteksten",

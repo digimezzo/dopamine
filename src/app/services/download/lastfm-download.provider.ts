@@ -5,11 +5,12 @@ import { LastfmArtist } from '../../common/api/lastfm/lastfm-artist';
 import { SettingsBase } from '../../common/settings/settings.base';
 import { StringUtils } from '../../common/utils/string-utils';
 import { DownloadProvider } from './download-provider';
-import { OnlineArtist } from './online-artist';
+import { OnlineArtist, OnlineSimilarArtist } from './online-artist';
 
 @Injectable()
 export class LastfmDownloadProvider implements DownloadProvider {
     public readonly id: string = 'lastfm';
+    private readonly source: string = 'Last.fm';
 
     public constructor(
         private lastfmApi: LastfmApi,
@@ -32,8 +33,25 @@ export class LastfmDownloadProvider implements DownloadProvider {
             url: lastfmArtist.url ?? '',
             musicBrainzId: lastfmArtist.musicBrainzId ?? '',
             biography: lastfmArtist.biography?.content ?? '',
-            similarArtists: (lastfmArtist.similarArtists ?? []).map((x) => ({ name: x.name })),
+            source: this.source,
         };
+    }
+
+    public async getArtistMusicBrainzIdAsync(artistName: string): Promise<string> {
+        const artist: OnlineArtist | undefined = await this.getArtistAsync(artistName, false, 'EN');
+
+        return artist?.musicBrainzId ?? '';
+    }
+
+    public async getSimilarArtistsAsync(artistName: string): Promise<OnlineSimilarArtist[]> {
+        const similarArtists: LastfmArtist[] = await this.lastfmApi.getSimilarArtistsAsync(artistName, true);
+
+        return similarArtists.map((x) => ({
+            name: x.name,
+            url: x.url ?? '',
+            musicBrainzId: x.musicBrainzId ?? '',
+            source: this.source,
+        }));
     }
 
     public async getAlbumArtworkUrlAsync(artistName: string, albumTitle: string): Promise<string> {
