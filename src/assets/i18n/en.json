@@ -500,5 +500,19 @@
     "normal-cover": "Normal cover art",
     "coverless": "Coverless",
     "blur-amount": "Blur intensity",
-    "smart": "Smart"
+    "smart": "Smart",
+    "track-information": "Song information",
+    "file-name": "File name",
+    "location": "Location",
+    "file-type": "File type",
+    "file-size": "File size",
+    "codec": "Codec",
+    "audio-quality": "Audio quality",
+    "lossless": "Lossless",
+    "lossy": "Lossy",
+    "sample-rate": "Sample rate",
+    "bit-depth": "Bit depth",
+    "channels": "Channels",
+    "mono": "Mono",
+    "stereo": "Stereo"
 }

@@ -313,6 +313,8 @@ import { CoverPlayerVolumeControlComponent } from './ui/components/mini-players/
 import { VolumeIconComponent } from './ui/components/volume-icon/volume-icon.component';
 import { EditTracksDialogComponent } from './ui/components/dialogs/edit-tracks-dialog/edit-tracks-dialog.component';
 import { InfoDialogComponent } from './ui/components/dialogs/info-dialog/info-dialog.component';
+import { TrackInformationDialogComponent } from './ui/components/dialogs/track-information-dialog/track-information-dialog.component';
+import { AudioPropertiesReader } from './common/metadata/audio-properties-reader';
 import { IterableMenuComponent } from './ui/components/common/iterable-menu.component';
 import { SrtLyricsGetter } from './services/lyrics/srt-lyrics-getter';
 import { HighlightsComponent } from './ui/components/highlights/highlights.component';
@@ -397,6 +399,7 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         InputDialogComponent,
         ErrorDialogComponent,
         InfoDialogComponent,
+        TrackInformationDialogComponent,
         LicenseDialogComponent,
         EditColumnsDialogComponent,
         EqualizerDialogComponent,
@@ -551,6 +554,7 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         ElectronService,
         DatabaseFactory,
         FileMetadataFactory,
+        AudioPropertiesReader,
         AlbumKeyGenerator,
         ArtistsKeyGenerator,
         MimeTypes,

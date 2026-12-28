@@ -500,5 +500,19 @@
     "normal-cover": "通常のカバーアート",
     "coverless": "カバーなし",
     "blur-amount": "ぼかし強度",
-    "smart": "スマート"
+    "smart": "スマート",
+    "track-information": "曲の情報",
+    "file-name": "ファイル名",
+    "location": "場所",
+    "file-type": "ファイルの種類",
+    "file-size": "ファイルサイズ",
+    "codec": "コーデック",
+    "audio-quality": "音質",
+    "lossless": "可逆",
+    "lossy": "非可逆",
+    "sample-rate": "サンプリングレート",
+    "bit-depth": "ビット深度",
+    "channels": "チャンネル",
+    "mono": "モノラル",
+    "stereo": "ステレオ"
 }

@@ -57,3 +57,15 @@ export interface MetadataReadOptions {
     skipCovers?: boolean;
 }
 export function readMetadata(path: string, options?: MetadataReadOptions): Promise<FileMetadata>;
+
+export interface AudioProperties {
+    codec: string;
+    bitRate: number;
+    sampleRate: number;
+    bitsPerSample: number;
+    numberOfChannels: number;
+    durationInMilliseconds: number;
+    lossless: boolean | undefined;
+}
+/** Technical properties of the audio in a file. Properties which the file does not provide are 0, empty or undefined. */
+export function readAudioProperties(path: string): Promise<AudioProperties>;

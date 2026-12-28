@@ -500,5 +500,19 @@
     "normal-cover": "Capa normal",
     "coverless": "Sem capa",
     "blur-amount": "Intensidade do desfoque",
-    "smart": "Inteligente"
+    "smart": "Inteligente",
+    "track-information": "Informações da música",
+    "file-name": "Nome do arquivo",
+    "location": "Local",
+    "file-type": "Tipo de arquivo",
+    "file-size": "Tamanho do arquivo",
+    "codec": "Codec",
+    "audio-quality": "Qualidade de áudio",
+    "lossless": "Sem perdas",
+    "lossy": "Com perdas",
+    "sample-rate": "Taxa de amostragem",
+    "bit-depth": "Profundidade de bits",
+    "channels": "Canais",
+    "mono": "Mono",
+    "stereo": "Estéreo"
 }

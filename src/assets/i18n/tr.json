@@ -500,5 +500,19 @@
     "normal-cover": "Normal kapak resmi",
     "coverless": "Kapaksız",
     "blur-amount": "Bulanıklık yoğunluğu",
-    "smart": "Akıllı"
+    "smart": "Akıllı",
+    "track-information": "Şarkı bilgileri",
+    "file-name": "Dosya adı",
+    "location": "Konum",
+    "file-type": "Dosya türü",
+    "file-size": "Dosya boyutu",
+    "codec": "Kodek",
+    "audio-quality": "Ses kalitesi",
+    "lossless": "Kayıpsız",
+    "lossy": "Kayıplı",
+    "sample-rate": "Örnekleme hızı",
+    "bit-depth": "Bit derinliği",
+    "channels": "Kanallar",
+    "mono": "Mono",
+    "stereo": "Stereo"
 }

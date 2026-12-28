@@ -500,5 +500,19 @@
     "normal-cover": "常规封面",
     "coverless": "无封面",
     "blur-amount": "模糊强度",
-    "smart": "智能"
+    "smart": "智能",
+    "track-information": "歌曲信息",
+    "file-name": "文件名",
+    "location": "位置",
+    "file-type": "文件类型",
+    "file-size": "文件大小",
+    "codec": "编解码器",
+    "audio-quality": "音质",
+    "lossless": "无损",
+    "lossy": "有损",
+    "sample-rate": "采样率",
+    "bit-depth": "位深度",
+    "channels": "声道",
+    "mono": "单声道",
+    "stereo": "立体声"
 }

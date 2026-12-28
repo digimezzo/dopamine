@@ -1,3 +1,4 @@
+import { DialogServiceBase } from '../../../services/dialog/dialog.service.base';
 import { FileServiceBase } from '../../../services/file/file.service.base';
 import { MatDrawer } from '@angular/material/sidenav';
 import { PlaybackQueueDockService } from '../../../services/playback-queue-dock/playback-queue-dock.service';
@@ -39,6 +40,7 @@ describe('PlaybackQueueComponent', () => {
     let drawerMock: IMock<MatDrawer>;
     let routerStub: any;
     let fileServiceMock: IMock<FileServiceBase>;
+    let dialogServiceMock: IMock<DialogServiceBase>;
 
     function createComponent(): PlaybackQueueComponent {
         return new PlaybackQueueComponent(
@@ -53,6 +55,7 @@ describe('PlaybackQueueComponent', () => {
             dockServiceMock.object,
             routerStub,
             fileServiceMock.object,
+            dialogServiceMock.object,
             drawerMock.object,
         );
     }
@@ -72,6 +75,7 @@ describe('PlaybackQueueComponent', () => {
         drawerMock = Mock.ofType<MatDrawer>();
         routerStub = { url: '/collection' };
         fileServiceMock = Mock.ofType<FileServiceBase>();
+        dialogServiceMock = Mock.ofType<DialogServiceBase>();
 
         searchServiceMock
             .setup((x) =>

@@ -14,6 +14,7 @@ import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { SettingsBase } from '../../../common/settings/settings.base';
 import { AddToPlaylistMenu } from '../add-to-playlist-menu';
+import { DialogServiceBase } from '../../../services/dialog/dialog.service.base';
 import { FileServiceBase } from '../../../services/file/file.service.base';
 import { Router } from '@angular/router';
 import { MatDrawer } from '@angular/material/sidenav';
@@ -48,6 +49,7 @@ export class PlaybackQueueComponent implements OnInit, OnDestroy {
         private dockService: PlaybackQueueDockService,
         private router: Router,
         private fileService: FileServiceBase,
+        private dialogService: DialogServiceBase,
         @Optional() private drawer: MatDrawer | null,
     ) {}
 
@@ -236,6 +238,14 @@ export class PlaybackQueueComponent implements OnInit, OnDestroy {
 
     public onRemoveFromQueue(): void {
         this.playbackService.removeFromQueue(this.selectionWatcher.selectedItems);
+    }
+
+    public async onShowInformationAsync(): Promise<void> {
+        const tracks: TrackModel[] = this.selectionWatcher.selectedItems;
+
+        if (tracks.length > 0) {
+            await this.dialogService.showTrackInformationAsync(tracks[0]);
+        }
     }
 
     public clearQueue(): void {

@@ -1,6 +1,6 @@
 const { promises: fs } = require('fs');
 const { loadEsm } = require('load-esm');
-const { readMetadata, updateFile } = require('./music-metadata-adapter');
+const { readAudioProperties, readMetadata, updateFile } = require('./music-metadata-adapter');
 const { FileMetadataFactory } = require('../background-work/indexing/file-metadata.factory');
 const { TrackFiller } = require('../background-work/indexing/track-filler');
 const { TrackFieldCreator } = require('../background-work/indexing/track-field-creator');
@@ -225,5 +225,48 @@ describe('ratings', () => {
         await updateFile(path, {}, 10);
 
         expect(update).toHaveBeenCalledWith(path, { rating: [{ source: 'Windows Media Player 9 Series', rating: 1 }] });
+    });
+});
+
+describe('readAudioProperties', () => {
+    let parseFile;
+
+    beforeEach(() => {
+        jest.resetAllMocks();
+        mockFileWithoutId3Tag();
+        parseFile = jest.fn();
+        loadEsm.mockResolvedValue({ parseFile });
+    });
+
+    it('maps the technical properties of the audio', async () => {
+        parseFile.mockResolvedValue({
+            common: {},
+            format: { codec: 'FLAC', bitrate: 912345, sampleRate: 96000, bitsPerSample: 24, numberOfChannels: 2, duration: 2, lossless: true },
+            native: {},
+        });
+
+        expect(await readAudioProperties('track.flac')).toEqual({
+            codec: 'FLAC',
+            bitRate: 912,
+            sampleRate: 96000,
+            bitsPerSample: 24,
+            numberOfChannels: 2,
+            durationInMilliseconds: 2000,
+            lossless: true,
+        });
+    });
+
+    it('returns empty values for properties which the file does not provide', async () => {
+        parseFile.mockResolvedValue({ common: {}, format: {}, native: {} });
+
+        expect(await readAudioProperties('track.mp3')).toEqual({
+            codec: '',
+            bitRate: 0,
+            sampleRate: 0,
+            bitsPerSample: 0,
+            numberOfChannels: 0,
+            durationInMilliseconds: 0,
+            lossless: undefined,
+        });
     });
 });

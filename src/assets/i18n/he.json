@@ -500,5 +500,19 @@
     "normal-cover": "עטיפה רגילה",
     "coverless": "ללא עטיפה",
     "blur-amount": "עוצמת טשטוש",
-    "smart": "חכם"
+    "smart": "חכם",
+    "track-information": "מידע על השיר",
+    "file-name": "שם הקובץ",
+    "location": "מיקום",
+    "file-type": "סוג הקובץ",
+    "file-size": "גודל הקובץ",
+    "codec": "מקודד",
+    "audio-quality": "איכות שמע",
+    "lossless": "ללא אובדן",
+    "lossy": "עם אובדן",
+    "sample-rate": "קצב דגימה",
+    "bit-depth": "עומק סיביות",
+    "channels": "ערוצים",
+    "mono": "מונו",
+    "stereo": "סטריאו"
 }

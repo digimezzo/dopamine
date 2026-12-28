@@ -500,5 +500,19 @@
     "normal-cover": "기본 앨범 아트",
     "coverless": "커버 없음",
     "blur-amount": "흐림 강도",
-    "smart": "스마트"
+    "smart": "스마트",
+    "track-information": "노래 정보",
+    "file-name": "파일 이름",
+    "location": "위치",
+    "file-type": "파일 형식",
+    "file-size": "파일 크기",
+    "codec": "코덱",
+    "audio-quality": "음질",
+    "lossless": "무손실",
+    "lossy": "손실",
+    "sample-rate": "샘플 레이트",
+    "bit-depth": "비트 심도",
+    "channels": "채널",
+    "mono": "모노",
+    "stereo": "스테레오"
 }

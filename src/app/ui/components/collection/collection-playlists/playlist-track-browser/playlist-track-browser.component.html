@@ -60,6 +60,11 @@
     <button mat-menu-item (click)="onShowInFolder()">
       <span>{{ 'show-in-folder' | translate }}</span>
     </button>
+    @if (this.selectionWatcher.selectedItems.length === 1) {
+      <button mat-menu-item (click)="onShowInformationAsync()">
+        <span>{{ 'track-information' | translate }}</span>
+      </button>
+    }
     @if (this.canRemoveFromPlaylist) {
       <mat-divider></mat-divider>
     }

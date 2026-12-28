@@ -500,5 +500,19 @@
     "normal-cover": "غلاف عادي",
     "coverless": "بدون غلاف",
     "blur-amount": "شدة الضبابية",
-    "smart": "ذكي"
+    "smart": "ذكي",
+    "track-information": "معلومات الأغنية",
+    "file-name": "اسم الملف",
+    "location": "الموقع",
+    "file-type": "نوع الملف",
+    "file-size": "حجم الملف",
+    "codec": "الترميز",
+    "audio-quality": "جودة الصوت",
+    "lossless": "بدون فقدان",
+    "lossy": "مع فقدان",
+    "sample-rate": "معدل العينة",
+    "bit-depth": "عمق البت",
+    "channels": "القنوات",
+    "mono": "أحادي",
+    "stereo": "ستيريو"
 }

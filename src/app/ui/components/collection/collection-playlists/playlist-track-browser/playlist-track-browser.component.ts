@@ -170,6 +170,14 @@ export class PlaylistTrackBrowserComponent extends BaseVirtualScrollBrowser impl
         }
     }
 
+    public async onShowInformationAsync(): Promise<void> {
+        const tracks: TrackModel[] = this.selectionWatcher.selectedItems;
+
+        if (tracks.length > 0) {
+            await this.dialogService.showTrackInformationAsync(tracks[0]);
+        }
+    }
+
     public scrollToPlayingTrack(): void {
         const playingTrackIndex: number = this.orderedTracks.findIndex((t) => t.isPlaying);
 

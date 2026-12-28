@@ -500,5 +500,19 @@
     "normal-cover": "Normale albumhoes",
     "coverless": "Zonder albumhoes",
     "blur-amount": "Vervagingsintensiteit",
-    "smart": "Slim"
+    "smart": "Slim",
+    "track-information": "Nummerinformatie",
+    "file-name": "Bestandsnaam",
+    "location": "Locatie",
+    "file-type": "Bestandstype",
+    "file-size": "Bestandsgrootte",
+    "codec": "Codec",
+    "audio-quality": "Geluidskwaliteit",
+    "lossless": "Verliesvrij",
+    "lossy": "Met verlies",
+    "sample-rate": "Samplefrequentie",
+    "bit-depth": "Bitdiepte",
+    "channels": "Kanalen",
+    "mono": "Mono",
+    "stereo": "Stereo"
 }

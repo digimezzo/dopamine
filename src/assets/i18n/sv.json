@@ -500,5 +500,19 @@
     "normal-cover": "Normal omslagsbild",
     "coverless": "Utan omslag",
     "blur-amount": "Oskärpeintensitet",
-    "smart": "Smart"
+    "smart": "Smart",
+    "track-information": "Låtinformation",
+    "file-name": "Filnamn",
+    "location": "Plats",
+    "file-type": "Filtyp",
+    "file-size": "Filstorlek",
+    "codec": "Codec",
+    "audio-quality": "Ljudkvalitet",
+    "lossless": "Förlustfri",
+    "lossy": "Förstörande",
+    "sample-rate": "Samplingsfrekvens",
+    "bit-depth": "Bitdjup",
+    "channels": "Kanaler",
+    "mono": "Mono",
+    "stereo": "Stereo"
 }

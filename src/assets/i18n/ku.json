@@ -500,5 +500,19 @@
     "normal-cover": "Bergê asayî",
     "coverless": "Bê berg",
     "blur-amount": "Rêjeya nezelaliyê",
-    "smart": "Jîr"
+    "smart": "Jîr",
+    "track-information": "زانیاری گۆرانی",
+    "file-name": "ناوی پەڕگە",
+    "location": "شوێن",
+    "file-type": "جۆری پەڕگە",
+    "file-size": "قەبارەی پەڕگە",
+    "codec": "کۆدێک",
+    "audio-quality": "کوالیتی دەنگ",
+    "lossless": "بێ لەدەستدان",
+    "lossy": "بە لەدەستدان",
+    "sample-rate": "ڕێژەی نموونە",
+    "bit-depth": "قووڵایی بیت",
+    "channels": "کەناڵەکان",
+    "mono": "مۆنۆ",
+    "stereo": "ستیریۆ"
 }

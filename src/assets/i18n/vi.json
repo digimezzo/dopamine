@@ -500,5 +500,19 @@
     "normal-cover": "Ảnh bìa thường",
     "coverless": "Không ảnh bìa",
     "blur-amount": "Độ mờ",
-    "smart": "Thông minh"
+    "smart": "Thông minh",
+    "track-information": "Thông tin bài hát",
+    "file-name": "Tên tệp",
+    "location": "Vị trí",
+    "file-type": "Loại tệp",
+    "file-size": "Kích thước tệp",
+    "codec": "Codec",
+    "audio-quality": "Chất lượng âm thanh",
+    "lossless": "Không mất dữ liệu",
+    "lossy": "Có mất dữ liệu",
+    "sample-rate": "Tần số lấy mẫu",
+    "bit-depth": "Độ sâu bit",
+    "channels": "Kênh",
+    "mono": "Đơn âm",
+    "stereo": "Âm thanh nổi"
 }

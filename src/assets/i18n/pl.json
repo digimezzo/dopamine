@@ -500,5 +500,19 @@
     "normal-cover": "Zwykła okładka",
     "coverless": "Bez okładki",
     "blur-amount": "Intensywność rozmycia",
-    "smart": "Inteligentny"
+    "smart": "Inteligentny",
+    "track-information": "Informacje o utworze",
+    "file-name": "Nazwa pliku",
+    "location": "Lokalizacja",
+    "file-type": "Typ pliku",
+    "file-size": "Rozmiar pliku",
+    "codec": "Kodek",
+    "audio-quality": "Jakość dźwięku",
+    "lossless": "Bezstratna",
+    "lossy": "Stratna",
+    "sample-rate": "Częstotliwość próbkowania",
+    "bit-depth": "Głębia bitowa",
+    "channels": "Kanały",
+    "mono": "Mono",
+    "stereo": "Stereo"
 }

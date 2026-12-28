@@ -500,5 +500,19 @@
     "normal-cover": "کاور معمولی",
     "coverless": "بدون کاور",
     "blur-amount": "شدت محو شدگی",
-    "smart": "هوشمند"
+    "smart": "هوشمند",
+    "track-information": "اطلاعات آهنگ",
+    "file-name": "نام فایل",
+    "location": "مکان",
+    "file-type": "نوع فایل",
+    "file-size": "اندازه فایل",
+    "codec": "کدک",
+    "audio-quality": "کیفیت صدا",
+    "lossless": "بدون اتلاف",
+    "lossy": "با اتلاف",
+    "sample-rate": "نرخ نمونه‌برداری",
+    "bit-depth": "عمق بیت",
+    "channels": "کانال‌ها",
+    "mono": "مونو",
+    "stereo": "استریو"
 }

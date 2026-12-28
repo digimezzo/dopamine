@@ -500,5 +500,19 @@
     "normal-cover": "Normalni omot albuma",
     "coverless": "Bez omota",
     "blur-amount": "Intenzitet zamućenja",
-    "smart": "Pametno"
+    "smart": "Pametno",
+    "track-information": "Informacije o pjesmi",
+    "file-name": "Naziv datoteke",
+    "location": "Lokacija",
+    "file-type": "Vrsta datoteke",
+    "file-size": "Veličina datoteke",
+    "codec": "Kodek",
+    "audio-quality": "Kvaliteta zvuka",
+    "lossless": "Bez gubitaka",
+    "lossy": "S gubicima",
+    "sample-rate": "Frekvencija uzorkovanja",
+    "bit-depth": "Dubina bita",
+    "channels": "Kanali",
+    "mono": "Mono",
+    "stereo": "Stereo"
 }

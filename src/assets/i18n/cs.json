@@ -500,5 +500,19 @@
     "normal-cover": "Normální obal alba",
     "coverless": "Bez obalu",
     "blur-amount": "Intenzita rozmazání",
-    "smart": "Chytrý"
+    "smart": "Chytrý",
+    "track-information": "Informace o skladbě",
+    "file-name": "Název souboru",
+    "location": "Umístění",
+    "file-type": "Typ souboru",
+    "file-size": "Velikost souboru",
+    "codec": "Kodek",
+    "audio-quality": "Kvalita zvuku",
+    "lossless": "Bezztrátová",
+    "lossy": "Ztrátová",
+    "sample-rate": "Vzorkovací frekvence",
+    "bit-depth": "Bitová hloubka",
+    "channels": "Kanály",
+    "mono": "Mono",
+    "stereo": "Stereo"
 }

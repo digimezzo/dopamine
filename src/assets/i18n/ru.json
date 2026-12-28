@@ -500,5 +500,19 @@
     "normal-cover": "Обычная обложка",
     "coverless": "Без обложки",
     "blur-amount": "Интенсивность размытия",
-    "smart": "Умный"
+    "smart": "Умный",
+    "track-information": "Сведения о композиции",
+    "file-name": "Имя файла",
+    "location": "Расположение",
+    "file-type": "Тип файла",
+    "file-size": "Размер файла",
+    "codec": "Кодек",
+    "audio-quality": "Качество звука",
+    "lossless": "Без потерь",
+    "lossy": "С потерями",
+    "sample-rate": "Частота дискретизации",
+    "bit-depth": "Разрядность",
+    "channels": "Каналы",
+    "mono": "Моно",
+    "stereo": "Стерео"
 }

@@ -22,5 +22,6 @@ export abstract class DialogServiceBase {
     public abstract showEditTracksAsync(tracks: TrackModel[]): Promise<boolean>;
     public abstract showEditAlbumsAsync(albums: AlbumModel[]): Promise<void>;
     public abstract showEditArtistAsync(artist: ArtistModel): Promise<void>;
+    public abstract showTrackInformationAsync(track: TrackModel): Promise<void>;
     public abstract cannotPlayAudioFileAsync(): Promise<void>;
 }

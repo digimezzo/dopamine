@@ -500,5 +500,19 @@
     "normal-cover": "Copertina normale",
     "coverless": "Senza copertina",
     "blur-amount": "Intensità sfocatura",
-    "smart": "Smart"
+    "smart": "Smart",
+    "track-information": "Informazioni sul brano",
+    "file-name": "Nome file",
+    "location": "Posizione",
+    "file-type": "Tipo di file",
+    "file-size": "Dimensione file",
+    "codec": "Codec",
+    "audio-quality": "Qualità audio",
+    "lossless": "Senza perdita",
+    "lossy": "Con perdita",
+    "sample-rate": "Frequenza di campionamento",
+    "bit-depth": "Profondità di bit",
+    "channels": "Canali",
+    "mono": "Mono",
+    "stereo": "Stereo"
 }

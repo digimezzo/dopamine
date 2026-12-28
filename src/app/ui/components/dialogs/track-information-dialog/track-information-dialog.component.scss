@@ -1,0 +1,11 @@
+.track-information__grid {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 20px;
+    row-gap: 6px;
+}
+
+.track-information__value {
+    overflow-wrap: anywhere;
+    user-select: text;
+}

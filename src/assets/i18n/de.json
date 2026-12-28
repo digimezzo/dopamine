@@ -500,5 +500,19 @@
     "normal-cover": "Normales Albumcover",
     "coverless": "Ohne Cover",
     "blur-amount": "Unschärfeintensität",
-    "smart": "Smart"
+    "smart": "Smart",
+    "track-information": "Titelinformationen",
+    "file-name": "Dateiname",
+    "location": "Speicherort",
+    "file-type": "Dateityp",
+    "file-size": "Dateigröße",
+    "codec": "Codec",
+    "audio-quality": "Audioqualität",
+    "lossless": "Verlustfrei",
+    "lossy": "Verlustbehaftet",
+    "sample-rate": "Abtastrate",
+    "bit-depth": "Bittiefe",
+    "channels": "Kanäle",
+    "mono": "Mono",
+    "stereo": "Stereo"
 }

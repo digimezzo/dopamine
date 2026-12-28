@@ -500,5 +500,19 @@
     "normal-cover": "Pochette normale",
     "coverless": "Sans pochette",
     "blur-amount": "Intensité du flou",
-    "smart": "Intelligent"
+    "smart": "Intelligent",
+    "track-information": "Informations sur le morceau",
+    "file-name": "Nom du fichier",
+    "location": "Emplacement",
+    "file-type": "Type de fichier",
+    "file-size": "Taille du fichier",
+    "codec": "Codec",
+    "audio-quality": "Qualité audio",
+    "lossless": "Sans perte",
+    "lossy": "Avec perte",
+    "sample-rate": "Fréquence d'échantillonnage",
+    "bit-depth": "Profondeur de bits",
+    "channels": "Canaux",
+    "mono": "Mono",
+    "stereo": "Stéréo"
 }

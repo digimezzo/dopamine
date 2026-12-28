@@ -55,6 +55,14 @@ export class TrackBrowserBase extends BaseVirtualScrollBrowser {
         }
     }
 
+    public async onShowInformationAsync(): Promise<void> {
+        const tracks: TrackModel[] = this.selectionWatcher.selectedItems;
+
+        if (tracks.length > 0) {
+            await this.dialogService.showTrackInformationAsync(tracks[0]);
+        }
+    }
+
     public async onEdit(): Promise<void> {
         const tracks: TrackModel[] = this.selectionWatcher.selectedItems;
         const userHasConfirmed: boolean = await this.dialogService.showEditTracksAsync(tracks);

@@ -215,3 +215,17 @@ exports.readMetadata = async (path, options) => {
         replayGainAlbumPeak: number(c.replayGainAlbumPeak?.ratio),
     };
 };
+
+/** Technical properties of the audio in a file. Properties which the file does not provide are 0, empty or undefined. */
+exports.readAudioProperties = async (path) => {
+    const { format: f } = /\.midi?$/i.test(path) ? await readMidi(path) : await parse(path, { skipCovers: true });
+    return {
+        codec: f.codec || '',
+        bitRate: Math.round(number(f.bitrate) / 1000),
+        sampleRate: number(f.sampleRate),
+        bitsPerSample: number(f.bitsPerSample),
+        numberOfChannels: number(f.numberOfChannels),
+        durationInMilliseconds: number(f.duration) * 1000,
+        lossless: f.lossless,
+    };
+};
