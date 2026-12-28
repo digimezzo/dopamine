@@ -73,6 +73,7 @@ export const DEFAULT_SETTINGS = {
     saveRatingToAudioFiles: false,
     tracksPageVisibleColumns: 'rating;artists;duration;number',
     tracksPageColumnsOrder: '',
+    lastFmApiKey: '',
     lastFmUsername: '',
     lastFmPassword: '',
     lastFmSessionKey: '',

@@ -3,16 +3,31 @@ import { LastfmAlbum } from '../../common/api/lastfm/lastfm-album';
 import { LastfmApi } from '../../common/api/lastfm/lastfm.api';
 import { LastfmArtist } from '../../common/api/lastfm/lastfm-artist';
 import { LastfmBiography } from '../../common/api/lastfm/lastfm-biography';
+import { SettingsMock } from '../../testing/settings-mock';
 import { LastfmDownloadProvider } from './lastfm-download.provider';
 import { OnlineArtist } from './online-artist';
 
 describe('LastfmDownloadProvider', () => {
     let lastfmApiMock: IMock<LastfmApi>;
+    let settingsMock: SettingsMock;
     let provider: LastfmDownloadProvider;
 
     beforeEach(() => {
         lastfmApiMock = Mock.ofType<LastfmApi>();
-        provider = new LastfmDownloadProvider(lastfmApiMock.object);
+        settingsMock = new SettingsMock();
+        provider = new LastfmDownloadProvider(lastfmApiMock.object, settingsMock);
+    });
+
+    it.each(['', '   ', undefined])('should not be available with API key "%s"', (apiKey) => {
+        settingsMock.lastFmApiKey = apiKey as string;
+
+        expect(provider.isAvailable()).toBeFalsy();
+    });
+
+    it('should be available with an API key', () => {
+        settingsMock.lastFmApiKey = 'key';
+
+        expect(provider.isAvailable()).toBeTruthy();
     });
 
     it('should map a Last.fm artist', async () => {

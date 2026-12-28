@@ -64,6 +64,7 @@ export class SettingsMock implements SettingsBase {
     public language: string;
     public lastFmPassword: string;
     public lastFmSessionKey: string;
+    public lastFmApiKey: string;
     public lastFmUsername: string;
     public listenbrainzToken: string;
     public listenbrainzUsername: string;

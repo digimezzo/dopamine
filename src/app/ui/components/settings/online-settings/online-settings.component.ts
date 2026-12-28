@@ -41,6 +41,13 @@ export class OnlineSettingsComponent implements OnInit, OnDestroy {
         return this._listenbrainzSignInState;
     }
 
+    public get lastFmApiKey(): string {
+        return this.settings.lastFmApiKey;
+    }
+    public set lastFmApiKey(v: string) {
+        this.settings.lastFmApiKey = v.trim();
+    }
+
     public get lastFmUserName(): string {
         return this.lastfmProvider.username;
     }

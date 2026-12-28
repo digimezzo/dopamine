@@ -54,7 +54,7 @@ export class ArtistInformationService implements ArtistInformationServiceBase {
         }
 
         if (onlineArtist == undefined) {
-            return artistInformation;
+            return this.getQuickArtistInformation(track);
         }
 
         let artistImageUrl: string = '';

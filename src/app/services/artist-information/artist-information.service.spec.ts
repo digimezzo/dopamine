@@ -212,18 +212,21 @@ describe('ArtistInformationService', () => {
             expect(artist.biography).toEqual('German biography');
         });
 
-        it('should return empty ArtistInformation when the artist is not found', async () => {
+        it('should return only the artist name when the artist is not found', async () => {
             // Arrange
             const service: ArtistInformationServiceBase = createService();
             const trackModel: TrackModel = createTrackModel('Taylor Swift');
             translatorServiceMock.setup((x) => x.get('language-code')).returns(() => 'EN');
             downloadServiceMock.setup((x) => x.getArtistAsync('Taylor Swift', 'EN')).returns(() => Promise.resolve(undefined));
+            artistInformationFactoryMock
+                .setup((x) => x.create('Taylor Swift', '', '', ''))
+                .returns(() => new ArtistInformation(undefined, 'Taylor Swift', '', '', ''));
 
             // Act
             const artist: ArtistInformation = await service.getArtistInformationAsync(trackModel);
 
             // Assert
-            expect(artist.name).toEqual('');
+            expect(artist.name).toEqual('Taylor Swift');
         });
 
         it('should return fanart artist image url when no error', async () => {

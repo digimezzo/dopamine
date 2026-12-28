@@ -31,9 +31,34 @@ describe('DownloadService', () => {
     beforeEach(() => {
         lastfmDownloadProviderMock = Mock.ofType<LastfmDownloadProvider>();
         backupProviderMock = Mock.ofType<DownloadProvider>();
+        lastfmDownloadProviderMock.setup((x) => x.isAvailable()).returns(() => true);
+        backupProviderMock.setup((x) => x.isAvailable()).returns(() => true);
         loggerMock = Mock.ofType<Logger>();
         settingsMock = new SettingsMock();
         settingsMock.downloadArtistInformation = true;
+    });
+
+    describe('unavailable providers', () => {
+        beforeEach(() => {
+            lastfmDownloadProviderMock.reset();
+            lastfmDownloadProviderMock.setup((x) => x.isAvailable()).returns(() => false);
+        });
+
+        it('should not be asked for anything', async () => {
+            const service: DownloadService = createService();
+
+            expect(await service.getArtistAsync('Artist', 'EN')).toBeUndefined();
+            expect(await service.getArtistMusicBrainzIdAsync('Artist')).toEqual('');
+            expect(await service.getAlbumArtworkUrlAsync('Artist', 'Album')).toEqual('');
+            lastfmDownloadProviderMock.verify((x) => x.getArtistAsync(It.isAny(), It.isAny(), It.isAny()), Times.never());
+            lastfmDownloadProviderMock.verify((x) => x.getAlbumArtworkUrlAsync(It.isAny(), It.isAny()), Times.never());
+        });
+
+        it('should not stop other providers from being asked', async () => {
+            backupProviderMock.setup((x) => x.getAlbumArtworkUrlAsync('Artist', 'Album')).returns(() => Promise.resolve('url'));
+
+            expect(await createServiceWithBackup().getAlbumArtworkUrlAsync('Artist', 'Album')).toEqual('url');
+        });
     });
 
     describe('getArtistAsync', () => {

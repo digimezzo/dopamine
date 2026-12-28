@@ -31,6 +31,7 @@
   </div>
   <mat-divider class="my-4"></mat-divider>
   <div class="title">{{ 'last-fm' | translate }}</div>
+  <div class="online-settings__subtitle">{{ 'scrobbling' | translate }}</div>
   <div>
     <app-toggle-switch [(isChecked)]="this.enableLastFmScrobbling"> {{ 'enable-last-fm-scrobbling' | translate }} </app-toggle-switch>
   </div>
@@ -66,6 +67,13 @@
         </div>
       }
     </div>
+  </div>
+  <div class="online-settings__subtitle mt-4">{{ 'api' | translate }}</div>
+  <div class="secondary-text">{{ 'last-fm-api-key-explanation' | translate }}</div>
+  <div class="mt-3">
+    <mat-form-field>
+      <input [(ngModel)]="this.lastFmApiKey" type="password" matInput placeholder="{{ 'api-key' | translate }}" />
+    </mat-form-field>
   </div>
   <mat-divider class="my-4"></mat-divider>
   <div class="title">{{ 'listenbrainz' | translate }}</div>

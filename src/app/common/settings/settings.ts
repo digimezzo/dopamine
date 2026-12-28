@@ -734,6 +734,15 @@ export class Settings implements SettingsBase {
         this.set('tracksPageColumnsOrder', v);
     }
 
+    // lastFmApiKey
+    public get lastFmApiKey(): string {
+        return this.get<string>('lastFmApiKey');
+    }
+
+    public set lastFmApiKey(v: string) {
+        this.set('lastFmApiKey', v);
+    }
+
     // lastFmUsername
     public get lastFmUsername(): string {
         return this.get<string>('lastFmUsername');

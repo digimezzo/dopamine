@@ -77,6 +77,7 @@ export abstract class SettingsBase {
     public abstract saveRatingToAudioFiles: boolean;
     public abstract tracksPageVisibleColumns: string;
     public abstract tracksPageColumnsOrder: string;
+    public abstract lastFmApiKey: string;
     public abstract lastFmUsername: string;
     public abstract lastFmPassword: string;
     public abstract lastFmSessionKey: string;

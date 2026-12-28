@@ -79,7 +79,7 @@ export class DownloadService implements DownloadServiceBase {
         let partialResult: T | undefined;
         let failure: { error: unknown } | undefined;
 
-        for (const provider of this.providers) {
+        for (const provider of this.providers.filter((x) => x.isAvailable())) {
             try {
                 const result: T | undefined = await request(provider);
 

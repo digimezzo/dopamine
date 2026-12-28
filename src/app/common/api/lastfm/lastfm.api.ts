@@ -10,6 +10,8 @@ import { Md5 } from 'md5-typescript';
 import fetch from 'node-fetch';
 import { SensitiveInformation } from '../../application/sensitive-information';
 import { DateTime } from '../../date-time';
+import { Logger } from '../../logger';
+import { SettingsBase } from '../../settings/settings.base';
 import { LastfmAlbum } from './lastfm-album';
 import { LastfmArtist } from './lastfm-artist';
 import { LastfmBiography } from './lastfm-biography';
@@ -17,7 +19,11 @@ import {StringUtils} from "../../utils/string-utils";
 
 @Injectable()
 export class LastfmApi {
-    public constructor(private dateTime: DateTime) {}
+    public constructor(
+        private dateTime: DateTime,
+        private settings: SettingsBase,
+        private logger: Logger,
+    ) {}
 
     public async getMobileSessionAsync(username: string, password: string): Promise<string> {
         const method: string = 'auth.getMobileSession';
@@ -44,7 +50,7 @@ export class LastfmApi {
         const parameters: Map<string, string> = new Map<string, string>([
             ['artist', artist],
             ['autocorrect', autoCorrect ? '1' : '0'],
-            ['api_key', SensitiveInformation.lastfmApiKey],
+            ['api_key', this.settings.lastFmApiKey],
         ]);
 
         if (!StringUtils.isNullOrWhiteSpace(languageCode)) {
@@ -99,7 +105,7 @@ export class LastfmApi {
             ['artist', artist],
             ['album', album],
             ['autocorrect', autoCorrect ? '1' : '0'],
-            ['api_key', SensitiveInformation.lastfmApiKey],
+            ['api_key', this.settings.lastFmApiKey],
         ]);
 
         if (!StringUtils.isNullOrWhiteSpace(languageCode)) {
@@ -264,13 +270,7 @@ export class LastfmApi {
         const url: string = `${await this.getMethodUrl(method, isSecure)}&${searchParams.toString()}`;
         const response: Response = await fetch(url, { method: 'GET', timeout: 4000 });
 
-        if (response.ok) {
-            const jsonResponse: any = await response.json();
-
-            return jsonResponse;
-        }
-
-        return undefined;
+        return await this.readResponseAsync(method, response);
     }
 
     private async performPostRequestAsync(method: string, parameters: Map<string, string>, isSecure: boolean): Promise<any> {
@@ -288,13 +288,43 @@ export class LastfmApi {
             body: searchParams,
         });
 
+        return await this.readResponseAsync(method, response);
+    }
+
+    // Failures are logged for troubleshooting. Never log the URL or the parameters: they contain keys and passwords.
+    private async readResponseAsync(method: string, response: Response): Promise<any> {
         if (response.ok) {
             const jsonResponse: any = await response.json();
+
+            if (jsonResponse?.error != undefined) {
+                this.logFailure(method, response, jsonResponse);
+            }
 
             return jsonResponse;
         }
 
+        let errorResponse: any;
+
+        try {
+            errorResponse = await response.json();
+        } catch {
+            // The body of an error response is not always JSON
+        }
+
+        this.logFailure(method, response, errorResponse);
+
         return undefined;
+    }
+
+    private logFailure(method: string, response: Response, jsonResponse: any): void {
+        const details: string =
+            jsonResponse?.error != undefined ? ` Last.fm error ${jsonResponse.error}: ${jsonResponse.message}` : '';
+
+        this.logger.warn(
+            `Request '${method}' failed with HTTP status ${response.status} (${response.statusText}).${details}`,
+            'LastfmApi',
+            'readResponseAsync',
+        );
     }
 
     private getArtistImageOfSpecifiedSize(images: any[], imageSize: string): string {
