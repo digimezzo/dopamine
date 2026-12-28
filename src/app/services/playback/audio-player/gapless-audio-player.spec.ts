@@ -22,11 +22,13 @@ describe('GaplessAudioPlayer', () => {
         sourceNodes = [];
         audioContext = {
             currentTime: 100,
+            sampleRate: 48000,
             destination: {},
             createGain: () => ({ connect: jest.fn(), gain: { setValueAtTime: jest.fn() } }),
             createAnalyser: () => ({}),
             setSinkId: jest.fn().mockResolvedValue(undefined),
             decodeAudioData: jest.fn().mockResolvedValue({ duration: 60 }),
+            createBuffer: (_: number, length: number, sampleRate: number) => ({ duration: length / sampleRate, copyToChannel: jest.fn() }),
             createBufferSource: () => {
                 const sourceNode = {
                     playbackRate: { setValueAtTime: jest.fn() },
@@ -62,7 +64,9 @@ describe('GaplessAudioPlayer', () => {
         Object.assign(globalThis, originalGlobals);
     });
 
+    // The next track is only loaded near the end of the current track
     const preloadAsync = async (number: number): Promise<void> => {
+        audioContext.currentTime = startTime(0) + 35;
         player.preloadNext(createTrack(number));
         await flushAsync();
     };
@@ -171,5 +175,106 @@ describe('GaplessAudioPlayer', () => {
         finishDecoding({ duration: 60 });
         await flushAsync();
         expect([player.progressSeconds, player.totalSeconds]).toEqual([30, 60]);
+    });
+
+    it('should only load the next track 30 seconds before the current track ends', async () => {
+        jest.useFakeTimers();
+        player.preloadNext(createTrack(2));
+
+        jest.advanceTimersByTime(29000);
+        expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+
+        jest.advanceTimersByTime(2000);
+        jest.useRealTimers();
+        await flushAsync();
+        expect(globalThis.fetch).toHaveBeenCalledTimes(2);
+    });
+
+    describe('starting with the first part of a track', () => {
+        let finishDecoding: (buffer: object) => void;
+        let finishedCount: number;
+
+        beforeEach(async () => {
+            const firstPart = {
+                duration: 12.3,
+                sampleRate: 48000,
+                numberOfChannels: 1,
+                getChannelData: () => new Float32Array(12.3 * 48000),
+            };
+            const file = new Blob([new Uint8Array(3 * 1024 * 1024)]);
+            (globalThis.fetch as jest.Mock).mockResolvedValue({ ok: true, blob: () => Promise.resolve(file) });
+            audioContext.decodeAudioData
+                .mockResolvedValueOnce(firstPart)
+                .mockReturnValueOnce(new Promise((resolve) => (finishDecoding = resolve)));
+            finishedCount = 0;
+            player.playbackFinished$.subscribe(() => finishedCount++);
+
+            player.stop();
+            sourceNodes = [];
+            await player.playAsync(createTrack(2));
+            await flushAsync();
+        });
+
+        it('should play the first part while the whole track is still being decoded', () => {
+            audioContext.currentTime = startTime(0) + 3;
+
+            expect(sourceNodes.length).toEqual(1);
+            expect(sourceNodes[0].buffer.duration).toEqual(11);
+            expect([player.progressSeconds, player.totalSeconds]).toEqual([3, 61]);
+        });
+
+        it.each([1, 1.1])('should continue with the whole track at the same sample at speed %s', async (rate) => {
+            player.stop();
+            player.setPlaybackRate(rate);
+            audioContext.decodeAudioData
+                .mockResolvedValueOnce({ duration: 12, sampleRate: 48000, numberOfChannels: 0 })
+                .mockReturnValueOnce(new Promise((resolve) => (finishDecoding = resolve)));
+            sourceNodes = [];
+            await player.playAsync(createTrack(2));
+            await flushAsync();
+
+            audioContext.currentTime = startTime(0) + 0.6;
+            finishDecoding({ duration: 60 });
+            await flushAsync();
+
+            const [switchTime, offset] = sourceNodes[1].start.mock.calls[0] as number[];
+            expect(switchTime).toEqual(startTime(0) + 0.75);
+            expect(offset).toBeCloseTo(0.75 * rate, 9);
+            expect(offset * 48000).toBeCloseTo(Math.round(offset * 48000), 6);
+            expect(sourceNodes[0].stop).toHaveBeenCalledWith(switchTime);
+
+            audioContext.currentTime = startTime(0) + 2;
+            expect(player.progressSeconds).toBeCloseTo(2 * rate, 9);
+            expect(player.totalSeconds).toEqual(60);
+        });
+
+        it('should wait for the whole track when the first part ends too early', async () => {
+            sourceNodes[0].onended();
+            expect([finishedCount, player.progressSeconds]).toEqual([0, 11]);
+
+            finishDecoding({ duration: 60 });
+            await flushAsync();
+            expect(sourceNodes[1].start.mock.calls[0][1]).toEqual(11);
+        });
+
+        it.each([
+            ['pausing', (): unknown => player.pause(), 3, true],
+            ['seeking', (): unknown => player.skipToSecondsAsync(40), 40, false],
+        ])('should continue at the right position after %s', async (_, action, position, isPaused) => {
+            audioContext.currentTime = startTime(0) + 3;
+            action();
+            expect(sourceNodes[0].stop).toHaveBeenCalled();
+            expect(player.progressSeconds).toEqual(position);
+
+            finishDecoding({ duration: 60 });
+            await flushAsync();
+            expect([player.isPaused, sourceNodes.length]).toEqual([isPaused, isPaused ? 1 : 2]);
+
+            if (isPaused) {
+                await player.resumeAsync();
+            }
+
+            expect(sourceNodes[sourceNodes.length - 1].start.mock.calls[0][1]).toEqual(position);
+        });
     });
 });
