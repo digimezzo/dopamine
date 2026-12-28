@@ -70,4 +70,21 @@ describe('LastfmApi', () => {
 
         loggerMock.verify((x) => x.warn(It.isAny(), It.isAny(), It.isAny()), Times.never());
     });
+
+    it('should send every request over HTTPS', async () => {
+        respond(false, 503, () => Promise.resolve({}));
+
+        await api.getMobileSessionAsync('user', 'password');
+        await api.getArtistInfoAsync('Artist', true, 'EN');
+        await api.getAlbumInfoAsync('Artist', 'Album', false, 'EN');
+        await api.scrobbleTrackAsync('session', 'Artist', 'Title', '', new Date());
+        await api.updateTrackNowPlayingAsync('session', 'Artist', 'Title', '', 60);
+        await api.loveTrackAsync('session', 'Artist', 'Title');
+        await api.unloveTrackAsync('session', 'Artist', 'Title');
+
+        const urls: string[] = fetchMock.mock.calls.map((call) => call[0]);
+
+        expect(urls.length).toEqual(7);
+        expect(urls.filter((url) => !url.startsWith('https://'))).toEqual([]);
+    });
 });
