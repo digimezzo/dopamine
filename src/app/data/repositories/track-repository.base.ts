@@ -31,7 +31,7 @@ export abstract class TrackRepositoryBase {
     public abstract updateRating(trackId: number, rating: number): void;
     public abstract updateLove(trackId: number, love: number): void;
     public abstract getLastModifiedTrackForAlbumKeyAsync(albumKeyIndex: string, albumKey: string): Track | undefined;
-    public abstract disableNeedsAlbumArtworkIndexing(albumKey: string): void;
+    public abstract disableNeedsAlbumArtworkIndexing(albumKeyIndex: string, albumKey: string): void;
     public abstract getPathsAndAlbumKeysStartingWith(albumKeyIndex: string, pathPrefix: string): { path: string; albumKey: string }[];
     public abstract enableNeedsAlbumArtworkIndexingForAllTracks(onlyWhenHasNoCover: boolean, albumKeyIndex: string): void;
     public abstract updateTrack(track: Track): void;

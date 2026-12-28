@@ -101,10 +101,17 @@ export class SelectionWatcher<T extends ISelectable = ISelectable> implements On
 
         SelectionWatcher.activeWatcher = this as unknown as SelectionWatcher<ISelectable>;
 
-        if (event != undefined && event.ctrlKey) {
+        // Opening the context menu must never deselect the item. On macOS, CTRL+click also opens the context menu.
+        const opensContextMenu: boolean = event.button === 2 || (event.ctrlKey && navigator.platform.startsWith('Mac'));
+
+        if (opensContextMenu) {
+            if (!item.isSelected) {
+                this.selectSingleItem(item);
+            }
+        } else if (event.ctrlKey) {
             // CTRL is pressed: add item to, or remove item from selection
             this.toggleItemSelection(item);
-        } else if (event != undefined && event.shiftKey) {
+        } else if (event.shiftKey) {
             // SHIFT is pressed: select a range of items
             this.selectItemsRange(item);
         } else {

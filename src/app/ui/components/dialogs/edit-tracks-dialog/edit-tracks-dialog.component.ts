@@ -352,7 +352,8 @@ export class EditTracksDialogComponent extends AnimatedPage implements OnInit {
         }
 
         try {
-            await this.indexingService.indexAfterTagChangeAsync(savedFileMetaDatas);
+            const albumArtworkHasChanged: boolean = this._shouldRemoveImages || this._newImageBuffer != undefined;
+            await this.indexingService.indexAfterTagChangeAsync(savedFileMetaDatas, albumArtworkHasChanged);
         } catch (e: unknown) {
             if (e instanceof Error) {
                 this.logger.error(e, 'Failed to index', 'EditTracksDialogComponent', 'saveMetadata');

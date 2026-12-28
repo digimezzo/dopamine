@@ -193,7 +193,7 @@ export class EditAlbumDialogComponent {
 
                 this.albumArtworkRepository.deleteAlbumArtworkByAlbumKey(this.album.albumKey);
                 this.albumArtworkRepository.addAlbumArtwork(new AlbumArtwork(this.album.albumKey, this.pendingArtworkCacheId, 1));
-                this.trackRepository.disableNeedsAlbumArtworkIndexing(this.album.albumKey);
+                this.trackRepository.disableNeedsAlbumArtworkIndexing(this.settings.albumKeyIndex, this.album.albumKey);
                 this.album.artworkId = this.pendingArtworkCacheId;
 
                 if (this.updateFileCovers) {

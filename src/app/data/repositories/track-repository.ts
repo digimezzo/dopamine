@@ -423,11 +423,11 @@ export class TrackRepository implements TrackRepositoryBase {
         return statement.all(pathPrefix, pathPrefix);
     }
 
-    public disableNeedsAlbumArtworkIndexing(albumKey: string): void {
+    public disableNeedsAlbumArtworkIndexing(albumKeyIndex: string, albumKey: string): void {
         const database: any = this.databaseFactory.create();
         const statement: any = database.prepare(`UPDATE Track
                                                  SET NeedsAlbumArtworkIndexing=0
-                                                 WHERE AlbumKey = ?;`);
+                                                 WHERE AlbumKey${albumKeyIndex} = ?;`);
 
         statement.run(albumKey);
     }

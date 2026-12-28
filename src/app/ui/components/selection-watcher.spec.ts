@@ -265,4 +265,31 @@ describe('SelectionWatcher', () => {
             expect(selectionWatcher.selectedItems[0]).toBe(item3);
         });
     });
+
+    describe('right-click', () => {
+        const items = () => [{ isSelected: false }, { isSelected: false }];
+        const rightClick = { button: 2, ctrlKey: true, shiftKey: false } as MouseEvent;
+
+        it('does not deselect the item when CTRL is pressed', () => {
+            const list = items();
+            const watcher = new SelectionWatcher();
+            watcher.initialize(list);
+            list[0].isSelected = true;
+
+            watcher.setSelectedItems(rightClick, list[0]);
+
+            expect(watcher.selectedItems).toEqual([list[0]]);
+        });
+
+        it('selects only the clicked item when it is outside the selection', () => {
+            const list = items();
+            const watcher = new SelectionWatcher();
+            watcher.initialize(list);
+            list[0].isSelected = true;
+
+            watcher.setSelectedItems(rightClick, list[1]);
+
+            expect(watcher.selectedItems).toEqual([list[1]]);
+        });
+    });
 });

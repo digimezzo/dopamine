@@ -177,7 +177,7 @@ describe('EditTracksDialogComponent', () => {
             metadataPatcherMock
                 .setup((x) => x.joinUnsplittableMetadata(It.isAny()))
                 .returns((values) => new MetadataPatcher().joinUnsplittableMetadata(values));
-            indexingServiceMock.setup((x) => x.indexAfterTagChangeAsync(It.isAny())).returns(() => Promise.resolve());
+            indexingServiceMock.setup((x) => x.indexAfterTagChangeAsync(It.isAny(), It.isAny())).returns(() => Promise.resolve());
 
             await component.ngOnInit();
         }
@@ -260,7 +260,7 @@ describe('EditTracksDialogComponent', () => {
 
             await component.saveMetadataAsync();
 
-            indexingServiceMock.verify((x) => x.indexAfterTagChangeAsync([second]), Times.once());
+            indexingServiceMock.verify((x) => x.indexAfterTagChangeAsync([second], false), Times.once());
         });
 
         it.each(arrayFields)('detects different lengths in %s', async (field) => {
