@@ -55,17 +55,13 @@ export class LastfmProvider implements ScrobbleProvider {
     }
 
     public async signInAsync(): Promise<void> {
-        // The password isn't saved, so it's empty after a restart. This must not end the current session.
-        if (this.signInState === SignInState.SignedIn && StringUtils.isNullOrWhiteSpace(this.password)) {
-            return;
-        }
-
         try {
             this.sessionKey = await this.lastfmApi.getMobileSessionAsync(this.username, this.password);
 
             if (!StringUtils.isNullOrWhiteSpace(this.sessionKey)) {
                 this.settings.lastFmUsername = this.username;
                 this.settings.lastFmSessionKey = this.sessionKey;
+                this.password = '';
 
                 this.logger.info(`User '${this.username}' successfully signed in to Last.fm.`, 'LastfmProvider', 'signIn');
 

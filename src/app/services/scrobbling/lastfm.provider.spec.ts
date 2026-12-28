@@ -131,6 +131,7 @@ describe('LastFmProvider', () => {
             expect(provider.signInState).toBe(SignInState.SignedIn);
             expect(settingsStub.lastFmUsername).toBe('test-user');
             expect(JSON.stringify(settingsStub)).not.toContain('test-password');
+            expect(provider.password).toBe('');
             expect(settingsStub.lastFmSessionKey).toBe('test-session-key');
         });
 
@@ -150,19 +151,6 @@ describe('LastFmProvider', () => {
             expect(provider.signInState).toBe(SignInState.Error);
             expect(settingsStub.lastFmUsername).toBe('');
             expect(settingsStub.lastFmSessionKey).toBe('');
-        });
-
-        it('should stay signed in when the password is empty, because it is not saved', async () => {
-            // Arrange
-            const provider = createComponent();
-            provider.initialize();
-
-            // Act
-            await provider.signInAsync();
-
-            // Assert
-            expect(provider.signInState).toBe(SignInState.SignedIn);
-            lastfmApiMock.verify((x) => x.getMobileSessionAsync(It.isAny(), It.isAny()), Times.never());
         });
     });
 
