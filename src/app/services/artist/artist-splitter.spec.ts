@@ -95,5 +95,14 @@ describe('ArtistSplitter', () => {
             expect(splitArtists).toContain('');
             expect(splitArtists).toContain('Artist2ft.Artist3& Artist4');
         });
+
+        it('should match longer exceptions before shorter overlapping exceptions', () => {
+            settingsMock.artistSplitSeparators = '[&]';
+            settingsMock.artistSplitExceptions = '[Earth, Wind][Earth, Wind & Fire]';
+
+            const splitArtists: string[] = splitter.splitArtists(['Earth, Wind & Fire & Guest']);
+
+            expect(splitArtists).toEqual(['Earth, Wind & Fire', 'Guest']);
+        });
     });
 });
