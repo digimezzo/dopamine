@@ -26,7 +26,7 @@ Each step is one commit that builds, passes lint and keeps existing playback wor
 
 ### A. Hear a station
 - [x] 1. Playlist resolver: URL, `.pls` or `.m3u` to a list of stream URLs. Unit tests, including bad and empty files.
-- [ ] 2. Shared audio output class (context, equalizer, analyser, output device), used by `RadioPlayer` only.
+- [x] 2. Shared audio output class (context, equalizer, analyser, output device), used by `RadioPlayer` only.
 - [ ] 3. `RadioPlayer` with connecting, playing, stopped and failed states. Tries the next URL on failure. A newer play request cancels an older one.
 - [ ] 4. `RadioPlaybackService` and coordinator. Visualizer and volume follow the active player.
 - [ ] 5. Temporary way to paste a URL and play it.
@@ -62,3 +62,4 @@ Note: the reader may open a second connection to the stream. Check the extra ban
 
 ## Notes
 - Step 1: `services/radio`. Playlists are recognized by the `.pls` or `.m3u` extension only; any other URL is treated as a stream. Nothing in the app uses it yet.
+- Step 2: `AudioOutput` in `services/playback/audio-player`. Volume is not part of it: `RadioPlayer` sets it on its audio element, like the legacy player.
