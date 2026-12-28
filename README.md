@@ -1,4 +1,7 @@
-![Dopamine](Dopamine.full.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="Dopamine.full.dark.png">
+  <img alt="Dopamine" src="Dopamine.full.png">
+</picture>
 
 # Dopamine
 
