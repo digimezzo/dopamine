@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated the Vietnamese translation (Thank you @honhatduy)
 - The notification bar is now a toast
 - Playback queue can be pinned and allows dropping files from the operating system
+- Last.fm made its API a paid feature on December 1st, 2026, so downloading artist information and album covers from Last.fm now requires your own API key. If you have Last.fm Pro, you can add it under the online settings. Scrobbling still works without a key.
 
 ### Fixed
 
