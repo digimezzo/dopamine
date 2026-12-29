@@ -44,7 +44,8 @@ Check: stations survive a restart; switching pages does not stop playback.
 
 ### C. Song titles
 - [ ] 11. ICY metadata reader, separate from the player. Test where it should run (renderer or main process). Stations without metadata must still work.
-- [ ] 12. Show current and recent titles in the right pane.
+- [ ] 12. Show current and recent titles in the right pane. Show title and artist on Now playing and the playback bar, with the station name underneath. Split the raw title on the first " - "; if that fails, show it as it is.
+- [ ] 12b. Artist info and plain (not synced) lyrics for radio, only when the title could be split. Otherwise leave them off. No Discord presence or scrobbling.
 
 Note: the reader may open a second connection to the stream. Check the extra bandwidth and whether titles drift from the audio.
 
