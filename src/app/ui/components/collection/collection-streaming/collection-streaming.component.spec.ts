@@ -102,4 +102,13 @@ describe('CollectionStreamingComponent', () => {
         coordinatorMock.verify((x) => x.closeStation(stations[0]), Times.once());
         stationServiceMock.verify((x) => x.removeStation(stations[0]), Times.once());
     });
+
+    it('should save a browsed station when it is made a favorite', () => {
+        const component = createComponent();
+        const station = new RadioStation('Found', 'http://host/found');
+
+        component.toggleFavorite(station);
+
+        stationServiceMock.verify((x) => x.saveStation(station, true), Times.once());
+    });
 });

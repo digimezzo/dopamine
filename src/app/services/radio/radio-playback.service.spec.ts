@@ -7,6 +7,7 @@ import { RadioPlayer, RadioPlayerStatus } from '../playback/audio-player/radio-p
 import { IcyMetadataReader } from './icy-metadata-reader';
 import { PlaylistResolver } from './playlist-resolver';
 import { RadioPlaybackService } from './radio-playback.service';
+import { RadioBrowserClient } from './radio-browser-client';
 
 describe('RadioPlaybackService', () => {
     const station = new RadioStation('Station', 'http://host/a.pls');
@@ -16,6 +17,7 @@ describe('RadioPlaybackService', () => {
     let readerMock: IMock<IcyMetadataReader>;
     let playerStatus: Subject<RadioPlayerStatus>;
     let service: RadioPlaybackService;
+    let clickMock: IMock<RadioBrowserClient>;
     let titles: Subject<string>;
 
     beforeEach(() => {
@@ -25,11 +27,19 @@ describe('RadioPlaybackService', () => {
         playerMock.setup((x) => x.streamUrl).returns(() => 'http://one');
         readerMock = Mock.ofType<IcyMetadataReader>();
         titles = new Subject();
+        clickMock = Mock.ofType<RadioBrowserClient>();
         readerMock.setup((x) => x.title$).returns(() => titles);
         resolverMock = Mock.ofType<PlaylistResolver>();
-        service = new RadioPlaybackService(playerMock.object, resolverMock.object, readerMock.object, Mock.ofType<Logger>().object, {
-            run: (action: () => void) => action(),
-        } as NgZone);
+        service = new RadioPlaybackService(
+            playerMock.object,
+            resolverMock.object,
+            readerMock.object,
+            Mock.ofType<Logger>().object,
+            {
+                run: (action: () => void) => action(),
+            } as NgZone,
+            clickMock.object,
+        );
     });
 
     function setupStreams(result: Promise<string[]>): void {
@@ -95,5 +105,14 @@ describe('RadioPlaybackService', () => {
         void service.playAsync(new RadioStation('Other', 'http://host/b'));
 
         expect(service.recentTitles).toEqual([]);
+    });
+
+    it('should report a click only for a Radio Browser station', async () => {
+        setupStreams(Promise.resolve(['http://one']));
+
+        await service.playAsync(station);
+        await service.playAsync({ ...station, radioBrowserUuid: 'id' });
+
+        clickMock.verify((x) => x.reportClickAsync(It.isAny()), Times.once());
     });
 });

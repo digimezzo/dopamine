@@ -1,0 +1,56 @@
+<div class="radio-browse__filters mx-1">
+    <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ 'genre' | translate }}</mat-label>
+        <mat-select [(ngModel)]="this.genre" (selectionChange)="this.searchAsync()">
+            <mat-option value="">{{ 'any' | translate }}</mat-option>
+            @for (item of this.genres; track item) {
+                <mat-option [value]="item">{{ item }}</mat-option>
+            }
+        </mat-select>
+    </mat-form-field>
+    <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ 'country' | translate }}</mat-label>
+        <mat-select [(ngModel)]="this.countryCode" (selectionChange)="this.searchAsync()">
+            <mat-option value="">{{ 'any' | translate }}</mat-option>
+            @for (country of this.countries; track $index) {
+                <mat-option [value]="country.code">{{ country.name }}</mat-option>
+            }
+        </mat-select>
+    </mat-form-field>
+    <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ 'quality' | translate }}</mat-label>
+        <mat-select [(ngModel)]="this.minimumBitrate" (selectionChange)="this.searchAsync()">
+            <mat-option [value]="0">{{ 'any' | translate }}</mat-option>
+            @for (bitrate of this.bitrates; track bitrate) {
+                <mat-option [value]="bitrate">{{ bitrate }}+ kbps</mat-option>
+            }
+        </mat-select>
+    </mat-form-field>
+</div>
+<div class="radio-browse__items mt-3">
+    @for (station of this.stations; track station.sourceUrl) {
+        <div
+            matRipple
+            class="radio-browse__row px-2 pointer"
+            [ngClass]="{ 'selected-item-background-important': this.selectedUrl === station.sourceUrl }"
+            (click)="this.stationSelected.emit(station)"
+            (dblclick)="this.stationPlayed.emit(station)"
+        >
+            <i class="mr-2 las" [ngClass]="this.activeUrl === station.sourceUrl ? 'la-volume-up accent-color-important' : 'la-broadcast-tower'"></i>
+            <span class="ellipsis">{{ station.name }}</span>
+        </div>
+    }
+    @if (this.isBusy) {
+        <mat-spinner class="m-2" [diameter]="30"></mat-spinner>
+    } @else if (this.hasFailed) {
+        <div class="m-1">{{ 'could-not-reach-radio-browser' | translate }}</div>
+        <app-icon-text-button icon="las la-redo-alt" (click)="this.loadMoreAsync()">{{ 'retry' | translate }}</app-icon-text-button>
+    } @else {
+        @if (this.stations.length === 0) {
+            <div class="m-1">{{ 'no-stations' | translate }}</div>
+        }
+        @if (this.hasMore) {
+            <app-icon-text-button class="mt-2" icon="las la-angle-down" (click)="this.loadMoreAsync()">{{ 'load-more' | translate }}</app-icon-text-button>
+        }
+    }
+</div>

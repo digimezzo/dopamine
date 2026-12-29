@@ -3,7 +3,7 @@ import type { ClientRequest, IncomingMessage } from 'http';
 import { ProductInformation } from '../../common/application/product-information';
 import { Logger } from '../../common/logger';
 import { NodeHttp } from './node-http';
-import { RadioBrowserSearch, RadioBrowserStation } from './radio-browser-station';
+import { RadioBrowserCountry, RadioBrowserSearch, RadioBrowserStation, RadioBrowserTag } from './radio-browser-station';
 
 // Returns the names of all servers
 const SERVER_LIST_URL = 'https://all.api.radio-browser.info/json/servers';
@@ -48,13 +48,18 @@ export class RadioBrowserClient {
             }
         }
 
-        const stations: unknown = await this.getFromAnyServerAsync(`/json/stations/search?${parameters.toString()}`);
+        return await this.getListAsync<RadioBrowserStation>(`/json/stations/search?${parameters.toString()}`);
+    }
 
-        if (!Array.isArray(stations)) {
-            throw new Error('Radio Browser did not return a list of stations');
-        }
+    public async getCountriesAsync(): Promise<RadioBrowserCountry[]> {
+        return await this.getListAsync<RadioBrowserCountry>('/json/countries?hidebroken=true');
+    }
 
-        return stations as RadioBrowserStation[];
+    // The most used tags, which include the genres
+    public async getTagsAsync(limit: number): Promise<RadioBrowserTag[]> {
+        return await this.getListAsync<RadioBrowserTag>(
+            `/json/tags?order=stationcount&reverse=true&hidebroken=true&limit=${String(limit)}`,
+        );
     }
 
     // Tells Radio Browser that a station is played, which determines its popularity. Never throws.
@@ -64,6 +69,16 @@ export class RadioBrowserClient {
         } catch (e: unknown) {
             this.logger.error(e, `Could not report the click of station '${stationUuid}'`, 'RadioBrowserClient', 'reportClickAsync');
         }
+    }
+
+    private async getListAsync<T>(path: string): Promise<T[]> {
+        const list: unknown = await this.getFromAnyServerAsync(path);
+
+        if (!Array.isArray(list)) {
+            throw new Error('Radio Browser did not return a list');
+        }
+
+        return list as T[];
     }
 
     private async getFromAnyServerAsync(path: string): Promise<unknown> {

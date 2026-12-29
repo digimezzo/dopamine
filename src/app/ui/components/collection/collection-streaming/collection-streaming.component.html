@@ -5,7 +5,7 @@
                 <div class="p-3">
                     @for (source of this.sources; track source) {
                         <div matRipple class="streaming-row px-2 pointer" [ngClass]="{ 'selected-item-background-important': this.selectedSource === source }" (click)="this.selectSource(source)">
-                            <i class="mr-2 las" [ngClass]="source === 'favorites' ? 'la-heart' : 'la-broadcast-tower'"></i>
+                            <i class="mr-2 las" [ngClass]="source === 'favorites' ? 'la-heart' : source === 'browse' ? 'la-search' : 'la-broadcast-tower'"></i>
                             <span class="ellipsis">{{ source | translate }}</span>
                         </div>
                     }
@@ -16,8 +16,19 @@
             <div class="streaming-list p-3">
                 <div class="pane-header d-flex justify-content-between align-items-center m-1">
                     <div>{{ this.selectedSource | translate }}</div>
-                    <app-icon-button icon="las la-plus" matTooltip="{{ 'add-station' | translate }}" (click)="this.addStationAsync()"></app-icon-button>
+                    @if (this.selectedSource !== 'browse') {
+                        <app-icon-button icon="las la-plus" matTooltip="{{ 'add-station' | translate }}" (click)="this.addStationAsync()"></app-icon-button>
+                    }
                 </div>
+                @if (this.selectedSource === 'browse') {
+                    <app-radio-browse-list
+                        class="mt-3"
+                        [selectedUrl]="this.selectedStation?.sourceUrl"
+                        [activeUrl]="this.activeUrl"
+                        (stationSelected)="this.selectStation($event)"
+                        (stationPlayed)="this.togglePlaybackAsync($event)"
+                    ></app-radio-browse-list>
+                } @else {
                 <div class="streaming-list__items mt-3">
                     @for (station of this.stations; track station.radioStationId) {
                         <div
@@ -34,6 +45,7 @@
                         <div class="m-1">{{ 'no-stations' | translate }}</div>
                     }
                 </div>
+                }
             </div>
         </as-split-area>
         <as-split-area [size]="paneLimits.sizes(leftPaneSize, centerPaneSize, rightPaneSize)[2]" [minSize]="paneLimits.minSize()" [maxSize]="paneLimits.maxSize(2)">
@@ -60,9 +72,26 @@
                                 matTooltip="{{ 'favorite' | translate }}"
                                 (click)="this.toggleFavorite(station)"
                             ></app-icon-button>
+                            @if (station.isSaved === 1) {
                             <app-icon-button class="mr-2" icon="las la-pen" matTooltip="{{ 'edit-station' | translate }}" (click)="this.editStationAsync(station)"></app-icon-button>
                             <app-icon-button icon="las la-trash" matTooltip="{{ 'remove-station' | translate }}" (click)="this.removeStationAsync(station)"></app-icon-button>
+                            } @else {
+                            <app-icon-button icon="las la-plus" matTooltip="{{ 'add-to-my-stations' | translate }}" (click)="this.saveStation(station)"></app-icon-button>
+                            }
                         </div>
+                        @if (station.genre || station.country || station.bitrate > 0) {
+                            <div class="mt-3 secondary-text">
+                                @if (station.genre) {
+                                    <div>{{ station.genre }}</div>
+                                }
+                                <div>
+                                    {{ station.country }} {{ station.codec }}
+                                    @if (station.bitrate > 0) {
+                                        {{ station.bitrate }} kbps
+                                    }
+                                </div>
+                            </div>
+                        }
                         @if (this.getCurrentTitle(station); as currentTitle) {
                             <div class="mt-4 streaming-details__heading">{{ 'now-playing' | translate }}</div>
                             <div class="mt-1">{{ currentTitle.rawTitle }}</div>

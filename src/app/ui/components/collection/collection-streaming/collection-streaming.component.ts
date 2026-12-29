@@ -12,7 +12,7 @@ import { RadioTitle } from '../../../../services/radio/radio-title';
 import { SearchServiceBase } from '../../../../services/search/search.service.base';
 import { TranslatorServiceBase } from '../../../../services/translator/translator.service.base';
 
-export type StreamingSource = 'favorites' | 'my-stations';
+export type StreamingSource = 'favorites' | 'my-stations' | 'browse';
 
 @Component({
     selector: 'app-collection-streaming',
@@ -32,7 +32,7 @@ export class CollectionStreamingComponent implements OnInit {
         private logger: Logger,
     ) {}
 
-    public readonly sources: StreamingSource[] = ['favorites', 'my-stations'];
+    public readonly sources: StreamingSource[] = ['favorites', 'my-stations', 'browse'];
     public selectedSource: StreamingSource = 'my-stations';
     public selectedStation: RadioStation | undefined;
     private allStations: RadioStation[] = [];
@@ -73,8 +73,19 @@ export class CollectionStreamingComponent implements OnInit {
         this.selectedStation = undefined;
     }
 
+    // A station which was found by browsing may already be saved
     public selectStation(station: RadioStation): void {
-        this.selectedStation = station;
+        this.selectedStation = this.allStations.find((x) => x.sourceUrl === station.sourceUrl) ?? station;
+    }
+
+    public get activeUrl(): string | undefined {
+        const station: RadioStation | undefined = this.playbackCoordinator.currentStation;
+
+        return station != undefined && this.isActive(station) ? station.sourceUrl : undefined;
+    }
+
+    public saveStation(station: RadioStation, isFavorite: boolean = false): void {
+        this.tryChange(() => this.radioStationService.saveStation(station, isFavorite), 'saveStation');
     }
 
     // The status of the radio, when it is playing or trying to play this station
@@ -140,6 +151,11 @@ export class CollectionStreamingComponent implements OnInit {
     }
 
     public toggleFavorite(station: RadioStation): void {
+        if (station.isSaved !== 1) {
+            this.saveStation(station, true);
+            return;
+        }
+
         this.tryChange(() => this.radioStationService.toggleFavorite(station), 'toggleFavorite');
     }
 
@@ -169,6 +185,18 @@ export class CollectionStreamingComponent implements OnInit {
             this.logger.error(e, 'Could not get the radio stations', 'CollectionStreamingComponent', 'loadStations');
         }
 
-        this.selectedStation = this.allStations.find((x) => x.radioStationId === this.selectedStation?.radioStationId);
+        const selected: RadioStation | undefined = this.selectedStation;
+
+        if (selected == undefined) {
+            return;
+        }
+
+        const saved: RadioStation | undefined = this.allStations.find((x) =>
+            selected.isSaved === 1 ? x.radioStationId === selected.radioStationId : x.sourceUrl === selected.sourceUrl,
+        );
+
+        // While browsing, a removed station stays selected, as one which is not saved
+        const unsaved: RadioStation | undefined = this.selectedSource === 'browse' ? { ...selected, isSaved: 0, isFavorite: 0 } : undefined;
+        this.selectedStation = saved ?? unsaved;
     }
 }

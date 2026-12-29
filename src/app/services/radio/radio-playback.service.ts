@@ -5,6 +5,7 @@ import { RadioPlayer, RadioPlayerStatus } from '../playback/audio-player/radio-p
 import { PlaylistResolver } from './playlist-resolver';
 import { IcyMetadataReader } from './icy-metadata-reader';
 import { RadioTitle } from './radio-title';
+import { RadioBrowserClient } from './radio-browser-client';
 import { RadioStation } from '../../data/entities/radio-station';
 
 const MAXIMUM_RECENT_TITLES = 20;
@@ -24,6 +25,7 @@ export class RadioPlaybackService {
         private icyMetadataReader: IcyMetadataReader,
         private logger: Logger,
         private zone: NgZone,
+        private radioBrowserClient: RadioBrowserClient,
     ) {
         this.radioPlayer.status$.subscribe((status) => this._status.next(status));
         this.status$.subscribe((status) => this.readTitles(status));
@@ -65,6 +67,11 @@ export class RadioPlaybackService {
 
         this._currentStation = station;
         this._status.next('connecting');
+
+        // Radio Browser ranks its stations by how often they are played. Playing does not wait for this.
+        if (station.radioBrowserUuid !== '') {
+            void this.radioBrowserClient.reportClickAsync(station.radioBrowserUuid);
+        }
 
         let streamUrls: string[];
 

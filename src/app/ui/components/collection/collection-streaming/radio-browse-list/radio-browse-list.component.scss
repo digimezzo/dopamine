@@ -1,0 +1,25 @@
+.radio-browse__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    mat-form-field {
+        flex: 1 1 130px;
+        min-width: 0;
+    }
+}
+
+.radio-browse__items {
+    overflow-y: auto;
+}
+
+.radio-browse__row {
+    display: flex;
+    align-items: center;
+    height: 30px;
+    border-radius: 6px;
+}
+
+.radio-browse__row:hover {
+    background: var(--theme-hovered-item-background);
+}

@@ -21,3 +21,12 @@ export interface RadioBrowserSearch {
     offset?: number;
     limit?: number;
 }
+
+export interface RadioBrowserCountry {
+    name: string;
+    iso_3166_1: string;
+}
+
+export interface RadioBrowserTag {
+    name: string;
+}

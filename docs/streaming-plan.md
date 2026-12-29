@@ -51,7 +51,7 @@ Note: the reader may open a second connection to the stream. Check the extra ban
 
 ### D. Discovery
 - [x] 13. Radio Browser client: server lookup with fallback, a `Dopamine/<version>` user agent, click reporting.
-- [ ] 14. Browse source: search, genre, country and quality filters, paging, save to favorites.
+- [x] 14. Browse source: search, genre, country and quality filters, paging, save to favorites.
 
 ### E. Finish
 - [ ] 15. Translations, offline and dead-stream messages, recently played.
@@ -77,3 +77,4 @@ Note: the reader may open a second connection to the stream. Check the extra ban
 - Step 12: `RadioTitle` splits the raw title. `RadioPlaybackService` keeps the current title and up to 20 titles of the last played station, in memory only, and enters the Angular zone because titles come from Node. `PlaybackInformationComponent` covers all playback bars and Now playing. The right pane shows the titles. `recent-titles` is English in all language files. System media controls still show the station name only.
 - Step 12b: the Lyrics and Artist pages are available for radio when the title has an artist (`PlaybackCoordinator.hasArtistPages`), and follow title changes. Lyrics are plain, online only (needs the download lyrics setting), and are neither cached nor saved. An open page stays open and empty for a title without an artist.
 - Step 13: `RadioBrowserClient` in `services/radio` with `searchAsync` and `reportClickAsync`, over Node's HTTP client so the user agent can be set. Server names come from `all.api.radio-browser.info/json/servers`; `de1` and `fi1` are the fallback. Nothing uses it yet. Step 14: call `reportClickAsync` when a Radio Browser station is played (saved stations do not store its `stationuuid` yet), and decide about SomaFM results. Not tried against the real service.
+- Step 14: Browse is a third source (`RadioBrowseListComponent`, `RadioBrowseService`). The search box searches by name; genre (100 most used tags), country and minimum bitrate filter; 50 per page. SomaFM results are hidden. Saved results keep their Radio Browser ID, and playing one reports a click. New strings are English in all language files.

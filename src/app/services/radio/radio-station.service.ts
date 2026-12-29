@@ -35,6 +35,25 @@ export class RadioStationService {
         }
     }
 
+    // Saves a station which was found in Radio Browser, with its details
+    public saveStation(station: RadioStation, isFavorite: boolean): void {
+        const existing: RadioStation | undefined = this.repository.getRadioStationBySourceUrl(station.sourceUrl);
+        const saved: RadioStation = {
+            ...station,
+            radioStationId: existing?.radioStationId as number,
+            isSaved: 1,
+            isFavorite: isFavorite || existing?.isFavorite === 1 ? 1 : 0,
+            dateAdded: (existing?.dateAdded ?? 0) > 0 ? existing!.dateAdded : this.dateTime.convertDateToTicks(new Date()),
+            dateLastPlayed: existing?.dateLastPlayed ?? 0,
+        };
+
+        if (existing == undefined) {
+            this.repository.addRadioStation(saved);
+        } else {
+            this.repository.updateRadioStation(saved);
+        }
+    }
+
     /**
      * Returns false when another saved station already has this URL.
      */
@@ -49,7 +68,9 @@ export class RadioStationService {
             this.repository.deleteRadioStation(other.radioStationId);
         }
 
-        this.repository.updateRadioStation({ ...station, name, sourceUrl: url });
+        // With another URL it is no longer the station which Radio Browser knows
+        const radioBrowserUuid: string = url === station.sourceUrl ? station.radioBrowserUuid : '';
+        this.repository.updateRadioStation({ ...station, name, sourceUrl: url, radioBrowserUuid });
 
         return true;
     }
