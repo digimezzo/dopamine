@@ -14,6 +14,7 @@ describe('validate i18n', () => {
         'confirm-remove-prefix',
         'remove-prefix',
         'remove-prefix-error',
+        'streaming',
         'add-folder',
         'add-folder-error',
         'add-folders-with-your-music',

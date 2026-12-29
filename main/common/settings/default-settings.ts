@@ -69,6 +69,7 @@ export const DEFAULT_SETTINGS = {
     showTracksPage: true,
     showPlaylistsPage: true,
     showFoldersPage: true,
+    showStreamingPage: true,
     showRating: true,
     saveRatingToAudioFiles: false,
     tracksPageVisibleColumns: 'rating;artists;duration;number',

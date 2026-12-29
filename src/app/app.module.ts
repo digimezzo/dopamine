@@ -80,6 +80,7 @@ import { ArtistsPersister } from './ui/components/collection/collection-artists/
 import { ArtistsTracksPersister } from './ui/components/collection/collection-artists/artists-tracks-persister';
 import { CollectionArtistsComponent } from './ui/components/collection/collection-artists/collection-artists.component';
 import { CollectionFoldersComponent } from './ui/components/collection/collection-folders/collection-folders.component';
+import { CollectionStreamingComponent } from './ui/components/collection/collection-streaming/collection-streaming.component';
 import { FolderTracksPersister } from './ui/components/collection/collection-folders/folder-tracks-persister';
 import { FoldersPersister } from './ui/components/collection/collection-folders/folders-persister';
 import { CollectionGenresComponent } from './ui/components/collection/collection-genres/collection-genres.component';
@@ -424,6 +425,7 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         AboutComponent,
         ComponentsComponent,
         CollectionFoldersComponent,
+        CollectionStreamingComponent,
         CollectionPlaybackPaneComponent,
         HighlightsPlaybackPaneComponent,
         VolumeControlComponent,

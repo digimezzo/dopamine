@@ -86,6 +86,7 @@ export class SettingsMock implements SettingsBase {
     public showArtistsPage: boolean;
     public showAudioVisualizer: boolean;
     public showFoldersPage: boolean;
+    public showStreamingPage: boolean;
     public showGenresPage: boolean;
     public showIconInNotificationArea: boolean;
     public showLove: boolean;

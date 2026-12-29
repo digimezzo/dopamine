@@ -35,7 +35,7 @@ Check: Radio Paradise plays (see the SomaFM note below); equalizer and visualize
 
 ### B. Streaming screen
 - [x] 6. Station entity, repository and migration, with tests.
-- [ ] 7. Streaming page in the sub menu, with a show/hide setting (follow `showFoldersPage`).
+- [x] 7. Streaming page in the sub menu, with a show/hide setting (follow `showFoldersPage`).
 - [ ] 8. Panes: My stations and Favorites, add, edit and remove. Remove the temporary input from step 5.
 - [ ] 9. Playback controls show station name and "Live".
 - [ ] 10. Media keys and system media info. Decide Discord and scrobbling behavior.
@@ -67,3 +67,4 @@ Note: the reader may open a second connection to the stream. Check the extra ban
 - Step 5: temporary input at the top of Settings, Behavior. Remove it, `playRadioUrlAsync`, `stopRadio` and `radioUrl` in step 8.
 - SomaFM refuses streams under `npm start` (page served from localhost) but plays in a built app (`npm run electron:local`). Their terms (https://somafm.com/contact/tos.html) do not permit third-party clients: ship no SomaFM presets, artwork or now playing data, and do not scrobble it. Users can add their own URLs. Consider this for Radio Browser results (step 14).
 - Step 6: table `RadioStation` (`Migration16`), `RadioStationRepository`. `SourceUrl` is unique. `data/entities/radio-station.ts` is the only station type. Nothing reads or writes stations yet.
+- Step 7: page 6, `collection-streaming` component, `showStreamingPage` setting (on by default). The `streaming` key is in English in all language files.

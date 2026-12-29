@@ -698,6 +698,15 @@ export class Settings implements SettingsBase {
         this.set('showFoldersPage', v);
     }
 
+    // showStreamingPage
+    public get showStreamingPage(): boolean {
+        return this.get<boolean>('showStreamingPage');
+    }
+
+    public set showStreamingPage(v: boolean) {
+        this.set('showStreamingPage', v);
+    }
+
     // saveRatingToAudioFiles
     public get saveRatingToAudioFiles(): boolean {
         return this.get<boolean>('saveRatingToAudioFiles');

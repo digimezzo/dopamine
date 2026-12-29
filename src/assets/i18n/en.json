@@ -35,6 +35,7 @@
     "tracks": "Songs",
     "playlists": "Playlists",
     "folders": "Folders",
+    "streaming": "Streaming",
     "folder": "Folder",
     "add-folder": "Add a folder",
     "no-folders-in-collection": "There are no folders in your collection",
