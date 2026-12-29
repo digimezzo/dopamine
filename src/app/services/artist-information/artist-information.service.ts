@@ -22,7 +22,7 @@ export class ArtistInformationService implements ArtistInformationServiceBase {
 
     private cachedArtistInformation: ArtistInformation = ArtistInformation.empty();
 
-    public getQuickArtistInformation(track: TrackModel | undefined): ArtistInformation {
+    public getQuickArtistInformation(track: Pick<TrackModel, 'rawFirstArtist'> | undefined): ArtistInformation {
         if (track == undefined) {
             return ArtistInformation.empty();
         }
@@ -30,7 +30,7 @@ export class ArtistInformationService implements ArtistInformationServiceBase {
         return this.artistInformationFactory.create(track.rawFirstArtist, '', '', '');
     }
 
-    public async getArtistInformationAsync(track: TrackModel | undefined): Promise<ArtistInformation> {
+    public async getArtistInformationAsync(track: Pick<TrackModel, 'rawFirstArtist'> | undefined): Promise<ArtistInformation> {
         let artistInformation: ArtistInformation = ArtistInformation.empty();
 
         if (track == undefined) {

@@ -20,6 +20,7 @@ describe('NowPlayingNavigationService', () => {
 
     let coordinatorMock: IMock<PlaybackCoordinator>;
     let activeSource: PlaybackSource;
+    let hasArtistPages: boolean = false;
     let activeSourceChanged: Subject<PlaybackSource>;
 
     beforeEach(() => {
@@ -27,6 +28,7 @@ describe('NowPlayingNavigationService', () => {
         activeSourceChanged = new Subject();
         coordinatorMock = Mock.ofType<PlaybackCoordinator>();
         coordinatorMock.setup((x) => x.activeSource).returns(() => activeSource);
+        coordinatorMock.setup((x) => x.hasArtistPages).returns(() => hasArtistPages);
         coordinatorMock.setup((x) => x.activeSourceChanged$).returns(() => activeSourceChanged);
         playbackInformationServiceMock = Mock.ofType<PlaybackInformationService>();
 
@@ -235,12 +237,23 @@ describe('NowPlayingNavigationService', () => {
             (page) => {
                 const service: NowPlayingNavigationServiceBase = createSut();
                 activeSource = 'radio';
+                hasArtistPages = false;
 
                 service.navigate(page);
 
                 expect(service.currentNowPlayingPage).toEqual(NowPlayingPage.showcase);
             },
         );
+
+        it.each([NowPlayingPage.lyrics, NowPlayingPage.artistInformation])('should allow page %s for a song with an artist', (page) => {
+            const service: NowPlayingNavigationServiceBase = createSut();
+            activeSource = 'radio';
+            hasArtistPages = true;
+
+            service.navigate(page);
+
+            expect(service.currentNowPlayingPage).toEqual(page);
+        });
 
         it('should allow the visualization', () => {
             const service: NowPlayingNavigationServiceBase = createSut();

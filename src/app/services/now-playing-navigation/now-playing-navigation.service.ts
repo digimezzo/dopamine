@@ -62,8 +62,12 @@ export class NowPlayingNavigationService implements NowPlayingNavigationServiceB
     public navigated$: Observable<NowPlayingPage> = this.navigated.asObservable();
 
     public navigate(nowPlayingPage: NowPlayingPage) {
-        // These pages are about a track. A station only has the showcase and the visualization.
-        if (this.isRadioActive && nowPlayingPage !== NowPlayingPage.visualization) {
+        const isArtistPage: boolean = nowPlayingPage === NowPlayingPage.lyrics || nowPlayingPage === NowPlayingPage.artistInformation;
+        const isAvailable: boolean =
+            nowPlayingPage === NowPlayingPage.visualization || (isArtistPage && this.playbackCoordinator.hasArtistPages);
+
+        // A station always has the showcase and the visualization
+        if (this.isRadioActive && !isAvailable) {
             nowPlayingPage = NowPlayingPage.showcase;
         }
 

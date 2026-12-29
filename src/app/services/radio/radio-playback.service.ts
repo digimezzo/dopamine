@@ -1,5 +1,5 @@
 import { Injectable, NgZone } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { Logger } from '../../common/logger';
 import { RadioPlayer, RadioPlayerStatus } from '../playback/audio-player/radio-player';
 import { PlaylistResolver } from './playlist-resolver';
@@ -15,6 +15,7 @@ export class RadioPlaybackService {
     private _currentStation: RadioStation | undefined;
     private _currentTitle: RadioTitle | undefined;
     private _titles: RadioTitle[] = [];
+    private readonly _titleChanged: Subject<void> = new Subject();
     private _requestId: number = 0;
 
     public constructor(
@@ -40,6 +41,8 @@ export class RadioPlaybackService {
     public get recentTitles(): RadioTitle[] {
         return this._currentTitle == undefined ? this._titles : this._titles.slice(1);
     }
+
+    public readonly titleChanged$: Observable<void> = this._titleChanged.asObservable();
 
     public get status(): RadioPlayerStatus {
         return this._status.value;
@@ -97,6 +100,7 @@ export class RadioPlaybackService {
     private setTitle(rawTitle: string): void {
         if (rawTitle === '') {
             this._currentTitle = undefined;
+            this._titleChanged.next();
             return;
         }
 
@@ -106,6 +110,8 @@ export class RadioPlaybackService {
         if (this._titles[0]?.rawTitle !== rawTitle) {
             this._titles = [this._currentTitle, ...this._titles].slice(0, MAXIMUM_RECENT_TITLES);
         }
+
+        this._titleChanged.next();
     }
 
     private readTitles(status: RadioPlayerStatus): void {

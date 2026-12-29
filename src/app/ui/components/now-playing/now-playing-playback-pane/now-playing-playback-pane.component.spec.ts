@@ -1,3 +1,5 @@
+import { Subject } from 'rxjs';
+import { PlaybackCoordinator } from '../../../../services/playback/playback-coordinator';
 import { PlaybackQueueDockService } from '../../../../services/playback-queue-dock/playback-queue-dock.service';
 import { IMock, Mock, Times } from 'typemoq';
 import { NowPlayingPlaybackPaneComponent } from './now-playing-playback-pane.component';
@@ -10,7 +12,12 @@ describe('NowPlayingPlaybackPaneComponent', () => {
     let nowPlayingNavigationServiceMock: IMock<NowPlayingNavigationServiceBase>;
     let dockServiceMock: IMock<PlaybackQueueDockService>;
 
+    let playbackCoordinatorMock: IMock<PlaybackCoordinator>;
+
     beforeEach(() => {
+        playbackCoordinatorMock = Mock.ofType<PlaybackCoordinator>();
+        playbackCoordinatorMock.setup((x) => x.activeSource).returns(() => 'tracks');
+        playbackCoordinatorMock.setup((x) => x.radioTitleChanged$).returns(() => new Subject<void>());
         dockServiceMock = Mock.ofType<PlaybackQueueDockService>();
         navigationServiceMock = Mock.ofType<NavigationServiceBase>();
         nowPlayingNavigationServiceMock = Mock.ofType<NowPlayingNavigationServiceBase>();
@@ -21,6 +28,7 @@ describe('NowPlayingPlaybackPaneComponent', () => {
             navigationServiceMock.object,
             nowPlayingNavigationServiceMock.object,
             dockServiceMock.object,
+            playbackCoordinatorMock.object,
         );
     }
 

@@ -62,6 +62,18 @@ export class LyricsService implements LyricsServiceBase {
         return LyricsModel.empty(track);
     }
 
+    // A station has no files, and its songs are not in sync with anything, so only plain online lyrics
+    public async getRadioLyricsAsync(artist: string, title: string): Promise<LyricsModel> {
+        if (!this.settings.downloadLyricsOnline) {
+            return LyricsModel.empty(undefined);
+        }
+
+        const song = { path: '', rawFirstArtist: artist, rawTitle: title, rawAlbumTitle: '', durationInMilliseconds: 0 } as TrackModel;
+        const lyrics: LyricsModel = await this.tryGetLyricsAsync(song, this.onlineLyricsGetter, 'online');
+
+        return LyricsModel.plain(undefined, lyrics.sourceName, lyrics.sourceType, lyrics.plainText);
+    }
+
     private async tryGetLyricsAsync(track: TrackModel, getter: ILyricsGetter, source: string): Promise<LyricsModel> {
         try {
             return (await getter.getLyricsAsync(track)) ?? LyricsModel.empty(track);

@@ -63,6 +63,15 @@ export class PlaybackCoordinator {
         return this._activeSource === 'radio' ? this.radioPlaybackService.currentTitle : undefined;
     }
 
+    public get radioTitleChanged$(): Observable<void> {
+        return this.radioPlaybackService.titleChanged$;
+    }
+
+    // Lyrics and artist information need an artist, which not every station title has
+    public get hasArtistPages(): boolean {
+        return this._activeSource === 'tracks' || (this.radioTitle?.artist ?? '') !== '';
+    }
+
     public get recentRadioTitles(): RadioTitle[] {
         return this.radioPlaybackService.recentTitles;
     }
