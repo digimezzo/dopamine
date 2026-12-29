@@ -1,3 +1,4 @@
+import { PlaybackCoordinator } from '../playback/playback-coordinator';
 import { Injectable } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { DateProxy } from '../../common/io/date-proxy';
@@ -18,6 +19,7 @@ export class DiscordService {
 
     public constructor(
         private playbackService: PlaybackService,
+        private playbackCoordinator: PlaybackCoordinator,
         private translatorService: TranslatorServiceBase,
         private dateProxy: DateProxy,
         private ipcProxy: IpcProxyBase,
@@ -66,6 +68,12 @@ export class DiscordService {
         );
 
         this._subscription.add(
+            this.playbackCoordinator.activeSourceChanged$.subscribe(() => {
+                this.updatePresence();
+            }),
+        );
+
+        this._subscription.add(
             this.playbackService.playbackStopped$.subscribe(() => {
                 this.clearPresence();
             }),
@@ -98,6 +106,12 @@ export class DiscordService {
         }
 
         this._updatePresenceTimeout = setTimeout(() => {
+            // Radio is not shown on Discord, and neither is the track which was paused for it
+            if (this.playbackCoordinator.activeSource === 'radio') {
+                this.clearPresence();
+                return;
+            }
+
             if (this.playbackService.currentTrack == undefined) {
                 this.logger.info(`No currentTrack was found. Not setting Discord Rich Presence.`, 'DiscordService', 'updatePresence');
                 return;

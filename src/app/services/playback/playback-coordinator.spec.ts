@@ -3,6 +3,8 @@ import { Subject } from 'rxjs';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { AudioOutputDeviceService } from '../audio-output-device/audio-output-device.service';
 import { RadioPlaybackService } from '../radio/radio-playback.service';
+import { MediaSessionService } from '../media-session/media-session.service';
+import { RadioPlayerStatus } from './audio-player/radio-player';
 import { PlaybackCoordinator } from './playback-coordinator';
 import { PlaybackService } from './playback.service';
 
@@ -16,6 +18,10 @@ describe('PlaybackCoordinator', () => {
     let volumeChanged: Subject<number>;
     let deviceRemoved: Subject<void>;
     let coordinator: PlaybackCoordinator;
+    let mediaSessionMock: IMock<MediaSessionService>;
+    let playEvent: Subject<void>;
+    let nextTrackEvent: Subject<void>;
+    let radioStatus: Subject<RadioPlayerStatus>;
 
     beforeEach(() => {
         playbackStarted = new Subject();
@@ -34,7 +40,22 @@ describe('PlaybackCoordinator', () => {
         deviceServiceMock.setup((x) => x.usedDeviceRemoved$).returns(() => deviceRemoved);
         radioMock = Mock.ofType<RadioPlaybackService>();
 
-        coordinator = new PlaybackCoordinator(playbackServiceMock.object, radioMock.object, deviceServiceMock.object);
+        playEvent = new Subject();
+        nextTrackEvent = new Subject();
+        radioStatus = new Subject();
+        mediaSessionMock = Mock.ofType<MediaSessionService>();
+        mediaSessionMock.setup((x) => x.playEvent$).returns(() => playEvent);
+        mediaSessionMock.setup((x) => x.pauseEvent$).returns(() => new Subject());
+        mediaSessionMock.setup((x) => x.previousTrackEvent$).returns(() => new Subject());
+        mediaSessionMock.setup((x) => x.nextTrackEvent$).returns(() => nextTrackEvent);
+        radioMock.setup((x) => x.status$).returns(() => radioStatus);
+
+        coordinator = new PlaybackCoordinator(
+            playbackServiceMock.object,
+            radioMock.object,
+            mediaSessionMock.object,
+            deviceServiceMock.object,
+        );
     });
 
     it('should keep the radio volume in sync', () => {
@@ -112,5 +133,33 @@ describe('PlaybackCoordinator', () => {
 
         expect(coordinator.activeSource).toEqual('tracks');
         radioMock.verify((x) => x.stop(), Times.once());
+    });
+
+    it('should send media keys to the tracks when tracks are active', () => {
+        playEvent.next();
+        nextTrackEvent.next();
+
+        playbackServiceMock.verify((x) => x.togglePlaybackAsync(), Times.once());
+        playbackServiceMock.verify((x) => x.playNextAsync(), Times.once());
+    });
+
+    it('should not start a track on next while radio is active', async () => {
+        await coordinator.playStationAsync(station);
+
+        nextTrackEvent.next();
+
+        playbackServiceMock.verify((x) => x.playNextAsync(), Times.never());
+    });
+
+    it('should show the station in the media session', async () => {
+        radioMock.setup((x) => x.currentStation).returns(() => station);
+        await coordinator.playStationAsync(station);
+
+        radioStatus.next('playing');
+        radioStatus.next('stopped');
+
+        mediaSessionMock.verify((x) => x.showStation('Station', true), Times.once());
+        mediaSessionMock.verify((x) => x.showStation('Station', false), Times.once());
+        mediaSessionMock.verify((x) => x.keepAlive(), Times.once());
     });
 });

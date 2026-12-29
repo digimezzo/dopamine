@@ -1,3 +1,4 @@
+import { PlaybackCoordinator } from '../playback/playback-coordinator';
 import { Observable, Subject } from 'rxjs';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { DateTime } from '../../common/date-time';
@@ -18,6 +19,7 @@ import { SettingsMock } from '../../testing/settings-mock';
 
 describe('DiscordService', () => {
     let playbackServiceMock: IMock<PlaybackService>;
+    let coordinatorMock: IMock<PlaybackCoordinator>;
     let dateTimeMock: IMock<DateTime>;
     let translatorServiceMock: IMock<TranslatorServiceBase>;
     let dateProxyMock: IMock<DateProxy>;
@@ -35,6 +37,8 @@ describe('DiscordService', () => {
 
     beforeEach(() => {
         playbackServiceMock = Mock.ofType<PlaybackService>();
+        coordinatorMock = Mock.ofType<PlaybackCoordinator>();
+        coordinatorMock.setup((x) => x.activeSourceChanged$).returns(() => new Subject());
         dateTimeMock = Mock.ofType<DateTime>();
         translatorServiceMock = Mock.ofType<TranslatorServiceBase>();
         dateProxyMock = Mock.ofType<DateProxy>();
@@ -88,6 +92,7 @@ describe('DiscordService', () => {
     function createDiscordService(): DiscordService {
         return new DiscordService(
             playbackServiceMock.object,
+            coordinatorMock.object,
             translatorServiceMock.object,
             dateProxyMock.object,
             ipcProxyMock.object,

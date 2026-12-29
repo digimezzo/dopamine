@@ -813,30 +813,6 @@ export class PlaybackService {
                 }
             }),
         );
-
-        this.subscription.add(
-            this.mediaSessionService.playEvent$.subscribe(() => {
-                void this.togglePlaybackAsync();
-            }),
-        );
-
-        this.subscription.add(
-            this.mediaSessionService.pauseEvent$.subscribe(() => {
-                void this.togglePlaybackAsync();
-            }),
-        );
-
-        this.subscription.add(
-            this.mediaSessionService.previousTrackEvent$.subscribe(() => {
-                void this.playPreviousAsync();
-            }),
-        );
-
-        this.subscription.add(
-            this.mediaSessionService.nextTrackEvent$.subscribe(() => {
-                void this.playNextAsync();
-            }),
-        );
     }
 
     private applyVolumeFromSettings(): void {

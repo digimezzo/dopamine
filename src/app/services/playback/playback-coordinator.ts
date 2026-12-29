@@ -1,9 +1,11 @@
 import { Injectable } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
 import { AudioOutputDeviceService } from '../audio-output-device/audio-output-device.service';
+import { MediaSessionService } from '../media-session/media-session.service';
 import { RadioPlaybackService } from '../radio/radio-playback.service';
 import { RadioStation } from '../../data/entities/radio-station';
 import { RadioPlayerStatus } from './audio-player/radio-player';
+import { TrackModel } from '../track/track-model';
 import { PlaybackService } from './playback.service';
 
 export type PlaybackSource = 'tracks' | 'radio';
@@ -19,13 +21,25 @@ export class PlaybackCoordinator {
     public constructor(
         private playbackService: PlaybackService,
         private radioPlaybackService: RadioPlaybackService,
+        private mediaSessionService: MediaSessionService,
         audioOutputDeviceService: AudioOutputDeviceService,
     ) {
+        // Media keys and the media controls of the system
+        this.mediaSessionService.playEvent$.subscribe(() => void this.togglePlaybackAsync());
+        this.mediaSessionService.pauseEvent$.subscribe(() => void this.togglePlaybackAsync());
+        this.mediaSessionService.previousTrackEvent$.subscribe(() => void this.playPreviousAsync());
+        this.mediaSessionService.nextTrackEvent$.subscribe(() => void this.playNextAsync());
+        this.radioPlaybackService.status$.subscribe((status) => this.showStationInMediaSession(status));
+
         this.radioPlaybackService.setVolume(this.playbackService.volume);
         this.playbackService.volumeChanged$.subscribe((volume) => this.radioPlaybackService.setVolume(volume));
         this.playbackService.playbackStarted$.subscribe(() => this.switchToTracks());
         this.playbackService.playbackResumed$.subscribe(() => this.switchToTracks());
         audioOutputDeviceService.usedDeviceRemoved$.subscribe(() => this.radioPlaybackService.stop());
+    }
+
+    public get radioStatus$(): Observable<RadioPlayerStatus> {
+        return this.radioPlaybackService.status$;
     }
 
     public readonly activeSourceChanged$: Observable<PlaybackSource> = this.activeSourceChanged.asObservable();
@@ -91,6 +105,19 @@ export class PlaybackCoordinator {
         }
     }
 
+    // Radio has no previous or next. Without this check, they would unexpectedly start a track.
+    public async playPreviousAsync(): Promise<void> {
+        if (this._activeSource === 'tracks') {
+            await this.playbackService.playPreviousAsync();
+        }
+    }
+
+    public async playNextAsync(): Promise<void> {
+        if (this._activeSource === 'tracks') {
+            await this.playbackService.playNextAsync();
+        }
+    }
+
     // For a station which is removed: the controls go back to the tracks
     public closeStation(station: RadioStation): void {
         if (this._activeSource === 'radio' && this.currentStation?.sourceUrl === station.sourceUrl) {
@@ -111,7 +138,41 @@ export class PlaybackCoordinator {
         if (this._activeSource === 'radio') {
             this._activeSource = 'tracks';
             this.radioPlaybackService.stop();
+            this.showTrackInMediaSession();
             this.activeSourceChanged.next('tracks');
         }
+    }
+
+    private showStationInMediaSession(status: RadioPlayerStatus): void {
+        const station: RadioStation | undefined = this.radioStation;
+
+        if (station == undefined) {
+            return;
+        }
+
+        const isPlaying: boolean = status === 'connecting' || status === 'playing';
+        this.mediaSessionService.showStation(station.name, isPlaying);
+
+        // Without any audio, the system stops sending media keys
+        if (!isPlaying) {
+            this.mediaSessionService.keepAlive();
+        }
+    }
+
+    private showTrackInMediaSession(): void {
+        const track: TrackModel | undefined = this.playbackService.currentTrack;
+
+        if (track == undefined) {
+            this.mediaSessionService.clearMetadata();
+            return;
+        }
+
+        void this.mediaSessionService.setMetadataAsync(track);
+        this.mediaSessionService.updatePlaybackState(
+            this.playbackService.progress.totalSeconds,
+            this.playbackService.progress.progressSeconds,
+            this.playbackService.playbackSpeed,
+            this.playbackService.canPause,
+        );
     }
 }

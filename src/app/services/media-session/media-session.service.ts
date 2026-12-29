@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { Constants } from '../../common/application/constants';
 import { PlaybackInformation } from '../playback-information/playback-information';
 import { MediaSessionProxy } from '../../common/io/media-session-proxy';
 import { TrackModel } from '../track/track-model';
@@ -52,6 +53,15 @@ export class MediaSessionService {
         );
     }
 
+    // A station has no track, duration or position
+    public showStation(name: string, isPlaying: boolean): void {
+        // So that information which is still loading for a track does not replace the station
+        this.currentTrack = undefined;
+        this.mediaSessionProxy.setMetadata(name, '', '', Constants.emptyImage);
+        this.mediaSessionProxy.setPositionState();
+        this.mediaSessionProxy.setPlaybackState(isPlaying ? 'playing' : 'paused');
+    }
+
     public clearMetadata(): void {
         this.currentTrack = undefined;
         this.mediaSessionProxy.setPlaybackState('none');
@@ -62,8 +72,13 @@ export class MediaSessionService {
     public updatePlaybackState(duration: number, position: number, playbackRate: number, isPlaying: boolean): void {
         this.mediaSessionProxy.setPlaybackState(isPlaying ? 'playing' : 'paused');
 
-        if (!Number.isFinite(duration) || duration <= 0 || !Number.isFinite(position) ||
-            !Number.isFinite(playbackRate) || playbackRate <= 0) {
+        if (
+            !Number.isFinite(duration) ||
+            duration <= 0 ||
+            !Number.isFinite(position) ||
+            !Number.isFinite(playbackRate) ||
+            playbackRate <= 0
+        ) {
             this.mediaSessionProxy.setPositionState();
             return;
         }

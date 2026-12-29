@@ -38,7 +38,7 @@ Check: Radio Paradise plays (see the SomaFM note below); equalizer and visualize
 - [x] 7. Streaming page in the sub menu, with a show/hide setting (follow `showFoldersPage`).
 - [x] 8. Panes: My stations and Favorites, add, edit and remove. Remove the temporary input from step 5.
 - [x] 9. Playback controls show station name and "Live".
-- [ ] 10. Media keys and system media info. Decide Discord and scrobbling behavior.
+- [x] 10. Media keys and system media info. Decide Discord and scrobbling behavior.
 
 Check: stations survive a restart; switching pages does not stop playback.
 
@@ -71,3 +71,4 @@ Note: the reader may open a second connection to the stream. Check the extra ban
 - Step 8: `RadioStationService`, `CollectionStreamingComponent`, `RadioStationDialogComponent`. The temporary input of step 5 is gone. New strings are English in all language files. Recently played is not recorded yet (step 15).
 - Step 9: controls and track information show the station in all playback bars. `appHiddenDuringRadio` hides progress, time, speed and cover art. Space bar and dock menu use `PlaybackCoordinator.togglePlaybackAsync`. Media keys and tray/thumbnail buttons still act on tracks (step 10).
 - Step 9 follow-up: cover art shows the logo during radio and opens Now playing, which shows the station. Lyrics and artist info are unavailable for radio. The Visualization page follows the active source. Highlights is still about tracks.
+- Step 10: media keys, system media info, dock and taskbar buttons go through `PlaybackCoordinator`. Previous and next do nothing during radio. No Discord presence and no scrobbling for radio.
