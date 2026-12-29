@@ -52,6 +52,25 @@ export class BehaviorSettingsComponent implements OnInit {
 
     public isWritingRatings: boolean = false;
 
+    // Temporary way to play a station, until the Streaming page exists (step 8 of docs/streaming-plan.md)
+    public radioUrl: string = '';
+
+    public get radioStatus(): string {
+        return this.playbackCoordinator.radioStatus;
+    }
+
+    public async playRadioUrlAsync(): Promise<void> {
+        const url: string = this.radioUrl.trim();
+
+        if (url !== '') {
+            await this.playbackCoordinator.playStationAsync({ name: url, url });
+        }
+    }
+
+    public stopRadio(): void {
+        this.playbackCoordinator.stopStation();
+    }
+
     public get skipUnlovedTracks(): boolean {
         return this.settings.skipUnlovedTracks;
     }

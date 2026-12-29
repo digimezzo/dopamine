@@ -1,4 +1,19 @@
 <div class="p-4">
+  <!-- Temporary, not translated: removed in step 8 of docs/streaming-plan.md -->
+  <div class="title">Radio (test)</div>
+  <input
+    type="text"
+    class="w-100"
+    placeholder="Stream, .pls or .m3u URL"
+    [value]="this.radioUrl"
+    (input)="this.radioUrl = $any($event.target).value"
+    (keydown.enter)="this.playRadioUrlAsync()" />
+  <div class="d-flex align-items-center mt-2">
+    <button type="button" class="mr-2" (click)="this.playRadioUrlAsync()">Play</button>
+    <button type="button" class="mr-2" (click)="this.stopRadio()">Stop</button>
+    <span>{{ this.radioStatus }}</span>
+  </div>
+  <mat-divider class="my-4"></mat-divider>
   <div class="title">{{ 'notification-area' | translate }}</div>
   <div>
     <app-toggle-switch [(isChecked)]="this.settings.showIconInNotificationArea">

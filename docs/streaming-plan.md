@@ -29,7 +29,7 @@ Each step is one commit that builds, passes lint and keeps existing playback wor
 - [x] 2. Shared audio output class (context, equalizer, analyser, output device), used by `RadioPlayer` only.
 - [x] 3. `RadioPlayer` with connecting, playing, stopped and failed states. Tries the next URL on failure. A newer play request cancels an older one.
 - [x] 4. `RadioPlaybackService` and coordinator. Visualizer and volume follow the active player.
-- [ ] 5. Temporary way to paste a URL and play it.
+- [x] 5. Temporary way to paste a URL and play it.
 
 Check: SomaFM and Radio Paradise play; equalizer and visualizer react; starting a track stops radio and the reverse.
 
@@ -64,3 +64,4 @@ Note: the reader may open a second connection to the stream. Check the extra ban
 - Step 2: `AudioOutput` in `services/playback/audio-player`. Volume is not part of it: `RadioPlayer` sets it on its audio element, like the legacy player.
 - Step 3: `RadioPlayer.playAsync` takes the resolved stream URLs. Checked in Electron under Linux: a cross-origin MP3 stream without CORS headers reaches the analyser with `webSecurity: false`. A stream which stalls without ending or erroring is not detected yet (handle in step 15).
 - Step 4: `PlaybackCoordinator` pauses tracks for radio and stops radio when a track starts or resumes. Nothing calls `playStationAsync` yet. Play/pause controls, space bar and media keys still act on tracks, so they stop the radio (steps 9 and 10).
+- Step 5: temporary input at the top of Settings, Behavior. Remove it, `playRadioUrlAsync`, `stopRadio` and `radioUrl` in step 8.

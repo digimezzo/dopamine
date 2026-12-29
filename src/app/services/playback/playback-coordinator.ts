@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { AudioOutputDeviceService } from '../audio-output-device/audio-output-device.service';
 import { RadioPlaybackService } from '../radio/radio-playback.service';
 import { RadioStation } from '../radio/radio-station';
+import { RadioPlayerStatus } from './audio-player/radio-player';
 import { PlaybackService } from './playback.service';
 
 export type PlaybackSource = 'tracks' | 'radio';
@@ -29,6 +30,10 @@ export class PlaybackCoordinator {
         return this._activeSource;
     }
 
+    public get radioStatus(): RadioPlayerStatus {
+        return this.radioPlaybackService.status;
+    }
+
     public get analyser(): AnalyserNode {
         return this._activeSource === 'radio' ? this.radioPlaybackService.analyser : this.playbackService.audioPlayer.analyser;
     }
@@ -46,6 +51,10 @@ export class PlaybackCoordinator {
         }
 
         await this.radioPlaybackService.playAsync(station);
+    }
+
+    public stopStation(): void {
+        this.radioPlaybackService.stop();
     }
 
     public async setAudioOutputDeviceAsync(deviceId: string): Promise<void> {
