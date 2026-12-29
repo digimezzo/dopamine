@@ -3,6 +3,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
 import { Logger } from '../../common/logger';
 import { RadioPlayer, RadioPlayerStatus } from '../playback/audio-player/radio-player';
 import { PlaylistResolver } from './playlist-resolver';
+import { IcyMetadataReader } from './icy-metadata-reader';
 import { RadioStation } from '../../data/entities/radio-station';
 
 @Injectable({ providedIn: 'root' })
@@ -14,12 +15,23 @@ export class RadioPlaybackService {
     public constructor(
         private radioPlayer: RadioPlayer,
         private playlistResolver: PlaylistResolver,
+        private icyMetadataReader: IcyMetadataReader,
         private logger: Logger,
     ) {
         this.radioPlayer.status$.subscribe((status) => this._status.next(status));
+        this.status$.subscribe((status) => this.readTitles(status));
+        this.icyMetadataReader.title$.subscribe((title) => {
+            if (title !== '') {
+                this.logger.info(`Now playing '${title}'`, 'RadioPlaybackService', 'constructor');
+            }
+        });
     }
 
     public readonly status$: Observable<RadioPlayerStatus> = this._status.asObservable();
+
+    public get title$(): Observable<string> {
+        return this.icyMetadataReader.title$;
+    }
 
     public get status(): RadioPlayerStatus {
         return this._status.value;
@@ -68,5 +80,13 @@ export class RadioPlaybackService {
 
     public async setAudioOutputDeviceAsync(deviceId: string): Promise<void> {
         await this.radioPlayer.setAudioOutputDeviceAsync(deviceId);
+    }
+
+    private readTitles(status: RadioPlayerStatus): void {
+        if (status === 'playing') {
+            this.icyMetadataReader.start(this.radioPlayer.streamUrl);
+        } else {
+            this.icyMetadataReader.stop();
+        }
     }
 }

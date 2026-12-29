@@ -3,6 +3,7 @@ import { Subject } from 'rxjs';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { Logger } from '../../common/logger';
 import { RadioPlayer, RadioPlayerStatus } from '../playback/audio-player/radio-player';
+import { IcyMetadataReader } from './icy-metadata-reader';
 import { PlaylistResolver } from './playlist-resolver';
 import { RadioPlaybackService } from './radio-playback.service';
 
@@ -11,13 +12,19 @@ describe('RadioPlaybackService', () => {
 
     let playerMock: IMock<RadioPlayer>;
     let resolverMock: IMock<PlaylistResolver>;
+    let readerMock: IMock<IcyMetadataReader>;
+    let playerStatus: Subject<RadioPlayerStatus>;
     let service: RadioPlaybackService;
 
     beforeEach(() => {
         playerMock = Mock.ofType<RadioPlayer>();
-        playerMock.setup((x) => x.status$).returns(() => new Subject<RadioPlayerStatus>());
+        playerStatus = new Subject();
+        playerMock.setup((x) => x.status$).returns(() => playerStatus);
+        playerMock.setup((x) => x.streamUrl).returns(() => 'http://one');
+        readerMock = Mock.ofType<IcyMetadataReader>();
+        readerMock.setup((x) => x.title$).returns(() => new Subject<string>());
         resolverMock = Mock.ofType<PlaylistResolver>();
-        service = new RadioPlaybackService(playerMock.object, resolverMock.object, Mock.ofType<Logger>().object);
+        service = new RadioPlaybackService(playerMock.object, resolverMock.object, readerMock.object, Mock.ofType<Logger>().object);
     });
 
     function setupStreams(result: Promise<string[]>): void {
@@ -49,5 +56,17 @@ describe('RadioPlaybackService', () => {
         await playing;
 
         playerMock.verify((x) => x.playAsync(It.isAny()), Times.never());
+    });
+
+    it('should read titles only while playing', () => {
+        playerStatus.next('playing');
+
+        readerMock.verify((x) => x.start('http://one'), Times.once());
+        readerMock.reset();
+
+        playerStatus.next('stopped');
+
+        readerMock.verify((x) => x.stop(), Times.once());
+        readerMock.verify((x) => x.start(It.isAny()), Times.never());
     });
 });

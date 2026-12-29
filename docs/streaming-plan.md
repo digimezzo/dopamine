@@ -43,7 +43,7 @@ Check: Radio Paradise plays (see the SomaFM note below); equalizer and visualize
 Check: stations survive a restart; switching pages does not stop playback.
 
 ### C. Song titles
-- [ ] 11. ICY metadata reader, separate from the player. Test where it should run (renderer or main process). Stations without metadata must still work.
+- [x] 11. ICY metadata reader, separate from the player. Test where it should run (renderer or main process). Stations without metadata must still work.
 - [ ] 12. Show current and recent titles in the right pane. Show title and artist on Now playing and the playback bar, with the station name underneath. Split the raw title on the first " - "; if that fails, show it as it is.
 - [ ] 12b. Artist info and plain (not synced) lyrics for radio, only when the title could be split. Otherwise leave them off. No Discord presence or scrobbling.
 
@@ -73,3 +73,4 @@ Note: the reader may open a second connection to the stream. Check the extra ban
 - Step 9: controls and track information show the station in all playback bars. `appHiddenDuringRadio` hides progress, time, speed and cover art. Space bar and dock menu use `PlaybackCoordinator.togglePlaybackAsync`. Media keys and tray/thumbnail buttons still act on tracks (step 10).
 - Step 9 follow-up: cover art shows the logo during radio and opens Now playing, which shows the station. Lyrics and artist info are unavailable for radio. The Visualization page follows the active source. Highlights is still about tracks.
 - Step 10: media keys, system media info, dock and taskbar buttons go through `PlaybackCoordinator`. Previous and next do nothing during radio. No Discord presence and no scrobbling for radio.
+- Step 11: `IcyMetadataReader` in `services/radio` runs in the renderer with Node's HTTP client (no CORS or IPC). `RadioPlaybackService` starts it while a station plays and exposes `title$`; titles are only logged so far. It uses a second connection, so a station with metadata costs twice the bandwidth (about 58 MB extra per hour at 128 kbps). Old SHOUTcast servers answering `ICY 200 OK` are rejected by Node: they play without titles, if Chromium can play them. Not checked against real stations yet: title drift and such old servers. A dropped title connection is not retried until the stream reconnects.

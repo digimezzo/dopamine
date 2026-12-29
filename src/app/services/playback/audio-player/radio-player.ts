@@ -19,6 +19,7 @@ export class RadioPlayer {
     private readonly _audioOutput: AudioOutput;
     private readonly _status: BehaviorSubject<RadioPlayerStatus> = new BehaviorSubject<RadioPlayerStatus>('stopped');
     private _requestId: number = 0;
+    private _streamUrl: string = '';
     private _reconnects: number = 0;
 
     public constructor(
@@ -32,6 +33,11 @@ export class RadioPlayer {
     }
 
     public readonly status$: Observable<RadioPlayerStatus> = this._status.asObservable();
+
+    // The stream which is playing, or was playing last
+    public get streamUrl(): string {
+        return this._streamUrl;
+    }
 
     public get analyser(): AnalyserNode {
         return this._audioOutput.analyser;
@@ -128,6 +134,7 @@ export class RadioPlayer {
         });
 
         this._audio.src = streamUrl;
+        this._streamUrl = streamUrl;
 
         try {
             await Promise.race([this._audio.play(), timeout]);
