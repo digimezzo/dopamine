@@ -65,6 +65,8 @@ eat
 - Playback freezes with specific Flac files
 - A seemingly random cover is assigned to songs without cover
 - Artist names are split incorrectly when one artist split exception is part of another (Thank you @vefose)
+- iTunes data and repeated texts are shown the comment field (Thank you @Claniel)
+
 ## [3.0.14] - 2026-12-23
 
 ### Added
