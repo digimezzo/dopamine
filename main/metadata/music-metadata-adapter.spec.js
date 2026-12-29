@@ -70,6 +70,18 @@ describe('metadata read policies', () => {
         expect(metadata.genres).toEqual(['Punk', 'Rock']);
     });
 
+    it('reads each comment once, without the data of iTunes', async () => {
+        const comments = [
+            { descriptor: 'iTunNORM', text: ' 000002AC 000002C8 00001F2A 00002107' },
+            { language: 'eng', text: 'My comment' },
+            { language: 'XXX', text: ' My comment' },
+            { language: 'deu', text: 'Mein Kommentar' },
+            { descriptor: 'iTunSMPB', text: ' 00000000 00000210 00000A2C' },
+        ];
+        parseFile.mockResolvedValue({ common: { comments }, format: {}, native: {} });
+        expect((await readMetadata('track.mp3')).comment).toBe('My comment\nMein Kommentar');
+    });
+
     it('does not mutate caller options or leak tag-only options into later reads', async () => {
         const options = Object.freeze({ duration: false, skipCovers: true });
         await readMetadata('tags.mp3', options);
