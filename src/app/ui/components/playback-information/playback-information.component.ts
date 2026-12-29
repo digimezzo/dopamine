@@ -1,6 +1,7 @@
 import { animate, state, style, transition, trigger } from '@angular/animations';
 import { Component, Input, OnDestroy, OnInit, ViewEncapsulation } from '@angular/core';
 import { Subscription } from 'rxjs';
+import { PlaybackCoordinator } from '../../../services/playback/playback-coordinator';
 import { PlaybackInformation } from '../../../services/playback-information/playback-information';
 import { TrackModel } from '../../../services/track/track-model';
 import { MetadataService } from '../../../services/metadata/metadata.service';
@@ -17,23 +18,35 @@ import { IndexingService } from '../../../services/indexing/indexing.service';
     encapsulation: ViewEncapsulation.None,
     animations: [
         trigger('contentAnimation', [
-            state('down', style({
-                transform: 'translateY(0px)',
-            })),
-            state('animated-down', style({
-                transform: 'translateY(0px)',
-            })),
-            state('up', style({
-                transform: 'translateY(-100%)',
-            })),
-            state('animated-up', style({
-                transform: 'translateY(-100%)',
-            })),
+            state(
+                'down',
+                style({
+                    transform: 'translateY(0px)',
+                }),
+            ),
+            state(
+                'animated-down',
+                style({
+                    transform: 'translateY(0px)',
+                }),
+            ),
+            state(
+                'up',
+                style({
+                    transform: 'translateY(-100%)',
+                }),
+            ),
+            state(
+                'animated-up',
+                style({
+                    transform: 'translateY(-100%)',
+                }),
+            ),
             transition('down => animated-up', animate(`${Constants.playbackInfoSwitchAnimationMilliseconds}ms ease-out`)),
             transition('up => animated-down', animate(`${Constants.playbackInfoSwitchAnimationMilliseconds}ms ease-out`)),
         ]),
     ],
-    standalone: false
+    standalone: false,
 })
 export class PlaybackInformationComponent implements OnInit, OnDestroy {
     private subscription: Subscription = new Subscription();
@@ -43,6 +56,7 @@ export class PlaybackInformationComponent implements OnInit, OnDestroy {
         private indexingService: IndexingService,
         private metadataService: MetadataService,
         private scheduler: SchedulerBase,
+        public playbackCoordinator: PlaybackCoordinator,
     ) {}
 
     @Input()

@@ -1,5 +1,6 @@
 <div class="app-playback-cover-art" [style.width.px]="size" [style.height.px]="size" [style.border-radius.px]="borderRadius">
-  @if (!hasCurrentImage) {
+  <!-- A station has no cover, so it gets the logo. It stays clickable, to open Now playing. -->
+  @if (!hasCurrentImage || this.playbackCoordinator.radioStation) {
     <div class="app-playback-cover-art__logo" [style.width.px]="size" [style.height.px]="size">
       <svg width="256" height="256" viewBox="0 0 256 256">
         <defs>
@@ -15,7 +16,12 @@
       </svg>
     </div>
   }
-  <div class="app-playback-cover-art__content" [style.width.px]="size" [style.height.px]="size">
+  <div
+    class="app-playback-cover-art__content"
+    [style.width.px]="size"
+    [style.height.px]="size"
+    [style.visibility]="this.playbackCoordinator.radioStation ? 'hidden' : null"
+  >
     <div [@contentAnimation]="contentAnimation" [style.min-width.px]="size" [style.min-height.px]="size">
       @if (topImageUrl) {
         <img

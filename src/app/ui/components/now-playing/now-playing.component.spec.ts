@@ -1,3 +1,4 @@
+import { PlaybackCoordinator } from '../../../services/playback/playback-coordinator';
 import { PlaybackQueueDockService } from '../../../services/playback-queue-dock/playback-queue-dock.service';
 import { Observable, Subject } from 'rxjs';
 import { IMock, Mock, Times } from 'typemoq';
@@ -22,6 +23,7 @@ describe('NowPlayingComponent', () => {
     let navigationServiceMock: IMock<NavigationServiceBase>;
     let metadataServiceMock: IMock<MetadataService>;
     let playbackServiceMock: IMock<PlaybackService>;
+    let coordinatorMock: IMock<PlaybackCoordinator>;
     let searchServiceMock: IMock<SearchServiceBase>;
     let nowPlayingNavigationServiceMock: IMock<NowPlayingNavigationServiceBase>;
     let schedulerMock: IMock<SchedulerBase>;
@@ -43,6 +45,7 @@ describe('NowPlayingComponent', () => {
             navigationServiceMock.object,
             metadataServiceMock.object,
             playbackServiceMock.object,
+            coordinatorMock.object,
             nowPlayingNavigationServiceMock.object,
             schedulerMock.object,
             audioVisualizerServiceMock.object,
@@ -58,6 +61,8 @@ describe('NowPlayingComponent', () => {
         navigationServiceMock = Mock.ofType<NavigationServiceBase>();
         metadataServiceMock = Mock.ofType<MetadataService>();
         playbackServiceMock = Mock.ofType<PlaybackService>();
+        coordinatorMock = Mock.ofType<PlaybackCoordinator>();
+        coordinatorMock.setup((x) => x.activeSourceChanged$).returns(() => new Subject());
         nowPlayingNavigationServiceMock = Mock.ofType<NowPlayingNavigationServiceBase>();
         schedulerMock = Mock.ofType<SchedulerBase>();
         audioVisualizerMock = Mock.ofType<AudioVisualizer>();
@@ -650,7 +655,7 @@ describe('NowPlayingComponent', () => {
             component.handleKeyboardEvent(keyboardEventMock.object);
 
             // Assert
-            playbackServiceMock.verify((x) => x.togglePlaybackAsync(), Times.once());
+            coordinatorMock.verify((x) => x.togglePlaybackAsync(), Times.once());
         });
 
         it('should not toggle playback when space is pressed inside an input element', () => {
@@ -665,7 +670,7 @@ describe('NowPlayingComponent', () => {
             component.handleKeyboardEvent(keyboardEventMock.object);
 
             // Assert
-            playbackServiceMock.verify((x) => x.togglePlaybackAsync(), Times.never());
+            coordinatorMock.verify((x) => x.togglePlaybackAsync(), Times.never());
         });
 
         it('should not toggle playback when another key than space is pressed', () => {
@@ -680,7 +685,7 @@ describe('NowPlayingComponent', () => {
             component.handleKeyboardEvent(keyboardEventMock.object);
 
             // Assert
-            playbackServiceMock.verify((x) => x.togglePlaybackAsync(), Times.never());
+            coordinatorMock.verify((x) => x.togglePlaybackAsync(), Times.never());
         });
     });
 

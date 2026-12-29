@@ -1,3 +1,4 @@
+import { PlaybackCoordinator } from '../playback/playback-coordinator';
 import { Injectable } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Constants } from '../../common/application/constants';
@@ -18,6 +19,7 @@ export class DockService {
 
     public constructor(
         private playbackService: PlaybackService,
+        private playbackCoordinator: PlaybackCoordinator,
         private metadataService: MetadataService,
         private translatorService: TranslatorServiceBase,
         private fileAccess: FileAccessBase,
@@ -178,7 +180,7 @@ export class DockService {
 
         this._dockMenuSubscription.add(
             this.ipcProxy.onDockPlayPause$.subscribe(() => {
-                void this.playbackService.togglePlaybackAsync();
+                void this.playbackCoordinator.togglePlaybackAsync();
             }),
         );
 

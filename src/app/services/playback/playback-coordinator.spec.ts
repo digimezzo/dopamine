@@ -77,4 +77,40 @@ describe('PlaybackCoordinator', () => {
 
         radioMock.verify((x) => x.stop(), Times.once());
     });
+
+    it('should toggle tracks when tracks are active', async () => {
+        await coordinator.togglePlaybackAsync();
+
+        playbackServiceMock.verify((x) => x.togglePlaybackAsync(), Times.once());
+    });
+
+    it('should stop a playing station when toggled, and not touch the tracks', async () => {
+        await coordinator.playStationAsync(station);
+        radioMock.setup((x) => x.status).returns(() => 'playing');
+
+        await coordinator.togglePlaybackAsync();
+
+        radioMock.verify((x) => x.stop(), Times.once());
+        playbackServiceMock.verify((x) => x.togglePlaybackAsync(), Times.never());
+    });
+
+    it('should play a stopped station again when toggled', async () => {
+        radioMock.setup((x) => x.currentStation).returns(() => station);
+        radioMock.setup((x) => x.status).returns(() => 'stopped');
+        await coordinator.playStationAsync(station);
+
+        await coordinator.togglePlaybackAsync();
+
+        radioMock.verify((x) => x.playAsync(station), Times.exactly(2));
+    });
+
+    it('should go back to tracks when the current station is closed', async () => {
+        radioMock.setup((x) => x.currentStation).returns(() => station);
+        await coordinator.playStationAsync(station);
+
+        coordinator.closeStation(station);
+
+        expect(coordinator.activeSource).toEqual('tracks');
+        radioMock.verify((x) => x.stop(), Times.once());
+    });
 });

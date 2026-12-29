@@ -1,3 +1,4 @@
+import { PlaybackCoordinator } from '../../../services/playback/playback-coordinator';
 import { Observable, Subject } from 'rxjs';
 import { IMock, It, Mock } from 'typemoq';
 import { PlaybackInformationComponent } from './playback-information.component';
@@ -37,6 +38,7 @@ describe('PlaybackInformationComponent', () => {
             indexingServiceMock.object,
             metadataServiceMock.object,
             schedulerMock.object,
+            Mock.ofType<PlaybackCoordinator>().object,
         );
     }
 

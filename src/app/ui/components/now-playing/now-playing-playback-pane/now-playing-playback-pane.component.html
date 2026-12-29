@@ -1,5 +1,5 @@
 <div class="app-now-playing-playback-pane">
-  <app-playback-progress class="app-now-playing-playback-pane__progressbar">
+  <app-playback-progress appHiddenDuringRadio class="app-now-playing-playback-pane__progressbar">
     <button class="transparent-round-button__button pointer mx-1" matRipple matTooltip="{{ 'loop' | translate }}">
       <i class="transparent-round-button__icon las la-redo-alt"></i>
     </button>
@@ -41,7 +41,7 @@
       <app-playback-controls></app-playback-controls>
     </div>
     <div class="app-now-playing-playback-pane-controls__right">
-      <app-playback-time class="app-now-playing-playback-pane-controls__time mr-4"></app-playback-time>
+      <app-playback-time appHiddenDuringRadio class="app-now-playing-playback-pane-controls__time mr-4"></app-playback-time>
       <!-- A pinned queue is always visible, so there is nothing to open -->
       @if (!this.dockService.isPinned) {
         <i

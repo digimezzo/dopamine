@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { Observable, Subject } from 'rxjs';
 import { AudioOutputDeviceService } from '../audio-output-device/audio-output-device.service';
 import { RadioPlaybackService } from '../radio/radio-playback.service';
 import { RadioStation } from '../../data/entities/radio-station';
@@ -13,6 +14,7 @@ export type PlaybackSource = 'tracks' | 'radio';
 @Injectable({ providedIn: 'root' })
 export class PlaybackCoordinator {
     private _activeSource: PlaybackSource = 'tracks';
+    private readonly activeSourceChanged: Subject<PlaybackSource> = new Subject();
 
     public constructor(
         private playbackService: PlaybackService,
@@ -26,12 +28,25 @@ export class PlaybackCoordinator {
         audioOutputDeviceService.usedDeviceRemoved$.subscribe(() => this.radioPlaybackService.stop());
     }
 
+    public readonly activeSourceChanged$: Observable<PlaybackSource> = this.activeSourceChanged.asObservable();
+
     public get activeSource(): PlaybackSource {
         return this._activeSource;
     }
 
     public get currentStation(): RadioStation | undefined {
         return this.radioPlaybackService.currentStation;
+    }
+
+    // The station which the playback controls are about, if radio is active
+    public get radioStation(): RadioStation | undefined {
+        return this._activeSource === 'radio' ? this.currentStation : undefined;
+    }
+
+    public get isRadioBusy(): boolean {
+        const status: RadioPlayerStatus = this.radioPlaybackService.status;
+
+        return this._activeSource === 'radio' && (status === 'connecting' || status === 'playing');
     }
 
     public get radioStatus(): RadioPlayerStatus {
@@ -47,6 +62,7 @@ export class PlaybackCoordinator {
     }
 
     public async playStationAsync(station: RadioStation): Promise<void> {
+        const sourceBefore: PlaybackSource = this._activeSource;
         this._activeSource = 'radio';
 
         // Pausing, not stopping, keeps the position in the track.
@@ -54,7 +70,32 @@ export class PlaybackCoordinator {
             this.playbackService.pause();
         }
 
-        await this.radioPlaybackService.playAsync(station);
+        const playing: Promise<void> = this.radioPlaybackService.playAsync(station);
+
+        // After starting, so that the station is already known to whoever listens
+        if (sourceBefore !== 'radio') {
+            this.activeSourceChanged.next('radio');
+        }
+
+        await playing;
+    }
+
+    // Play/pause, for whichever source is active. A live stream cannot be paused, so radio stops.
+    public async togglePlaybackAsync(): Promise<void> {
+        if (this._activeSource === 'tracks') {
+            await this.playbackService.togglePlaybackAsync();
+        } else if (this.isRadioBusy) {
+            this.stopStation();
+        } else if (this.currentStation != undefined) {
+            await this.playStationAsync(this.currentStation);
+        }
+    }
+
+    // For a station which is removed: the controls go back to the tracks
+    public closeStation(station: RadioStation): void {
+        if (this._activeSource === 'radio' && this.currentStation?.sourceUrl === station.sourceUrl) {
+            this.switchToTracks();
+        }
     }
 
     public stopStation(): void {
@@ -70,6 +111,7 @@ export class PlaybackCoordinator {
         if (this._activeSource === 'radio') {
             this._activeSource = 'tracks';
             this.radioPlaybackService.stop();
+            this.activeSourceChanged.next('tracks');
         }
     }
 }

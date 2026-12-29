@@ -1,3 +1,4 @@
+import { PlaybackCoordinator, PlaybackSource } from '../playback/playback-coordinator';
 import { Subject, Subscription } from 'rxjs';
 import { NowPlayingNavigationService } from './now-playing-navigation.service';
 import { NowPlayingPage } from './now-playing-page';
@@ -17,7 +18,16 @@ describe('NowPlayingNavigationService', () => {
 
     const flushPromises = () => new Promise(process.nextTick);
 
+    let coordinatorMock: IMock<PlaybackCoordinator>;
+    let activeSource: PlaybackSource;
+    let activeSourceChanged: Subject<PlaybackSource>;
+
     beforeEach(() => {
+        activeSource = 'tracks';
+        activeSourceChanged = new Subject();
+        coordinatorMock = Mock.ofType<PlaybackCoordinator>();
+        coordinatorMock.setup((x) => x.activeSource).returns(() => activeSource);
+        coordinatorMock.setup((x) => x.activeSourceChanged$).returns(() => activeSourceChanged);
         playbackInformationServiceMock = Mock.ofType<PlaybackInformationService>();
 
         playingNextTrackMock = new Subject();
@@ -31,7 +41,7 @@ describe('NowPlayingNavigationService', () => {
     });
 
     function createSut(): NowPlayingNavigationServiceBase {
-        return new NowPlayingNavigationService(playbackInformationServiceMock.object);
+        return new NowPlayingNavigationService(playbackInformationServiceMock.object, coordinatorMock.object);
     }
 
     describe('constructor', () => {
@@ -207,6 +217,38 @@ describe('NowPlayingNavigationService', () => {
             // Assert
             expect(previousNowPlayingPage).toEqual(NowPlayingPage.nothingPlaying);
             expect(newNowPlayingPage).toEqual(NowPlayingPage.artistInformation);
+        });
+    });
+
+    describe('radio', () => {
+        it('should show the showcase when radio starts', () => {
+            const service: NowPlayingNavigationServiceBase = createSut();
+
+            activeSource = 'radio';
+            activeSourceChanged.next('radio');
+
+            expect(service.currentNowPlayingPage).toEqual(NowPlayingPage.showcase);
+        });
+
+        it.each([NowPlayingPage.nothingPlaying, NowPlayingPage.lyrics, NowPlayingPage.artistInformation])(
+            'should show the showcase instead of page %s',
+            (page) => {
+                const service: NowPlayingNavigationServiceBase = createSut();
+                activeSource = 'radio';
+
+                service.navigate(page);
+
+                expect(service.currentNowPlayingPage).toEqual(NowPlayingPage.showcase);
+            },
+        );
+
+        it('should allow the visualization', () => {
+            const service: NowPlayingNavigationServiceBase = createSut();
+            activeSource = 'radio';
+
+            service.navigate(NowPlayingPage.visualization);
+
+            expect(service.currentNowPlayingPage).toEqual(NowPlayingPage.visualization);
         });
     });
 });

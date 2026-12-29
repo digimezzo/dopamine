@@ -1,3 +1,4 @@
+import { PlaybackCoordinator } from '../../../services/playback/playback-coordinator';
 import { AfterViewInit, Component, HostListener, ViewEncapsulation } from '@angular/core';
 import { AppearanceServiceBase } from '../../../services/appearance/appearance.service.base';
 import { SettingsBase } from '../../../common/settings/settings.base';
@@ -7,7 +8,6 @@ import { DocumentProxy } from '../../../common/io/document-proxy';
 import { AnimatedPage } from '../animated-page';
 import { enterLeftToRight, enterRightToLeft } from '../../animations/animations';
 import { CollectionNavigationService } from '../../../services/collection-navigation/collection-navigation.service';
-import { PlaybackService } from '../../../services/playback/playback.service';
 import { SemanticZoomServiceBase } from '../../../services/semantic-zoom/semantic-zoom.service.base';
 import { Constants } from '../../../common/application/constants';
 
@@ -18,7 +18,7 @@ import { Constants } from '../../../common/application/constants';
     styleUrls: ['./collection.component.scss'],
     encapsulation: ViewEncapsulation.None,
     animations: [enterLeftToRight, enterRightToLeft],
-    standalone: false
+    standalone: false,
 })
 export class CollectionComponent extends AnimatedPage implements AfterViewInit {
     private readonly artistsPage: number = 0;
@@ -28,7 +28,7 @@ export class CollectionComponent extends AnimatedPage implements AfterViewInit {
         public appearanceService: AppearanceServiceBase,
         public collectionNavigationService: CollectionNavigationService,
         public settings: SettingsBase,
-        private playbackService: PlaybackService,
+        private playbackCoordinator: PlaybackCoordinator,
         private semanticZoomService: SemanticZoomServiceBase,
         public audioVisualizerService: AudioVisualizerServiceBase,
         private audioVisualizer: AudioVisualizer,
@@ -45,7 +45,7 @@ export class CollectionComponent extends AnimatedPage implements AfterViewInit {
         }
 
         if (event.key === ' ') {
-            void this.playbackService.togglePlaybackAsync();
+            void this.playbackCoordinator.togglePlaybackAsync();
             return;
         }
 

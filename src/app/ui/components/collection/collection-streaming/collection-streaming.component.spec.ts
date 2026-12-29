@@ -93,13 +93,13 @@ describe('CollectionStreamingComponent', () => {
         stationServiceMock.verify((x) => x.addStation(It.isAnyString(), It.isAnyString()), Times.never());
     });
 
-    it('should stop a playing station when it is removed', async () => {
+    it('should close a station when it is removed', async () => {
         activeSource = 'radio';
         dialogServiceMock.setup((x) => x.showConfirmationDialogAsync(It.isAny(), It.isAny())).returns(() => Promise.resolve(true));
 
         await createComponent().removeStationAsync(stations[0]);
 
-        coordinatorMock.verify((x) => x.stopStation(), Times.once());
+        coordinatorMock.verify((x) => x.closeStation(stations[0]), Times.once());
         stationServiceMock.verify((x) => x.removeStation(stations[0]), Times.once());
     });
 });

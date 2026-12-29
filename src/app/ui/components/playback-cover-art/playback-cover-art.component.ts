@@ -6,6 +6,7 @@ import { SchedulerBase } from '../../../common/scheduling/scheduler.base';
 import { Constants } from '../../../common/application/constants';
 import { PlaybackInformationService } from '../../../services/playback-information/playback-information.service';
 import { IndexingService } from '../../../services/indexing/indexing.service';
+import { PlaybackCoordinator } from '../../../services/playback/playback-coordinator';
 import { PlaybackService } from '../../../services/playback/playback.service';
 
 @Component({
@@ -16,23 +17,35 @@ import { PlaybackService } from '../../../services/playback/playback.service';
     encapsulation: ViewEncapsulation.None,
     animations: [
         trigger('contentAnimation', [
-            state('down', style({
-                transform: 'translateY(0px)',
-            })),
-            state('animated-down', style({
-                transform: 'translateY(0px)',
-            })),
-            state('up', style({
-                transform: 'translateY(calc(-100% - 2px))',
-            })),
-            state('animated-up', style({
-                transform: 'translateY(calc(-100% - 2px))',
-            })),
+            state(
+                'down',
+                style({
+                    transform: 'translateY(0px)',
+                }),
+            ),
+            state(
+                'animated-down',
+                style({
+                    transform: 'translateY(0px)',
+                }),
+            ),
+            state(
+                'up',
+                style({
+                    transform: 'translateY(calc(-100% - 2px))',
+                }),
+            ),
+            state(
+                'animated-up',
+                style({
+                    transform: 'translateY(calc(-100% - 2px))',
+                }),
+            ),
             transition('down => animated-up', animate(`${Constants.playbackInfoSwitchAnimationMilliseconds}ms ease-out`)),
             transition('up => animated-down', animate(`${Constants.playbackInfoSwitchAnimationMilliseconds}ms ease-out`)),
         ]),
     ],
-    standalone: false
+    standalone: false,
 })
 export class PlaybackCoverArtComponent implements OnInit, OnDestroy {
     private subscription: Subscription = new Subscription();
@@ -43,6 +56,7 @@ export class PlaybackCoverArtComponent implements OnInit, OnDestroy {
         private scheduler: SchedulerBase,
         private indexingService: IndexingService,
         private playbackService: PlaybackService,
+        public playbackCoordinator: PlaybackCoordinator,
     ) {}
 
     public contentAnimation: string = 'down';

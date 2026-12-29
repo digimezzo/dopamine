@@ -37,7 +37,7 @@ Check: Radio Paradise plays (see the SomaFM note below); equalizer and visualize
 - [x] 6. Station entity, repository and migration, with tests.
 - [x] 7. Streaming page in the sub menu, with a show/hide setting (follow `showFoldersPage`).
 - [x] 8. Panes: My stations and Favorites, add, edit and remove. Remove the temporary input from step 5.
-- [ ] 9. Playback controls show station name and "Live".
+- [x] 9. Playback controls show station name and "Live".
 - [ ] 10. Media keys and system media info. Decide Discord and scrobbling behavior.
 
 Check: stations survive a restart; switching pages does not stop playback.
@@ -69,3 +69,5 @@ Note: the reader may open a second connection to the stream. Check the extra ban
 - Step 6: table `RadioStation` (`Migration16`), `RadioStationRepository`. `SourceUrl` is unique. `data/entities/radio-station.ts` is the only station type. Nothing reads or writes stations yet.
 - Step 7: page 6, `collection-streaming` component, `showStreamingPage` setting (on by default). The `streaming` key is in English in all language files.
 - Step 8: `RadioStationService`, `CollectionStreamingComponent`, `RadioStationDialogComponent`. The temporary input of step 5 is gone. New strings are English in all language files. Recently played is not recorded yet (step 15).
+- Step 9: controls and track information show the station in all playback bars. `appHiddenDuringRadio` hides progress, time, speed and cover art. Space bar and dock menu use `PlaybackCoordinator.togglePlaybackAsync`. Media keys and tray/thumbnail buttons still act on tracks (step 10).
+- Step 9 follow-up: cover art shows the logo during radio and opens Now playing, which shows the station. Lyrics and artist info are unavailable for radio. The Visualization page follows the active source. Highlights is still about tracks.

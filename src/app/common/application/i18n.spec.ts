@@ -15,6 +15,7 @@ describe('validate i18n', () => {
         'remove-prefix',
         'remove-prefix-error',
         'streaming',
+        'live',
         'favorites',
         'my-stations',
         'add-station',

@@ -121,9 +121,7 @@ export class CollectionStreamingComponent implements OnInit {
         const text: string = await this.translatorService.getAsync('confirm-remove-station', { stationName: station.name });
 
         if (await this.dialogService.showConfirmationDialogAsync(title, text)) {
-            if (this.isActive(station)) {
-                this.playbackCoordinator.stopStation();
-            }
+            this.playbackCoordinator.closeStation(station);
 
             this.tryChange(() => this.radioStationService.removeStation(station), 'removeStationAsync');
         }

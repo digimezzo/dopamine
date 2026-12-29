@@ -6,6 +6,7 @@ import { AlbumAccentColorService } from '../../../../services/album-accent-color
 import { AppearanceServiceBase } from '../../../../services/appearance/appearance.service.base';
 import { PlaybackInformation } from '../../../../services/playback-information/playback-information';
 import { PlaybackInformationService } from '../../../../services/playback-information/playback-information.service';
+import { PlaybackCoordinator } from '../../../../services/playback/playback-coordinator';
 import { PlaybackService } from '../../../../services/playback/playback.service';
 import { VisualizationMath } from './visualization-math';
 
@@ -60,6 +61,7 @@ export class NowPlayingVisualizationComponent implements OnInit, AfterViewInit, 
 
     public constructor(
         private playbackService: PlaybackService,
+        private playbackCoordinator: PlaybackCoordinator,
         private playbackInformationService: PlaybackInformationService,
         private albumAccentColorService: AlbumAccentColorService,
         private appearanceService: AppearanceServiceBase,
@@ -130,9 +132,9 @@ export class NowPlayingVisualizationComponent implements OnInit, AfterViewInit, 
         }
     }
 
-    // The audio player, and with it the analyser, can be replaced while this page is open
+    // The audio player or the source (tracks or radio), and with it the analyser, can be replaced while this page is open
     private connectAnalyser(): void {
-        const source: AnalyserNode | undefined = this.playbackService.audioPlayer?.analyser;
+        const source: AnalyserNode | undefined = this.playbackCoordinator.analyser;
 
         if (source === this.source) {
             return;
@@ -180,7 +182,10 @@ export class NowPlayingVisualizationComponent implements OnInit, AfterViewInit, 
     private renderFrame(elapsed: number): void {
         this.connectAnalyser();
 
-        const isPaused: boolean = !this.playbackService.isPlaying || this.playbackService.audioPlayer.isPaused;
+        const isPaused: boolean =
+            this.playbackCoordinator.activeSource === 'radio'
+                ? this.playbackCoordinator.isPaused
+                : !this.playbackService.isPlaying || this.playbackService.audioPlayer.isPaused;
         this.quietSeconds = isPaused ? this.quietSeconds + elapsed : 0;
 
         const canvas: HTMLCanvasElement = this.canvas.nativeElement;

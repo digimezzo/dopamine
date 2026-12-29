@@ -115,6 +115,7 @@ import { EditColumnsDialogComponent } from './ui/components/dialogs/edit-columns
 import { EqualizerDialogComponent } from './ui/components/dialogs/equalizer-dialog/equalizer-dialog.component';
 import { EditPlaylistDialogComponent } from './ui/components/dialogs/edit-playlist-dialog/edit-playlist-dialog.component';
 import { ErrorDialogComponent } from './ui/components/dialogs/error-dialog/error-dialog.component';
+import { HiddenDuringRadioDirective } from './ui/directives/hidden-during-radio.directive';
 import { RadioStationDialogComponent } from './ui/components/dialogs/radio-station-dialog/radio-station-dialog.component';
 import { InputDialogComponent } from './ui/components/dialogs/input-dialog/input-dialog.component';
 import { LicenseDialogComponent } from './ui/components/dialogs/license-dialog/license-dialog.component';
@@ -404,6 +405,7 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         ConfirmationDialogComponent,
         InputDialogComponent,
         RadioStationDialogComponent,
+        HiddenDuringRadioDirective,
         ErrorDialogComponent,
         InfoDialogComponent,
         TrackInformationDialogComponent,
