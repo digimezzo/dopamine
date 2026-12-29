@@ -8,6 +8,7 @@ import { RadioStationData } from '../../../../services/dialog/radio-station-data
 import { RadioPlayerStatus } from '../../../../services/playback/audio-player/radio-player';
 import { PlaybackCoordinator } from '../../../../services/playback/playback-coordinator';
 import { RadioStationService } from '../../../../services/radio/radio-station.service';
+import { RadioTitle } from '../../../../services/radio/radio-title';
 import { SearchServiceBase } from '../../../../services/search/search.service.base';
 import { TranslatorServiceBase } from '../../../../services/translator/translator.service.base';
 
@@ -54,6 +55,17 @@ export class CollectionStreamingComponent implements OnInit {
         return this.allStations.filter(
             (x) => (this.selectedSource !== 'favorites' || x.isFavorite === 1) && x.name.toLowerCase().includes(searchText),
         );
+    }
+
+    // Titles are known only for the station which the radio played last
+    public getCurrentTitle(station: RadioStation): RadioTitle | undefined {
+        return this.isActive(station) ? this.playbackCoordinator.radioTitle : undefined;
+    }
+
+    public getRecentTitles(station: RadioStation): RadioTitle[] {
+        const isLastPlayed: boolean = this.playbackCoordinator.currentStation?.sourceUrl === station.sourceUrl;
+
+        return isLastPlayed ? this.playbackCoordinator.recentRadioTitles : [];
     }
 
     public selectSource(source: StreamingSource): void {

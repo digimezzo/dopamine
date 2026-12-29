@@ -3,6 +3,7 @@ import { Observable, Subject } from 'rxjs';
 import { AudioOutputDeviceService } from '../audio-output-device/audio-output-device.service';
 import { MediaSessionService } from '../media-session/media-session.service';
 import { RadioPlaybackService } from '../radio/radio-playback.service';
+import { RadioTitle } from '../radio/radio-title';
 import { RadioStation } from '../../data/entities/radio-station';
 import { RadioPlayerStatus } from './audio-player/radio-player';
 import { TrackModel } from '../track/track-model';
@@ -55,6 +56,15 @@ export class PlaybackCoordinator {
     // The station which the playback controls are about, if radio is active
     public get radioStation(): RadioStation | undefined {
         return this._activeSource === 'radio' ? this.currentStation : undefined;
+    }
+
+    // The song which the active station says it is playing
+    public get radioTitle(): RadioTitle | undefined {
+        return this._activeSource === 'radio' ? this.radioPlaybackService.currentTitle : undefined;
+    }
+
+    public get recentRadioTitles(): RadioTitle[] {
+        return this.radioPlaybackService.recentTitles;
     }
 
     public get isRadioBusy(): boolean {

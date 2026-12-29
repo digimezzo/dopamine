@@ -63,6 +63,18 @@
                             <app-icon-button class="mr-2" icon="las la-pen" matTooltip="{{ 'edit-station' | translate }}" (click)="this.editStationAsync(station)"></app-icon-button>
                             <app-icon-button icon="las la-trash" matTooltip="{{ 'remove-station' | translate }}" (click)="this.removeStationAsync(station)"></app-icon-button>
                         </div>
+                        @if (this.getCurrentTitle(station); as currentTitle) {
+                            <div class="mt-4 streaming-details__heading">{{ 'now-playing' | translate }}</div>
+                            <div class="mt-1">{{ currentTitle.rawTitle }}</div>
+                        }
+                        @if (this.getRecentTitles(station); as recentTitles) {
+                            @if (recentTitles.length > 0) {
+                                <div class="mt-4 streaming-details__heading">{{ 'recent-titles' | translate }}</div>
+                                @for (recentTitle of recentTitles; track $index) {
+                                    <div class="mt-1 secondary-text">{{ recentTitle.rawTitle }}</div>
+                                }
+                            }
+                        }
                     </div>
                 }
             </div>

@@ -1,6 +1,7 @@
 import { RadioStation } from '../../data/entities/radio-station';
 import { Subject } from 'rxjs';
 import { IMock, It, Mock, Times } from 'typemoq';
+import { NgZone } from '@angular/core';
 import { Logger } from '../../common/logger';
 import { RadioPlayer, RadioPlayerStatus } from '../playback/audio-player/radio-player';
 import { IcyMetadataReader } from './icy-metadata-reader';
@@ -15,6 +16,7 @@ describe('RadioPlaybackService', () => {
     let readerMock: IMock<IcyMetadataReader>;
     let playerStatus: Subject<RadioPlayerStatus>;
     let service: RadioPlaybackService;
+    let titles: Subject<string>;
 
     beforeEach(() => {
         playerMock = Mock.ofType<RadioPlayer>();
@@ -22,9 +24,12 @@ describe('RadioPlaybackService', () => {
         playerMock.setup((x) => x.status$).returns(() => playerStatus);
         playerMock.setup((x) => x.streamUrl).returns(() => 'http://one');
         readerMock = Mock.ofType<IcyMetadataReader>();
-        readerMock.setup((x) => x.title$).returns(() => new Subject<string>());
+        titles = new Subject();
+        readerMock.setup((x) => x.title$).returns(() => titles);
         resolverMock = Mock.ofType<PlaylistResolver>();
-        service = new RadioPlaybackService(playerMock.object, resolverMock.object, readerMock.object, Mock.ofType<Logger>().object);
+        service = new RadioPlaybackService(playerMock.object, resolverMock.object, readerMock.object, Mock.ofType<Logger>().object, {
+            run: (action: () => void) => action(),
+        } as NgZone);
     });
 
     function setupStreams(result: Promise<string[]>): void {
@@ -68,5 +73,27 @@ describe('RadioPlaybackService', () => {
 
         readerMock.verify((x) => x.stop(), Times.once());
         readerMock.verify((x) => x.start(It.isAny()), Times.never());
+    });
+
+    it('should keep the earlier titles, and clear them for another station', async () => {
+        setupStreams(Promise.resolve(['http://one']));
+        await service.playAsync(station);
+
+        titles.next('A - One');
+        titles.next('B - Two');
+        titles.next('');
+        titles.next('B - Two');
+
+        expect(service.currentTitle?.title).toEqual('Two');
+        expect(service.recentTitles.map((x) => x.rawTitle)).toEqual(['A - One']);
+
+        titles.next('');
+
+        expect(service.currentTitle).toBeUndefined();
+        expect(service.recentTitles.map((x) => x.rawTitle)).toEqual(['B - Two', 'A - One']);
+
+        void service.playAsync(new RadioStation('Other', 'http://host/b'));
+
+        expect(service.recentTitles).toEqual([]);
     });
 });

@@ -1,21 +1,32 @@
 @if (this.playbackCoordinator.radioStation; as station) {
   <div class="d-flex flex-column overflow-hidden" [ngClass]="this.flexJustifyClass" [style.height.px]="height">
     <div class="ml-1" [ngClass]="this.largeFontClasses" [style.font-size.px]="largeFontSize" [style.line-height]="1.5">
-      {{ station.name }}
+      {{ this.playbackCoordinator.radioTitle?.title ?? station.name }}
     </div>
-    <div class="ml-1" [ngClass]="this.smallFontClasses" [style.font-size.px]="smallFontSize" [style.line-height]="1.5">
-      @switch (this.playbackCoordinator.radioStatus) {
-        @case ('playing') {
-          {{ 'live' | translate }}
-        }
-        @case ('connecting') {
-          {{ 'connecting' | translate }}
-        }
-        @case ('failed') {
-          {{ 'could-not-play-station' | translate }}
-        }
+    @if (this.playbackCoordinator.radioTitle; as radioTitle) {
+      @if (radioTitle.artist) {
+        <div class="ml-1" [ngClass]="this.smallFontClasses" [style.font-size.px]="smallFontSize" [style.line-height]="1.5">
+          {{ radioTitle.artist }}
+        </div>
       }
-    </div>
+      <div class="ml-1" [ngClass]="this.smallFontClasses" [style.font-size.px]="smallFontSize * 0.75" [style.line-height]="1.5">
+        {{ station.name }}
+      </div>
+    } @else {
+      <div class="ml-1" [ngClass]="this.smallFontClasses" [style.font-size.px]="smallFontSize" [style.line-height]="1.5">
+        @switch (this.playbackCoordinator.radioStatus) {
+          @case ('playing') {
+            {{ 'live' | translate }}
+          }
+          @case ('connecting') {
+            {{ 'connecting' | translate }}
+          }
+          @case ('failed') {
+            {{ 'could-not-play-station' | translate }}
+          }
+        }
+      </div>
+    }
   </div>
 } @else {
 <div class="d-flex flex-column overflow-hidden" [style.height.px]="height">

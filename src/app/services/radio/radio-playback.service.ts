@@ -1,15 +1,20 @@
-import { Injectable } from '@angular/core';
+import { Injectable, NgZone } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { Logger } from '../../common/logger';
 import { RadioPlayer, RadioPlayerStatus } from '../playback/audio-player/radio-player';
 import { PlaylistResolver } from './playlist-resolver';
 import { IcyMetadataReader } from './icy-metadata-reader';
+import { RadioTitle } from './radio-title';
 import { RadioStation } from '../../data/entities/radio-station';
+
+const MAXIMUM_RECENT_TITLES = 20;
 
 @Injectable({ providedIn: 'root' })
 export class RadioPlaybackService {
     private readonly _status: BehaviorSubject<RadioPlayerStatus> = new BehaviorSubject<RadioPlayerStatus>('stopped');
     private _currentStation: RadioStation | undefined;
+    private _currentTitle: RadioTitle | undefined;
+    private _titles: RadioTitle[] = [];
     private _requestId: number = 0;
 
     public constructor(
@@ -17,20 +22,23 @@ export class RadioPlaybackService {
         private playlistResolver: PlaylistResolver,
         private icyMetadataReader: IcyMetadataReader,
         private logger: Logger,
+        private zone: NgZone,
     ) {
         this.radioPlayer.status$.subscribe((status) => this._status.next(status));
         this.status$.subscribe((status) => this.readTitles(status));
-        this.icyMetadataReader.title$.subscribe((title) => {
-            if (title !== '') {
-                this.logger.info(`Now playing '${title}'`, 'RadioPlaybackService', 'constructor');
-            }
-        });
+        // Titles arrive from Node, outside of Angular. Without the zone, the screen would not update.
+        this.icyMetadataReader.title$.subscribe((title) => this.zone.run(() => this.setTitle(title)));
     }
 
     public readonly status$: Observable<RadioPlayerStatus> = this._status.asObservable();
 
-    public get title$(): Observable<string> {
-        return this.icyMetadataReader.title$;
+    public get currentTitle(): RadioTitle | undefined {
+        return this._currentTitle;
+    }
+
+    // The earlier titles of the current station, newest first
+    public get recentTitles(): RadioTitle[] {
+        return this._currentTitle == undefined ? this._titles : this._titles.slice(1);
     }
 
     public get status(): RadioPlayerStatus {
@@ -48,6 +56,10 @@ export class RadioPlaybackService {
     public async playAsync(station: RadioStation): Promise<void> {
         this.radioPlayer.stop();
         const requestId: number = ++this._requestId;
+        if (station.sourceUrl !== this._currentStation?.sourceUrl) {
+            this._titles = [];
+        }
+
         this._currentStation = station;
         this._status.next('connecting');
 
@@ -80,6 +92,20 @@ export class RadioPlaybackService {
 
     public async setAudioOutputDeviceAsync(deviceId: string): Promise<void> {
         await this.radioPlayer.setAudioOutputDeviceAsync(deviceId);
+    }
+
+    private setTitle(rawTitle: string): void {
+        if (rawTitle === '') {
+            this._currentTitle = undefined;
+            return;
+        }
+
+        this._currentTitle = new RadioTitle(rawTitle);
+
+        // After reconnecting, the station sends the same title again
+        if (this._titles[0]?.rawTitle !== rawTitle) {
+            this._titles = [this._currentTitle, ...this._titles].slice(0, MAXIMUM_RECENT_TITLES);
+        }
     }
 
     private readTitles(status: RadioPlayerStatus): void {

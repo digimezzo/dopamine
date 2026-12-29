@@ -33,8 +33,8 @@ export class NowPlayingVisualizationComponent implements OnInit, AfterViewInit, 
     @ViewChild('canvas') public canvas: ElementRef<HTMLCanvasElement>;
     @Input() public controlsHidden: boolean = false;
 
-    public title: string = '';
-    public artists: string = '';
+    private trackTitle: string = '';
+    private trackArtists: string = '';
 
     private subscription: Subscription = new Subscription();
     private readonly reduceMotion: boolean = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -69,6 +69,26 @@ export class NowPlayingVisualizationComponent implements OnInit, AfterViewInit, 
         private zone: NgZone,
     ) {}
 
+    // While radio is active, the page is about the station instead of the last track
+    public get title(): string {
+        const station = this.playbackCoordinator.radioStation;
+
+        return station == undefined ? this.trackTitle : (this.playbackCoordinator.radioTitle?.title ?? station.name);
+    }
+
+    public get artists(): string {
+        const station = this.playbackCoordinator.radioStation;
+
+        if (station == undefined) {
+            return this.trackArtists;
+        }
+
+        const radioTitle = this.playbackCoordinator.radioTitle;
+
+        // Without a song title, the station name is already the title
+        return radioTitle == undefined ? '' : [radioTitle.artist, station.name].filter((x) => x !== '').join(' · ');
+    }
+
     public async ngOnInit(): Promise<void> {
         const update = (information: PlaybackInformation): void => void this.showAsync(information);
 
@@ -93,8 +113,8 @@ export class NowPlayingVisualizationComponent implements OnInit, AfterViewInit, 
     }
 
     private async showAsync(information: PlaybackInformation): Promise<void> {
-        this.title = information.track?.title ?? '';
-        this.artists = information.track?.artists ?? '';
+        this.trackTitle = information.track?.title ?? '';
+        this.trackArtists = information.track?.artists ?? '';
         this.imageUrl = information.imageUrl;
         this.cover = undefined;
         this.colors = [];
@@ -253,7 +273,8 @@ export class NowPlayingVisualizationComponent implements OnInit, AfterViewInit, 
         this.drawWaves(context, width, height, this.inset, colors, mids, bass);
         this.drawRing(context, centerX, centerY, radius, colors);
         this.drawSparks(context, centerX, centerY, radius, colors, highs, elapsed, isPaused);
-        if (this.isCoverMissing) {
+        // The cover of the last track says nothing about a station
+        if (this.isCoverMissing || this.playbackCoordinator.activeSource === 'radio') {
             this.drawLogo(context, centerX, centerY, radius, this.reduceMotion ? 0 : bass);
         } else {
             this.drawCover(context, centerX, centerY, radius);
@@ -261,7 +282,7 @@ export class NowPlayingVisualizationComponent implements OnInit, AfterViewInit, 
     }
 
     private getColors(): string[] {
-        if (this.colors.length > 0) {
+        if (this.colors.length > 0 && this.playbackCoordinator.activeSource !== 'radio') {
             return this.colors;
         }
 
