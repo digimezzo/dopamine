@@ -390,6 +390,28 @@ for (const version of [3, 4]) {
     });
 }
 
+for (const version of [3, 4]) {
+    test(`data of iTunes is not shown as a comment and is kept when the comment changes, with ID3v2.${version}`, async (t) => {
+        const editor = await import('music-metadata');
+        const tag = id3Tag(version, { TIT2: 'Title', COMM: 'engiTunNORM\0 000002AC 000002C8' });
+        const file = await fixture(t, Buffer.concat([tag, mp3Audio()]), 'track.mp3');
+        const [iTunesData] = (await editor.parseFile(file)).common.comments;
+        assert.equal(iTunesData.descriptor, 'iTunNORM');
+
+        const foreground = new MusicFileMetadata(file);
+        await foreground.loadAsync();
+        assert.equal(foreground.comment, '');
+        for (const comment of ['My comment', '']) {
+            foreground.comment = comment;
+            await foreground.save();
+            assert.equal((await readMetadata(file)).comment, comment);
+            const { comments } = (await editor.parseFile(file)).common;
+            assert.deepEqual(comments.at(-1), iTunesData);
+            assert.equal(comments.length, comment === '' ? 1 : 2);
+        }
+    });
+}
+
 test('invalid artwork fails before changing the file', async (t) => {
     const file = await fixture(t);
     const original = await fs.readFile(file);
