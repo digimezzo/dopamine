@@ -38,6 +38,13 @@ exports.updateFile = async (path, patch, rating) => {
             patch = { ...patch, native: { ...patch.native, 'RATING:dopamine': String(rating / 10) } };
         }
     }
+    if (patch.comments !== undefined) {
+        // The editor doesn't show the data of iTunes, so keep it when the comment changes
+        const iTunesData = (file?.metadata.common.comments ?? []).filter(isITunesData);
+        if (iTunesData.length > 0) {
+            patch = { ...patch, comments: [...(patch.comments ? [{ text: patch.comments }] : []), ...iTunesData] };
+        }
+    }
     // Replacement needs the full parsed common tags. Ordinary edits can patch just the changed fields.
     if (replaceId3) {
         Object.assign(file.metadata.common, patch);
@@ -157,6 +164,15 @@ const readExtraCafTags = (tags) => {
     };
 };
 
+// iTunes stores its own data in ID3 comments, such as iTunNORM (volume) and iTunSMPB (gapless playback)
+const isITunesData = (comment) => Boolean(comment.descriptor?.startsWith('iTun'));
+
+// Many files contain the same comment several times, e.g. once per language
+const readComment = (comments) => {
+    const texts = (comments || []).filter((comment) => !isITunesData(comment)).map((comment) => (comment.text || '').trim());
+    return [...new Set(texts)].filter((text) => text !== '').join('\n');
+};
+
 // music-metadata splits values at null characters for ID3 tags, but not for Vorbis comments (e.g. FLAC).
 const splitAtNull = (values) => values.flatMap((value) => value.split('\0')).filter((value) => value !== '');
 // music-metadata doesn't support MIDI files
@@ -193,7 +209,7 @@ exports.readMetadata = async (path, options) => {
         artists: splitAtNull(c.artists?.length ? c.artists : c.artist ? [c.artist] : []),
         albumArtists: splitAtNull(c.albumArtists?.length ? c.albumArtists : c.albumArtist ? [c.albumArtist] : []),
         genres: splitAtNull(c.genres || []),
-        comment: c.comments?.map((value) => value.text).join('\n') || '',
+        comment: readComment(c.comments),
         grouping: c.grouping || '',
         year: number(c.year),
         trackNumber: number(c.trackNumber),
