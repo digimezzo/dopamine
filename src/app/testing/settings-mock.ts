@@ -87,6 +87,8 @@ export class SettingsMock implements SettingsBase {
     public showAudioVisualizer: boolean;
     public showFoldersPage: boolean;
     public showStreamingPage: boolean;
+    public streamingLeftPaneWidthPercent: number;
+    public streamingRightPaneWidthPercent: number;
     public showGenresPage: boolean;
     public showIconInNotificationArea: boolean;
     public showLove: boolean;

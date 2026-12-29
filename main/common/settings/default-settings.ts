@@ -70,6 +70,8 @@ export const DEFAULT_SETTINGS = {
     showPlaylistsPage: true,
     showFoldersPage: true,
     showStreamingPage: true,
+    streamingLeftPaneWidthPercent: 20,
+    streamingRightPaneWidthPercent: 30,
     showRating: true,
     saveRatingToAudioFiles: false,
     tracksPageVisibleColumns: 'rating;artists;duration;number',

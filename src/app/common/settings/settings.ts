@@ -707,6 +707,24 @@ export class Settings implements SettingsBase {
         this.set('showStreamingPage', v);
     }
 
+    // streamingLeftPaneWidthPercent
+    public get streamingLeftPaneWidthPercent(): number {
+        return this.get<number>('streamingLeftPaneWidthPercent');
+    }
+
+    public set streamingLeftPaneWidthPercent(v: number) {
+        this.set('streamingLeftPaneWidthPercent', v);
+    }
+
+    // streamingRightPaneWidthPercent
+    public get streamingRightPaneWidthPercent(): number {
+        return this.get<number>('streamingRightPaneWidthPercent');
+    }
+
+    public set streamingRightPaneWidthPercent(v: number) {
+        this.set('streamingRightPaneWidthPercent', v);
+    }
+
     // saveRatingToAudioFiles
     public get saveRatingToAudioFiles(): boolean {
         return this.get<boolean>('saveRatingToAudioFiles');

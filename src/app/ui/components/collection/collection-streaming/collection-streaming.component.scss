@@ -1,0 +1,30 @@
+.streaming-list {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.streaming-list__items {
+    overflow-y: auto;
+}
+
+.streaming-row {
+    display: flex;
+    align-items: center;
+    height: 30px;
+    border-radius: 6px;
+}
+
+.streaming-row:hover {
+    background: var(--theme-hovered-item-background);
+}
+
+.streaming-details {
+    height: 100%;
+    overflow-y: auto;
+}
+
+.streaming-details__url {
+    overflow-wrap: anywhere;
+    opacity: 0.6;
+}

@@ -12,6 +12,8 @@ import { ConfirmationData } from './confirmation-data';
 import { ErrorData } from './error-data';
 import { InputData } from './input-data';
 import { PlaylistData } from './playlist-data';
+import { RadioStationData } from './radio-station-data';
+import { RadioStationDialogComponent } from '../../ui/components/dialogs/radio-station-dialog/radio-station-dialog.component';
 import { DialogServiceBase } from './dialog.service.base';
 import { TrackModel } from '../track/track-model';
 import { EditTracksDialogComponent } from '../../ui/components/dialogs/edit-tracks-dialog/edit-tracks-dialog.component';
@@ -61,6 +63,15 @@ export class DialogService implements DialogServiceBase {
         await dialogRef.afterClosed().toPromise();
 
         return inputData.inputText;
+    }
+
+    public async showRadioStationDialogAsync(dialogTitle: string, name: string, url: string): Promise<RadioStationData | undefined> {
+        const dialogRef: MatDialogRef<RadioStationDialogComponent, RadioStationData> = this.dialog.open(RadioStationDialogComponent, {
+            width: '450px',
+            data: new RadioStationData(dialogTitle, name, url),
+        });
+
+        return await dialogRef.afterClosed().toPromise();
     }
 
     public showErrorDialog(errorText: string): void {

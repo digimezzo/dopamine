@@ -74,6 +74,8 @@ export abstract class SettingsBase {
     public abstract showPlaylistsPage: boolean;
     public abstract showFoldersPage: boolean;
     public abstract showStreamingPage: boolean;
+    public abstract streamingLeftPaneWidthPercent: number;
+    public abstract streamingRightPaneWidthPercent: number;
     public abstract showRating: boolean;
     public abstract saveRatingToAudioFiles: boolean;
     public abstract tracksPageVisibleColumns: string;

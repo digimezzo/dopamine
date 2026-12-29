@@ -11,7 +11,6 @@ import { Logger } from '../../../../common/logger';
 import { AudioOutputDeviceService } from '../../../../services/audio-output-device/audio-output-device.service';
 import { AudioOutputDeviceModel } from '../../../../services/audio-output-device/audio-output-device.model';
 import { PlaybackService } from '../../../../services/playback/playback.service';
-import { RadioStation } from '../../../../data/entities/radio-station';
 import { PlaybackCoordinator } from '../../../../services/playback/playback-coordinator';
 import { MetadataService } from '../../../../services/metadata/metadata.service';
 
@@ -52,25 +51,6 @@ export class BehaviorSettingsComponent implements OnInit {
     public audioOutputDevices: AudioOutputDeviceModel[] = [];
 
     public isWritingRatings: boolean = false;
-
-    // Temporary way to play a station, until the Streaming page exists (step 8 of docs/streaming-plan.md)
-    public radioUrl: string = '';
-
-    public get radioStatus(): string {
-        return this.playbackCoordinator.radioStatus;
-    }
-
-    public async playRadioUrlAsync(): Promise<void> {
-        const url: string = this.radioUrl.trim();
-
-        if (url !== '') {
-            await this.playbackCoordinator.playStationAsync(new RadioStation(url, url));
-        }
-    }
-
-    public stopRadio(): void {
-        this.playbackCoordinator.stopStation();
-    }
 
     public get skipUnlovedTracks(): boolean {
         return this.settings.skipUnlovedTracks;

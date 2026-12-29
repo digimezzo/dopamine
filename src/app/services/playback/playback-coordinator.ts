@@ -30,6 +30,10 @@ export class PlaybackCoordinator {
         return this._activeSource;
     }
 
+    public get currentStation(): RadioStation | undefined {
+        return this.radioPlaybackService.currentStation;
+    }
+
     public get radioStatus(): RadioPlayerStatus {
         return this.radioPlaybackService.status;
     }

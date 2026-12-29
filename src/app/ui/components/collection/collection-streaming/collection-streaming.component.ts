@@ -1,9 +1,164 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { SplitGutterInteractionEvent } from 'angular-split';
+import { Logger } from '../../../../common/logger';
+import { SettingsBase } from '../../../../common/settings/settings.base';
+import { RadioStation } from '../../../../data/entities/radio-station';
+import { DialogServiceBase } from '../../../../services/dialog/dialog.service.base';
+import { RadioStationData } from '../../../../services/dialog/radio-station-data';
+import { RadioPlayerStatus } from '../../../../services/playback/audio-player/radio-player';
+import { PlaybackCoordinator } from '../../../../services/playback/playback-coordinator';
+import { RadioStationService } from '../../../../services/radio/radio-station.service';
+import { SearchServiceBase } from '../../../../services/search/search.service.base';
+import { TranslatorServiceBase } from '../../../../services/translator/translator.service.base';
+
+export type StreamingSource = 'favorites' | 'my-stations';
 
 @Component({
     selector: 'app-collection-streaming',
-    host: { style: 'display: block' },
+    host: { style: 'display: block; width: 100%;' },
     templateUrl: './collection-streaming.component.html',
+    styleUrls: ['./collection-streaming.component.scss'],
     standalone: false,
 })
-export class CollectionStreamingComponent {}
+export class CollectionStreamingComponent implements OnInit {
+    public constructor(
+        private radioStationService: RadioStationService,
+        private playbackCoordinator: PlaybackCoordinator,
+        private dialogService: DialogServiceBase,
+        private translatorService: TranslatorServiceBase,
+        private searchService: SearchServiceBase,
+        private settings: SettingsBase,
+        private logger: Logger,
+    ) {}
+
+    public readonly sources: StreamingSource[] = ['favorites', 'my-stations'];
+    public selectedSource: StreamingSource = 'my-stations';
+    public selectedStation: RadioStation | undefined;
+    private allStations: RadioStation[] = [];
+
+    public leftPaneSize: number = this.settings.streamingLeftPaneWidthPercent;
+    public centerPaneSize: number = 100 - this.settings.streamingLeftPaneWidthPercent - this.settings.streamingRightPaneWidthPercent;
+    public rightPaneSize: number = this.settings.streamingRightPaneWidthPercent;
+
+    public ngOnInit(): void {
+        this.loadStations();
+
+        if (this.allStations.some((x) => x.isFavorite === 1)) {
+            this.selectedSource = 'favorites';
+        }
+    }
+
+    public get stations(): RadioStation[] {
+        const searchText: string = (this.searchService.delayedSearchText ?? '').toLowerCase();
+
+        return this.allStations.filter(
+            (x) => (this.selectedSource !== 'favorites' || x.isFavorite === 1) && x.name.toLowerCase().includes(searchText),
+        );
+    }
+
+    public selectSource(source: StreamingSource): void {
+        this.selectedSource = source;
+        this.selectedStation = undefined;
+    }
+
+    public selectStation(station: RadioStation): void {
+        this.selectedStation = station;
+    }
+
+    // The status of the radio, when it is playing or trying to play this station
+    public getStatus(station: RadioStation): RadioPlayerStatus {
+        const isActive: boolean =
+            this.playbackCoordinator.activeSource === 'radio' && this.playbackCoordinator.currentStation?.sourceUrl === station.sourceUrl;
+
+        return isActive ? this.playbackCoordinator.radioStatus : 'stopped';
+    }
+
+    public isActive(station: RadioStation): boolean {
+        const status: RadioPlayerStatus = this.getStatus(station);
+
+        return status === 'connecting' || status === 'playing';
+    }
+
+    public async togglePlaybackAsync(station: RadioStation): Promise<void> {
+        if (this.isActive(station)) {
+            this.playbackCoordinator.stopStation();
+        } else {
+            await this.playbackCoordinator.playStationAsync(station);
+        }
+    }
+
+    public async addStationAsync(): Promise<void> {
+        const title: string = await this.translatorService.getAsync('add-station');
+        const data: RadioStationData | undefined = await this.dialogService.showRadioStationDialogAsync(title, '', '');
+
+        if (data != undefined) {
+            this.tryChange(() => this.radioStationService.addStation(data.name, data.url), 'addStationAsync');
+        }
+    }
+
+    public async editStationAsync(station: RadioStation): Promise<void> {
+        const title: string = await this.translatorService.getAsync('edit-station');
+        const data: RadioStationData | undefined = await this.dialogService.showRadioStationDialogAsync(
+            title,
+            station.name,
+            station.sourceUrl,
+        );
+
+        if (data == undefined) {
+            return;
+        }
+
+        let isDuplicate: boolean = false;
+        this.tryChange(() => (isDuplicate = !this.radioStationService.updateStation(station, data.name, data.url)), 'editStationAsync');
+
+        if (isDuplicate) {
+            this.dialogService.showErrorDialog(await this.translatorService.getAsync('station-exists'));
+        }
+    }
+
+    public async removeStationAsync(station: RadioStation): Promise<void> {
+        const title: string = await this.translatorService.getAsync('remove-station');
+        const text: string = await this.translatorService.getAsync('confirm-remove-station', { stationName: station.name });
+
+        if (await this.dialogService.showConfirmationDialogAsync(title, text)) {
+            if (this.isActive(station)) {
+                this.playbackCoordinator.stopStation();
+            }
+
+            this.tryChange(() => this.radioStationService.removeStation(station), 'removeStationAsync');
+        }
+    }
+
+    public toggleFavorite(station: RadioStation): void {
+        this.tryChange(() => this.radioStationService.toggleFavorite(station), 'toggleFavorite');
+    }
+
+    public splitDragEnd(event: SplitGutterInteractionEvent): void {
+        this.leftPaneSize = <number>event.sizes[0];
+        this.centerPaneSize = <number>event.sizes[1];
+        this.rightPaneSize = <number>event.sizes[2];
+        this.settings.streamingLeftPaneWidthPercent = this.leftPaneSize;
+        this.settings.streamingRightPaneWidthPercent = this.rightPaneSize;
+    }
+
+    private tryChange(change: () => void, method: string): void {
+        try {
+            change();
+        } catch (e: unknown) {
+            this.logger.error(e, 'Could not change the radio stations', 'CollectionStreamingComponent', method);
+        }
+
+        this.loadStations();
+    }
+
+    // Also refreshes the selected station, which is a copy of a database row
+    private loadStations(): void {
+        try {
+            this.allStations = this.radioStationService.getStations();
+        } catch (e: unknown) {
+            this.logger.error(e, 'Could not get the radio stations', 'CollectionStreamingComponent', 'loadStations');
+        }
+
+        this.selectedStation = this.allStations.find((x) => x.radioStationId === this.selectedStation?.radioStationId);
+    }
+}
