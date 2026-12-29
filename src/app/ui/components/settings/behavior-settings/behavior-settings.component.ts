@@ -11,6 +11,7 @@ import { Logger } from '../../../../common/logger';
 import { AudioOutputDeviceService } from '../../../../services/audio-output-device/audio-output-device.service';
 import { AudioOutputDeviceModel } from '../../../../services/audio-output-device/audio-output-device.model';
 import { PlaybackService } from '../../../../services/playback/playback.service';
+import { RadioStation } from '../../../../data/entities/radio-station';
 import { PlaybackCoordinator } from '../../../../services/playback/playback-coordinator';
 import { MetadataService } from '../../../../services/metadata/metadata.service';
 
@@ -63,7 +64,7 @@ export class BehaviorSettingsComponent implements OnInit {
         const url: string = this.radioUrl.trim();
 
         if (url !== '') {
-            await this.playbackCoordinator.playStationAsync({ name: url, url });
+            await this.playbackCoordinator.playStationAsync(new RadioStation(url, url));
         }
     }
 

@@ -1,3 +1,4 @@
+import { RadioStation } from '../../data/entities/radio-station';
 import { Subject } from 'rxjs';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { AudioOutputDeviceService } from '../audio-output-device/audio-output-device.service';
@@ -6,7 +7,7 @@ import { PlaybackCoordinator } from './playback-coordinator';
 import { PlaybackService } from './playback.service';
 
 describe('PlaybackCoordinator', () => {
-    const station = { name: 'Station', url: 'http://host/stream' };
+    const station = new RadioStation('Station', 'http://host/stream');
 
     let playbackServiceMock: IMock<PlaybackService>;
     let radioMock: IMock<RadioPlaybackService>;

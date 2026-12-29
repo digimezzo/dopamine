@@ -3,7 +3,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
 import { Logger } from '../../common/logger';
 import { RadioPlayer, RadioPlayerStatus } from '../playback/audio-player/radio-player';
 import { PlaylistResolver } from './playlist-resolver';
-import { RadioStation } from './radio-station';
+import { RadioStation } from '../../data/entities/radio-station';
 
 @Injectable({ providedIn: 'root' })
 export class RadioPlaybackService {
@@ -42,10 +42,10 @@ export class RadioPlaybackService {
         let streamUrls: string[];
 
         try {
-            streamUrls = await this.playlistResolver.resolveStreamUrlsAsync(station.url);
+            streamUrls = await this.playlistResolver.resolveStreamUrlsAsync(station.sourceUrl);
         } catch (e: unknown) {
             if (requestId === this._requestId) {
-                this.logger.error(e, `Could not get the streams of '${station.url}'`, 'RadioPlaybackService', 'playAsync');
+                this.logger.error(e, `Could not get the streams of '${station.sourceUrl}'`, 'RadioPlaybackService', 'playAsync');
                 this._status.next('failed');
             }
 

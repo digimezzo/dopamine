@@ -1,3 +1,4 @@
+import { RadioStation } from '../../data/entities/radio-station';
 import { Subject } from 'rxjs';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { Logger } from '../../common/logger';
@@ -6,7 +7,7 @@ import { PlaylistResolver } from './playlist-resolver';
 import { RadioPlaybackService } from './radio-playback.service';
 
 describe('RadioPlaybackService', () => {
-    const station = { name: 'Station', url: 'http://host/a.pls' };
+    const station = new RadioStation('Station', 'http://host/a.pls');
 
     let playerMock: IMock<RadioPlayer>;
     let resolverMock: IMock<PlaylistResolver>;
@@ -20,7 +21,7 @@ describe('RadioPlaybackService', () => {
     });
 
     function setupStreams(result: Promise<string[]>): void {
-        resolverMock.setup((x) => x.resolveStreamUrlsAsync(station.url)).returns(() => result);
+        resolverMock.setup((x) => x.resolveStreamUrlsAsync(station.sourceUrl)).returns(() => result);
     }
 
     it('should play the streams of the station', async () => {

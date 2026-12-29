@@ -31,10 +31,10 @@ Each step is one commit that builds, passes lint and keeps existing playback wor
 - [x] 4. `RadioPlaybackService` and coordinator. Visualizer and volume follow the active player.
 - [x] 5. Temporary way to paste a URL and play it.
 
-Check: SomaFM and Radio Paradise play; equalizer and visualizer react; starting a track stops radio and the reverse.
+Check: Radio Paradise plays (see the SomaFM note below); equalizer and visualizer react; starting a track stops radio and the reverse.
 
 ### B. Streaming screen
-- [ ] 6. Station entity, repository and migration, with tests.
+- [x] 6. Station entity, repository and migration, with tests.
 - [ ] 7. Streaming page in the sub menu, with a show/hide setting (follow `showFoldersPage`).
 - [ ] 8. Panes: My stations and Favorites, add, edit and remove. Remove the temporary input from step 5.
 - [ ] 9. Playback controls show station name and "Live".
@@ -65,3 +65,5 @@ Note: the reader may open a second connection to the stream. Check the extra ban
 - Step 3: `RadioPlayer.playAsync` takes the resolved stream URLs. Checked in Electron under Linux: a cross-origin MP3 stream without CORS headers reaches the analyser with `webSecurity: false`. A stream which stalls without ending or erroring is not detected yet (handle in step 15).
 - Step 4: `PlaybackCoordinator` pauses tracks for radio and stops radio when a track starts or resumes. Nothing calls `playStationAsync` yet. Play/pause controls, space bar and media keys still act on tracks, so they stop the radio (steps 9 and 10).
 - Step 5: temporary input at the top of Settings, Behavior. Remove it, `playRadioUrlAsync`, `stopRadio` and `radioUrl` in step 8.
+- SomaFM refuses streams under `npm start` (page served from localhost) but plays in a built app (`npm run electron:local`). Their terms (https://somafm.com/contact/tos.html) do not permit third-party clients: ship no SomaFM presets, artwork or now playing data, and do not scrobble it. Users can add their own URLs. Consider this for Radio Browser results (step 14).
+- Step 6: table `RadioStation` (`Migration16`), `RadioStationRepository`. `SourceUrl` is unique. `data/entities/radio-station.ts` is the only station type. Nothing reads or writes stations yet.

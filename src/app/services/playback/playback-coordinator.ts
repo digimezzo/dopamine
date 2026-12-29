@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AudioOutputDeviceService } from '../audio-output-device/audio-output-device.service';
 import { RadioPlaybackService } from '../radio/radio-playback.service';
-import { RadioStation } from '../radio/radio-station';
+import { RadioStation } from '../../data/entities/radio-station';
 import { RadioPlayerStatus } from './audio-player/radio-player';
 import { PlaybackService } from './playback.service';
 

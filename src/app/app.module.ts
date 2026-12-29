@@ -37,6 +37,8 @@ import { AlbumKeyGenerator } from './data/album-key-generator';
 import { DatabaseFactory } from './data/database-factory';
 import { DatabaseMigrator } from './data/database-migrator';
 import { FolderRepository } from './data/repositories/folder-repository';
+import { RadioStationRepository } from './data/repositories/radio-station-repository';
+import { RadioStationRepositoryBase } from './data/repositories/radio-station-repository.base';
 import { TrackRepository } from './data/repositories/track-repository';
 import { DateTime } from './common/date-time';
 import { GuidFactory } from './common/guid.factory';
@@ -377,7 +379,8 @@ export function settingsInitializerFactory(settings: SettingsBase) {
     };
 }
 
-@NgModule({ declarations: [
+@NgModule({
+    declarations: [
         AppComponent,
         WebviewDirective,
         WindowDraggableDirective,
@@ -520,7 +523,9 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         IterableMenuComponent,
         EditArtistDialogComponent,
     ],
-    bootstrap: [AppComponent], imports: [BrowserAnimationsModule,
+    bootstrap: [AppComponent],
+    imports: [
+        BrowserAnimationsModule,
         BrowserModule,
         MatSidenavModule,
         MatProgressSpinnerModule,
@@ -547,12 +552,14 @@ export function settingsInitializerFactory(settings: SettingsBase) {
                 provide: TranslateLoader,
                 useExisting: UserTranslations,
             },
-        })], providers: [
+        }),
+    ],
+    providers: [
         UserTranslations,
         provideAppInitializer(() => {
-        const initializerFn = (appInitializerFactory)(inject(TranslateService), inject(Injector));
-        return initializerFn();
-      }),
+            const initializerFn = appInitializerFactory(inject(TranslateService), inject(Injector));
+            return initializerFn();
+        }),
         ElectronService,
         DatabaseFactory,
         FileMetadataFactory,
@@ -639,6 +646,7 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         { provide: FileAccessBase, useClass: FileAccess },
         { provide: TrackRepositoryBase, useClass: TrackRepository },
         { provide: FolderRepositoryBase, useClass: FolderRepository },
+        { provide: RadioStationRepositoryBase, useClass: RadioStationRepository },
         { provide: AlbumArtworkRepositoryBase, useClass: AlbumArtworkRepository },
         { provide: ArtistArtworkRepositoryBase, useClass: ArtistArtworkRepository },
         { provide: QueuedTrackRepositoryBase, useClass: QueuedTrackRepository },
@@ -675,9 +683,9 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         { provide: AudioVisualizerServiceBase, useClass: AudioVisualizerService },
         { provide: SettingsBase, useClass: Settings },
         provideAppInitializer(() => {
-        const initializerFn = (settingsInitializerFactory)(inject(SettingsBase));
-        return initializerFn();
-      }),
+            const initializerFn = settingsInitializerFactory(inject(SettingsBase));
+            return initializerFn();
+        }),
         { provide: DatabaseMigratorBase, useClass: DatabaseMigrator },
         { provide: SchedulerBase, useClass: Scheduler },
         { provide: ApplicationBase, useClass: Application },
@@ -690,5 +698,6 @@ export function settingsInitializerFactory(settings: SettingsBase) {
             useClass: GlobalErrorHandler,
         },
         provideHttpClient(withInterceptorsFromDi()),
-    ] })
+    ],
+})
 export class AppModule {}
