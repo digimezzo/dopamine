@@ -86,5 +86,14 @@ describe('MetadataPatcher', () => {
             // Assert
             expect(joinedMetadata).toEqual(expect.arrayContaining(['ArTist 1', ...unsplittableMetaDataWithRandomCasing, 'ArtiSt 2']));
         });
+
+        it('should preserve unrelated occurrences of segments that match an unsplittable artist', () => {
+            const metadataPatcher = new MetadataPatcher();
+            const possiblySplittedMetadata = ['DC', 'AC', 'DC', 'Love', 'Hate', 'Love'];
+
+            const joinedMetadata = metadataPatcher.joinUnsplittableMetadata(possiblySplittedMetadata);
+
+            expect(joinedMetadata).toEqual(['DC', 'AC/DC', 'Love/Hate', 'Love']);
+        });
     });
 });

@@ -117,38 +117,20 @@ export class MetadataPatcher {
         }
 
         const unsplittableLower = new Set<string>(this.unsplittableMetadata.map((x) => x.toLowerCase()));
-        const matchedEntries: string[] = [];
-        const matchedIndices = new Set<number>();
+        const joinedMetadata: string[] = [];
 
-        let start = 0;
+        let start: number = 0;
         while (start < possiblySplitMetadata.length) {
-            let bestEnd = -1;
-            let bestJoined = '';
-            const current: string[] = [possiblySplitMetadata[start]];
-
-            for (let end = start + 1; end < possiblySplitMetadata.length; end++) {
-                current.push(possiblySplitMetadata[end]);
-                const joined = current.join('/');
-
-                if (unsplittableLower.has(joined.toLowerCase())) {
-                    bestEnd = end;
-                    bestJoined = joined;
-                }
+            // Prefer the longest match. A value which isn't part of an unsplittable value stays as it is.
+            let end: number = possiblySplitMetadata.length;
+            while (end > start + 1 && !unsplittableLower.has(possiblySplitMetadata.slice(start, end).join('/').toLowerCase())) {
+                end--;
             }
 
-            if (bestEnd !== -1) {
-                matchedEntries.push(bestJoined);
-                for (let idx = start; idx <= bestEnd; idx++) {
-                    matchedIndices.add(idx);
-                }
-                start = bestEnd + 1;
-            } else {
-                start++;
-            }
+            joinedMetadata.push(possiblySplitMetadata.slice(start, end).join('/'));
+            start = end;
         }
 
-        const cleanedPossiblySplitMetadata = possiblySplitMetadata.filter((_, index) => !matchedIndices.has(index));
-
-        return [...cleanedPossiblySplitMetadata, ...matchedEntries];
+        return joinedMetadata;
     }
 }
