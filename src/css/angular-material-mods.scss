@@ -170,6 +170,11 @@
     min-height: 48px !important;
 }
 
+// Material moves the arrow of a select with a label up, to fit its own padding. With the padding above, that misaligns it.
+.mat-mdc-form-field {
+    --mat-select-arrow-transform: none;
+}
+
 .mat-pseudo-checkbox-minimal.mat-pseudo-checkbox-checked::after {
     width: 12px !important;
     height: 5px !important;
