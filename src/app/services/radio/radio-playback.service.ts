@@ -6,6 +6,7 @@ import { PlaylistResolver } from './playlist-resolver';
 import { IcyMetadataReader } from './icy-metadata-reader';
 import { RadioTitle } from './radio-title';
 import { RadioBrowserClient } from './radio-browser-client';
+import { RadioStationService } from './radio-station.service';
 import { RadioStation } from '../../data/entities/radio-station';
 
 const MAXIMUM_RECENT_TITLES = 20;
@@ -18,6 +19,7 @@ export class RadioPlaybackService {
     private _titles: RadioTitle[] = [];
     private readonly _titleChanged: Subject<void> = new Subject();
     private _requestId: number = 0;
+    private _isPlayRecorded: boolean = false;
 
     public constructor(
         private radioPlayer: RadioPlayer,
@@ -26,9 +28,13 @@ export class RadioPlaybackService {
         private logger: Logger,
         private zone: NgZone,
         private radioBrowserClient: RadioBrowserClient,
+        private radioStationService: RadioStationService,
     ) {
         this.radioPlayer.status$.subscribe((status) => this._status.next(status));
-        this.status$.subscribe((status) => this.readTitles(status));
+        this.status$.subscribe((status) => {
+            this.readTitles(status);
+            this.recordPlay(status);
+        });
         // Titles arrive from Node, outside of Angular. Without the zone, the screen would not update.
         this.icyMetadataReader.title$.subscribe((title) => this.zone.run(() => this.setTitle(title)));
     }
@@ -66,6 +72,7 @@ export class RadioPlaybackService {
         }
 
         this._currentStation = station;
+        this._isPlayRecorded = false;
         this._status.next('connecting');
 
         // Radio Browser ranks its stations by how often they are played. Playing does not wait for this.
@@ -102,6 +109,21 @@ export class RadioPlaybackService {
 
     public async setAudioOutputDeviceAsync(deviceId: string): Promise<void> {
         await this.radioPlayer.setAudioOutputDeviceAsync(deviceId);
+    }
+
+    // Only stations which actually played, and not again after reconnecting
+    private recordPlay(status: RadioPlayerStatus): void {
+        if (status !== 'playing' || this._isPlayRecorded || this._currentStation == undefined) {
+            return;
+        }
+
+        this._isPlayRecorded = true;
+
+        try {
+            this.radioStationService.markAsPlayed(this._currentStation);
+        } catch (e: unknown) {
+            this.logger.error(e, 'Could not remember the played station', 'RadioPlaybackService', 'recordPlay');
+        }
     }
 
     private setTitle(rawTitle: string): void {

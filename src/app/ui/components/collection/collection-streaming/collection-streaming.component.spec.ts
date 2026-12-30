@@ -27,6 +27,7 @@ describe('CollectionStreamingComponent', () => {
         stations = [createStation(1, 'Alpha', 0), createStation(2, 'Beta', 0)];
         stationServiceMock = Mock.ofType<RadioStationService>();
         stationServiceMock.setup((x) => x.getStations()).returns(() => stations);
+        stationServiceMock.setup((x) => x.getRecentlyPlayedStations()).returns(() => []);
         coordinatorMock = Mock.ofType<PlaybackCoordinator>();
         coordinatorMock.setup((x) => x.activeSource).returns(() => activeSource);
         coordinatorMock.setup((x) => x.currentStation).returns(() => stations[0]);

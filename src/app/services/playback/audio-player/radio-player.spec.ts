@@ -21,13 +21,20 @@ describe('RadioPlayer', () => {
         pause: jest.Mock;
         load: jest.Mock;
         removeAttribute: jest.Mock;
+        readonly currentTime: number;
     };
+    let isStalled: boolean;
     let loggerMock: IMock<Logger>;
     let player: RadioPlayer;
     let statuses: RadioPlayerStatus[];
 
     beforeEach(() => {
+        isStalled = false;
         audio = {
+            // The position of a healthy stream keeps advancing
+            get currentTime(): number {
+                return isStalled ? 1 : Date.now();
+            },
             src: '',
             volume: 1,
             onended: null,
@@ -155,5 +162,16 @@ describe('RadioPlayer', () => {
 
         player.setVolume(1);
         expect(audio.volume).toBeCloseTo(1);
+    });
+
+    it('should reconnect a stream which stops progressing', async () => {
+        jest.useFakeTimers();
+        isStalled = true;
+        await player.playAsync(['http://one']);
+
+        await jest.advanceTimersByTimeAsync(15000);
+
+        expect(audio.play).toHaveBeenCalledTimes(2);
+        player.stop();
     });
 });

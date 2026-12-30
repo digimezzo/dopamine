@@ -1,3 +1,4 @@
+import { RadioStationService } from './radio-station.service';
 import { RadioStation } from '../../data/entities/radio-station';
 import { Subject } from 'rxjs';
 import { IMock, It, Mock, Times } from 'typemoq';
@@ -18,6 +19,7 @@ describe('RadioPlaybackService', () => {
     let playerStatus: Subject<RadioPlayerStatus>;
     let service: RadioPlaybackService;
     let clickMock: IMock<RadioBrowserClient>;
+    let stationsMock: IMock<RadioStationService>;
     let titles: Subject<string>;
 
     beforeEach(() => {
@@ -28,6 +30,7 @@ describe('RadioPlaybackService', () => {
         readerMock = Mock.ofType<IcyMetadataReader>();
         titles = new Subject();
         clickMock = Mock.ofType<RadioBrowserClient>();
+        stationsMock = Mock.ofType<RadioStationService>();
         readerMock.setup((x) => x.title$).returns(() => titles);
         resolverMock = Mock.ofType<PlaylistResolver>();
         service = new RadioPlaybackService(
@@ -39,6 +42,7 @@ describe('RadioPlaybackService', () => {
                 run: (action: () => void) => action(),
             } as NgZone,
             clickMock.object,
+            stationsMock.object,
         );
     });
 
@@ -114,5 +118,16 @@ describe('RadioPlaybackService', () => {
         await service.playAsync({ ...station, radioBrowserUuid: 'id' });
 
         clickMock.verify((x) => x.reportClickAsync(It.isAny()), Times.once());
+    });
+
+    it('should remember a station once it plays, and not again after reconnecting', async () => {
+        setupStreams(Promise.resolve(['http://one']));
+        await service.playAsync(station);
+
+        playerStatus.next('playing');
+        playerStatus.next('connecting');
+        playerStatus.next('playing');
+
+        stationsMock.verify((x) => x.markAsPlayed(station), Times.once());
     });
 });

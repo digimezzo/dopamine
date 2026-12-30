@@ -12,7 +12,7 @@ import { RadioTitle } from '../../../../services/radio/radio-title';
 import { SearchServiceBase } from '../../../../services/search/search.service.base';
 import { TranslatorServiceBase } from '../../../../services/translator/translator.service.base';
 
-export type StreamingSource = 'favorites' | 'my-stations' | 'browse';
+export type StreamingSource = 'favorites' | 'my-stations' | 'recently-played' | 'browse';
 
 @Component({
     selector: 'app-collection-streaming',
@@ -24,7 +24,7 @@ export type StreamingSource = 'favorites' | 'my-stations' | 'browse';
 export class CollectionStreamingComponent implements OnInit {
     public constructor(
         private radioStationService: RadioStationService,
-        private playbackCoordinator: PlaybackCoordinator,
+        public playbackCoordinator: PlaybackCoordinator,
         private dialogService: DialogServiceBase,
         private translatorService: TranslatorServiceBase,
         private searchService: SearchServiceBase,
@@ -32,10 +32,11 @@ export class CollectionStreamingComponent implements OnInit {
         private logger: Logger,
     ) {}
 
-    public readonly sources: StreamingSource[] = ['favorites', 'my-stations', 'browse'];
+    public readonly sources: StreamingSource[] = ['favorites', 'my-stations', 'recently-played', 'browse'];
     public selectedSource: StreamingSource = 'my-stations';
     public selectedStation: RadioStation | undefined;
     private allStations: RadioStation[] = [];
+    private recentStations: RadioStation[] = [];
 
     public leftPaneSize: number = this.settings.streamingLeftPaneWidthPercent;
     public centerPaneSize: number = 100 - this.settings.streamingLeftPaneWidthPercent - this.settings.streamingRightPaneWidthPercent;
@@ -52,7 +53,9 @@ export class CollectionStreamingComponent implements OnInit {
     public get stations(): RadioStation[] {
         const searchText: string = (this.searchService.delayedSearchText ?? '').toLowerCase();
 
-        return this.allStations.filter(
+        const stations: RadioStation[] = this.selectedSource === 'recently-played' ? this.recentStations : this.allStations;
+
+        return stations.filter(
             (x) => (this.selectedSource !== 'favorites' || x.isFavorite === 1) && x.name.toLowerCase().includes(searchText),
         );
     }
@@ -71,6 +74,11 @@ export class CollectionStreamingComponent implements OnInit {
     public selectSource(source: StreamingSource): void {
         this.selectedSource = source;
         this.selectedStation = undefined;
+
+        // Playing adds to the recently played stations
+        if (source === 'recently-played') {
+            this.loadStations();
+        }
     }
 
     // A station which was found by browsing may already be saved
@@ -107,6 +115,7 @@ export class CollectionStreamingComponent implements OnInit {
             this.playbackCoordinator.stopStation();
         } else {
             await this.playbackCoordinator.playStationAsync(station);
+            this.loadStations();
         }
     }
 
@@ -181,6 +190,7 @@ export class CollectionStreamingComponent implements OnInit {
     private loadStations(): void {
         try {
             this.allStations = this.radioStationService.getStations();
+            this.recentStations = this.radioStationService.getRecentlyPlayedStations();
         } catch (e: unknown) {
             this.logger.error(e, 'Could not get the radio stations', 'CollectionStreamingComponent', 'loadStations');
         }
@@ -195,8 +205,9 @@ export class CollectionStreamingComponent implements OnInit {
             selected.isSaved === 1 ? x.radioStationId === selected.radioStationId : x.sourceUrl === selected.sourceUrl,
         );
 
-        // While browsing, a removed station stays selected, as one which is not saved
-        const unsaved: RadioStation | undefined = this.selectedSource === 'browse' ? { ...selected, isSaved: 0, isFavorite: 0 } : undefined;
+        // In these lists a station which is not saved stays selected
+        const keepsUnsaved: boolean = this.selectedSource === 'browse' || this.selectedSource === 'recently-played';
+        const unsaved: RadioStation | undefined = keepsUnsaved ? { ...selected, isSaved: 0, isFavorite: 0 } : undefined;
         this.selectedStation = saved ?? unsaved;
     }
 }

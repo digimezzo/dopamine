@@ -54,7 +54,7 @@ Note: the reader may open a second connection to the stream. Check the extra ban
 - [x] 14. Browse source: search, genre, country and quality filters, paging, save to favorites.
 
 ### E. Finish
-- [ ] 15. Translations, offline and dead-stream messages, recently played.
+- [x] 15. Translations, offline and dead-stream messages, recently played.
 - [ ] 16. Test on Windows, Linux and macOS, including output device switching and sleep/resume.
 
 ## Not yet verified
@@ -78,3 +78,4 @@ Note: the reader may open a second connection to the stream. Check the extra ban
 - Step 12b: the Lyrics and Artist pages are available for radio when the title has an artist (`PlaybackCoordinator.hasArtistPages`), and follow title changes. Lyrics are plain, online only (needs the download lyrics setting), and are neither cached nor saved. An open page stays open and empty for a title without an artist.
 - Step 13: `RadioBrowserClient` in `services/radio` with `searchAsync` and `reportClickAsync`, over Node's HTTP client so the user agent can be set. Server names come from `all.api.radio-browser.info/json/servers`; `de1` and `fi1` are the fallback. Nothing uses it yet. Step 14: call `reportClickAsync` when a Radio Browser station is played (saved stations do not store its `stationuuid` yet), and decide about SomaFM results. Not tried against the real service.
 - Step 14: Browse is a third source (`RadioBrowseListComponent`, `RadioBrowseService`). The search box searches by name; genre (100 most used tags), country and minimum bitrate filter; 50 per page. SomaFM results are hidden. Saved results keep their Radio Browser ID, and playing one reports a click. New strings are English in all language files.
+- Step 15: Recently played is a fourth source (last 50). A station is recorded once it plays; unsaved ones get a row with `IsSaved` 0. A stream without progress for 15 seconds is reconnected. Offline has its own message. Radio strings are translated to nl, fr, de and es (machine translations, to be reviewed); other languages are still English. Returning online does not restart a failed station.

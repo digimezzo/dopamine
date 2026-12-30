@@ -3,8 +3,10 @@ import { DateTime } from '../../common/date-time';
 import { RadioStation } from '../../data/entities/radio-station';
 import { RadioStationRepositoryBase } from '../../data/repositories/radio-station-repository.base';
 
+const MAXIMUM_RECENTLY_PLAYED = 50;
+
 /**
- * Manages the stations which the user saved.
+ * Manages the stations which the user saved or played.
  */
 @Injectable({ providedIn: 'root' })
 export class RadioStationService {
@@ -15,6 +17,22 @@ export class RadioStationService {
 
     public getStations(): RadioStation[] {
         return this.repository.getSavedRadioStations();
+    }
+
+    public getRecentlyPlayedStations(): RadioStation[] {
+        return this.repository.getRecentlyPlayedRadioStations(MAXIMUM_RECENTLY_PLAYED);
+    }
+
+    // A station which was not saved gets a row too, so that it can be found again
+    public markAsPlayed(station: RadioStation): void {
+        const existing: RadioStation | undefined = this.repository.getRadioStationBySourceUrl(station.sourceUrl);
+        const dateLastPlayed: number = this.dateTime.convertDateToTicks(new Date());
+
+        if (existing == undefined) {
+            this.repository.addRadioStation({ ...station, isSaved: 0, isFavorite: 0, dateLastPlayed });
+        } else {
+            this.repository.updateRadioStation({ ...existing, dateLastPlayed });
+        }
     }
 
     public addStation(name: string, url: string): void {

@@ -76,6 +76,10 @@ export class PlaybackCoordinator {
         return this.radioPlaybackService.recentTitles;
     }
 
+    public get radioFailureMessage(): string {
+        return navigator.onLine ? 'could-not-play-station' : 'no-internet-connection';
+    }
+
     public get isRadioBusy(): boolean {
         const status: RadioPlayerStatus = this.radioPlaybackService.status;
 

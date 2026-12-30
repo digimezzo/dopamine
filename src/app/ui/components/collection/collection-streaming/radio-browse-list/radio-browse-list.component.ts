@@ -40,6 +40,10 @@ export class RadioBrowseListComponent implements OnInit, OnDestroy {
     public hasFailed: boolean = false;
     public hasMore: boolean = false;
 
+    public get isOffline(): boolean {
+        return !navigator.onLine;
+    }
+
     public async ngOnInit(): Promise<void> {
         this.searchText = this.searchService.delayedSearchText ?? '';
         this.subscription.add(

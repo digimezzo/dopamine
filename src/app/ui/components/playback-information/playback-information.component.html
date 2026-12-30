@@ -22,7 +22,7 @@
             {{ 'connecting' | translate }}
           }
           @case ('failed') {
-            {{ 'could-not-play-station' | translate }}
+            {{ this.playbackCoordinator.radioFailureMessage | translate }}
           }
         }
       </div>

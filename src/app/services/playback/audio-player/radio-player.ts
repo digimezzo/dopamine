@@ -12,6 +12,9 @@ const CONNECT_TIMEOUT_MILLISECONDS = 10000;
 const MAXIMUM_RECONNECTS = 3;
 // A stream which played this long was healthy, so losing it doesn't count towards the maximum.
 const STABLE_STREAM_MILLISECONDS = 60000;
+const STALL_CHECK_MILLISECONDS = 5000;
+// This many checks without progress and the stream is considered lost
+const MAXIMUM_STALLED_CHECKS = 3;
 
 @Injectable({ providedIn: 'root' })
 export class RadioPlayer {
@@ -21,6 +24,7 @@ export class RadioPlayer {
     private _requestId: number = 0;
     private _streamUrl: string = '';
     private _reconnects: number = 0;
+    private _stallCheck: ReturnType<typeof setInterval> | undefined;
 
     public constructor(
         private mathExtensions: MathExtensions,
@@ -103,6 +107,7 @@ export class RadioPlayer {
             };
             this._audio.onended = reconnect;
             this._audio.onerror = reconnect;
+            this.watchForStall(reconnect);
             this._status.next('playing');
             return;
         }
@@ -127,6 +132,21 @@ export class RadioPlayer {
         void this.connectAsync(streamUrls, index, requestId);
     }
 
+    // A stream can stop sending without ending or failing
+    private watchForStall(onStalled: () => void): void {
+        let lastTime: number = this._audio.currentTime;
+        let stalledChecks: number = 0;
+
+        this._stallCheck = setInterval(() => {
+            stalledChecks = this._audio.currentTime === lastTime ? stalledChecks + 1 : 0;
+            lastTime = this._audio.currentTime;
+
+            if (stalledChecks >= MAXIMUM_STALLED_CHECKS) {
+                onStalled();
+            }
+        }, STALL_CHECK_MILLISECONDS);
+    }
+
     private async startStreamAsync(streamUrl: string): Promise<void> {
         let timeoutId: ReturnType<typeof setTimeout> | undefined;
         const timeout: Promise<never> = new Promise((_, reject) => {
@@ -145,6 +165,7 @@ export class RadioPlayer {
 
     // Removing the source closes the connection. Only pausing would keep downloading the stream.
     private release(): void {
+        clearInterval(this._stallCheck);
         this._audio.onended = null;
         this._audio.onerror = null;
         this._audio.pause();

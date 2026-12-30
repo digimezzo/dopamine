@@ -43,7 +43,7 @@
     @if (this.isBusy) {
         <mat-spinner class="m-2" [diameter]="30"></mat-spinner>
     } @else if (this.hasFailed) {
-        <div class="m-1">{{ 'could-not-reach-radio-browser' | translate }}</div>
+        <div class="m-1">{{ (this.isOffline ? 'no-internet-connection' : 'could-not-reach-radio-browser') | translate }}</div>
         <app-icon-text-button icon="las la-redo-alt" (click)="this.loadMoreAsync()">{{ 'retry' | translate }}</app-icon-text-button>
     } @else {
         @if (this.stations.length === 0) {

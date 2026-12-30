@@ -5,7 +5,7 @@
                 <div class="p-3">
                     @for (source of this.sources; track source) {
                         <div matRipple class="streaming-row px-2 pointer" [ngClass]="{ 'selected-item-background-important': this.selectedSource === source }" (click)="this.selectSource(source)">
-                            <i class="mr-2 las" [ngClass]="source === 'favorites' ? 'la-heart' : source === 'browse' ? 'la-search' : 'la-broadcast-tower'"></i>
+                            <i class="mr-2 las" [ngClass]="source === 'favorites' ? 'la-heart' : source === 'browse' ? 'la-search' : source === 'recently-played' ? 'la-history' : 'la-broadcast-tower'"></i>
                             <span class="ellipsis">{{ source | translate }}</span>
                         </div>
                     }
@@ -58,7 +58,7 @@
                             <div class="mt-3">{{ 'connecting' | translate }}</div>
                         }
                         @if (this.getStatus(station) === 'failed') {
-                            <div class="mt-3">{{ 'could-not-play-station' | translate }}</div>
+                            <div class="mt-3">{{ this.playbackCoordinator.radioFailureMessage | translate }}</div>
                         }
                         <div class="mt-3">
                             <app-icon-text-button [icon]="this.isActive(station) ? 'las la-stop' : 'las la-play'" (click)="this.togglePlaybackAsync(station)">{{
