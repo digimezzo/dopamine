@@ -4,6 +4,7 @@ import { Logger } from '../../../../../../common/logger';
 import { RadioStation } from '../../../../../../data/entities/radio-station';
 import { RadioBrowsePage, RadioBrowseService, RadioCountry } from '../../../../../../services/radio/radio-browse.service';
 import { RadioFilterOption } from '../radio-filter/radio-filter.component';
+import { RadioViewState } from '../radio-view-state';
 import { RadioPlayerStatus } from '../../../../../../services/playback/audio-player/radio-player';
 import { SearchServiceBase } from '../../../../../../services/search/search.service.base';
 
@@ -29,6 +30,7 @@ export class RadioBrowseListComponent implements OnInit, OnDestroy {
         private radioBrowseService: RadioBrowseService,
         private searchService: SearchServiceBase,
         private logger: Logger,
+        private state: RadioViewState,
     ) {}
 
     @Input() public selectedUrl: string | undefined;
@@ -45,12 +47,33 @@ export class RadioBrowseListComponent implements OnInit, OnDestroy {
     public countryOptions: RadioFilterOption[] = [];
     public genreOptions: RadioFilterOption[] = [];
     public stations: RadioStation[] = [];
-    public genre: string = '';
-    public countryCode: string = '';
-    public minimumBitrate: number = 0;
     public isBusy: boolean = false;
     public hasFailed: boolean = false;
     public hasMore: boolean = false;
+
+    public get genre(): string {
+        return this.state.genre;
+    }
+
+    public set genre(v: string) {
+        this.state.genre = v;
+    }
+
+    public get countryCode(): string {
+        return this.state.countryCode;
+    }
+
+    public set countryCode(v: string) {
+        this.state.countryCode = v;
+    }
+
+    public get minimumBitrate(): number {
+        return this.state.minimumBitrate;
+    }
+
+    public set minimumBitrate(v: number) {
+        this.state.minimumBitrate = v;
+    }
 
     // The playing station stays in sight when the results don't contain it
     public get pinnedStation(): RadioStation | undefined {

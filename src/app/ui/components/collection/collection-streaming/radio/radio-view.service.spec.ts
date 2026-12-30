@@ -6,6 +6,7 @@ import { PlaybackCoordinator, PlaybackSource } from '../../../../../services/pla
 import { RadioStationService } from '../../../../../services/radio/radio-station.service';
 import { SearchServiceBase } from '../../../../../services/search/search.service.base';
 import { TranslatorServiceBase } from '../../../../../services/translator/translator.service.base';
+import { RadioViewState } from './radio-view-state';
 import { RadioViewService } from './radio-view.service';
 
 describe('RadioViewService', () => {
@@ -15,6 +16,7 @@ describe('RadioViewService', () => {
     let activeSource: PlaybackSource;
     let searchText: string;
     let stations: RadioStation[];
+    let state: RadioViewState;
 
     function createStation(radioStationId: number, name: string, isFavorite: number): RadioStation {
         return Object.assign(new RadioStation(name, `http://host/${radioStationId}`), { radioStationId, isFavorite });
@@ -23,6 +25,7 @@ describe('RadioViewService', () => {
     beforeEach(() => {
         activeSource = 'tracks';
         searchText = '';
+        state = new RadioViewState();
         stations = [createStation(1, 'Alpha', 0), createStation(2, 'Beta', 0)];
         stationServiceMock = Mock.ofType<RadioStationService>();
         stationServiceMock.setup((x) => x.getStations()).returns(() => stations);
@@ -45,11 +48,24 @@ describe('RadioViewService', () => {
             Mock.ofType<TranslatorServiceBase>().object,
             searchServiceMock.object,
             Mock.ofType<Logger>().object,
+            state,
         );
         view.initialize();
 
         return view;
     }
+
+    it('should remember the chosen source and station when the page is opened again', () => {
+        stations = [createStation(1, 'Alpha', 1), createStation(2, 'Beta', 0)];
+        const view = createView();
+        view.selectSource('my-stations');
+        view.selectStation(stations[1]);
+
+        const reopened = createView();
+
+        expect(reopened.selectedSource).toEqual('my-stations');
+        expect(reopened.selectedStation?.name).toEqual('Beta');
+    });
 
     it('should show my stations when there are no favorites', () => {
         const view = createView();

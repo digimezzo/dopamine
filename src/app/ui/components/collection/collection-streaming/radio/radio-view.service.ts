@@ -9,8 +9,9 @@ import { RadioStationService } from '../../../../../services/radio/radio-station
 import { RadioTitle } from '../../../../../services/radio/radio-title';
 import { SearchServiceBase } from '../../../../../services/search/search.service.base';
 import { TranslatorServiceBase } from '../../../../../services/translator/translator.service.base';
+import { RadioSource, RadioViewState } from './radio-view-state';
 
-export type RadioSource = 'favorites' | 'my-stations' | 'recently-played' | 'browse';
+export type { RadioSource };
 
 /**
  * State and actions which the radio panes of the Streaming page share.
@@ -24,13 +25,28 @@ export class RadioViewService {
         private translatorService: TranslatorServiceBase,
         private searchService: SearchServiceBase,
         private logger: Logger,
+        private state: RadioViewState,
     ) {}
 
     public readonly sources: RadioSource[] = ['favorites', 'my-stations', 'recently-played', 'browse'];
-    public selectedSource: RadioSource = 'my-stations';
-    public selectedStation: RadioStation | undefined;
     private allStations: RadioStation[] = [];
     private recentStations: RadioStation[] = [];
+
+    public get selectedSource(): RadioSource {
+        return this.state.selectedSource ?? 'my-stations';
+    }
+
+    public set selectedSource(v: RadioSource) {
+        this.state.selectedSource = v;
+    }
+
+    public get selectedStation(): RadioStation | undefined {
+        return this.state.selectedStation;
+    }
+
+    public set selectedStation(v: RadioStation | undefined) {
+        this.state.selectedStation = v;
+    }
 
     public get failureMessage(): string {
         return this.playbackCoordinator.radioFailureMessage;
@@ -39,8 +55,9 @@ export class RadioViewService {
     public initialize(): void {
         this.loadStations();
 
-        if (this.allStations.some((x) => x.isFavorite === 1)) {
-            this.selectedSource = 'favorites';
+        // Only the first time, after that the last chosen source is shown
+        if (this.state.selectedSource == undefined) {
+            this.selectedSource = this.allStations.some((x) => x.isFavorite === 1) ? 'favorites' : 'my-stations';
         }
     }
 
