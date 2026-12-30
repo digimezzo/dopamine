@@ -9,7 +9,6 @@ import { IcyMetadataReader } from './icy-metadata-reader';
 import { PlaylistResolver } from './playlist-resolver';
 import { RadioPlaybackService } from './radio-playback.service';
 import { RadioBrowserClient } from './radio-browser-client';
-import { ListeningTimeRecorder } from './listening-time-recorder';
 
 describe('RadioPlaybackService', () => {
     const station = new RadioStation('Station', 'http://host/a.pls');
@@ -22,7 +21,6 @@ describe('RadioPlaybackService', () => {
     let clickMock: IMock<RadioBrowserClient>;
     let stationsMock: IMock<RadioStationService>;
     let titles: Subject<string>;
-    let recorderMock: IMock<ListeningTimeRecorder>;
 
     beforeEach(() => {
         playerMock = Mock.ofType<RadioPlayer>();
@@ -33,8 +31,6 @@ describe('RadioPlaybackService', () => {
         titles = new Subject();
         clickMock = Mock.ofType<RadioBrowserClient>();
         stationsMock = Mock.ofType<RadioStationService>();
-        recorderMock = Mock.ofType<ListeningTimeRecorder>();
-        stationsMock.setup((x) => x.markAsPlayed(It.isAny())).returns(() => 7);
         readerMock.setup((x) => x.title$).returns(() => titles);
         resolverMock = Mock.ofType<PlaylistResolver>();
         service = new RadioPlaybackService(
@@ -47,7 +43,6 @@ describe('RadioPlaybackService', () => {
             } as NgZone,
             clickMock.object,
             stationsMock.object,
-            recorderMock.object,
         );
     });
 
@@ -80,21 +75,6 @@ describe('RadioPlaybackService', () => {
         await playing;
 
         playerMock.verify((x) => x.playAsync(It.isAny()), Times.never());
-    });
-
-    it('should count listening time only while playing', async () => {
-        setupStreams(Promise.resolve(['http://one']));
-        await service.playAsync(station);
-        recorderMock.reset();
-
-        playerStatus.next('playing');
-
-        recorderMock.verify((x) => x.start(7), Times.once());
-        recorderMock.verify((x) => x.stop(), Times.never());
-
-        playerStatus.next('connecting');
-
-        recorderMock.verify((x) => x.stop(), Times.once());
     });
 
     it('should read titles only while playing', () => {

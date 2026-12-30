@@ -11,9 +11,6 @@ const MAXIMUM_RECENTLY_PLAYED = 50;
  */
 @Injectable({ providedIn: 'root' })
 export class RadioStationService {
-    // Spares the screen from asking the database each time it updates. Cleared when a total can change.
-    private readonly secondsPlayed: Map<string, number> = new Map();
-
     public constructor(
         private repository: RadioStationRepositoryBase,
         private dateTime: DateTime,
@@ -28,41 +25,16 @@ export class RadioStationService {
         return this.repository.getRecentlyPlayedRadioStations(MAXIMUM_RECENTLY_PLAYED);
     }
 
-    public getSecondsPlayed(sourceUrl: string): number {
-        let seconds: number | undefined = this.secondsPlayed.get(sourceUrl);
-
-        if (seconds == undefined) {
-            try {
-                seconds = this.repository.getRadioStationBySourceUrl(sourceUrl)?.secondsPlayed ?? 0;
-            } catch (e: unknown) {
-                this.logger.error(e, 'Could not get the listening time', 'RadioStationService', 'getSecondsPlayed');
-                seconds = 0;
-            }
-
-            this.secondsPlayed.set(sourceUrl, seconds);
-        }
-
-        return seconds;
-    }
-
-    public addSecondsPlayed(radioStationId: number, seconds: number): void {
-        this.repository.addSecondsPlayed(radioStationId, seconds);
-        this.secondsPlayed.clear();
-    }
-
-    // A station which was not saved gets a row too, so that it can be found again.
-    // Returns the ID of that row.
-    public markAsPlayed(station: RadioStation): number {
+    // A station which was not saved gets a row too, so that it can be found again
+    public markAsPlayed(station: RadioStation): void {
         const existing: RadioStation | undefined = this.repository.getRadioStationBySourceUrl(station.sourceUrl);
         const dateLastPlayed: number = this.dateTime.convertDateToTicks(new Date());
 
         if (existing == undefined) {
-            return this.repository.addRadioStation({ ...station, isSaved: 0, isFavorite: 0, dateLastPlayed });
+            this.repository.addRadioStation({ ...station, isSaved: 0, isFavorite: 0, dateLastPlayed });
+        } else {
+            this.repository.updateRadioStation({ ...existing, dateLastPlayed });
         }
-
-        this.repository.updateRadioStation({ ...existing, dateLastPlayed });
-
-        return existing.radioStationId;
     }
 
     // Stations which were saved or played before may not have a logo yet
@@ -128,11 +100,6 @@ export class RadioStationService {
                 return false;
             }
 
-            // The time listened to the other row is kept
-            if ((other.secondsPlayed ?? 0) > 0) {
-                this.repository.addSecondsPlayed(station.radioStationId, other.secondsPlayed);
-            }
-
             this.repository.deleteRadioStation(other.radioStationId);
         }
 
@@ -140,14 +107,12 @@ export class RadioStationService {
         const radioBrowserUuid: string = url === station.sourceUrl ? station.radioBrowserUuid : '';
         const imageUrl: string = url === station.sourceUrl ? station.imageUrl : '';
         this.repository.updateRadioStation({ ...station, name, sourceUrl: url, radioBrowserUuid, imageUrl });
-        this.secondsPlayed.clear();
 
         return true;
     }
 
     public removeStation(station: RadioStation): void {
         this.repository.deleteRadioStation(station.radioStationId);
-        this.secondsPlayed.clear();
     }
 
     public toggleFavorite(station: RadioStation): void {

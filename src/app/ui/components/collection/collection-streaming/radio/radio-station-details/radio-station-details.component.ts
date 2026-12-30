@@ -2,9 +2,6 @@ import { Component, OnDestroy } from '@angular/core';
 import { Logger } from '../../../../../../common/logger';
 import { RadioStation } from '../../../../../../data/entities/radio-station';
 import { RadioViewService } from '../radio-view.service';
-import { SettingsBase } from '../../../../../../common/settings/settings.base';
-import { RadioStationService } from '../../../../../../services/radio/radio-station.service';
-import { getListeningTimeParts, ListeningTimePart } from './listening-time';
 
 // Some stations have dozens of tags
 const MAXIMUM_TAGS = 6;
@@ -23,8 +20,6 @@ export class RadioStationDetailsComponent implements OnDestroy {
     public constructor(
         public view: RadioViewService,
         private logger: Logger,
-        private radioStationService: RadioStationService,
-        private settings: SettingsBase,
     ) {}
 
     // The URL which was just copied, to confirm it on screen
@@ -46,10 +41,6 @@ export class RadioStationDetailsComponent implements OnDestroy {
         const bitrate: string = station.bitrate > 0 ? `${String(station.bitrate)} kbps` : '';
 
         return [station.country, station.codec, bitrate].filter((x) => x !== '').join(' · ');
-    }
-
-    public getListeningTime(station: RadioStation): ListeningTimePart[] {
-        return getListeningTimeParts(this.radioStationService.getSecondsPlayed(station.sourceUrl), this.settings.language);
     }
 
     public async copyUrlAsync(station: RadioStation): Promise<void> {

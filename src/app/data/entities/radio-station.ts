@@ -18,6 +18,4 @@ export class RadioStation {
     public isFavorite: number = 0;
     public dateAdded: number = 0;
     public dateLastPlayed: number = 0;
-    // Only changed by adding to it, so that saving an outdated copy of a station cannot overwrite it
-    public secondsPlayed: number = 0;
 }

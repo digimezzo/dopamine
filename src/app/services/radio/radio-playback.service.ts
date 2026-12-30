@@ -7,7 +7,6 @@ import { IcyMetadataReader } from './icy-metadata-reader';
 import { RadioTitle } from './radio-title';
 import { RadioBrowserClient } from './radio-browser-client';
 import { RadioStationService } from './radio-station.service';
-import { ListeningTimeRecorder } from './listening-time-recorder';
 import { RadioStation } from '../../data/entities/radio-station';
 
 const MAXIMUM_RECENT_TITLES = 20;
@@ -20,8 +19,7 @@ export class RadioPlaybackService {
     private _titles: RadioTitle[] = [];
     private readonly _titleChanged: Subject<void> = new Subject();
     private _requestId: number = 0;
-    // The row of the current station, once it has played
-    private _playedStationId: number | undefined;
+    private _isPlayRecorded: boolean = false;
 
     public constructor(
         private radioPlayer: RadioPlayer,
@@ -31,13 +29,11 @@ export class RadioPlaybackService {
         private zone: NgZone,
         private radioBrowserClient: RadioBrowserClient,
         private radioStationService: RadioStationService,
-        private listeningTimeRecorder: ListeningTimeRecorder,
     ) {
         this.radioPlayer.status$.subscribe((status) => this._status.next(status));
         this.status$.subscribe((status) => {
             this.readTitles(status);
             this.recordPlay(status);
-            this.recordListeningTime(status);
         });
         // Titles arrive from Node, outside of Angular. Without the zone, the screen would not update.
         this.icyMetadataReader.title$.subscribe((title) => this.zone.run(() => this.setTitle(title)));
@@ -76,7 +72,7 @@ export class RadioPlaybackService {
         }
 
         this._currentStation = station;
-        this._playedStationId = undefined;
+        this._isPlayRecorded = false;
         this._status.next('connecting');
 
         // Radio Browser ranks its stations by how often they are played. Playing does not wait for this.
@@ -117,22 +113,16 @@ export class RadioPlaybackService {
 
     // Only stations which actually played, and not again after reconnecting
     private recordPlay(status: RadioPlayerStatus): void {
-        if (status !== 'playing' || this._playedStationId != undefined || this._currentStation == undefined) {
+        if (status !== 'playing' || this._isPlayRecorded || this._currentStation == undefined) {
             return;
         }
 
+        this._isPlayRecorded = true;
+
         try {
-            this._playedStationId = this.radioStationService.markAsPlayed(this._currentStation);
+            this.radioStationService.markAsPlayed(this._currentStation);
         } catch (e: unknown) {
             this.logger.error(e, 'Could not remember the played station', 'RadioPlaybackService', 'recordPlay');
-        }
-    }
-
-    private recordListeningTime(status: RadioPlayerStatus): void {
-        if (status === 'playing' && this._playedStationId != undefined) {
-            this.listeningTimeRecorder.start(this._playedStationId);
-        } else {
-            this.listeningTimeRecorder.stop();
         }
     }
 
