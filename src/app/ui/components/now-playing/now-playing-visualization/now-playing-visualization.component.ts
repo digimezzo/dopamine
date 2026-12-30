@@ -52,7 +52,8 @@ export class NowPlayingVisualizationComponent implements OnInit, AfterViewInit, 
     private sparks: Spark[] = [];
     private colors: string[] = [];
     private cover: HTMLImageElement | undefined;
-    private imageUrl: string = '';
+    private trackImageUrl: string = '';
+    private imageUrl: string | undefined;
     private isCoverMissing: boolean = false;
     private readonly logo: Path2D = new Path2D(logoPath);
     private phase: number = 0;
@@ -115,13 +116,36 @@ export class NowPlayingVisualizationComponent implements OnInit, AfterViewInit, 
     private async showAsync(information: PlaybackInformation): Promise<void> {
         this.trackTitle = information.track?.title ?? '';
         this.trackArtists = information.track?.artists ?? '';
-        this.imageUrl = information.imageUrl;
+        this.trackImageUrl = information.imageUrl;
+        this.quietSeconds = 0;
+
+        await this.loadCoverAsync();
+    }
+
+    // While radio is active, the cover is the logo of the station instead of the cover of the last track
+    private get coverUrl(): string {
+        const station = this.playbackCoordinator.radioStation;
+
+        if (station == undefined) {
+            return this.trackImageUrl;
+        }
+
+        // Same rule as app-radio-station-logo
+        return /^https?:\/\//i.test(station.imageUrl ?? '') ? station.imageUrl : '';
+    }
+
+    private async loadCoverAsync(): Promise<void> {
+        const imageUrl: string = this.coverUrl;
+
+        if (imageUrl === this.imageUrl) {
+            return;
+        }
+
+        this.imageUrl = imageUrl;
         this.cover = undefined;
         this.colors = [];
         this.isCoverMissing = false;
         this.quietSeconds = 0;
-
-        const imageUrl: string = information.imageUrl;
 
         if (imageUrl === '' || imageUrl === Constants.emptyImage) {
             this.isCoverMissing = true;
@@ -131,6 +155,8 @@ export class NowPlayingVisualizationComponent implements OnInit, AfterViewInit, 
         const image: HTMLImageElement = new Image();
         image.onload = () => {
             if (this.imageUrl === imageUrl) {
+                // Some SVG images have no size of their own and can't be drawn
+                this.isCoverMissing = image.naturalWidth === 0 || image.naturalHeight === 0;
                 this.cover = image;
                 this.quietSeconds = 0;
             }
@@ -141,6 +167,7 @@ export class NowPlayingVisualizationComponent implements OnInit, AfterViewInit, 
                 this.quietSeconds = 0;
             }
         };
+        image.referrerPolicy = 'no-referrer';
         image.src = imageUrl;
 
         const colors: string[] = await this.albumAccentColorService.getPaletteAsync(imageUrl);
@@ -201,6 +228,8 @@ export class NowPlayingVisualizationComponent implements OnInit, AfterViewInit, 
 
     private renderFrame(elapsed: number): void {
         this.connectAnalyser();
+        // The station can change without any information about tracks changing
+        void this.loadCoverAsync();
 
         const isPaused: boolean =
             this.playbackCoordinator.activeSource === 'radio'
@@ -273,8 +302,7 @@ export class NowPlayingVisualizationComponent implements OnInit, AfterViewInit, 
         this.drawWaves(context, width, height, this.inset, colors, mids, bass);
         this.drawRing(context, centerX, centerY, radius, colors);
         this.drawSparks(context, centerX, centerY, radius, colors, highs, elapsed, isPaused);
-        // The cover of the last track says nothing about a station
-        if (this.isCoverMissing || this.playbackCoordinator.activeSource === 'radio') {
+        if (this.isCoverMissing) {
             this.drawLogo(context, centerX, centerY, radius, this.reduceMotion ? 0 : bass);
         } else {
             this.drawCover(context, centerX, centerY, radius);
@@ -282,7 +310,7 @@ export class NowPlayingVisualizationComponent implements OnInit, AfterViewInit, 
     }
 
     private getColors(): string[] {
-        if (this.colors.length > 0 && this.playbackCoordinator.activeSource !== 'radio') {
+        if (this.colors.length > 0) {
             return this.colors;
         }
 
