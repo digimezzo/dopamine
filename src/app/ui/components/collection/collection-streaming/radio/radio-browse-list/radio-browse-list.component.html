@@ -29,16 +29,13 @@
 </div>
 <div class="radio-browse__items mt-3">
     @for (station of this.stations; track station.sourceUrl) {
-        <div
-            matRipple
-            class="radio-browse__row px-2 pointer"
-            [ngClass]="{ 'selected-item-background-important': this.selectedUrl === station.sourceUrl }"
+        <app-radio-station-row
+            [station]="station"
+            [status]="this.activeUrl === station.sourceUrl ? this.activeStatus : 'stopped'"
+            [isSelected]="this.selectedUrl === station.sourceUrl"
             (click)="this.stationSelected.emit(station)"
             (dblclick)="this.stationPlayed.emit(station)"
-        >
-            <i class="mr-2 las" [ngClass]="this.activeUrl === station.sourceUrl ? 'la-volume-up accent-color-important' : 'la-broadcast-tower'"></i>
-            <span class="ellipsis">{{ station.name }}</span>
-        </div>
+        ></app-radio-station-row>
     }
     @if (this.isBusy) {
         <mat-spinner class="m-2" [diameter]="30"></mat-spinner>

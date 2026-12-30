@@ -1,0 +1,37 @@
+<div class="streaming-list p-3">
+    <div class="pane-header h-24px d-flex justify-content-between align-items-center m-1">
+        @if (this.view.selectedSource === 'browse') {
+            <div>{{ 'browse' | translate }}</div>
+        } @else {
+            <div class="d-flex align-items-center">
+                <div class="mr-2 accent-color">{{ this.view.stations.length }}</div>
+                <div class="ellipsis">{{ 'stations' | translate }}</div>
+            </div>
+            <app-icon-button icon="las la-plus" matTooltip="{{ 'add-station' | translate }}" (click)="this.view.addStationAsync()"></app-icon-button>
+        }
+    </div>
+    @if (this.view.selectedSource === 'browse') {
+        <app-radio-browse-list
+            class="mt-3"
+            [selectedUrl]="this.view.selectedStation?.sourceUrl"
+            [activeUrl]="this.view.activeUrl"
+            [activeStatus]="this.view.activeStatus"
+            (stationSelected)="this.view.selectStation($event)"
+            (stationPlayed)="this.view.togglePlaybackAsync($event)"
+        ></app-radio-browse-list>
+    } @else {
+    <div class="streaming-list__items mt-3">
+        @for (station of this.view.stations; track station.radioStationId) {
+            <app-radio-station-row
+                [station]="station"
+                [status]="this.view.getStatus(station)"
+                [isSelected]="this.view.selectedStation?.radioStationId === station.radioStationId"
+                (click)="this.view.selectStation(station)"
+                (dblclick)="this.view.togglePlaybackAsync(station)"
+            ></app-radio-station-row>
+        } @empty {
+            <div class="m-1">{{ 'no-stations' | translate }}</div>
+        }
+    </div>
+    }
+</div>

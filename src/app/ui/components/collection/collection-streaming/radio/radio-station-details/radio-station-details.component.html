@@ -1,0 +1,73 @@
+@if (this.view.selectedStation; as station) {
+    <div class="streaming-details p-3">
+        <div class="pane-header h-24px d-flex align-items-center m-1">
+            <div class="ellipsis">{{ station.name }}</div>
+        </div>
+        <div class="mx-1 mt-3 secondary-text">
+            @if (station.genre || station.country) {
+                <div>{{ station.genre }} {{ station.country }}</div>
+            }
+            <div>
+                {{ station.codec }}
+                @if (station.bitrate > 0) {
+                    {{ station.bitrate }} kbps
+                }
+            </div>
+        </div>
+        <div class="d-flex align-items-center mx-1 my-3">
+            <app-icon-button
+                class="mr-3"
+                [icon]="this.view.isActive(station) ? 'las la-stop' : 'las la-play'"
+                matTooltip="{{ (this.view.isActive(station) ? 'stop' : 'play') | translate }}"
+                (click)="this.view.togglePlaybackAsync(station)"
+            ></app-icon-button>
+            <app-icon-button
+                class="mr-3"
+                [icon]="station.isFavorite === 1 ? 'las la-heart accent-color-important' : 'lar la-heart'"
+                matTooltip="{{ 'favorite' | translate }}"
+                (click)="this.view.toggleFavorite(station)"
+            ></app-icon-button>
+            @if (station.isSaved === 1) {
+                <app-icon-button
+                    class="mr-3"
+                    icon="las la-pen"
+                    matTooltip="{{ 'edit-station' | translate }}"
+                    (click)="this.view.editStationAsync(station)"
+                ></app-icon-button>
+                <app-icon-button
+                    icon="las la-trash"
+                    matTooltip="{{ 'remove-station' | translate }}"
+                    (click)="this.view.removeStationAsync(station)"
+                ></app-icon-button>
+            } @else {
+                <app-icon-button
+                    icon="las la-plus"
+                    matTooltip="{{ 'add-to-my-stations' | translate }}"
+                    (click)="this.view.saveStation(station)"
+                ></app-icon-button>
+            }
+        </div>
+        <div class="mx-1 streaming-details__url secondary-text">{{ station.sourceUrl }}</div>
+        @if (this.view.getStatus(station) === 'connecting') {
+            <div class="mx-1 mt-3">{{ 'connecting' | translate }}</div>
+        }
+        @if (this.view.getStatus(station) === 'failed') {
+            <div class="mx-1 mt-3">{{ this.view.failureMessage | translate }}</div>
+        }
+        @if (this.view.getCurrentTitle(station) || this.view.getRecentTitles(station).length > 0) {
+            <div class="subtitle mx-1 mt-4">{{ 'recent-titles' | translate }}</div>
+            @if (this.view.getCurrentTitle(station); as currentTitle) {
+                <div class="mx-1 mb-2">
+                    <div class="ellipsis accent-color">{{ currentTitle.title }}</div>
+                    <div class="ellipsis secondary-text">{{ currentTitle.artist }}</div>
+                </div>
+            }
+            @for (recentTitle of this.view.getRecentTitles(station); track $index) {
+                <div class="mx-1 mb-2">
+                    <div class="ellipsis">{{ recentTitle.title }}</div>
+                    <div class="ellipsis secondary-text">{{ recentTitle.artist }}</div>
+                </div>
+            }
+        }
+    </div>
+}

@@ -81,7 +81,10 @@ import { ArtistsTracksPersister } from './ui/components/collection/collection-ar
 import { CollectionArtistsComponent } from './ui/components/collection/collection-artists/collection-artists.component';
 import { CollectionFoldersComponent } from './ui/components/collection/collection-folders/collection-folders.component';
 import { CollectionStreamingComponent } from './ui/components/collection/collection-streaming/collection-streaming.component';
-import { RadioBrowseListComponent } from './ui/components/collection/collection-streaming/radio-browse-list/radio-browse-list.component';
+import { RadioBrowseListComponent } from './ui/components/collection/collection-streaming/radio/radio-browse-list/radio-browse-list.component';
+import { RadioStationDetailsComponent } from './ui/components/collection/collection-streaming/radio/radio-station-details/radio-station-details.component';
+import { RadioStationListComponent } from './ui/components/collection/collection-streaming/radio/radio-station-list/radio-station-list.component';
+import { RadioStationRowComponent } from './ui/components/collection/collection-streaming/radio/radio-station-row/radio-station-row.component';
 import { FolderTracksPersister } from './ui/components/collection/collection-folders/folder-tracks-persister';
 import { FoldersPersister } from './ui/components/collection/collection-folders/folders-persister';
 import { CollectionGenresComponent } from './ui/components/collection/collection-genres/collection-genres.component';
@@ -432,6 +435,9 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         CollectionFoldersComponent,
         CollectionStreamingComponent,
         RadioBrowseListComponent,
+        RadioStationDetailsComponent,
+        RadioStationListComponent,
+        RadioStationRowComponent,
         CollectionPlaybackPaneComponent,
         HighlightsPlaybackPaneComponent,
         VolumeControlComponent,

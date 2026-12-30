@@ -1,0 +1,9 @@
+.streaming-list {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.streaming-list__items {
+    overflow-y: auto;
+}

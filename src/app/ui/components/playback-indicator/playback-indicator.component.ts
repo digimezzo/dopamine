@@ -8,7 +8,7 @@ import { PlaybackService } from '../../../services/playback/playback.service';
     templateUrl: './playback-indicator.component.html',
     styleUrls: ['./playback-indicator.component.scss'],
     encapsulation: ViewEncapsulation.None,
-    standalone: false
+    standalone: false,
 })
 export class PlaybackIndicatorComponent {
     public constructor(
@@ -19,8 +19,12 @@ export class PlaybackIndicatorComponent {
     @Input()
     public isSelected: boolean;
 
+    // For what is not played by the track player, such as radio
+    @Input()
+    public paused: boolean | undefined;
+
     // isPlaying stays true while paused, so canPause is used instead.
     public get isPaused(): boolean {
-        return !this.playbackService.canPause;
+        return this.paused ?? !this.playbackService.canPause;
     }
 }

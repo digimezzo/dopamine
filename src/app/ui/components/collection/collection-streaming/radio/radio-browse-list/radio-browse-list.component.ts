@@ -1,9 +1,10 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { Logger } from '../../../../../common/logger';
-import { RadioStation } from '../../../../../data/entities/radio-station';
-import { RadioBrowsePage, RadioBrowseService, RadioCountry } from '../../../../../services/radio/radio-browse.service';
-import { SearchServiceBase } from '../../../../../services/search/search.service.base';
+import { Logger } from '../../../../../../common/logger';
+import { RadioStation } from '../../../../../../data/entities/radio-station';
+import { RadioBrowsePage, RadioBrowseService, RadioCountry } from '../../../../../../services/radio/radio-browse.service';
+import { RadioPlayerStatus } from '../../../../../../services/playback/audio-player/radio-player';
+import { SearchServiceBase } from '../../../../../../services/search/search.service.base';
 
 @Component({
     selector: 'app-radio-browse-list',
@@ -26,6 +27,7 @@ export class RadioBrowseListComponent implements OnInit, OnDestroy {
 
     @Input() public selectedUrl: string | undefined;
     @Input() public activeUrl: string | undefined;
+    @Input() public activeStatus: RadioPlayerStatus = 'stopped';
     @Output() public stationSelected: EventEmitter<RadioStation> = new EventEmitter<RadioStation>();
     @Output() public stationPlayed: EventEmitter<RadioStation> = new EventEmitter<RadioStation>();
 

@@ -1,15 +1,14 @@
 import { IMock, It, Mock, Times } from 'typemoq';
-import { Logger } from '../../../../common/logger';
-import { SettingsBase } from '../../../../common/settings/settings.base';
-import { RadioStation } from '../../../../data/entities/radio-station';
-import { DialogServiceBase } from '../../../../services/dialog/dialog.service.base';
-import { PlaybackCoordinator, PlaybackSource } from '../../../../services/playback/playback-coordinator';
-import { RadioStationService } from '../../../../services/radio/radio-station.service';
-import { SearchServiceBase } from '../../../../services/search/search.service.base';
-import { TranslatorServiceBase } from '../../../../services/translator/translator.service.base';
-import { CollectionStreamingComponent } from './collection-streaming.component';
+import { Logger } from '../../../../../common/logger';
+import { RadioStation } from '../../../../../data/entities/radio-station';
+import { DialogServiceBase } from '../../../../../services/dialog/dialog.service.base';
+import { PlaybackCoordinator, PlaybackSource } from '../../../../../services/playback/playback-coordinator';
+import { RadioStationService } from '../../../../../services/radio/radio-station.service';
+import { SearchServiceBase } from '../../../../../services/search/search.service.base';
+import { TranslatorServiceBase } from '../../../../../services/translator/translator.service.base';
+import { RadioViewService } from './radio-view.service';
 
-describe('CollectionStreamingComponent', () => {
+describe('RadioViewService', () => {
     let stationServiceMock: IMock<RadioStationService>;
     let coordinatorMock: IMock<PlaybackCoordinator>;
     let dialogServiceMock: IMock<DialogServiceBase>;
@@ -35,52 +34,51 @@ describe('CollectionStreamingComponent', () => {
         dialogServiceMock = Mock.ofType<DialogServiceBase>();
     });
 
-    function createComponent(): CollectionStreamingComponent {
+    function createView(): RadioViewService {
         const searchServiceMock: IMock<SearchServiceBase> = Mock.ofType<SearchServiceBase>();
         searchServiceMock.setup((x) => x.delayedSearchText).returns(() => searchText);
 
-        const component = new CollectionStreamingComponent(
+        const view = new RadioViewService(
             stationServiceMock.object,
             coordinatorMock.object,
             dialogServiceMock.object,
             Mock.ofType<TranslatorServiceBase>().object,
             searchServiceMock.object,
-            Mock.ofType<SettingsBase>().object,
             Mock.ofType<Logger>().object,
         );
-        component.ngOnInit();
+        view.initialize();
 
-        return component;
+        return view;
     }
 
     it('should show my stations when there are no favorites', () => {
-        const component = createComponent();
+        const view = createView();
 
-        expect(component.selectedSource).toEqual('my-stations');
-        expect(component.stations.length).toEqual(2);
+        expect(view.selectedSource).toEqual('my-stations');
+        expect(view.stations.length).toEqual(2);
     });
 
     it('should show favorites when there are any', () => {
         stations[1].isFavorite = 1;
 
-        const component = createComponent();
+        const view = createView();
 
-        expect(component.selectedSource).toEqual('favorites');
-        expect(component.stations).toEqual([stations[1]]);
+        expect(view.selectedSource).toEqual('favorites');
+        expect(view.stations).toEqual([stations[1]]);
     });
 
     it('should filter the stations on the search text', () => {
         searchText = 'bet';
 
-        expect(createComponent().stations).toEqual([stations[1]]);
+        expect(createView().stations).toEqual([stations[1]]);
     });
 
     it('should play a station, and stop it when it is already playing', async () => {
-        const component = createComponent();
+        const view = createView();
 
-        await component.togglePlaybackAsync(stations[0]);
+        await view.togglePlaybackAsync(stations[0]);
         activeSource = 'radio';
-        await component.togglePlaybackAsync(stations[0]);
+        await view.togglePlaybackAsync(stations[0]);
 
         coordinatorMock.verify((x) => x.playStationAsync(stations[0]), Times.once());
         coordinatorMock.verify((x) => x.stopStation(), Times.once());
@@ -89,7 +87,7 @@ describe('CollectionStreamingComponent', () => {
     it('should not add a station when the dialog is cancelled', async () => {
         dialogServiceMock.setup((x) => x.showRadioStationDialogAsync(It.isAny(), '', '')).returns(() => Promise.resolve(undefined));
 
-        await createComponent().addStationAsync();
+        await createView().addStationAsync();
 
         stationServiceMock.verify((x) => x.addStation(It.isAnyString(), It.isAnyString()), Times.never());
     });
@@ -98,17 +96,17 @@ describe('CollectionStreamingComponent', () => {
         activeSource = 'radio';
         dialogServiceMock.setup((x) => x.showConfirmationDialogAsync(It.isAny(), It.isAny())).returns(() => Promise.resolve(true));
 
-        await createComponent().removeStationAsync(stations[0]);
+        await createView().removeStationAsync(stations[0]);
 
         coordinatorMock.verify((x) => x.closeStation(stations[0]), Times.once());
         stationServiceMock.verify((x) => x.removeStation(stations[0]), Times.once());
     });
 
     it('should save a browsed station when it is made a favorite', () => {
-        const component = createComponent();
+        const view = createView();
         const station = new RadioStation('Found', 'http://host/found');
 
-        component.toggleFavorite(station);
+        view.toggleFavorite(station);
 
         stationServiceMock.verify((x) => x.saveStation(station, true), Times.once());
     });
