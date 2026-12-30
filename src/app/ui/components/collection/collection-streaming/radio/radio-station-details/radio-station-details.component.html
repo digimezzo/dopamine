@@ -12,6 +12,19 @@
                 }
             </div>
         }
+        @if (this.getListeningTime(station); as listeningTime) {
+            @if (listeningTime.length > 0) {
+                <div class="d-flex align-items-center mx-1 mt-3 secondary-text">
+                    <i class="las la-headphones mr-2"></i>
+                    <div class="ellipsis">
+                        {{ 'time-listened' | translate }}:
+                        @for (part of listeningTime; track $index) {
+                            {{ part.value }} {{ part.unit }}
+                        }
+                    </div>
+                </div>
+            }
+        }
         <div class="d-flex align-items-center mx-1 my-3">
             <app-icon-button
                 class="mr-3"

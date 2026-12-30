@@ -3,9 +3,17 @@ import { Logger } from '../../../../../../common/logger';
 import { RadioStation } from '../../../../../../data/entities/radio-station';
 import { RadioViewService } from '../radio-view.service';
 import { RadioStationDetailsComponent } from './radio-station-details.component';
+import { SettingsBase } from '../../../../../../common/settings/settings.base';
+import { RadioStationService } from '../../../../../../services/radio/radio-station.service';
+import { getListeningTimeParts } from './listening-time';
 
 describe('RadioStationDetailsComponent', () => {
-    const component = new RadioStationDetailsComponent(Mock.ofType<RadioViewService>().object, Mock.ofType<Logger>().object);
+    const component = new RadioStationDetailsComponent(
+        Mock.ofType<RadioViewService>().object,
+        Mock.ofType<Logger>().object,
+        Mock.ofType<RadioStationService>().object,
+        Mock.ofType<SettingsBase>().object,
+    );
     const station = Object.assign(new RadioStation('Name', 'http://host/stream'), {
         genre: 'a, b, c, d, e, f, g',
         country: 'BE',
@@ -14,6 +22,12 @@ describe('RadioStationDetailsComponent', () => {
 
     it('should show at most six tags', () => {
         expect(component.getTags(station)).toEqual(['a', 'b', 'c', 'd', 'e', 'f']);
+    });
+
+    it('should show the listening time in hours and minutes', () => {
+        expect(getListeningTimeParts(45030, 'en').map((x) => x.value)).toEqual(['12', '30']);
+        expect(getListeningTimeParts(7200, 'en').map((x) => x.value)).toEqual(['2']);
+        expect(getListeningTimeParts(59, 'en')).toEqual([]);
     });
 
     it('should show only the known properties', () => {
