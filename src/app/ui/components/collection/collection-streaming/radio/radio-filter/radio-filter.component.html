@@ -1,0 +1,32 @@
+<mat-form-field class="w-100" subscriptSizing="dynamic" floatLabel="always">
+    <mat-label>{{ this.label }}</mat-label>
+    <input
+        #input
+        matInput
+        [matAutocomplete]="autocomplete"
+        [value]="this.text ?? this.selectedName"
+        [placeholder]="'any' | translate"
+        (focus)="input.select()"
+        (click)="input.select()"
+        (input)="this.text = input.value"
+    />
+    <!-- The arrow of mat-select, so that all filters look the same -->
+    <div class="radio-filter__arrow">
+        <svg viewBox="7 10 10 5" width="10" height="5" aria-hidden="true">
+            <path d="M7 10l5 5 5-5z"></path>
+        </svg>
+    </div>
+    <mat-autocomplete
+        #autocomplete="matAutocomplete"
+        [autoActiveFirstOption]="true"
+        (optionSelected)="this.select($event.option.value); input.value = this.selectedName"
+        (closed)="this.text = undefined; input.value = this.selectedName"
+    >
+        @if (!this.text) {
+            <mat-option value="">{{ 'any' | translate }}</mat-option>
+        }
+        @for (option of this.matches; track option.value) {
+            <mat-option [value]="option.value">{{ option.name }}</mat-option>
+        }
+    </mat-autocomplete>
+</mat-form-field>

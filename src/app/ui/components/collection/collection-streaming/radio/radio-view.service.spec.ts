@@ -110,4 +110,24 @@ describe('RadioViewService', () => {
 
         stationServiceMock.verify((x) => x.saveStation(station, true), Times.once());
     });
+
+    it('should show the details of the playing station when nothing is selected', () => {
+        const station = new RadioStation('Playing', 'http://host/playing');
+        coordinatorMock.setup((x) => x.radioStation).returns(() => station);
+        const view = createView();
+
+        expect(view.detailsStation).toBe(station);
+    });
+
+    it('should unselect a selected station on Ctrl+click only', () => {
+        const station = new RadioStation('One', 'http://host/one');
+        const view = createView();
+        view.selectStation(station);
+
+        view.selectStation(station, { ctrlKey: false, metaKey: false } as MouseEvent);
+        expect(view.selectedStation).toBeDefined();
+
+        view.selectStation(station, { ctrlKey: true, metaKey: false } as MouseEvent);
+        expect(view.selectedStation).toBeUndefined();
+    });
 });

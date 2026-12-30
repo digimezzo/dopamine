@@ -1,0 +1,20 @@
+// Centered on the line of text: the offsets are the padding of the form field
+.radio-filter__arrow {
+    position: absolute;
+    top: 20px;
+    right: 0;
+    bottom: 6px;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+
+    path {
+        fill: var(--mat-select-enabled-arrow-color, var(--theme-primary-text));
+    }
+}
+
+input {
+    padding-right: 16px;
+    // Like the other dropdown
+    cursor: pointer;
+}

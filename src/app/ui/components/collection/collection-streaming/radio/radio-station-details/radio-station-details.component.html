@@ -1,4 +1,4 @@
-@if (this.view.selectedStation; as station) {
+@if (this.view.detailsStation; as station) {
     <div class="streaming-details p-3">
         <div class="pane-header h-24px d-flex align-items-center m-1">
             <div class="ellipsis">{{ station.name }}</div>
@@ -7,7 +7,7 @@
         @if (station.genre) {
             <div class="streaming-details__tags mx-1 mt-2">
                 @for (tag of this.getTags(station); track $index) {
-                    <div class="streaming-details__tag secondary-text">{{ tag }}</div>
+                    <div class="streaming-details__tag ellipsis">{{ tag }}</div>
                 }
             </div>
         }
@@ -48,7 +48,7 @@
             <div class="ellipsis flex-grow secondary-text" [title]="station.sourceUrl">{{ station.sourceUrl }}</div>
             <app-icon-button
                 class="ml-2"
-                [icon]="this.copiedUrl === station.sourceUrl ? 'las la-check accent-color-important' : 'las la-copy'"
+                [icon]="this.copiedUrl === station.sourceUrl ? 'las la-check accent-color-important' : 'las la-copy secondary-text'"
                 matTooltip="{{ 'copy-url' | translate }}"
                 (click)="this.copyUrlAsync(station)"
             ></app-icon-button>

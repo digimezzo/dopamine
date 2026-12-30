@@ -3,8 +3,14 @@ import { Subscription } from 'rxjs';
 import { Logger } from '../../../../../../common/logger';
 import { RadioStation } from '../../../../../../data/entities/radio-station';
 import { RadioBrowsePage, RadioBrowseService, RadioCountry } from '../../../../../../services/radio/radio-browse.service';
+import { RadioFilterOption } from '../radio-filter/radio-filter.component';
 import { RadioPlayerStatus } from '../../../../../../services/playback/audio-player/radio-player';
 import { SearchServiceBase } from '../../../../../../services/search/search.service.base';
+
+export interface RadioStationClick {
+    station: RadioStation;
+    event: MouseEvent;
+}
 
 @Component({
     selector: 'app-radio-browse-list',
@@ -28,12 +34,16 @@ export class RadioBrowseListComponent implements OnInit, OnDestroy {
     @Input() public selectedUrl: string | undefined;
     @Input() public activeUrl: string | undefined;
     @Input() public activeStatus: RadioPlayerStatus = 'stopped';
-    @Output() public stationSelected: EventEmitter<RadioStation> = new EventEmitter<RadioStation>();
+    @Input() public playingStation: RadioStation | undefined;
+    @Output() public stationSelected: EventEmitter<RadioStationClick> = new EventEmitter<RadioStationClick>();
     @Output() public stationPlayed: EventEmitter<RadioStation> = new EventEmitter<RadioStation>();
 
-    public readonly bitrates: number[] = [64, 128, 192, 256];
-    public countries: RadioCountry[] = [];
-    public genres: string[] = [];
+    public readonly qualityOptions: RadioFilterOption[] = [64, 128, 192, 256].map((x) => ({
+        value: String(x),
+        name: `${String(x)}+ kbps`,
+    }));
+    public countryOptions: RadioFilterOption[] = [];
+    public genreOptions: RadioFilterOption[] = [];
     public stations: RadioStation[] = [];
     public genre: string = '';
     public countryCode: string = '';
@@ -41,6 +51,13 @@ export class RadioBrowseListComponent implements OnInit, OnDestroy {
     public isBusy: boolean = false;
     public hasFailed: boolean = false;
     public hasMore: boolean = false;
+
+    // The playing station stays in sight when the results don't contain it
+    public get pinnedStation(): RadioStation | undefined {
+        const isInResults: boolean = this.stations.some((x) => x.sourceUrl === this.activeUrl);
+
+        return isInResults || this.playingStation?.sourceUrl !== this.activeUrl ? undefined : this.playingStation;
+    }
 
     public get isOffline(): boolean {
         return !navigator.onLine;
@@ -105,10 +122,12 @@ export class RadioBrowseListComponent implements OnInit, OnDestroy {
 
     private async loadFiltersAsync(): Promise<void> {
         try {
-            [this.countries, this.genres] = await Promise.all([
+            const [countries, genres]: [RadioCountry[], string[]] = await Promise.all([
                 this.radioBrowseService.getCountriesAsync(),
                 this.radioBrowseService.getGenresAsync(),
             ]);
+            this.countryOptions = countries.map((x) => ({ value: x.code, name: x.name }));
+            this.genreOptions = genres.map((x) => ({ value: x, name: x }));
         } catch (e: unknown) {
             this.logger.error(e, 'Could not get the filters', 'RadioBrowseListComponent', 'loadFiltersAsync');
         }

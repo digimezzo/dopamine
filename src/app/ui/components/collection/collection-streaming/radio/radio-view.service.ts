@@ -76,8 +76,32 @@ export class RadioViewService {
     }
 
     // A station which was found by browsing may already be saved
-    public selectStation(station: RadioStation): void {
+    public selectStation(station: RadioStation, event?: MouseEvent): void {
+        const isToggle: boolean = event?.ctrlKey === true || event?.metaKey === true;
+
+        // As on the other screens, Ctrl+click on a selected item unselects it
+        if (isToggle && this.selectedStation?.sourceUrl === station.sourceUrl) {
+            this.clearSelection();
+            return;
+        }
+
         this.selectedStation = this.allStations.find((x) => x.sourceUrl === station.sourceUrl) ?? station;
+    }
+
+    public clearSelection(): void {
+        this.selectedStation = undefined;
+    }
+
+    // The station which the playback controls are about, with what is saved about it
+    public get playingStation(): RadioStation | undefined {
+        const station: RadioStation | undefined = this.playbackCoordinator.radioStation;
+
+        return station == undefined ? undefined : (this.allStations.find((x) => x.sourceUrl === station.sourceUrl) ?? station);
+    }
+
+    // Without a selection, the details are about what is playing
+    public get detailsStation(): RadioStation | undefined {
+        return this.selectedStation ?? this.playingStation;
     }
 
     public get activeStatus(): RadioPlayerStatus {

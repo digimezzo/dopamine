@@ -12,6 +12,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatSortModule } from '@angular/material/sort';
@@ -85,6 +86,7 @@ import { RadioBrowseListComponent } from './ui/components/collection/collection-
 import { RadioStationDetailsComponent } from './ui/components/collection/collection-streaming/radio/radio-station-details/radio-station-details.component';
 import { RadioStationListComponent } from './ui/components/collection/collection-streaming/radio/radio-station-list/radio-station-list.component';
 import { RadioStationRowComponent } from './ui/components/collection/collection-streaming/radio/radio-station-row/radio-station-row.component';
+import { RadioFilterComponent } from './ui/components/collection/collection-streaming/radio/radio-filter/radio-filter.component';
 import { FolderTracksPersister } from './ui/components/collection/collection-folders/folder-tracks-persister';
 import { FoldersPersister } from './ui/components/collection/collection-folders/folders-persister';
 import { CollectionGenresComponent } from './ui/components/collection/collection-genres/collection-genres.component';
@@ -438,6 +440,7 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         RadioStationDetailsComponent,
         RadioStationListComponent,
         RadioStationRowComponent,
+        RadioFilterComponent,
         CollectionPlaybackPaneComponent,
         HighlightsPlaybackPaneComponent,
         VolumeControlComponent,
@@ -546,6 +549,7 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         MatFormFieldModule,
         MatInputModule,
         MatSelectModule,
+        MatAutocompleteModule,
         MatTooltipModule,
         MatRippleModule,
         MatDialogModule,

@@ -7,8 +7,20 @@
                 <div class="mr-2 accent-color">{{ this.view.stations.length }}</div>
                 <div class="ellipsis">{{ 'stations' | translate }}</div>
             </div>
-            <app-icon-button icon="las la-plus" matTooltip="{{ 'add-station' | translate }}" (click)="this.view.addStationAsync()"></app-icon-button>
         }
+        <div class="d-flex align-items-center">
+                @if (this.view.selectedStation) {
+                    <app-icon-button
+                        class="mr-2"
+                        icon="las la-eraser"
+                        matTooltip="{{ 'clear-selection' | translate }}"
+                        (click)="this.view.clearSelection()"
+                    ></app-icon-button>
+                }
+            @if (this.view.selectedSource !== 'browse') {
+                <app-icon-button icon="las la-plus" matTooltip="{{ 'add-station' | translate }}" (click)="this.view.addStationAsync()"></app-icon-button>
+            }
+        </div>
     </div>
     @if (this.view.selectedSource === 'browse') {
         <app-radio-browse-list
@@ -16,7 +28,8 @@
             [selectedUrl]="this.view.selectedStation?.sourceUrl"
             [activeUrl]="this.view.activeUrl"
             [activeStatus]="this.view.activeStatus"
-            (stationSelected)="this.view.selectStation($event)"
+            [playingStation]="this.view.playingStation"
+            (stationSelected)="this.view.selectStation($event.station, $event.event)"
             (stationPlayed)="this.view.togglePlaybackAsync($event)"
         ></app-radio-browse-list>
     } @else {
@@ -26,7 +39,7 @@
                 [station]="station"
                 [status]="this.view.getStatus(station)"
                 [isSelected]="this.view.selectedStation?.radioStationId === station.radioStationId"
-                (click)="this.view.selectStation(station)"
+                (click)="this.view.selectStation(station, $event)"
                 (dblclick)="this.view.togglePlaybackAsync(station)"
             ></app-radio-station-row>
         } @empty {

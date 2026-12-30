@@ -6,12 +6,14 @@
 .streaming-details__tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: 8px;
 }
 
+// Shaped like the buttons, but filled, without border, shadow or hover: these are not clickable
 .streaming-details__tag {
-    padding: 2px 8px;
-    border-radius: 10px;
+    max-width: 100%;
+    padding: 4px 12px;
+    border-radius: 30px;
     background: var(--theme-selected-item-background);
-    overflow-wrap: anywhere;
+    font-size: calc(var(--fontsize) * 0.8);
 }

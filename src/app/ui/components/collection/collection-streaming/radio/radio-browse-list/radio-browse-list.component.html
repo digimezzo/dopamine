@@ -1,39 +1,40 @@
 <div class="radio-browse__filters mx-1">
-    <mat-form-field subscriptSizing="dynamic">
-        <mat-label>{{ 'genre' | translate }}</mat-label>
-        <mat-select [(ngModel)]="this.genre" (selectionChange)="this.searchAsync()">
-            <mat-option value="">{{ 'any' | translate }}</mat-option>
-            @for (item of this.genres; track item) {
-                <mat-option [value]="item">{{ item }}</mat-option>
-            }
-        </mat-select>
-    </mat-form-field>
-    <mat-form-field subscriptSizing="dynamic">
-        <mat-label>{{ 'country' | translate }}</mat-label>
-        <mat-select [(ngModel)]="this.countryCode" (selectionChange)="this.searchAsync()">
-            <mat-option value="">{{ 'any' | translate }}</mat-option>
-            @for (country of this.countries; track $index) {
-                <mat-option [value]="country.code">{{ country.name }}</mat-option>
-            }
-        </mat-select>
-    </mat-form-field>
-    <mat-form-field subscriptSizing="dynamic">
-        <mat-label>{{ 'quality' | translate }}</mat-label>
-        <mat-select [(ngModel)]="this.minimumBitrate" (selectionChange)="this.searchAsync()">
-            <mat-option [value]="0">{{ 'any' | translate }}</mat-option>
-            @for (bitrate of this.bitrates; track bitrate) {
-                <mat-option [value]="bitrate">{{ bitrate }}+ kbps</mat-option>
-            }
-        </mat-select>
-    </mat-form-field>
+    <app-radio-filter
+        [label]="'genre' | translate"
+        [options]="this.genreOptions"
+        [value]="this.genre"
+        (valueChange)="this.genre = $event; this.searchAsync()"
+    ></app-radio-filter>
+    <app-radio-filter
+        [label]="'country' | translate"
+        [options]="this.countryOptions"
+        [value]="this.countryCode"
+        (valueChange)="this.countryCode = $event; this.searchAsync()"
+    ></app-radio-filter>
+    <app-radio-filter
+        [label]="'quality' | translate"
+        [options]="this.qualityOptions"
+        [value]="this.minimumBitrate > 0 ? this.minimumBitrate.toString() : ''"
+        (valueChange)="this.minimumBitrate = +$event; this.searchAsync()"
+    ></app-radio-filter>
 </div>
+@if (this.pinnedStation; as station) {
+    <app-radio-station-row
+        class="mt-3"
+        [station]="station"
+        [status]="this.activeStatus"
+        [isSelected]="this.selectedUrl === station.sourceUrl"
+        (click)="this.stationSelected.emit({ station, event: $event })"
+        (dblclick)="this.stationPlayed.emit(station)"
+    ></app-radio-station-row>
+}
 <div class="radio-browse__items mt-3">
     @for (station of this.stations; track station.sourceUrl) {
         <app-radio-station-row
             [station]="station"
             [status]="this.activeUrl === station.sourceUrl ? this.activeStatus : 'stopped'"
             [isSelected]="this.selectedUrl === station.sourceUrl"
-            (click)="this.stationSelected.emit(station)"
+            (click)="this.stationSelected.emit({ station, event: $event })"
             (dblclick)="this.stationPlayed.emit(station)"
         ></app-radio-station-row>
     }
