@@ -1,9 +1,24 @@
 @if (this.view.detailsStation; as station) {
-    <div class="streaming-details p-3">
-        <div class="pane-header h-24px d-flex align-items-center m-1">
-            <div class="ellipsis">{{ station.name }}</div>
+    <div class="streaming-details d-flex flex-column p-3">
+        <div class="d-flex align-items-center m-1">
+            <app-radio-station-logo class="streaming-details__logo mr-3" [url]="station.imageUrl"></app-radio-station-logo>
+            <div class="streaming-details__info">
+                <div class="ellipsis mb-1" [title]="station.name">{{ station.name }}</div>
+                @if (this.getProperties(station); as properties) {
+                    <div class="ellipsis secondary-text mb-1" [title]="properties">{{ properties }}</div>
+                }
+                @if (this.getListeningTime(station); as listeningTime) {
+                    @if (listeningTime.length > 0) {
+                        <div class="secondary-text">
+                            {{ 'time-listened' | translate }}:
+                            @for (part of listeningTime; track $index) {
+                                {{ part.value }} {{ part.unit }}
+                            }
+                        </div>
+                    }
+                }
+            </div>
         </div>
-        <app-radio-station-logo class="streaming-details__logo mx-1 mt-3" [url]="station.imageUrl"></app-radio-station-logo>
         <div class="d-flex align-items-center mx-1 my-3">
             <app-icon-button
                 class="mr-3"
@@ -25,15 +40,30 @@
                     (click)="this.view.editStationAsync(station)"
                 ></app-icon-button>
                 <app-icon-button
+                    class="mr-3"
                     icon="las la-trash"
                     matTooltip="{{ 'remove-station' | translate }}"
                     (click)="this.view.removeStationAsync(station)"
                 ></app-icon-button>
             } @else {
                 <app-icon-button
+                    class="mr-3"
                     icon="las la-plus"
                     matTooltip="{{ 'add-to-my-stations' | translate }}"
                     (click)="this.view.saveStation(station)"
+                ></app-icon-button>
+            }
+            <app-icon-button
+                class="mr-3"
+                [icon]="this.copiedUrl === station.sourceUrl ? 'las la-check accent-color-important' : 'las la-link'"
+                matTooltip="{{ 'copy-url' | translate }}"
+                (click)="this.copyUrlAsync(station)"
+            ></app-icon-button>
+            @if (this.hasWebsite(station)) {
+                <app-icon-button
+                    icon="las la-globe"
+                    matTooltip="{{ 'website' | translate }}"
+                    (click)="this.openWebsiteAsync(station)"
                 ></app-icon-button>
             }
         </div>
@@ -50,43 +80,33 @@
                 }
             </div>
         }
-        <div class="subtitle mx-1 mt-3 mb-2">{{ 'information' | translate }}</div>
-        @if (this.getProperties(station); as properties) {
-            <div class="mx-1 mb-1 secondary-text">{{ properties }}</div>
-        }
-        @if (this.getListeningTime(station); as listeningTime) {
-            @if (listeningTime.length > 0) {
-                <div class="mx-1 mb-1 secondary-text">
-                    {{ 'time-listened' | translate }}:
-                    @for (part of listeningTime; track $index) {
-                        {{ part.value }} {{ part.unit }}
-                    }
-                </div>
-            }
-        }
-        <div class="d-flex align-items-center mx-1">
-            <div class="ellipsis flex-grow secondary-text" [title]="station.sourceUrl">{{ station.sourceUrl }}</div>
-            <app-icon-button
-                class="ml-2"
-                [icon]="this.copiedUrl === station.sourceUrl ? 'las la-check accent-color-important' : 'las la-copy secondary-text'"
-                matTooltip="{{ 'copy-url' | translate }}"
-                (click)="this.copyUrlAsync(station)"
-            ></app-icon-button>
-        </div>
         @if (this.view.getCurrentTitle(station) || this.view.getRecentTitles(station).length > 0) {
-            <div class="subtitle mx-1 mt-4">{{ 'recent-titles' | translate }}</div>
-            @if (this.view.getCurrentTitle(station); as currentTitle) {
-                <div class="mx-1 mb-2">
-                    <div class="ellipsis accent-color">{{ currentTitle.title }}</div>
-                    <div class="ellipsis secondary-text">{{ currentTitle.artist }}</div>
-                </div>
-            }
-            @for (recentTitle of this.view.getRecentTitles(station); track $index) {
-                <div class="mx-1 mb-2">
-                    <div class="ellipsis">{{ recentTitle.title }}</div>
-                    <div class="ellipsis secondary-text">{{ recentTitle.artist }}</div>
-                </div>
-            }
+            <div class="streaming-details__titles mx-1 mt-3">
+                @if (this.view.getCurrentTitle(station); as currentTitle) {
+                    <div class="streaming-details__title list-row-gap">
+                        <div class="streaming-details__line">
+                            <div class="ellipsis accent-color" [title]="currentTitle.title">{{ currentTitle.title }}</div>
+                            <app-playback-indicator
+                                class="mx-2"
+                                [paused]="this.view.getStatus(station) !== 'playing'"
+                            ></app-playback-indicator>
+                        </div>
+                        <div class="streaming-details__line">
+                            <div class="ellipsis secondary-text smaller">{{ currentTitle.artist }}</div>
+                        </div>
+                    </div>
+                }
+                @for (recentTitle of this.view.getRecentTitles(station); track $index) {
+                    <div class="streaming-details__title list-row-gap">
+                        <div class="streaming-details__line">
+                            <div class="ellipsis" [title]="recentTitle.title">{{ recentTitle.title }}</div>
+                        </div>
+                        <div class="streaming-details__line">
+                            <div class="ellipsis secondary-text smaller">{{ recentTitle.artist }}</div>
+                        </div>
+                    </div>
+                }
+            </div>
         }
     </div>
 }

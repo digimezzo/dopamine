@@ -1,7 +1,10 @@
 <div class="streaming-list p-3">
     <div class="pane-header h-24px d-flex justify-content-between align-items-center m-1">
         @if (this.view.selectedSource === 'browse') {
-            <div>{{ 'browse' | translate }}</div>
+            <div class="d-flex align-items-center">
+                <i class="las la-search accent-color font-18px mr-2"></i>
+                <div class="ellipsis">{{ 'browse' | translate }}</div>
+            </div>
         } @else {
             <div class="d-flex align-items-center">
                 <div class="mr-2 accent-color">{{ this.view.stations.length }}</div>
@@ -28,7 +31,6 @@
             [selectedUrl]="this.view.selectedStation?.sourceUrl"
             [activeUrl]="this.view.activeUrl"
             [activeStatus]="this.view.activeStatus"
-            [playingStation]="this.view.playingStation"
             (stationSelected)="this.view.selectStation($event.station, $event.event)"
             (stationPlayed)="this.view.togglePlaybackAsync($event)"
         ></app-radio-browse-list>

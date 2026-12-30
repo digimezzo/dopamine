@@ -1,5 +1,6 @@
 import { Component, OnDestroy } from '@angular/core';
 import { Logger } from '../../../../../../common/logger';
+import { DesktopBase } from '../../../../../../common/io/desktop.base';
 import { RadioStation } from '../../../../../../data/entities/radio-station';
 import { RadioViewService } from '../radio-view.service';
 import { SettingsBase } from '../../../../../../common/settings/settings.base';
@@ -25,6 +26,7 @@ export class RadioStationDetailsComponent implements OnDestroy {
         private logger: Logger,
         private radioStationService: RadioStationService,
         private settings: SettingsBase,
+        private desktop: DesktopBase,
     ) {}
 
     // The URL which was just copied, to confirm it on screen
@@ -50,6 +52,23 @@ export class RadioStationDetailsComponent implements OnDestroy {
 
     public getListeningTime(station: RadioStation): ListeningTimePart[] {
         return getListeningTimeParts(this.radioStationService.getSecondsPlayed(station.sourceUrl), this.settings.language);
+    }
+
+    // The address comes from Radio Browser, which anyone can edit, so only web pages are opened
+    public hasWebsite(station: RadioStation): boolean {
+        return /^https?:\/\//i.test(station.homepageUrl ?? '');
+    }
+
+    public async openWebsiteAsync(station: RadioStation): Promise<void> {
+        if (!this.hasWebsite(station)) {
+            return;
+        }
+
+        try {
+            await this.desktop.openLinkAsync(station.homepageUrl);
+        } catch (e: unknown) {
+            this.logger.error(e, 'Could not open the website', 'RadioStationDetailsComponent', 'openWebsiteAsync');
+        }
     }
 
     public async copyUrlAsync(station: RadioStation): Promise<void> {

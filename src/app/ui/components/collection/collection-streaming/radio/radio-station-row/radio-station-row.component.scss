@@ -22,3 +22,14 @@
     min-width: 0;
     line-height: 1.6;
 }
+
+// The playback indicator is on the line of the name, as in the track list
+.radio-station-row__title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    .ellipsis {
+        min-width: 0;
+    }
+}

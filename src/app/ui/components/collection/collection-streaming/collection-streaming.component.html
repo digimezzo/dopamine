@@ -3,10 +3,10 @@
         <as-split-area [size]="paneLimits.sizes(leftPaneSize, centerPaneSize, rightPaneSize)[0]" [minSize]="paneLimits.minSize()" [maxSize]="paneLimits.maxSize(0)">
             <div class="left-side-pane">
                 <div class="p-3">
-                    <div class="pane-header h-24px d-flex align-items-center m-1 mb-3"><div>{{ 'radio' | translate }}</div></div>
+                    <div class="pane-header h-24px d-flex align-items-center m-1 mb-3"><i class="las la-podcast accent-color font-18px mr-2"></i><div>{{ 'radio' | translate }}</div></div>
                     @for (source of this.radio.sources; track source) {
                         <div matRipple class="streaming-row list-row-gap px-2 pointer" [ngClass]="{ 'selected-item-background-important': this.radio.selectedSource === source }" (click)="this.radio.selectSource(source)">
-                            <i class="mr-2 las" [ngClass]="source === 'favorites' ? 'la-heart' : source === 'browse' ? 'la-search' : source === 'recently-played' ? 'la-history' : 'la-broadcast-tower'"></i>
+                            <i class="font-18px mr-2 las" [ngClass]="source === 'favorites' ? 'la-heart' : source === 'browse' ? 'la-search' : source === 'recently-played' ? 'la-history' : 'la-broadcast-tower'"></i>
                             <span class="ellipsis">{{ source | translate }}</span>
                         </div>
                     }

@@ -36,7 +36,6 @@ export class RadioBrowseListComponent implements OnInit, OnDestroy {
     @Input() public selectedUrl: string | undefined;
     @Input() public activeUrl: string | undefined;
     @Input() public activeStatus: RadioPlayerStatus = 'stopped';
-    @Input() public playingStation: RadioStation | undefined;
     @Output() public stationSelected: EventEmitter<RadioStationClick> = new EventEmitter<RadioStationClick>();
     @Output() public stationPlayed: EventEmitter<RadioStation> = new EventEmitter<RadioStation>();
 
@@ -73,13 +72,6 @@ export class RadioBrowseListComponent implements OnInit, OnDestroy {
 
     public set minimumBitrate(v: number) {
         this.state.minimumBitrate = v;
-    }
-
-    // The playing station stays in sight when the results don't contain it
-    public get pinnedStation(): RadioStation | undefined {
-        const isInResults: boolean = this.stations.some((x) => x.sourceUrl === this.activeUrl);
-
-        return isInResults || this.playingStation?.sourceUrl !== this.activeUrl ? undefined : this.playingStation;
     }
 
     public get isOffline(): boolean {
