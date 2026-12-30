@@ -11,6 +11,8 @@ export interface RadioBrowserStation {
     codec: string;
     bitrate: number;
     homepage: string;
+    // The URL of the logo, often empty
+    favicon: string;
 }
 
 export interface RadioBrowserSearch {

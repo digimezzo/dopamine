@@ -3,6 +3,7 @@
         <div class="pane-header h-24px d-flex align-items-center m-1">
             <div class="ellipsis">{{ station.name }}</div>
         </div>
+        <app-radio-station-logo class="streaming-details__logo mx-1 mt-3" [url]="station.imageUrl"></app-radio-station-logo>
         <div class="mx-1 mt-2 secondary-text">{{ this.getProperties(station) }}</div>
         @if (station.genre) {
             <div class="streaming-details__tags mx-1 mt-2">

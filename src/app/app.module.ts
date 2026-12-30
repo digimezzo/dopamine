@@ -86,6 +86,7 @@ import { RadioBrowseListComponent } from './ui/components/collection/collection-
 import { RadioStationDetailsComponent } from './ui/components/collection/collection-streaming/radio/radio-station-details/radio-station-details.component';
 import { RadioStationListComponent } from './ui/components/collection/collection-streaming/radio/radio-station-list/radio-station-list.component';
 import { RadioStationRowComponent } from './ui/components/collection/collection-streaming/radio/radio-station-row/radio-station-row.component';
+import { RadioStationLogoComponent } from './ui/components/collection/collection-streaming/radio/radio-station-logo/radio-station-logo.component';
 import { RadioFilterComponent } from './ui/components/collection/collection-streaming/radio/radio-filter/radio-filter.component';
 import { FolderTracksPersister } from './ui/components/collection/collection-folders/folder-tracks-persister';
 import { FoldersPersister } from './ui/components/collection/collection-folders/folders-persister';
@@ -440,6 +441,7 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         RadioStationDetailsComponent,
         RadioStationListComponent,
         RadioStationRowComponent,
+        RadioStationLogoComponent,
         RadioFilterComponent,
         CollectionPlaybackPaneComponent,
         HighlightsPlaybackPaneComponent,

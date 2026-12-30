@@ -42,3 +42,28 @@ it('should pick an option of a filtered list on the first click', async () => {
     expect(picked).toEqual(['jazz']);
     expect(input.value).toEqual('jazz');
 });
+
+it('should keep the typed text when nothing matches it', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+        declarations: [RadioFilterComponent, TranslateStubPipe],
+        imports: [MatAutocompleteModule, MatFormFieldModule, MatInputModule, NoopAnimationsModule],
+    }).compileComponents();
+    const f = TestBed.createComponent(RadioFilterComponent);
+    f.componentInstance.options = [{ value: 'jazz', name: 'jazz' }];
+    f.detectChanges();
+    const input: HTMLInputElement = f.nativeElement.querySelector('input');
+    input.dispatchEvent(new FocusEvent('focusin'));
+    input.focus();
+    f.detectChanges();
+
+    for (const text of ['j', 'jx', 'jxy']) {
+        input.value = text;
+        input.dispatchEvent(new Event('input'));
+        f.detectChanges();
+        await f.whenStable();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        f.detectChanges();
+        expect(input.value).toEqual(text);
+    }
+});

@@ -28,5 +28,9 @@
         @for (option of this.matches; track option.value) {
             <mat-option [value]="option.value">{{ option.name }}</mat-option>
         }
+        <!-- Without any option the list closes, which would discard what was typed -->
+        @if (this.text && this.matches.length === 0) {
+            <mat-option [disabled]="true">{{ 'no-matches' | translate }}</mat-option>
+        }
     </mat-autocomplete>
 </mat-form-field>

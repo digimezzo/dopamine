@@ -11,20 +11,10 @@
 }
 
 .radio-station-row__logo {
-    display: flex;
     flex-shrink: 0;
-    justify-content: center;
-    align-items: center;
     width: 60px;
     height: 60px;
     margin-right: 6px;
-    border-radius: 6px;
-    background: var(--theme-album-cover-background);
-
-    svg {
-        width: 36px;
-        height: 36px;
-    }
 }
 
 .radio-station-row__text {

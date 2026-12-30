@@ -1,3 +1,4 @@
+import { Logger } from '../../common/logger';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { DateTime } from '../../common/date-time';
 import { RadioStation } from '../../data/entities/radio-station';
@@ -10,7 +11,7 @@ describe('RadioStationService', () => {
 
     beforeEach(() => {
         repositoryMock = Mock.ofType<RadioStationRepositoryBase>();
-        service = new RadioStationService(repositoryMock.object, new DateTime());
+        service = new RadioStationService(repositoryMock.object, new DateTime(), Mock.ofType<Logger>().object);
     });
 
     function createStation(radioStationId: number, isSaved: number): RadioStation {

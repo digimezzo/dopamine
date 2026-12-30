@@ -69,10 +69,8 @@ export class RadioViewService {
         this.selectedSource = source;
         this.selectedStation = undefined;
 
-        // Playing adds to the recently played stations
-        if (source === 'recently-played') {
-            this.loadStations();
-        }
+        // Playing and browsing change what is stored
+        this.loadStations();
     }
 
     // A station which was found by browsing may already be saved

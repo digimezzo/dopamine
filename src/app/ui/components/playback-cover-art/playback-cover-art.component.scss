@@ -32,3 +32,8 @@
     // Must match the animation. Without a gap, the edge of the other cover is visible when the display is scaled.
     row-gap: 2px;
 }
+
+.app-playback-cover-art app-radio-station-logo {
+    grid-row-start: 1;
+    grid-column-start: 1;
+}

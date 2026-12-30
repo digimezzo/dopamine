@@ -1,3 +1,4 @@
+import { Logger } from '../../common/logger';
 import { Injectable } from '@angular/core';
 import { DateTime } from '../../common/date-time';
 import { RadioStation } from '../../data/entities/radio-station';
@@ -13,6 +14,7 @@ export class RadioStationService {
     public constructor(
         private repository: RadioStationRepositoryBase,
         private dateTime: DateTime,
+        private logger: Logger,
     ) {}
 
     public getStations(): RadioStation[] {
@@ -32,6 +34,21 @@ export class RadioStationService {
             this.repository.addRadioStation({ ...station, isSaved: 0, isFavorite: 0, dateLastPlayed });
         } else {
             this.repository.updateRadioStation({ ...existing, dateLastPlayed });
+        }
+    }
+
+    // Stations which were saved or played before may not have a logo yet
+    public addMissingImages(foundStations: RadioStation[]): void {
+        try {
+            for (const found of foundStations.filter((x) => x.imageUrl !== '')) {
+                const existing: RadioStation | undefined = this.repository.getRadioStationBySourceUrl(found.sourceUrl);
+
+                if (existing != undefined && (existing.imageUrl ?? '') === '') {
+                    this.repository.updateRadioStation({ ...existing, imageUrl: found.imageUrl });
+                }
+            }
+        } catch (e: unknown) {
+            this.logger.error(e, 'Could not add logos', 'RadioStationService', 'addMissingImages');
         }
     }
 
@@ -88,7 +105,8 @@ export class RadioStationService {
 
         // With another URL it is no longer the station which Radio Browser knows
         const radioBrowserUuid: string = url === station.sourceUrl ? station.radioBrowserUuid : '';
-        this.repository.updateRadioStation({ ...station, name, sourceUrl: url, radioBrowserUuid });
+        const imageUrl: string = url === station.sourceUrl ? station.imageUrl : '';
+        this.repository.updateRadioStation({ ...station, name, sourceUrl: url, radioBrowserUuid, imageUrl });
 
         return true;
     }

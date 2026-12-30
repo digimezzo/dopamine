@@ -1,4 +1,5 @@
 import { IMock, It, Mock } from 'typemoq';
+import { RadioStationService } from './radio-station.service';
 import { RadioBrowseService } from './radio-browse.service';
 import { RadioBrowserClient } from './radio-browser-client';
 import { RadioBrowserStation } from './radio-browser-station';
@@ -17,6 +18,7 @@ describe('RadioBrowseService', () => {
             codec: 'MP3',
             bitrate: 128,
             homepage: '',
+            favicon: 'https://host/logo.png',
         };
     }
 
@@ -35,12 +37,13 @@ describe('RadioBrowseService', () => {
                 ]),
             );
 
-        const page = await new RadioBrowseService(clientMock.object).searchAsync({}, 0);
+        const page = await new RadioBrowseService(clientMock.object, Mock.ofType<RadioStationService>().object).searchAsync({}, 0);
 
         expect(page.stations.map((x) => x.sourceUrl)).toEqual(['http://host/a.pls', 'http://host/stream2']);
         expect(page.stations[0].name).toEqual('Name');
         expect(page.stations[0].genre).toEqual('jazz, blues');
         expect(page.stations[0].radioBrowserUuid).toEqual('id');
         expect(page.hasMore).toBeFalsy();
+        expect(page.stations[0].imageUrl).toEqual('https://host/logo.png');
     });
 });

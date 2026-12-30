@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { RadioStation } from '../../data/entities/radio-station';
 import { RadioBrowserClient } from './radio-browser-client';
+import { RadioStationService } from './radio-station.service';
 import { RadioBrowserCountry, RadioBrowserSearch, RadioBrowserStation, RadioBrowserTag } from './radio-browser-station';
 
 const PAGE_SIZE = 50;
@@ -23,13 +24,19 @@ export type RadioBrowseFilter = Pick<RadioBrowserSearch, 'name' | 'tag' | 'count
  */
 @Injectable({ providedIn: 'root' })
 export class RadioBrowseService {
-    public constructor(private client: RadioBrowserClient) {}
+    public constructor(
+        private client: RadioBrowserClient,
+        private radioStationService: RadioStationService,
+    ) {}
 
     public async searchAsync(filter: RadioBrowseFilter, page: number): Promise<RadioBrowsePage> {
         const results: RadioBrowserStation[] = await this.client.searchAsync({ ...filter, offset: page * PAGE_SIZE, limit: PAGE_SIZE });
 
+        const stations: RadioStation[] = results.filter((x) => !this.isNotAllowed(x)).map((x) => this.toStation(x));
+        this.radioStationService.addMissingImages(stations);
+
         return {
-            stations: results.filter((x) => !this.isNotAllowed(x)).map((x) => this.toStation(x)),
+            stations,
             hasMore: results.length === PAGE_SIZE,
         };
     }
@@ -67,6 +74,7 @@ export class RadioBrowseService {
         station.codec = result.codec;
         station.bitrate = result.bitrate;
         station.homepageUrl = result.homepage;
+        station.imageUrl = result.favicon ?? '';
 
         return station;
     }
