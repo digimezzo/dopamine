@@ -7,3 +7,8 @@
 .streaming-list__items {
     overflow-y: auto;
 }
+
+/* The header hides its overflow, so without this it shrinks when the list is long */
+.streaming-list > .pane-header {
+    flex-shrink: 0;
+}
