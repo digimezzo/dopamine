@@ -3,17 +3,14 @@
         <div class="pane-header h-24px d-flex align-items-center m-1">
             <div class="ellipsis">{{ station.name }}</div>
         </div>
-        <div class="mx-1 mt-3 secondary-text">
-            @if (station.genre || station.country) {
-                <div>{{ station.genre }} {{ station.country }}</div>
-            }
-            <div>
-                {{ station.codec }}
-                @if (station.bitrate > 0) {
-                    {{ station.bitrate }} kbps
+        <div class="mx-1 mt-2 secondary-text">{{ this.getProperties(station) }}</div>
+        @if (station.genre) {
+            <div class="streaming-details__tags mx-1 mt-2">
+                @for (tag of this.getTags(station); track $index) {
+                    <div class="streaming-details__tag secondary-text">{{ tag }}</div>
                 }
             </div>
-        </div>
+        }
         <div class="d-flex align-items-center mx-1 my-3">
             <app-icon-button
                 class="mr-3"
@@ -47,7 +44,15 @@
                 ></app-icon-button>
             }
         </div>
-        <div class="mx-1 streaming-details__url secondary-text">{{ station.sourceUrl }}</div>
+        <div class="d-flex align-items-center mx-1">
+            <div class="ellipsis flex-grow secondary-text" [title]="station.sourceUrl">{{ station.sourceUrl }}</div>
+            <app-icon-button
+                class="ml-2"
+                [icon]="this.copiedUrl === station.sourceUrl ? 'las la-check accent-color-important' : 'las la-copy'"
+                matTooltip="{{ 'copy-url' | translate }}"
+                (click)="this.copyUrlAsync(station)"
+            ></app-icon-button>
+        </div>
         @if (this.view.getStatus(station) === 'connecting') {
             <div class="mx-1 mt-3">{{ 'connecting' | translate }}</div>
         }

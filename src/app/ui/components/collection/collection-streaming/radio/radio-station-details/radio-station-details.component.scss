@@ -3,6 +3,15 @@
     overflow-y: auto;
 }
 
-.streaming-details__url {
+.streaming-details__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.streaming-details__tag {
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: var(--theme-selected-item-background);
     overflow-wrap: anywhere;
 }
