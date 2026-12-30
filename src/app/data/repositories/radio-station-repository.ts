@@ -11,7 +11,8 @@ import { RadioStationRepositoryBase } from './radio-station-repository.base';
 const SELECT_STATIONS = `SELECT RadioStationID as radioStationId, Name as name, SourceUrl as sourceUrl,
     RadioBrowserUuid as radioBrowserUuid, Genre as genre, Country as country, Codec as codec, Bitrate as bitrate,
     HomepageUrl as homepageUrl, ImageUrl as imageUrl, IsSaved as isSaved, IsFavorite as isFavorite,
-    DateAdded as dateAdded, DateLastPlayed as dateLastPlayed
+    DateAdded as dateAdded, DateLastPlayed as dateLastPlayed,
+    SecondsPlayed as secondsPlayed
     FROM RadioStation`;
 
 @Injectable()
@@ -58,6 +59,12 @@ export class RadioStationRepository implements RadioStationRepositoryBase {
         );
 
         statement.run(...this.getValues(station), station.radioStationId);
+    }
+
+    public addSecondsPlayed(radioStationId: number, seconds: number): void {
+        const database: any = this.databaseFactory.create();
+
+        database.prepare('UPDATE RadioStation SET SecondsPlayed=SecondsPlayed+? WHERE RadioStationID=?;').run(seconds, radioStationId);
     }
 
     public deleteRadioStation(radioStationId: number): void {

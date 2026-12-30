@@ -6,5 +6,6 @@ export abstract class RadioStationRepositoryBase {
     public abstract getSavedRadioStations(): RadioStation[];
     public abstract getRecentlyPlayedRadioStations(maximumNumber: number): RadioStation[];
     public abstract updateRadioStation(station: RadioStation): void;
+    public abstract addSecondsPlayed(radioStationId: number, seconds: number): void;
     public abstract deleteRadioStation(radioStationId: number): void;
 }

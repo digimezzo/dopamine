@@ -4,14 +4,6 @@
             <div class="ellipsis">{{ station.name }}</div>
         </div>
         <app-radio-station-logo class="streaming-details__logo mx-1 mt-3" [url]="station.imageUrl"></app-radio-station-logo>
-        <div class="mx-1 mt-2 secondary-text">{{ this.getProperties(station) }}</div>
-        @if (station.genre) {
-            <div class="streaming-details__tags mx-1 mt-2">
-                @for (tag of this.getTags(station); track $index) {
-                    <div class="streaming-details__tag ellipsis">{{ tag }}</div>
-                }
-            </div>
-        }
         <div class="d-flex align-items-center mx-1 my-3">
             <app-icon-button
                 class="mr-3"
@@ -45,6 +37,33 @@
                 ></app-icon-button>
             }
         </div>
+        @if (this.view.getStatus(station) === 'connecting') {
+            <div class="mx-1 mb-3">{{ 'connecting' | translate }}</div>
+        }
+        @if (this.view.getStatus(station) === 'failed') {
+            <div class="mx-1 mb-3">{{ this.view.failureMessage | translate }}</div>
+        }
+        @if (station.genre) {
+            <div class="streaming-details__tags mx-1 mb-3">
+                @for (tag of this.getTags(station); track $index) {
+                    <div class="streaming-details__tag ellipsis">{{ tag }}</div>
+                }
+            </div>
+        }
+        <div class="subtitle mx-1 mt-3 mb-2">{{ 'information' | translate }}</div>
+        @if (this.getProperties(station); as properties) {
+            <div class="mx-1 mb-1 secondary-text">{{ properties }}</div>
+        }
+        @if (this.getListeningTime(station); as listeningTime) {
+            @if (listeningTime.length > 0) {
+                <div class="mx-1 mb-1 secondary-text">
+                    {{ 'time-listened' | translate }}:
+                    @for (part of listeningTime; track $index) {
+                        {{ part.value }} {{ part.unit }}
+                    }
+                </div>
+            }
+        }
         <div class="d-flex align-items-center mx-1">
             <div class="ellipsis flex-grow secondary-text" [title]="station.sourceUrl">{{ station.sourceUrl }}</div>
             <app-icon-button
@@ -54,12 +73,6 @@
                 (click)="this.copyUrlAsync(station)"
             ></app-icon-button>
         </div>
-        @if (this.view.getStatus(station) === 'connecting') {
-            <div class="mx-1 mt-3">{{ 'connecting' | translate }}</div>
-        }
-        @if (this.view.getStatus(station) === 'failed') {
-            <div class="mx-1 mt-3">{{ this.view.failureMessage | translate }}</div>
-        }
         @if (this.view.getCurrentTitle(station) || this.view.getRecentTitles(station).length > 0) {
             <div class="subtitle mx-1 mt-4">{{ 'recent-titles' | translate }}</div>
             @if (this.view.getCurrentTitle(station); as currentTitle) {
