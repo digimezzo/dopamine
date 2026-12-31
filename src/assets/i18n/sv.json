@@ -356,6 +356,7 @@
     "remember-playback-state-after-restart": "Kom ihåg uppspelningsläge (kö, framsteg, upprepa, blanda) efter omstart",
     "split-artists": "Dela upp artister",
     "symbols-to-split-multiple-artists": "Symboler för att dela upp flera artister",
+    "split-artists-spaces-explanation": "A symbol only splits artists when there is a space before and after it. For example, with \"/\", \"A / B\" is split but \"A/B\" is not.",
     "artists-to-never-split": "Artister att aldrig dela upp",
     "add": "Lägg till",
     "invalid-characters": "Ogiltiga tecken",

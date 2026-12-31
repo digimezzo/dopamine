@@ -356,6 +356,7 @@
     "remember-playback-state-after-restart": "Yeniden başlattıktan sonra oynatma durumunu (kuyruk, ilerleme, döngü, karıştırma) hatırlayın",
     "split-artists": "Bölünmüş sanatçılar",
     "symbols-to-split-multiple-artists": "Birden fazla sanatçıyı ayırmak için semboller",
+    "split-artists-spaces-explanation": "A symbol only splits artists when there is a space before and after it. For example, with \"/\", \"A / B\" is split but \"A/B\" is not.",
     "artists-to-never-split": "Asla ayrılmayacak sanatçılar",
     "add": "Ekle",
     "invalid-characters": "Geçersiz karakterler",

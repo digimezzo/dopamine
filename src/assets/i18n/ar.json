@@ -356,6 +356,7 @@
     "remember-playback-state-after-restart": "تذكر حالة التشغيل (القائمة، التقدم، التكرار، الخلط) بعد إعادة التشغيل",
     "split-artists": "تقسيم الفنانين",
     "symbols-to-split-multiple-artists": "رموز لتقسيم عدة فنانين",
+    "split-artists-spaces-explanation": "A symbol only splits artists when there is a space before and after it. For example, with \"/\", \"A / B\" is split but \"A/B\" is not.",
     "artists-to-never-split": "فنانون لا يتم تقسيمهم أبداً",
     "add": "إضافة",
     "invalid-characters": "أحرف غير صحيحة",

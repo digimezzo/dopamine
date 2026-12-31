@@ -356,6 +356,7 @@
     "remember-playback-state-after-restart": "Recordar estado de reproducción (cola, progreso, repetir, aleatorio) después de reiniciar",
     "split-artists": "Separar artistas",
     "symbols-to-split-multiple-artists": "Símbolos para separar múltiples artistas",
+    "split-artists-spaces-explanation": "A symbol only splits artists when there is a space before and after it. For example, with \"/\", \"A / B\" is split but \"A/B\" is not.",
     "artists-to-never-split": "Artistas que no se deben separar",
     "add": "Agregar",
     "invalid-characters": "Caracteres inválidos",

@@ -356,6 +356,7 @@
     "remember-playback-state-after-restart": "Remember playback state (queue, progress, loop, shuffle) after restart",
     "split-artists": "Split artists",
     "symbols-to-split-multiple-artists": "Symbols to split multiple artists",
+    "split-artists-spaces-explanation": "只有當符號前後都有空格時，才會分割演出者。例如使用 \"/\" 時，\"A / B\" 會被分割，但 \"A/B\" 不會。",
     "artists-to-never-split": "Artists to never split",
     "add": "Add",
     "invalid-characters": "Invalid characters",

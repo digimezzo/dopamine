@@ -356,6 +356,7 @@
     "remember-playback-state-after-restart": "重启后记住上次的播放状态（队列，进度，循环，随机）",
     "split-artists": "分离艺术家",
     "symbols-to-split-multiple-artists": "分离多个艺术家的符号",
+    "split-artists-spaces-explanation": "仅当符号前后都有空格时才会分离艺术家。例如，使用 \"/\" 时，\"A / B\" 会被分离，而 \"A/B\" 不会。",
     "artists-to-never-split": "不分离的艺术家",
     "add": "添加",
     "invalid-characters": "无效字符",
