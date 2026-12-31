@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Lyrics editing to "Edit song" dialog
 - Pressing delete button on keyboard allows deleting from queue
 - Keyboard shortcuts for previous and next song (Ctrl/Cmd + Left and Ctrl/Cmd + Right by default)
+- Sort Albums by recent activity, which combines recently added and recently played albums
 
 ### Changed
 
