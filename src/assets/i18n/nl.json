@@ -308,6 +308,8 @@
     "listenbrainz-login-failed": "ListenBrainz login failed",
     "last-fm-login-failed": "Inloggen op Last.fm mislukt",
     "love": "Vind ik leuk",
+    "loved-songs": "Favoriete nummers",
+    "create-loved-songs-playlist": "Afspeellijst met favoriete nummers maken",
     "show-love": "Toon 'Vind ik leuk'",
     "skip-unloved-tracks": "Nummers die ik niet leuk vind overslaan",
     "save-love-error": "Er is een fout opgetreden bij het opslaan van 'Vind ik leuk'. Raadpleeg het logbestand voor meer informatie.",

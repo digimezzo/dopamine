@@ -308,6 +308,8 @@
     "listenbrainz-login-failed": "Falha no início de sessão do ListenBrainz",
     "last-fm-login-failed": "Falha no início de sessão do Last.fm",
     "love": "Gosto",
+    "loved-songs": "Músicas favoritas",
+    "create-loved-songs-playlist": "Criar uma lista de músicas favoritas",
     "show-love": "Mostrar 'Gosto'",
     "skip-unloved-tracks": "Ignorar faixas de que não gosto",
     "save-love-error": "Ocorreu um erro ao guardar o 'Gosto'. Consulta o registo para mais informações.",

@@ -308,6 +308,8 @@
     "listenbrainz-login-failed": "Accesso a ListenBrainz non riuscito",
     "last-fm-login-failed": "Accesso a Last.fm non riuscito",
     "love": "Cuore",
+    "loved-songs": "Brani preferiti",
+    "create-loved-songs-playlist": "Crea una playlist dei brani preferiti",
     "show-love": "Mostra 'Cuore'",
     "skip-unloved-tracks": "Salta i brani non graditi",
     "save-love-error": "C'è stato un errore durante il salvataggio del 'Cuore'. Verifica il log per maggiori informazioni.",

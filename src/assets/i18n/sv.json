@@ -308,6 +308,8 @@
     "listenbrainz-login-failed": "ListenBrainz inloggning misslyckades",
     "last-fm-login-failed": "Last.fm inloggning misslyckades",
     "love": "Älskar",
+    "loved-songs": "Loved songs",
+    "create-loved-songs-playlist": "Create a loved songs playlist",
     "show-love": "Visa 'Älskar'",
     "skip-unloved-tracks": "Hoppa över ogillade spår",
     "save-love-error": "Ett fel uppstod när 'Älskar' skulle sparas. Vänligen verifiera loggen om du behöver mer information.",

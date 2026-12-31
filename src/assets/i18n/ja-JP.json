@@ -308,6 +308,8 @@
     "listenbrainz-login-failed": "ListenBrainzへのログインに失敗",
     "last-fm-login-failed": "Last.fmへのログインに失敗",
     "love": "お気に入り",
+    "loved-songs": "Loved songs",
+    "create-loved-songs-playlist": "Create a loved songs playlist",
     "show-love": "お気に入りを表示",
     "skip-unloved-tracks": "嫌いな曲をスキップ",
     "save-love-error": "お気に入りの保存中にエラーが発生しました。詳細についてはログを確認してください。",

@@ -308,6 +308,8 @@
     "listenbrainz-login-failed": "ListenBrainz login failed",
     "last-fm-login-failed": "ورود به سیستم Last.fm انجام نشد",
     "love": "عشق",
+    "loved-songs": "Loved songs",
+    "create-loved-songs-playlist": "Create a loved songs playlist",
     "show-love": "نمایش \"عشق\"",
     "skip-unloved-tracks": "رد کردن آهنگ‌های دوست‌نداشتنی",
     "save-love-error": "هنگام ذخیره «Love» خطایی روی داد. ",

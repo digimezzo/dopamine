@@ -308,6 +308,8 @@
     "listenbrainz-login-failed": "ListenBrainz login failed",
     "last-fm-login-failed": "La connexion Last.fm a échoué",
     "love": "Aimer",
+    "loved-songs": "Titres favoris",
+    "create-loved-songs-playlist": "Créer une liste de lecture des titres favoris",
     "show-love": "Afficher 'Aimer'",
     "skip-unloved-tracks": "Passer les pistes non aimées",
     "save-love-error": "Une erreur s'est produite lors de l'enregistrement de 'Aimer'. Le fichier audio sélectionné ne peut pas être lu. Veuillez consulter le fichier journal pour plus d'informations.",

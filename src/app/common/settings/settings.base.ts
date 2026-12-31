@@ -88,6 +88,8 @@ export abstract class SettingsBase {
     public abstract listenbrainzUsername: string;
     public abstract listenbrainzToken: string;
     public abstract showLove: boolean;
+    public abstract createLovedSongsPlaylist: boolean;
+    public abstract isLovedSongsPlaylistCreated: boolean;
     public abstract skipUnlovedTracks: boolean;
     public abstract showAlbumOnNowPlayingPage: boolean;
     public abstract showYearOnNowPlayingPage: boolean;

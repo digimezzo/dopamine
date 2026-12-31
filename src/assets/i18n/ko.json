@@ -308,6 +308,8 @@
     "listenbrainz-login-failed": "ListenBrainz login failed",
     "last-fm-login-failed": "Last.fm 로그인 실패",
     "love": "Love",
+    "loved-songs": "Loved songs",
+    "create-loved-songs-playlist": "Create a loved songs playlist",
     "show-love": "'Love' 보이기",
     "skip-unloved-tracks": "싫어하는 곡 건너뛰기",
     "save-love-error": "'Love' 를 저장하면서 오류가 발생했습니다. 더 많은 정보가 필요한 경우 로그를 확인하십시오.",

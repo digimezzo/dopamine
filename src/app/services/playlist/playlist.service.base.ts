@@ -18,6 +18,7 @@ export abstract class PlaylistServiceBase {
     public abstract getPlaylistsAsync(playlistFolders: PlaylistFolderModel[]): Promise<PlaylistModel[]>;
     public abstract deletePlaylistAsync(playlist: PlaylistModel): Promise<void>;
     public abstract updatePlaylistDetailsAsync(playlist: PlaylistModel, newName: string, selectedImagePath: string): Promise<void>;
+    public abstract createLovedSongsPlaylistIfNeededAsync(): Promise<void>;
     public abstract getPlaylistsInParentFolder(): Promise<PlaylistModel[]>;
     public abstract getTracksAsync(playlists: PlaylistModel[]): Promise<TrackModels>;
     public abstract addArtistsToPlaylistAsync(playlistPath: string, playlistName: string, artistsToAdd: ArtistModel[]): Promise<void>;

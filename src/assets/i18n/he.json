@@ -308,6 +308,8 @@
     "listenbrainz-login-failed": "ListenBrainz login failed",
     "last-fm-login-failed": "ההתחברות אל Last.fm נכשלה",
     "love": "אהבתי",
+    "loved-songs": "Loved songs",
+    "create-loved-songs-playlist": "Create a loved songs playlist",
     "show-love": "הצגת 'אהבתי'",
     "skip-unloved-tracks": "דילוג על רצועות שלא אהבתי",
     "save-love-error": "אירעה שגיאה בשמירת 'אהבתי'. נא לעיין ביומן למידע נוסף.",

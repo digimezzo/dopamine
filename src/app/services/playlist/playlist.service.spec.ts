@@ -47,6 +47,7 @@ describe('PlaylistService', () => {
             {} as any,
             {} as any,
             {} as any,
+            { getAsync: async () => 'Loved songs' } as any,
         );
     });
 
@@ -90,6 +91,65 @@ describe('PlaylistService', () => {
             await updateOrderAsync('/music/1.flac', '/music/3.flac', '/music/1.flac');
 
             expect(playlistLines).toEqual(['/music/1.flac', '/music/3.flac', '/usb/2.flac', '/music/1.flac']);
+        });
+    });
+
+    describe('createLovedSongsPlaylistIfNeededAsync', () => {
+        let written: string[];
+        let settings: any;
+
+        function createService(exists: boolean): PlaylistService {
+            written = [];
+            settings = { createLovedSongsPlaylist: true, isLovedSongsPlaylistCreated: false };
+
+            const fileAccess: any = {
+                combinePath: (parts: string[]) => parts.join('/'),
+                pathExists: () => exists,
+                writeToFile: (path: string) => written.push(path),
+            };
+
+            return new PlaylistService(
+                {} as any,
+                {} as any,
+                { createDefault: () => undefined } as any,
+                { playlistsParentFolderPath: '/playlists', ensurePlaylistsParentFolderExists: () => {} } as any,
+                {} as any,
+                {} as any,
+                {} as any,
+                fileAccess,
+                settings,
+                { info: () => {}, error: () => {} } as any,
+                {} as any,
+                {} as any,
+                {} as any,
+                { getAsync: async () => 'Loved songs' } as any,
+            );
+        }
+
+        it('should create the playlist only once', async () => {
+            const lovedSongsService: PlaylistService = createService(false);
+
+            await lovedSongsService.createLovedSongsPlaylistIfNeededAsync();
+            await lovedSongsService.createLovedSongsPlaylistIfNeededAsync();
+
+            expect(written).toEqual(['/playlists/Loved songs.dspl']);
+            expect(settings.isLovedSongsPlaylistCreated).toBeTruthy();
+        });
+
+        it('should not create the playlist when this is disabled', async () => {
+            const lovedSongsService: PlaylistService = createService(false);
+            settings.createLovedSongsPlaylist = false;
+
+            await lovedSongsService.createLovedSongsPlaylistIfNeededAsync();
+
+            expect(written).toEqual([]);
+            expect(settings.isLovedSongsPlaylistCreated).toBeFalsy();
+        });
+
+        it('should not overwrite an existing playlist', async () => {
+            await createService(true).createLovedSongsPlaylistIfNeededAsync();
+
+            expect(written).toEqual([]);
         });
     });
 });

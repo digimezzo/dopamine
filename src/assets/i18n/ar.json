@@ -308,6 +308,8 @@
     "listenbrainz-login-failed": "ListenBrainz login failed",
     "last-fm-login-failed": "فشل تسجيل الدخول إلى Last.fm",
     "love": "إعجاب",
+    "loved-songs": "Loved songs",
+    "create-loved-songs-playlist": "Create a loved songs playlist",
     "show-love": "إظهار 'الإعجاب'",
     "skip-unloved-tracks": "تخطي المقاطع غير المحبوبة",
     "save-love-error": "حدث خطأ أثناء حفظ 'الإعجاب'. يرجى التحقق من السجل إذا كنت بحاجة إلى مزيد من المعلومات.",

@@ -308,6 +308,8 @@
     "listenbrainz-login-failed": "ListenBrainz 登录失败",
     "last-fm-login-failed": "Last.fm 登录失败",
     "love": "喜爱",
+    "loved-songs": "Loved songs",
+    "create-loved-songs-playlist": "Create a loved songs playlist",
     "show-love": "显示♡",
     "skip-unloved-tracks": "跳过不喜欢的曲目",
     "save-love-error": "保存♡时发生错误。请查看日志以获取更多信息。",

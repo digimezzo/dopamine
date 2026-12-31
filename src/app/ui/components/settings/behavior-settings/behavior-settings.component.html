@@ -88,6 +88,11 @@
                       {{ 'skip-unloved-tracks' | translate }}</app-toggle-switch
                     >
                   </div>
+                  <div>
+                    <app-toggle-switch class="mt-3" [(isChecked)]="this.settings.createLovedSongsPlaylist">
+                      {{ 'create-loved-songs-playlist' | translate }}</app-toggle-switch
+                    >
+                  </div>
                   <mat-divider class="my-4"></mat-divider>
                   <div class="title">{{ 'now-playing' | translate }}</div>
                   <div>

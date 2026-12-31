@@ -831,6 +831,24 @@ export class Settings implements SettingsBase {
         this.set('showLove', v);
     }
 
+    // createLovedSongsPlaylist
+    public get createLovedSongsPlaylist(): boolean {
+        return this.get<boolean>('createLovedSongsPlaylist');
+    }
+
+    public set createLovedSongsPlaylist(v: boolean) {
+        this.set('createLovedSongsPlaylist', v);
+    }
+
+    // isLovedSongsPlaylistCreated
+    public get isLovedSongsPlaylistCreated(): boolean {
+        return this.get<boolean>('isLovedSongsPlaylistCreated');
+    }
+
+    public set isLovedSongsPlaylistCreated(v: boolean) {
+        this.set('isLovedSongsPlaylistCreated', v);
+    }
+
     // skipUnlovedTracks
     public get skipUnlovedTracks(): boolean {
         return this.get<boolean>('skipUnlovedTracks');

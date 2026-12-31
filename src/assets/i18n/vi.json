@@ -308,6 +308,8 @@
     "listenbrainz-login-failed": "Không thể đăng nhập ListenBrainz",
     "last-fm-login-failed": "Không thể đăng nhập Last.fm",
     "love": "Yêu thích",
+    "loved-songs": "Loved songs",
+    "create-loved-songs-playlist": "Create a loved songs playlist",
     "show-love": "Hiện nút 'Yêu thích'",
     "skip-unloved-tracks": "Bỏ qua bài hát không thích",
     "save-love-error": "Đã xảy ra lỗi khi lưu 'Yêu thích'. Vui lòng xem tệp log để biết thêm thông tin.",

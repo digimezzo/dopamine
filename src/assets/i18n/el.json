@@ -308,6 +308,8 @@
     "listenbrainz-login-failed": "ListenBrainz login failed",
     "last-fm-login-failed": "Last.fm login failed",
     "love": "Love",
+    "loved-songs": "Loved songs",
+    "create-loved-songs-playlist": "Create a loved songs playlist",
     "show-love": "Show 'Love'",
     "skip-unloved-tracks": "Παράλειψη κομματιών που δεν σας αρέσουν",
     "save-love-error": "An error occurred while saving 'Love'. Please verify the log if you need more information.",

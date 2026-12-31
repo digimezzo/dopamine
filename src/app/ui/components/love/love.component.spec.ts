@@ -9,8 +9,10 @@ import { Track } from '../../../data/entities/track';
 import { TrackModel } from '../../../services/track/track-model';
 import { SettingsMock } from '../../../testing/settings-mock';
 import { MetadataService } from '../../../services/metadata/metadata.service';
+import { PlaylistServiceBase } from '../../../services/playlist/playlist.service.base';
 
 describe('LoveComponent', () => {
+    let playlistServiceMock: IMock<PlaylistServiceBase>;
     let appearanceServiceMock: IMock<AppearanceServiceBase>;
     let scrobblingServiceMock: IMock<ScrobblingService>;
     let metadataServiceMock: IMock<MetadataService>;
@@ -26,6 +28,7 @@ describe('LoveComponent', () => {
             metadataServiceMock.object,
             dialogServiceMock.object,
             translatorServiceMock.object,
+            playlistServiceMock.object,
         );
     }
 
@@ -37,6 +40,7 @@ describe('LoveComponent', () => {
         translatorServiceMock = Mock.ofType<TranslatorServiceBase>();
         appearanceServiceMock = Mock.ofType<AppearanceServiceBase>();
         settingsMock = new SettingsMock();
+        playlistServiceMock = Mock.ofType<PlaylistServiceBase>();
 
         translatorServiceMock.setup((x) => x.getAsync('save-love-error')).returns(() => Promise.resolve('save-love-error'));
     });
@@ -247,6 +251,24 @@ describe('LoveComponent', () => {
 
             // Assert
             dialogServiceMock.verify((x) => x.showErrorDialog('save-rating-error'), Times.never());
+        });
+    });
+
+    describe('toggleLoveAsync loved songs playlist', () => {
+        it.each([
+            [0, 1],
+            [1, 0],
+            [-1, 0],
+        ])('should request the playlist only when a track becomes loved (love was %i)', async (love: number, calls: number) => {
+            // Arrange
+            const loveComponent: LoveComponent = createComponent();
+            loveComponent.track = createTrackModelWithLove(love);
+
+            // Act
+            await loveComponent.toggleLoveAsync();
+
+            // Assert
+            playlistServiceMock.verify((x) => x.createLovedSongsPlaylistIfNeededAsync(), Times.exactly(calls));
         });
     });
 });

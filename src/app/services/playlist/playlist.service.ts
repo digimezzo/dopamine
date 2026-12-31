@@ -29,6 +29,7 @@ import { SmartPlaylistParser } from './smart-playlist-parser';
 import { SmartPlaylistQueryBuilder } from './smart-playlist-query-builder';
 import { TrackRepositoryBase } from '../../data/repositories/track-repository.base';
 import { FileFormats } from '../../common/application/file-formats';
+import { TranslatorServiceBase } from '../translator/translator.service.base';
 
 @Injectable()
 export class PlaylistService implements PlaylistServiceBase {
@@ -53,6 +54,7 @@ export class PlaylistService implements PlaylistServiceBase {
         private smartPlaylistParser: SmartPlaylistParser,
         private smartPlaylistQueryBuilder: SmartPlaylistQueryBuilder,
         private trackRepository: TrackRepositoryBase,
+        private translatorService: TranslatorServiceBase,
     ) {
         this.initialize();
     }
@@ -227,6 +229,39 @@ export class PlaylistService implements PlaylistServiceBase {
 
         if (selectedPlaylistFolders != undefined && selectedPlaylistFolders.length > 0) {
             this._activePlaylistFolder = selectedPlaylistFolders[0];
+        }
+    }
+
+    public async createLovedSongsPlaylistIfNeededAsync(): Promise<void> {
+        // Only once, so that the playlist does not come back after the user deletes or renames it.
+        if (!this.settings.createLovedSongsPlaylist || this.settings.isLovedSongsPlaylistCreated) {
+            return;
+        }
+
+        try {
+            const name: string = await this.translatorService.getAsync('loved-songs');
+            const path: string = this.fileAccess.combinePath([this._playlistsParentFolderPath, `${name}${FileFormats.dspl}`]);
+
+            // Never overwrite a playlist which the user created with the same name
+            if (!this.fileAccess.pathExists(path)) {
+                // A smart playlist stays up to date when tracks are loved or unloved
+                const xml: string = [
+                    '<?xml version="1.0" encoding="utf-8"?>',
+                    '<smartplaylist>',
+                    `  <name>${name}</name>`,
+                    '  <match>all</match>',
+                    '  <rule field="love" operator="is">1</rule>',
+                    '</smartplaylist>',
+                ].join('\n');
+
+                this.fileAccess.writeToFile(path, xml);
+                this.playlistsChanged.next();
+                this.logger.info(`Created playlist '${path}'`, 'PlaylistService', 'createLovedSongsPlaylistIfNeededAsync');
+            }
+
+            this.settings.isLovedSongsPlaylistCreated = true;
+        } catch (e: unknown) {
+            this.logger.error(e, 'Could not create loved songs playlist', 'PlaylistService', 'createLovedSongsPlaylistIfNeededAsync');
         }
     }
 

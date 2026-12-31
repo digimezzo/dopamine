@@ -5,13 +5,14 @@ import { ScrobblingService } from '../../../services/scrobbling/scrobbling.servi
 import { MetadataService } from '../../../services/metadata/metadata.service';
 import { DialogServiceBase } from '../../../services/dialog/dialog.service.base';
 import { TranslatorServiceBase } from '../../../services/translator/translator.service.base';
+import { PlaylistServiceBase } from '../../../services/playlist/playlist.service.base';
 
 @Component({
     selector: 'app-love',
     host: { style: 'display: flex; align-items: center' },
     templateUrl: './love.component.html',
     styleUrls: ['./love.component.scss'],
-    standalone: false
+    standalone: false,
 })
 export class LoveComponent {
     private _track: TrackModel;
@@ -22,6 +23,7 @@ export class LoveComponent {
         private metadataService: MetadataService,
         private dialogService: DialogServiceBase,
         private translatorService: TranslatorServiceBase,
+        private playlistService: PlaylistServiceBase,
     ) {}
 
     @Input()
@@ -70,6 +72,10 @@ export class LoveComponent {
 
         try {
             this.metadataService.saveTrackLove(this._track);
+
+            if (this._track.love === 1) {
+                await this.playlistService.createLovedSongsPlaylistIfNeededAsync();
+            }
         } catch (error) {
             this.dialogService.showErrorDialog(await this.translatorService.getAsync('save-love-error'));
         }

@@ -308,6 +308,8 @@
     "listenbrainz-login-failed": "ListenBrainz girişi başarısız oldu",
     "last-fm-login-failed": "Last.fm girişi başarısız oldu",
     "love": "Sevgi",
+    "loved-songs": "Loved songs",
+    "create-loved-songs-playlist": "Create a loved songs playlist",
     "show-love": "'Sevgi' Gösterin",
     "skip-unloved-tracks": "Sevilmeyen parçaları atla",
     "save-love-error": "''Sevgi'' kaydedilirken bir hata oluştu. Daha fazla bilgiye ihtiyacınız varsa lütfen günlüğü doğrulayın.",

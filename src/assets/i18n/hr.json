@@ -308,6 +308,8 @@
     "listenbrainz-login-failed": "ListenBrainz login failed",
     "last-fm-login-failed": "Prijava na Last.fm nije uspjela",
     "love": "Volim",
+    "loved-songs": "Loved songs",
+    "create-loved-songs-playlist": "Create a loved songs playlist",
     "show-love": "Prikaži 'Volim'",
     "skip-unloved-tracks": "Preskoči pjesme koje ne volim",
     "save-love-error": "Dogodila se greška tijekom spremanja oznake 'Volim'. Pogledaj zapisnik, ako trebaš više informacija.",
