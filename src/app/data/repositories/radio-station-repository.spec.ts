@@ -2,6 +2,7 @@ import Database from 'better-sqlite3';
 import { DatabaseFactory } from '../database-factory';
 import { RadioStation } from '../entities/radio-station';
 import { Migration16 } from '../migrations/migration16';
+import { Migration17 } from '../migrations/migration17';
 import { RadioStationRepository } from './radio-station-repository';
 
 describe('RadioStationRepository', () => {
@@ -10,9 +11,10 @@ describe('RadioStationRepository', () => {
 
     beforeEach(() => {
         database = new Database(':memory:');
-        const migration = new Migration16();
-        migration.up();
-        migration.statements.forEach((statement) => database.exec(statement));
+        for (const migration of [new Migration16(), new Migration17()]) {
+            migration.up();
+            migration.statements.forEach((statement) => database.exec(statement));
+        }
         repository = new RadioStationRepository({ create: () => database } as DatabaseFactory);
     });
 
@@ -30,6 +32,17 @@ describe('RadioStationRepository', () => {
         expect(station).toEqual(
             expect.objectContaining({ radioStationId: id, name: 'one', genre: 'ambient', bitrate: 128, isSaved: 1, isFavorite: 0 }),
         );
+    });
+
+    it('adds to the listening time, which updating a station does not overwrite', () => {
+        const id = addStation('one');
+        const outdated = repository.getRadioStationBySourceUrl('http://host/one')!;
+
+        repository.addSecondsPlayed(id, 60);
+        repository.addSecondsPlayed(id, 12);
+        repository.updateRadioStation({ ...outdated, isFavorite: 1 });
+
+        expect(repository.getRadioStationBySourceUrl('http://host/one')!.secondsPlayed).toEqual(72);
     });
 
     it('does not add the same source URL twice', () => {
