@@ -70,8 +70,8 @@ export class PlaybackCoverArtComponent implements OnInit, OnDestroy {
     public topImageUrl: string = '';
     public bottomImageUrl: string = '';
 
-    public get hasCurrentImage(): boolean {
-        return this.currentImageUrl !== '' && this.currentImageUrl !== Constants.emptyImage;
+    public isCover(imageUrl: string): boolean {
+        return imageUrl !== '' && imageUrl !== Constants.emptyImage;
     }
 
     public ngOnDestroy(): void {

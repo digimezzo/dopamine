@@ -37,3 +37,8 @@
     grid-row-start: 1;
     grid-column-start: 1;
 }
+
+// Fills the space around covers which aren't square, so that they slide as solid squares.
+.app-playback-cover-art__content > div {
+    background: var(--theme-album-cover-background);
+}

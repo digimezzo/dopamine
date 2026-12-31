@@ -2,8 +2,33 @@
   <!-- A station shows its logo instead of a cover. It stays clickable, to open Now playing. -->
   @if (this.playbackCoordinator.radioStation; as station) {
     <app-radio-station-logo [url]="station.imageUrl" [style.width.px]="size" [style.height.px]="size"></app-radio-station-logo>
-  } @else if (!hasCurrentImage) {
-    <div class="app-playback-cover-art__logo" [style.width.px]="size" [style.height.px]="size">
+  }
+  <div
+    class="app-playback-cover-art__content"
+    [style.width.px]="size"
+    [style.height.px]="size"
+    [style.visibility]="this.playbackCoordinator.radioStation ? 'hidden' : null"
+  >
+    <div [@contentAnimation]="contentAnimation" [style.min-width.px]="size" [style.min-height.px]="size">
+      @if (isCover(topImageUrl)) {
+        <img [src]="this.topImageUrl" [width]="size" [height]="size" draggable="false" />
+      } @else {
+        <ng-container [ngTemplateOutlet]="logo"></ng-container>
+      }
+    </div>
+    <div [@contentAnimation]="contentAnimation" [style.min-width.px]="size" [style.min-height.px]="size">
+      @if (isCover(bottomImageUrl)) {
+        <img [src]="this.bottomImageUrl" [width]="size" [height]="size" draggable="false" />
+      } @else {
+        <ng-container [ngTemplateOutlet]="logo"></ng-container>
+      }
+    </div>
+  </div>
+</div>
+
+<!-- The logo is part of the sliding content, so that it slides in and out like a cover. -->
+<ng-template #logo>
+  <div class="app-playback-cover-art__logo" [style.width.px]="size" [style.height.px]="size">
       <svg width="256" height="256" viewBox="0 0 256 256">
         <defs>
           <linearGradient id="coverGradient" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -16,33 +41,5 @@
           fill="url(#coverGradient)"
           />
       </svg>
-    </div>
-  }
-  <div
-    class="app-playback-cover-art__content"
-    [style.width.px]="size"
-    [style.height.px]="size"
-    [style.visibility]="this.playbackCoordinator.radioStation ? 'hidden' : null"
-  >
-    <div [@contentAnimation]="contentAnimation" [style.min-width.px]="size" [style.min-height.px]="size">
-      @if (topImageUrl) {
-        <img
-          [src]="this.topImageUrl"
-          [width]="size"
-          [height]="size"
-          draggable="false"
-          />
-      }
-    </div>
-    <div [@contentAnimation]="contentAnimation" [style.min-width.px]="size" [style.min-height.px]="size">
-      @if (bottomImageUrl) {
-        <img
-          [src]="this.bottomImageUrl"
-          [width]="size"
-          [height]="size"
-          draggable="false"
-          />
-      }
-    </div>
   </div>
-</div>
+</ng-template>
