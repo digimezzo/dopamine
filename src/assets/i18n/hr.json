@@ -11,6 +11,8 @@
     "shortcut-search": "Search",
     "shortcut-skip-back-10-seconds": "Skip back 10 seconds",
     "shortcut-skip-forward-10-seconds": "Skip forward 10 seconds",
+    "shortcut-previous-song": "Prethodna pjesma",
+    "shortcut-next-song": "Sljedeća pjesma",
     "shortcut-instructions": "Click a field, then press F1-F24 or Ctrl/Cmd/Alt + a key. Add Shift if desired. Esc cancels; Tab moves on.",
     "shortcut-invalid": "Use F1-F24 or Ctrl/Cmd/Alt + a key. Space and Ctrl/Cmd+A are reserved.",
     "shortcut-conflict": "This shortcut is already assigned to another action.",

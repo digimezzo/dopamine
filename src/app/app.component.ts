@@ -83,6 +83,9 @@ export class AppComponent implements OnInit {
             }
             return;
         }
+        if (this.handleTrackShortcut(event)) {
+            return;
+        }
         if (this.playbackService.isPlaying && !this.isInteractiveTarget(event.target)) {
             let skipSeconds: number | undefined;
             if (KeyboardShortcut.matches(event, this.settings.skipBackwardShortcut)) {
@@ -103,6 +106,42 @@ export class AppComponent implements OnInit {
             // Prevents scrolling when pressing SPACE
             event.preventDefault();
         }
+    }
+
+    private handleTrackShortcut(event: KeyboardEvent): boolean {
+        const shortcut: string | undefined = KeyboardShortcut.fromEvent(event);
+
+        // Shortcuts which the user assigned to other actions take precedence over these.
+        if (
+            shortcut === undefined ||
+            [this.settings.searchShortcut, this.settings.skipBackwardShortcut, this.settings.skipForwardShortcut].includes(shortcut) ||
+            (shortcut !== this.settings.previousTrackShortcut && shortcut !== this.settings.nextTrackShortcut)
+        ) {
+            return false;
+        }
+
+        // Ctrl+Arrow moves the cursor by word in text fields. Buttons and sliders keep focus
+        // after a click, so they only block shortcuts without a modifier.
+        const isBlocked: boolean = shortcut.includes('+') ? this.isTextEntryTarget(event.target) : this.isInteractiveTarget(event.target);
+
+        if (isBlocked) {
+            return false;
+        }
+
+        event.preventDefault();
+
+        if (!event.repeat) {
+            const skip: Promise<void> =
+                shortcut === this.settings.previousTrackShortcut
+                    ? this.playbackService.playPreviousAsync()
+                    : this.playbackService.playNextAsync();
+
+            void skip.catch((error: unknown) => {
+                this.logger.error(error, 'Could not change track', 'AppComponent', 'handleTrackShortcut');
+            });
+        }
+
+        return true;
     }
 
     public async ngOnInit(): Promise<void> {
@@ -184,6 +223,15 @@ export class AppComponent implements OnInit {
     private async resetGuardAndRetryRatingsRestoreAsync(): Promise<void> {
         await this.ratingBackupService.resetAutoRestoreGuardAsync();
         await this.createInitialRatingsBackupAndAutoRestoreIfNeededAsync();
+    }
+
+    private isTextEntryTarget(target: EventTarget | null): boolean {
+        return (
+            target instanceof HTMLElement &&
+            target.closest(
+                'input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, [contenteditable]:not([contenteditable="false"])',
+            ) != null
+        );
     }
 
     private isInteractiveTarget(target: EventTarget | null): boolean {

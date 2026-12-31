@@ -2,7 +2,13 @@ import { Component, ViewEncapsulation } from '@angular/core';
 import { KeyboardShortcut } from '../../../../common/keyboard-shortcut';
 import { SettingsBase } from '../../../../common/settings/settings.base';
 
-type ShortcutSetting = 'searchShortcut' | 'refreshCollectionShortcut' | 'skipBackwardShortcut' | 'skipForwardShortcut';
+type ShortcutSetting =
+    | 'searchShortcut'
+    | 'refreshCollectionShortcut'
+    | 'skipBackwardShortcut'
+    | 'skipForwardShortcut'
+    | 'previousTrackShortcut'
+    | 'nextTrackShortcut';
 
 @Component({
     selector: 'app-shortcut-settings',
@@ -43,6 +49,8 @@ export class ShortcutSettingsComponent {
             'refreshCollectionShortcut',
             'skipBackwardShortcut',
             'skipForwardShortcut',
+            'previousTrackShortcut',
+            'nextTrackShortcut',
         ];
         if (shortcutSettings.some((shortcutSetting) => shortcutSetting !== setting && shortcut === this.settings[shortcutSetting])) {
             this.error = 'shortcut-conflict';

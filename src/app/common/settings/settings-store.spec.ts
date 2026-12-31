@@ -29,6 +29,8 @@ describe('SettingsStore artist image preferences', () => {
             expect(store.get('refreshCollectionShortcut')).toBe('F5');
             expect(store.get('skipBackwardShortcut')).toBe('ArrowLeft');
             expect(store.get('skipForwardShortcut')).toBe('ArrowRight');
+            expect(store.get('previousTrackShortcut')).toBe('Ctrl+ArrowLeft');
+            expect(store.get('nextTrackShortcut')).toBe('Ctrl+ArrowRight');
 
             store.set('searchShortcut', 'Alt+KeyS');
             store.set('refreshCollectionShortcut', 'Ctrl+KeyR');

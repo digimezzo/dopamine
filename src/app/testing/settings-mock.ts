@@ -79,6 +79,8 @@ export class SettingsMock implements SettingsBase {
     public refreshCollectionShortcut: string = 'F5';
     public skipBackwardShortcut: string = 'ArrowLeft';
     public skipForwardShortcut: string = 'ArrowRight';
+    public previousTrackShortcut: string = 'Ctrl+ArrowLeft';
+    public nextTrackShortcut: string = 'Ctrl+ArrowRight';
     public saveRatingToAudioFiles: boolean;
     public selectedCollectionPage: number;
     public showAlbumsPage: boolean;

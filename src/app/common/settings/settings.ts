@@ -81,6 +81,22 @@ export class Settings implements SettingsBase {
         this.set('skipForwardShortcut', v);
     }
 
+    public get previousTrackShortcut(): string {
+        return this.get<string>('previousTrackShortcut');
+    }
+
+    public set previousTrackShortcut(v: string) {
+        this.set('previousTrackShortcut', v);
+    }
+
+    public get nextTrackShortcut(): string {
+        return this.get<string>('nextTrackShortcut');
+    }
+
+    public set nextTrackShortcut(v: string) {
+        this.set('nextTrackShortcut', v);
+    }
+
     // albumKeyIndex
     public get albumKeyIndex(): string {
         if (this.cachedAlbumKeyIndex === '-1') {

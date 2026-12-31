@@ -371,6 +371,34 @@ describe('AppComponent', () => {
             playbackServiceMock.verify((x) => x.skipBySecondsAsync(seconds), Times.once());
         });
 
+        it.each([
+            { key: 'ArrowLeft', method: 'playPreviousAsync' as const },
+            { key: 'ArrowRight', method: 'playNextAsync' as const },
+        ])('uses Ctrl+$key to call $method, also when a button has focus', ({ key, method }) => {
+            playbackServiceMock.reset();
+            playbackServiceMock.setup((x) => x[method]()).returns(() => Promise.resolve());
+            const button = document.createElement('button');
+            const event = new KeyboardEvent('keydown', { code: key, key, ctrlKey: true, cancelable: true });
+            const app = createComponent();
+            button.addEventListener('keydown', (keyboardEvent) => app.handleKeyboardEvent(keyboardEvent));
+            button.dispatchEvent(event);
+
+            expect(event.defaultPrevented).toBe(true);
+            playbackServiceMock.verify((x) => x[method](), Times.once());
+        });
+
+        it('does not change track from a text field', () => {
+            playbackServiceMock.reset();
+            const input = document.createElement('input');
+            const event = new KeyboardEvent('keydown', { code: 'ArrowRight', key: 'ArrowRight', ctrlKey: true, cancelable: true });
+            const app = createComponent();
+            input.addEventListener('keydown', (keyboardEvent) => app.handleKeyboardEvent(keyboardEvent));
+            input.dispatchEvent(event);
+
+            expect(event.defaultPrevented).toBe(false);
+            playbackServiceMock.verify((x) => x.playNextAsync(), Times.never());
+        });
+
         it('does not capture arrow keys when there is no current track', () => {
             const event = new KeyboardEvent('keydown', { code: 'ArrowRight', key: 'ArrowRight', cancelable: true });
             createComponent().handleKeyboardEvent(event);

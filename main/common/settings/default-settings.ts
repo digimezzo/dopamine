@@ -22,6 +22,8 @@ export const DEFAULT_SETTINGS = {
     refreshCollectionShortcut: 'F5',
     skipBackwardShortcut: 'ArrowLeft',
     skipForwardShortcut: 'ArrowRight',
+    previousTrackShortcut: 'Ctrl+ArrowLeft',
+    nextTrackShortcut: 'Ctrl+ArrowRight',
     albumsRightPaneWidthPercent: 30,
     pinPlaybackQueue: false,
     playbackQueuePaneWidthPercent: 25,

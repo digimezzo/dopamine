@@ -11,6 +11,8 @@
     "shortcut-search": "Tìm kiếm",
     "shortcut-skip-back-10-seconds": "Tua lùi 10 giây",
     "shortcut-skip-forward-10-seconds": "Tua tới 10 giây",
+    "shortcut-previous-song": "Bài trước",
+    "shortcut-next-song": "Bài tiếp theo",
     "shortcut-instructions": "Nhấn vào một trường, sau đó nhấn F1–F24 hoặc tổ hợp phím Ctrl/Cmd/Alt + một phím bất kỳ. Thêm phím Shift nếu muốn. Nhấn ESC để hủy; nhấn Tab để chuyển sang trường tiếp theo.",
     "shortcut-invalid": "Dùng F1-F24 hoặc Ctrl/Cmd/Alt + một phím. Dấu cách và Ctrl/Cmd+A được bảo lưu.",
     "shortcut-conflict": "Phím tắt này đã được gán cho một thao tác khác.",

@@ -25,6 +25,8 @@ export abstract class SettingsBase {
     public abstract refreshCollectionShortcut: string;
     public abstract skipBackwardShortcut: string;
     public abstract skipForwardShortcut: string;
+    public abstract previousTrackShortcut: string;
+    public abstract nextTrackShortcut: string;
     public abstract albumsRightPaneWidthPercent: number;
     public abstract pinPlaybackQueue: boolean;
     public abstract playbackQueuePaneWidthPercent: number;
