@@ -137,7 +137,7 @@ export const DEFAULT_SETTINGS = {
     miniPlayerAlwaysOnTop: false,
     miniPlayerLockPosition: false,
     miniPlayerAlwaysShowSong: false,
-    richLyricsFontSize: 1,
+    richLyricsFontSize: 1.5,
     showRefreshNotificationAtStartup: true,
     playOnSingleClick: false,
     preservePitch: false,
