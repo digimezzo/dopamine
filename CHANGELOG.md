@@ -3,10 +3,11 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [3.1.0] - 2026-12-28
+## [3.1.0] - 2026-12-31
 
 ### Added
 
+- Streaming of radio stations 
 - 32 bit ALAC support and better handling of damaged ALAC frames (Thank you @Jasco4)
 - AIFF, AAC, M4R, CAF and OGA support (Thank you @Jasco4)
 - MIDI support
