@@ -1,3 +1,4 @@
+import { PlaybackCoordinator } from '../../../services/playback/playback-coordinator';
 import { IMock, It, Mock, Times } from 'typemoq';
 import { CollectionComponent } from './collection.component';
 import { AppearanceServiceBase } from '../../../services/appearance/appearance.service.base';
@@ -14,6 +15,7 @@ describe('CollectionComponent', () => {
     let collectionNavigationServiceMock: IMock<CollectionNavigationService>;
     let settingsMock: IMock<SettingsBase>;
     let playbackServiceMock: IMock<PlaybackService>;
+    let coordinatorMock: IMock<PlaybackCoordinator>;
     let semanticZoomServiceMock: IMock<SemanticZoomServiceBase>;
     let audioVisualizerMock: IMock<AudioVisualizer>;
     let audioVisualizerServiceMock: IMock<AudioVisualizerServiceBase>;
@@ -26,7 +28,7 @@ describe('CollectionComponent', () => {
             appearanceServiceMock.object,
             collectionNavigationServiceMock.object,
             settingsMock.object,
-            playbackServiceMock.object,
+            coordinatorMock.object,
             semanticZoomServiceMock.object,
             audioVisualizerServiceMock.object,
             audioVisualizerMock.object,
@@ -39,7 +41,7 @@ describe('CollectionComponent', () => {
             appearanceServiceMock.object,
             collectionNavigationServiceStub,
             settingsMock.object,
-            playbackServiceMock.object,
+            coordinatorMock.object,
             semanticZoomServiceMock.object,
             audioVisualizerServiceMock.object,
             audioVisualizerMock.object,
@@ -52,6 +54,7 @@ describe('CollectionComponent', () => {
         collectionNavigationServiceMock = Mock.ofType<CollectionNavigationService>();
         settingsMock = Mock.ofType<SettingsBase>();
         playbackServiceMock = Mock.ofType<PlaybackService>();
+        coordinatorMock = Mock.ofType<PlaybackCoordinator>();
         semanticZoomServiceMock = Mock.ofType<SemanticZoomServiceBase>();
         audioVisualizerMock = Mock.ofType<AudioVisualizer>();
         audioVisualizerServiceMock = Mock.ofType<AudioVisualizerServiceBase>();
@@ -131,7 +134,7 @@ describe('CollectionComponent', () => {
             component.handleKeyboardEvent(keyboardEventMock.object);
 
             // Assert
-            playbackServiceMock.verify((x) => x.togglePlaybackAsync(), Times.once());
+            coordinatorMock.verify((x) => x.togglePlaybackAsync(), Times.once());
         });
 
         it('should not toggle playback when space is pressed inside an input element', () => {
@@ -146,7 +149,7 @@ describe('CollectionComponent', () => {
             component.handleKeyboardEvent(keyboardEventMock.object);
 
             // Assert
-            playbackServiceMock.verify((x) => x.togglePlaybackAsync(), Times.never());
+            coordinatorMock.verify((x) => x.togglePlaybackAsync(), Times.never());
         });
 
         it('should not toggle playback when another key then space is pressed', () => {
@@ -161,7 +164,7 @@ describe('CollectionComponent', () => {
             component.handleKeyboardEvent(keyboardEventMock.object);
 
             // Assert
-            playbackServiceMock.verify((x) => x.togglePlaybackAsync(), Times.never());
+            coordinatorMock.verify((x) => x.togglePlaybackAsync(), Times.never());
         });
 
         it('should request semantic zoom when a letter is pressed on artists page', () => {

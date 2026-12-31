@@ -10,6 +10,7 @@ import { PlaybackInformation } from '../../../../services/playback-information/p
 import { AppearanceServiceBase } from '../../../../services/appearance/appearance.service.base';
 import { LyricsServiceBase } from '../../../../services/lyrics/lyrics.service.base';
 import { StringUtils } from '../../../../common/utils/string-utils';
+import { PlaybackCoordinator } from '../../../../services/playback/playback-coordinator';
 import { PlaybackInformationService } from '../../../../services/playback-information/playback-information.service';
 import { SettingsBase } from '../../../../common/settings/settings.base';
 
@@ -26,6 +27,7 @@ export class NowPlayingLyricsComponent implements OnInit, OnDestroy {
     private _lyrics: LyricsModel | undefined;
     private previousTrackPath: string = '';
     private _isBusy: boolean = false;
+    private previousRadioTitle: string = '';
 
     public constructor(
         private appearanceService: AppearanceServiceBase,
@@ -33,6 +35,7 @@ export class NowPlayingLyricsComponent implements OnInit, OnDestroy {
         private lyricsService: LyricsServiceBase,
         private application: ApplicationBase,
         public settings: SettingsBase,
+        private playbackCoordinator: PlaybackCoordinator,
     ) {}
 
     public lyricsSourceTypeEnum: typeof LyricsSourceType = LyricsSourceType;
@@ -81,6 +84,12 @@ export class NowPlayingLyricsComponent implements OnInit, OnDestroy {
     public async ngOnInit(): Promise<void> {
         this.setSizes();
         this.initializeSubscriptions();
+
+        if (this.playbackCoordinator.activeSource === 'radio') {
+            await this.showRadioLyricsAsync();
+            return;
+        }
+
         const currentPlaybackInformation: PlaybackInformation = await this.playbackInformationService.getCurrentPlaybackInformationAsync();
         await this.showLyricsAsync(currentPlaybackInformation.track);
     }
@@ -103,6 +112,41 @@ export class NowPlayingLyricsComponent implements OnInit, OnDestroy {
                 PromiseUtils.noAwait(this.showLyricsAsync(playbackInformation.track));
             }),
         );
+
+        this.subscription.add(
+            this.playbackCoordinator.radioTitleChanged$.subscribe(() => PromiseUtils.noAwait(this.showRadioLyricsAsync())),
+        );
+    }
+
+    private async showRadioLyricsAsync(): Promise<void> {
+        if (this.playbackCoordinator.activeSource !== 'radio') {
+            return;
+        }
+
+        const radioTitle = this.playbackCoordinator.radioTitle;
+        const rawTitle: string = (radioTitle?.artist ?? '') !== '' ? radioTitle!.rawTitle : '';
+
+        if (rawTitle !== '' && rawTitle === this.previousRadioTitle) {
+            return;
+        }
+
+        this.previousRadioTitle = rawTitle;
+        this.previousTrackPath = '';
+
+        if (radioTitle == undefined || rawTitle === '') {
+            this._lyrics = undefined;
+            this._isBusy = false;
+            return;
+        }
+
+        this._isBusy = true;
+        const lyrics: LyricsModel = await this.lyricsService.getRadioLyricsAsync(radioTitle.artist, radioTitle.title);
+
+        // Another song may have started in the meantime
+        if (this.previousRadioTitle === rawTitle) {
+            this._lyrics = lyrics;
+            this._isBusy = false;
+        }
     }
 
     private setSizes(): void {

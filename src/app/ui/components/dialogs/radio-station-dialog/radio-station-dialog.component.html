@@ -1,0 +1,13 @@
+<app-dialog-header icon="las la-broadcast-tower" [title]="data.dialogTitle"></app-dialog-header>
+<mat-dialog-content>
+    <mat-form-field class="w-100">
+        <input matInput [(ngModel)]="this.url" placeholder="{{ 'station-url' | translate }}" (keyup.enter)="this.confirm()" />
+    </mat-form-field>
+    <mat-form-field class="w-100">
+        <input matInput [(ngModel)]="this.name" placeholder="{{ 'name' | translate }}" (keyup.enter)="this.confirm()" />
+    </mat-form-field>
+</mat-dialog-content>
+<mat-dialog-actions>
+    <app-accent-button class="mr-2" [ngClass]="{ inactive: !this.isValid }" (click)="this.confirm()">{{ 'ok' | translate }}</app-accent-button>
+    <app-transparent-button [mat-dialog-close]="undefined">{{ 'cancel' | translate }}</app-transparent-button>
+</mat-dialog-actions>

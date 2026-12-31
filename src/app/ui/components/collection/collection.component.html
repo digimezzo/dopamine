@@ -71,6 +71,17 @@
           {{ 'folders' | translate }}
         </app-sub-menu-item>
       }
+      @if (settings.showStreamingPage) {
+        <app-sub-menu-item
+          [page]="6"
+          [selectedPage]="this.page"
+          icon="las la-broadcast-tower"
+          tooltip="{{ 'streaming' | translate }}"
+          (click)="this.setPage(6)"
+          >
+          {{ 'streaming' | translate }}
+        </app-sub-menu-item>
+      }
     </app-sub-menu>
     <div class="window-frame__dragarea"></div>
     <app-search-box class="p-2"></app-search-box>
@@ -127,6 +138,13 @@
         }
         @if (this.rightToLeft(5)) {
           <app-collection-folders [@enterRightToLeft]></app-collection-folders>
+        }
+        <!-- Streaming -->
+        @if (this.leftToRight(6)) {
+          <app-collection-streaming [@enterLeftToRight]></app-collection-streaming>
+        }
+        @if (this.rightToLeft(6)) {
+          <app-collection-streaming [@enterRightToLeft]></app-collection-streaming>
         }
       </div>
     }

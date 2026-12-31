@@ -141,6 +141,12 @@
     white-space: pre-line;
 }
 
+// A group within a page or pane. .title is for the main sections.
+.subtitle {
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
 .title {
     color: var(--theme-accent-color);
     font-weight: lighter !important;

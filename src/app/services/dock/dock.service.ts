@@ -1,3 +1,4 @@
+import { PlaybackCoordinator } from '../playback/playback-coordinator';
 import { Injectable } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Constants } from '../../common/application/constants';
@@ -18,6 +19,7 @@ export class DockService {
 
     public constructor(
         private playbackService: PlaybackService,
+        private playbackCoordinator: PlaybackCoordinator,
         private metadataService: MetadataService,
         private translatorService: TranslatorServiceBase,
         private fileAccess: FileAccessBase,
@@ -69,6 +71,16 @@ export class DockService {
         this._subscription.add(
             this.playbackService.playbackStarted$.subscribe((playbackStarted: PlaybackStarted) => {
                 this.updateDockIconAsync(playbackStarted.currentTrack);
+            }),
+        );
+
+        this._subscription.add(
+            this.playbackCoordinator.activeSourceChanged$.subscribe((source) => {
+                if (source === 'tracks' && this.playbackService.currentTrack != undefined) {
+                    this.updateDockIconAsync(this.playbackService.currentTrack);
+                } else {
+                    this.resetDockIcon();
+                }
             }),
         );
 
@@ -171,6 +183,18 @@ export class DockService {
         );
 
         this._dockMenuSubscription.add(
+            this.playbackCoordinator.radioStatus$.subscribe(() => {
+                this.updateDockMenu();
+            }),
+        );
+
+        this._dockMenuSubscription.add(
+            this.playbackCoordinator.activeSourceChanged$.subscribe(() => {
+                this.updateDockMenu();
+            }),
+        );
+
+        this._dockMenuSubscription.add(
             this.translatorService.languageChanged$.subscribe(() => {
                 this.updateDockMenu();
             }),
@@ -178,19 +202,19 @@ export class DockService {
 
         this._dockMenuSubscription.add(
             this.ipcProxy.onDockPlayPause$.subscribe(() => {
-                void this.playbackService.togglePlaybackAsync();
+                void this.playbackCoordinator.togglePlaybackAsync();
             }),
         );
 
         this._dockMenuSubscription.add(
             this.ipcProxy.onDockNext$.subscribe(() => {
-                void this.playbackService.playNextAsync();
+                void this.playbackCoordinator.playNextAsync();
             }),
         );
 
         this._dockMenuSubscription.add(
             this.ipcProxy.onDockPrevious$.subscribe(() => {
-                void this.playbackService.playPreviousAsync();
+                void this.playbackCoordinator.playPreviousAsync();
             }),
         );
 
@@ -198,11 +222,14 @@ export class DockService {
     }
 
     private updateDockMenu(): void {
-        const playPauseLabel = this.playbackService.canPause ? this.translatorService.get('pause') : this.translatorService.get('play');
+        const isRadio: boolean = this.playbackCoordinator.activeSource === 'radio';
+        const isPlaying: boolean = isRadio ? this.playbackCoordinator.isRadioBusy : this.playbackService.canPause;
+        // A station cannot be paused, only stopped
+        const playPauseLabel = this.translatorService.get(isPlaying ? (isRadio ? 'stop' : 'pause') : 'play');
 
         const arg = {
             playPauseLabel: playPauseLabel,
-            isPlaying: this.playbackService.canPause,
+            isPlaying: isPlaying,
             nextLabel: this.translatorService.get('next'),
             previousLabel: this.translatorService.get('previous'),
         };

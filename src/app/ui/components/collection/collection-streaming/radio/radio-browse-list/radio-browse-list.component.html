@@ -1,0 +1,44 @@
+<div class="radio-browse__filters mx-1">
+    <app-radio-filter
+        [label]="'genre' | translate"
+        [options]="this.genreOptions"
+        [value]="this.genre"
+        (valueChange)="this.genre = $event; this.searchAsync()"
+    ></app-radio-filter>
+    <app-radio-filter
+        [label]="'country' | translate"
+        [options]="this.countryOptions"
+        [value]="this.countryCode"
+        (valueChange)="this.countryCode = $event; this.searchAsync()"
+    ></app-radio-filter>
+    <app-radio-filter
+        [label]="'quality' | translate"
+        [options]="this.qualityOptions"
+        [value]="this.minimumBitrate > 0 ? this.minimumBitrate.toString() : ''"
+        (valueChange)="this.minimumBitrate = +$event; this.searchAsync()"
+    ></app-radio-filter>
+</div>
+<div class="radio-browse__items mt-3">
+    @for (station of this.stations; track station.sourceUrl) {
+        <app-radio-station-row
+            [station]="station"
+            [status]="this.activeUrl === station.sourceUrl ? this.activeStatus : 'stopped'"
+            [isSelected]="this.selectedUrl === station.sourceUrl"
+            (click)="this.stationSelected.emit({ station, event: $event })"
+            (dblclick)="this.stationPlayed.emit(station)"
+        ></app-radio-station-row>
+    }
+    @if (this.isBusy) {
+        <mat-spinner class="m-2" [diameter]="30"></mat-spinner>
+    } @else if (this.hasFailed) {
+        <div class="m-1">{{ (this.isOffline ? 'no-internet-connection' : 'could-not-reach-radio-browser') | translate }}</div>
+        <app-icon-text-button icon="las la-redo-alt" (click)="this.loadMoreAsync()">{{ 'retry' | translate }}</app-icon-text-button>
+    } @else {
+        @if (this.stations.length === 0) {
+            <div class="m-1">{{ 'no-stations' | translate }}</div>
+        }
+        @if (this.hasMore) {
+            <app-icon-text-button class="mt-2" icon="las la-angle-down" (click)="this.loadMoreAsync()">{{ 'load-more' | translate }}</app-icon-text-button>
+        }
+    }
+</div>

@@ -1,3 +1,4 @@
+import { RadioStationData } from './radio-station-data';
 import { PlaylistModel } from '../playlist/playlist-model';
 import { TrackModel } from '../track/track-model';
 import { AlbumModel } from '../album/album-model';
@@ -14,6 +15,7 @@ export abstract class DialogServiceBase {
     public abstract showErrorDialog(errorText: string): void;
     public abstract showInfoDialog(infoText: string): void;
     public abstract showLicenseDialog(): void;
+    public abstract showRadioStationDialogAsync(dialogTitle: string, name: string, url: string): Promise<RadioStationData | undefined>;
     public abstract showEditPlaylistDialogAsync(playlist: PlaylistModel): Promise<void>;
     public abstract showCreatePlaylistDialogAsync(): Promise<void>;
     public abstract showCreateSmartPlaylistDialogAsync(): Promise<void>;

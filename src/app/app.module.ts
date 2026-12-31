@@ -12,6 +12,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatSortModule } from '@angular/material/sort';
@@ -37,6 +38,8 @@ import { AlbumKeyGenerator } from './data/album-key-generator';
 import { DatabaseFactory } from './data/database-factory';
 import { DatabaseMigrator } from './data/database-migrator';
 import { FolderRepository } from './data/repositories/folder-repository';
+import { RadioStationRepository } from './data/repositories/radio-station-repository';
+import { RadioStationRepositoryBase } from './data/repositories/radio-station-repository.base';
 import { TrackRepository } from './data/repositories/track-repository';
 import { DateTime } from './common/date-time';
 import { GuidFactory } from './common/guid.factory';
@@ -78,6 +81,13 @@ import { ArtistsPersister } from './ui/components/collection/collection-artists/
 import { ArtistsTracksPersister } from './ui/components/collection/collection-artists/artists-tracks-persister';
 import { CollectionArtistsComponent } from './ui/components/collection/collection-artists/collection-artists.component';
 import { CollectionFoldersComponent } from './ui/components/collection/collection-folders/collection-folders.component';
+import { CollectionStreamingComponent } from './ui/components/collection/collection-streaming/collection-streaming.component';
+import { RadioBrowseListComponent } from './ui/components/collection/collection-streaming/radio/radio-browse-list/radio-browse-list.component';
+import { RadioStationDetailsComponent } from './ui/components/collection/collection-streaming/radio/radio-station-details/radio-station-details.component';
+import { RadioStationListComponent } from './ui/components/collection/collection-streaming/radio/radio-station-list/radio-station-list.component';
+import { RadioStationRowComponent } from './ui/components/collection/collection-streaming/radio/radio-station-row/radio-station-row.component';
+import { RadioStationLogoComponent } from './ui/components/collection/collection-streaming/radio/radio-station-logo/radio-station-logo.component';
+import { RadioFilterComponent } from './ui/components/collection/collection-streaming/radio/radio-filter/radio-filter.component';
 import { FolderTracksPersister } from './ui/components/collection/collection-folders/folder-tracks-persister';
 import { FoldersPersister } from './ui/components/collection/collection-folders/folders-persister';
 import { CollectionGenresComponent } from './ui/components/collection/collection-genres/collection-genres.component';
@@ -112,6 +122,8 @@ import { EditColumnsDialogComponent } from './ui/components/dialogs/edit-columns
 import { EqualizerDialogComponent } from './ui/components/dialogs/equalizer-dialog/equalizer-dialog.component';
 import { EditPlaylistDialogComponent } from './ui/components/dialogs/edit-playlist-dialog/edit-playlist-dialog.component';
 import { ErrorDialogComponent } from './ui/components/dialogs/error-dialog/error-dialog.component';
+import { HiddenDuringRadioDirective } from './ui/directives/hidden-during-radio.directive';
+import { RadioStationDialogComponent } from './ui/components/dialogs/radio-station-dialog/radio-station-dialog.component';
 import { InputDialogComponent } from './ui/components/dialogs/input-dialog/input-dialog.component';
 import { LicenseDialogComponent } from './ui/components/dialogs/license-dialog/license-dialog.component';
 import { AboutComponent } from './ui/components/information/about/about.component';
@@ -377,7 +389,8 @@ export function settingsInitializerFactory(settings: SettingsBase) {
     };
 }
 
-@NgModule({ declarations: [
+@NgModule({
+    declarations: [
         AppComponent,
         WebviewDirective,
         WindowDraggableDirective,
@@ -398,6 +411,8 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         DialogHeaderComponent,
         ConfirmationDialogComponent,
         InputDialogComponent,
+        RadioStationDialogComponent,
+        HiddenDuringRadioDirective,
         ErrorDialogComponent,
         InfoDialogComponent,
         TrackInformationDialogComponent,
@@ -421,6 +436,13 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         AboutComponent,
         ComponentsComponent,
         CollectionFoldersComponent,
+        CollectionStreamingComponent,
+        RadioBrowseListComponent,
+        RadioStationDetailsComponent,
+        RadioStationListComponent,
+        RadioStationRowComponent,
+        RadioStationLogoComponent,
+        RadioFilterComponent,
         CollectionPlaybackPaneComponent,
         HighlightsPlaybackPaneComponent,
         VolumeControlComponent,
@@ -520,13 +542,16 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         IterableMenuComponent,
         EditArtistDialogComponent,
     ],
-    bootstrap: [AppComponent], imports: [BrowserAnimationsModule,
+    bootstrap: [AppComponent],
+    imports: [
+        BrowserAnimationsModule,
         BrowserModule,
         MatSidenavModule,
         MatProgressSpinnerModule,
         MatFormFieldModule,
         MatInputModule,
         MatSelectModule,
+        MatAutocompleteModule,
         MatTooltipModule,
         MatRippleModule,
         MatDialogModule,
@@ -547,12 +572,14 @@ export function settingsInitializerFactory(settings: SettingsBase) {
                 provide: TranslateLoader,
                 useExisting: UserTranslations,
             },
-        })], providers: [
+        }),
+    ],
+    providers: [
         UserTranslations,
         provideAppInitializer(() => {
-        const initializerFn = (appInitializerFactory)(inject(TranslateService), inject(Injector));
-        return initializerFn();
-      }),
+            const initializerFn = appInitializerFactory(inject(TranslateService), inject(Injector));
+            return initializerFn();
+        }),
         ElectronService,
         DatabaseFactory,
         FileMetadataFactory,
@@ -639,6 +666,7 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         { provide: FileAccessBase, useClass: FileAccess },
         { provide: TrackRepositoryBase, useClass: TrackRepository },
         { provide: FolderRepositoryBase, useClass: FolderRepository },
+        { provide: RadioStationRepositoryBase, useClass: RadioStationRepository },
         { provide: AlbumArtworkRepositoryBase, useClass: AlbumArtworkRepository },
         { provide: ArtistArtworkRepositoryBase, useClass: ArtistArtworkRepository },
         { provide: QueuedTrackRepositoryBase, useClass: QueuedTrackRepository },
@@ -675,9 +703,9 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         { provide: AudioVisualizerServiceBase, useClass: AudioVisualizerService },
         { provide: SettingsBase, useClass: Settings },
         provideAppInitializer(() => {
-        const initializerFn = (settingsInitializerFactory)(inject(SettingsBase));
-        return initializerFn();
-      }),
+            const initializerFn = settingsInitializerFactory(inject(SettingsBase));
+            return initializerFn();
+        }),
         { provide: DatabaseMigratorBase, useClass: DatabaseMigrator },
         { provide: SchedulerBase, useClass: Scheduler },
         { provide: ApplicationBase, useClass: Application },
@@ -690,5 +718,6 @@ export function settingsInitializerFactory(settings: SettingsBase) {
             useClass: GlobalErrorHandler,
         },
         provideHttpClient(withInterceptorsFromDi()),
-    ] })
+    ],
+})
 export class AppModule {}

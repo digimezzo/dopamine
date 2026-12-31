@@ -1,3 +1,4 @@
+import { PlaybackCoordinator } from '../../../../services/playback/playback-coordinator';
 import { Observable, Subject } from 'rxjs';
 import { IMock, Mock, Times } from 'typemoq';
 import { NowPlayingArtistInfoComponent } from './now-playing-artist-info.component';
@@ -19,10 +20,20 @@ describe('NowPlayingArtistInfoComponent', () => {
     const flushPromises = () => new Promise(process.nextTick);
 
     function createComponent(): NowPlayingArtistInfoComponent {
-        return new NowPlayingArtistInfoComponent(playbackServiceMock.object, artistInformationServiceMock.object, settingsMock.object);
+        return new NowPlayingArtistInfoComponent(
+            playbackServiceMock.object,
+            artistInformationServiceMock.object,
+            settingsMock.object,
+            playbackCoordinatorMock.object,
+        );
     }
 
+    let playbackCoordinatorMock: IMock<PlaybackCoordinator>;
+
     beforeEach(() => {
+        playbackCoordinatorMock = Mock.ofType<PlaybackCoordinator>();
+        playbackCoordinatorMock.setup((x) => x.activeSource).returns(() => 'tracks');
+        playbackCoordinatorMock.setup((x) => x.radioTitleChanged$).returns(() => new Subject<void>());
         playbackServiceMock = Mock.ofType<PlaybackService>();
         artistInformationServiceMock = Mock.ofType<ArtistInformationServiceBase>();
         settingsMock = Mock.ofType<SettingsBase>();

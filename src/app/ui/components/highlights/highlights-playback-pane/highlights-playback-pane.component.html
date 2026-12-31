@@ -1,5 +1,5 @@
 <div class="app-highlights-playback-pane">
-    <app-playback-progress class="app-highlights-playback-pane__progressbar">
+    <app-playback-progress appHiddenDuringRadio class="app-highlights-playback-pane__progressbar">
         <button class="transparent-round-button__button pointer mx-1" matRipple matTooltip="{{ 'loop' | translate }}">
             <i class="transparent-round-button__icon las la-redo-alt"></i>
         </button>
@@ -10,7 +10,7 @@
             <app-playback-controls></app-playback-controls>
         </div>
         <div class="app-highlights-playback-pane-controls__right">
-            <app-playback-time class="app-highlights-playback-pane-controls__time mr-4"></app-playback-time>
+            <app-playback-time appHiddenDuringRadio class="app-highlights-playback-pane-controls__time mr-4"></app-playback-time>
             <i
                 class="app-now-playing__button las la-tasks pointer mr-4"
                 (click)="this.showPlaybackQueue()"

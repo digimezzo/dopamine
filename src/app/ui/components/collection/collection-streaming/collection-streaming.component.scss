@@ -1,0 +1,10 @@
+.streaming-row {
+    display: flex;
+    align-items: center;
+    height: 30px;
+    border-radius: 6px;
+}
+
+.streaming-row:hover {
+    background: var(--theme-hovered-item-background);
+}

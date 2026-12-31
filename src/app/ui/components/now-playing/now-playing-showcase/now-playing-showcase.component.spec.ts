@@ -1,3 +1,4 @@
+import { PlaybackCoordinator } from '../../../../services/playback/playback-coordinator';
 import { IMock, Mock } from 'typemoq';
 import { Subject } from 'rxjs';
 import { NowPlayingShowcaseComponent } from './now-playing-showcase.component';
@@ -15,7 +16,12 @@ describe('NowPlayingShowcaseComponent', () => {
     const flushPromises = () => new Promise(process.nextTick);
 
     function createComponent(): NowPlayingShowcaseComponent {
-        return new NowPlayingShowcaseComponent(settingsMock.object, applicationMock.object, playbackInformationServiceMock.object);
+        return new NowPlayingShowcaseComponent(
+            Mock.ofType<PlaybackCoordinator>().object,
+            settingsMock.object,
+            applicationMock.object,
+            playbackInformationServiceMock.object,
+        );
     }
 
     beforeEach(() => {

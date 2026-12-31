@@ -1,6 +1,7 @@
 import { map } from 'rxjs';
 import { Component, Input, ViewEncapsulation } from '@angular/core';
 import { LoopMode } from '../../../services/playback/loop-mode';
+import { PlaybackCoordinator } from '../../../services/playback/playback-coordinator';
 import { PlaybackService } from '../../../services/playback/playback.service';
 import { MidiSynthesisProgress } from '../../../services/playback/midi/midi-synthesis-progress';
 import { SettingsBase } from '../../../common/settings/settings.base';
@@ -16,6 +17,7 @@ import { SettingsBase } from '../../../common/settings/settings.base';
 export class PlaybackControlsComponent {
     public constructor(
         public playbackService: PlaybackService,
+        public playbackCoordinator: PlaybackCoordinator,
         public settings: SettingsBase,
     ) {}
 

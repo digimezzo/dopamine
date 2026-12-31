@@ -39,6 +39,7 @@ describe('CollectionNavigationService', () => {
             settingsMock.setup((x) => x.showTracksPage).returns(() => false);
             settingsMock.setup((x) => x.showPlaylistsPage).returns(() => false);
             settingsMock.setup((x) => x.showFoldersPage).returns(() => false);
+            settingsMock.setup((x) => x.showStreamingPage).returns(() => false);
 
             // Act
             const service: CollectionNavigationService = createSut();
@@ -55,12 +56,39 @@ describe('CollectionNavigationService', () => {
             settingsMock.setup((x) => x.showTracksPage).returns(() => false);
             settingsMock.setup((x) => x.showPlaylistsPage).returns(() => false);
             settingsMock.setup((x) => x.showFoldersPage).returns(() => false);
+            settingsMock.setup((x) => x.showStreamingPage).returns(() => false);
 
             // Act
             const service: CollectionNavigationService = createSut();
 
             // Assert
             expect(service.hasVisiblePages()).toBeFalsy();
+        });
+    });
+
+    describe('Streaming page', () => {
+        const onlyStreaming = {
+            showArtistsPage: false,
+            showGenresPage: false,
+            showAlbumsPage: false,
+            showTracksPage: false,
+            showPlaylistsPage: false,
+            showFoldersPage: false,
+            showStreamingPage: true,
+        };
+
+        it('should count as a visible page and be selected when it is the only one', () => {
+            const settings: any = { ...onlyStreaming, selectedCollectionPage: 0 };
+            const service: CollectionNavigationService = new CollectionNavigationService(settings);
+
+            expect(service.hasVisiblePages()).toBeTruthy();
+            expect(service.page).toEqual(6);
+        });
+
+        it('should not stay selected when it is hidden', () => {
+            const settings: any = { ...onlyStreaming, showStreamingPage: false, showTracksPage: true, selectedCollectionPage: 6 };
+
+            expect(new CollectionNavigationService(settings).page).toEqual(3);
         });
     });
 

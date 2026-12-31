@@ -1,3 +1,18 @@
+@if (this.playbackCoordinator.radioStation) {
+  <!-- Radio can only be played or stopped -->
+  <div class="app-playback-controls">
+    <div class="app-playback-controls__play-pause">
+      <div
+        class="app-playback-controls__circled-button pointer mx-1"
+        (click)="this.playbackCoordinator.togglePlaybackAsync()"
+        matRipple
+        matTooltip="{{ (this.playbackCoordinator.isRadioBusy ? 'stop' : 'play') | translate }}"
+        >
+        <i class="app-playback-controls__icon las" [ngClass]="this.playbackCoordinator.isRadioBusy ? 'la-stop' : 'la-play'"></i>
+      </div>
+    </div>
+  </div>
+} @else {
 <div class="app-playback-controls" [class.app-playback-controls--compact]="canCompact && settings.showStopButton">
   <!-- Loop -->
   <div
@@ -99,3 +114,4 @@
       </div>
 
     </div>
+}

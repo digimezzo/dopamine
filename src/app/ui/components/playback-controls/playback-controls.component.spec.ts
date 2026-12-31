@@ -1,3 +1,4 @@
+import { PlaybackCoordinator } from '../../../services/playback/playback-coordinator';
 import { IMock, Mock } from 'typemoq';
 import { PlaybackControlsComponent } from './playback-controls.component';
 import { PlaybackService } from '../../../services/playback/playback.service';
@@ -11,7 +12,11 @@ describe('PlaybackControlsComponent', () => {
     beforeEach(() => {
         playbackServiceMock = Mock.ofType<PlaybackService>();
         settingsMock = Mock.ofType<SettingsBase>();
-        component = new PlaybackControlsComponent(playbackServiceMock.object, settingsMock.object);
+        component = new PlaybackControlsComponent(
+            playbackServiceMock.object,
+            Mock.ofType<PlaybackCoordinator>().object,
+            settingsMock.object,
+        );
     });
 
     describe('constructor', () => {

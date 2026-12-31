@@ -1,3 +1,4 @@
+import { PlaybackCoordinator } from '../../../services/playback/playback-coordinator';
 import { animate, state, style, transition, trigger } from '@angular/animations';
 import { AfterViewInit, Component, HostListener, OnDestroy, OnInit, ViewEncapsulation } from '@angular/core';
 import { fromEvent, merge, Subscription } from 'rxjs';
@@ -28,45 +29,69 @@ import { PlaybackQueueDockService } from '../../../services/playback-queue-dock/
         enterLeftToRight,
         enterRightToLeft,
         trigger('controlsVisibility', [
-            state('visible', style({
-                opacity: 1,
-            })),
-            state('hidden', style({
-                opacity: 0,
-            })),
+            state(
+                'visible',
+                style({
+                    opacity: 1,
+                }),
+            ),
+            state(
+                'hidden',
+                style({
+                    opacity: 0,
+                }),
+            ),
             transition('hidden => visible', animate('.25s')),
             transition('visible => hidden', animate('1s')),
         ]),
         trigger('background1Animation', [
-            state('fade-out', style({
-                opacity: 0,
-            })),
-            state('fade-in-dark', style({
-                opacity: 0.05,
-            })),
-            state('fade-in-light', style({
-                opacity: 0.15,
-            })),
+            state(
+                'fade-out',
+                style({
+                    opacity: 0,
+                }),
+            ),
+            state(
+                'fade-in-dark',
+                style({
+                    opacity: 0.05,
+                }),
+            ),
+            state(
+                'fade-in-light',
+                style({
+                    opacity: 0.15,
+                }),
+            ),
             transition('fade-out => fade-in-dark', animate('1s')),
             transition('fade-out => fade-in-light', animate('1s')),
             transition('fade-in => fade-out', animate('1s')),
         ]),
         trigger('background2Animation', [
-            state('fade-out', style({
-                opacity: 0,
-            })),
-            state('fade-in-dark', style({
-                opacity: 0.05,
-            })),
-            state('fade-in-light', style({
-                opacity: 0.15,
-            })),
+            state(
+                'fade-out',
+                style({
+                    opacity: 0,
+                }),
+            ),
+            state(
+                'fade-in-dark',
+                style({
+                    opacity: 0.05,
+                }),
+            ),
+            state(
+                'fade-in-light',
+                style({
+                    opacity: 0.15,
+                }),
+            ),
             transition('fade-out => fade-in-dark', animate('1s')),
             transition('fade-out => fade-in-light', animate('1s')),
             transition('fade-in => fade-out', animate('1s')),
         ]),
     ],
-    standalone: false
+    standalone: false,
 })
 export class NowPlayingComponent extends AnimatedPage implements OnInit, AfterViewInit, OnDestroy {
     private timerId: number = 0;
@@ -77,6 +102,7 @@ export class NowPlayingComponent extends AnimatedPage implements OnInit, AfterVi
         private navigationService: NavigationServiceBase,
         private metadataService: MetadataService,
         private playbackService: PlaybackService,
+        private playbackCoordinator: PlaybackCoordinator,
         private nowPlayingNavigationService: NowPlayingNavigationServiceBase,
         private scheduler: SchedulerBase,
         public audioVisualizerService: AudioVisualizerServiceBase,
@@ -106,7 +132,7 @@ export class NowPlayingComponent extends AnimatedPage implements OnInit, AfterVi
     @HostListener('document:keyup', ['$event'])
     public handleKeyboardEvent(event: KeyboardEvent): void {
         if (event.key === ' ' && !(event.target instanceof HTMLInputElement)) {
-            void this.playbackService.togglePlaybackAsync();
+            void this.playbackCoordinator.togglePlaybackAsync();
         }
     }
 
@@ -121,6 +147,12 @@ export class NowPlayingComponent extends AnimatedPage implements OnInit, AfterVi
 
         this.subscription.add(
             this.playbackService.playbackStopped$.subscribe(() => {
+                PromiseUtils.noAwait(this.setBackgroundsAsync());
+            }),
+        );
+
+        this.subscription.add(
+            this.playbackCoordinator.activeSourceChanged$.subscribe(() => {
                 PromiseUtils.noAwait(this.setBackgroundsAsync());
             }),
         );
@@ -164,7 +196,11 @@ export class NowPlayingComponent extends AnimatedPage implements OnInit, AfterVi
     }
 
     private async setBackgroundsAsync(): Promise<void> {
-        const proposedBackground: string = await this.metadataService.createAlbumImageUrlAsync(this.playbackService.currentTrack, 0);
+        const proposedBackground: string = await this.metadataService.createAlbumImageUrlAsync(
+            // No artwork of a paused track behind a station
+            this.playbackCoordinator.activeSource === 'radio' ? undefined : this.playbackService.currentTrack,
+            0,
+        );
 
         if (this.background1IsUsed) {
             if (proposedBackground !== this.background1) {

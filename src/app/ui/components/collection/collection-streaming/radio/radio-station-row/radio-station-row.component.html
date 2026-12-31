@@ -1,0 +1,12 @@
+<div matRipple class="radio-station-row list-row-gap pointer" [ngClass]="{ 'selected-item-background-important': this.isSelected }">
+    <app-radio-station-logo class="radio-station-row__logo" [url]="this.station.imageUrl"></app-radio-station-logo>
+    <div class="radio-station-row__text">
+        <div class="radio-station-row__title">
+            <div class="ellipsis" [class.accent-color]="this.isActive">{{ this.station.name }}</div>
+            @if (this.isActive) {
+                <app-playback-indicator class="mx-2" [paused]="this.status !== 'playing'"></app-playback-indicator>
+            }
+        </div>
+        <div class="ellipsis secondary-text">{{ this.details }}</div>
+    </div>
+</div>

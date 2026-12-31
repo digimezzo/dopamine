@@ -1,3 +1,5 @@
+import { RadioTitle } from '../../../../services/radio/radio-title';
+import { PlaybackCoordinator } from '../../../../services/playback/playback-coordinator';
 import { IMock, Mock, Times } from 'typemoq';
 import { NowPlayingLyricsComponent } from './now-playing-lyrics.component';
 import { Observable, Subject } from 'rxjs';
@@ -26,7 +28,12 @@ describe('NowPlayingLyricsComponent', () => {
 
     const flushPromises = () => new Promise(process.nextTick);
 
+    let playbackCoordinatorMock: IMock<PlaybackCoordinator>;
+
     beforeEach(() => {
+        playbackCoordinatorMock = Mock.ofType<PlaybackCoordinator>();
+        playbackCoordinatorMock.setup((x) => x.activeSource).returns(() => 'tracks');
+        playbackCoordinatorMock.setup((x) => x.radioTitleChanged$).returns(() => new Subject<void>());
         appearanceServiceMock = Mock.ofType<AppearanceServiceBase>();
         playbackInformationServiceMock = Mock.ofType<PlaybackInformationService>();
         lyricsServiceMock = Mock.ofType<LyricsServiceBase>();
@@ -59,6 +66,7 @@ describe('NowPlayingLyricsComponent', () => {
             lyricsServiceMock.object,
             applicationMock.object,
             settingsMock.object,
+            playbackCoordinatorMock.object,
         );
     }
 
@@ -286,5 +294,19 @@ describe('NowPlayingLyricsComponent', () => {
             // Act, Assert
             expect(component.hasLyrics).toBeFalsy();
         });
+    });
+
+    it('should show the lyrics of the radio song', async () => {
+        const lyrics = LyricsModel.plain(undefined, 'LRCLIB', LyricsSourceType.online, 'Words');
+        playbackCoordinatorMock.reset();
+        playbackCoordinatorMock.setup((x) => x.activeSource).returns(() => 'radio');
+        playbackCoordinatorMock.setup((x) => x.radioTitle).returns(() => new RadioTitle('Artist - Song'));
+        playbackCoordinatorMock.setup((x) => x.radioTitleChanged$).returns(() => new Subject<void>());
+        lyricsServiceMock.setup((x) => x.getRadioLyricsAsync('Artist', 'Song')).returns(() => Promise.resolve(lyrics));
+        const component: NowPlayingLyricsComponent = createComponent();
+
+        await component.ngOnInit();
+
+        expect(component.lyrics).toBe(lyrics);
     });
 });

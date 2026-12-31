@@ -1,0 +1,14 @@
+.radio-browse__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    app-radio-filter {
+        flex: 1 1 130px;
+        min-width: 0;
+    }
+}
+
+.radio-browse__items {
+    overflow-y: auto;
+}

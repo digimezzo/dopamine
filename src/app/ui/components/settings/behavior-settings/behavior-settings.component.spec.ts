@@ -9,6 +9,7 @@ import { TranslatorServiceBase } from '../../../../services/translator/translato
 import { Logger } from '../../../../common/logger';
 import { AudioOutputDeviceService } from '../../../../services/audio-output-device/audio-output-device.service';
 import { PlaybackService } from '../../../../services/playback/playback.service';
+import { PlaybackCoordinator } from '../../../../services/playback/playback-coordinator';
 import { MetadataService } from '../../../../services/metadata/metadata.service';
 import { SettingsMock } from '../../../../testing/settings-mock';
 
@@ -49,6 +50,7 @@ describe('BehaviorSettingsComponent', () => {
             loggerMock.object,
             audioOutputDeviceServiceMock.object,
             playbackServiceMock.object,
+            Mock.ofType<PlaybackCoordinator>().object,
             metadataServiceMock.object,
         );
     });

@@ -6,6 +6,7 @@ import { AlbumAccentColorService } from '../../../../services/album-accent-color
 import { AppearanceServiceBase } from '../../../../services/appearance/appearance.service.base';
 import { PlaybackInformation } from '../../../../services/playback-information/playback-information';
 import { PlaybackInformationService } from '../../../../services/playback-information/playback-information.service';
+import { PlaybackCoordinator } from '../../../../services/playback/playback-coordinator';
 import { PlaybackService } from '../../../../services/playback/playback.service';
 import { VisualizationMath } from './visualization-math';
 
@@ -32,8 +33,8 @@ export class NowPlayingVisualizationComponent implements OnInit, AfterViewInit, 
     @ViewChild('canvas') public canvas: ElementRef<HTMLCanvasElement>;
     @Input() public controlsHidden: boolean = false;
 
-    public title: string = '';
-    public artists: string = '';
+    private trackTitle: string = '';
+    private trackArtists: string = '';
 
     private subscription: Subscription = new Subscription();
     private readonly reduceMotion: boolean = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -51,7 +52,8 @@ export class NowPlayingVisualizationComponent implements OnInit, AfterViewInit, 
     private sparks: Spark[] = [];
     private colors: string[] = [];
     private cover: HTMLImageElement | undefined;
-    private imageUrl: string = '';
+    private trackImageUrl: string = '';
+    private imageUrl: string | undefined;
     private isCoverMissing: boolean = false;
     private readonly logo: Path2D = new Path2D(logoPath);
     private phase: number = 0;
@@ -60,12 +62,33 @@ export class NowPlayingVisualizationComponent implements OnInit, AfterViewInit, 
 
     public constructor(
         private playbackService: PlaybackService,
+        private playbackCoordinator: PlaybackCoordinator,
         private playbackInformationService: PlaybackInformationService,
         private albumAccentColorService: AlbumAccentColorService,
         private appearanceService: AppearanceServiceBase,
         private settings: SettingsBase,
         private zone: NgZone,
     ) {}
+
+    // While radio is active, the page is about the station instead of the last track
+    public get title(): string {
+        const station = this.playbackCoordinator.radioStation;
+
+        return station == undefined ? this.trackTitle : (this.playbackCoordinator.radioTitle?.title ?? station.name);
+    }
+
+    public get artists(): string {
+        const station = this.playbackCoordinator.radioStation;
+
+        if (station == undefined) {
+            return this.trackArtists;
+        }
+
+        const radioTitle = this.playbackCoordinator.radioTitle;
+
+        // Without a song title, the station name is already the title
+        return radioTitle == undefined ? '' : [radioTitle.artist, station.name].filter((x) => x !== '').join(' · ');
+    }
 
     public async ngOnInit(): Promise<void> {
         const update = (information: PlaybackInformation): void => void this.showAsync(information);
@@ -91,15 +114,38 @@ export class NowPlayingVisualizationComponent implements OnInit, AfterViewInit, 
     }
 
     private async showAsync(information: PlaybackInformation): Promise<void> {
-        this.title = information.track?.title ?? '';
-        this.artists = information.track?.artists ?? '';
-        this.imageUrl = information.imageUrl;
+        this.trackTitle = information.track?.title ?? '';
+        this.trackArtists = information.track?.artists ?? '';
+        this.trackImageUrl = information.imageUrl;
+        this.quietSeconds = 0;
+
+        await this.loadCoverAsync();
+    }
+
+    // While radio is active, the cover is the logo of the station instead of the cover of the last track
+    private get coverUrl(): string {
+        const station = this.playbackCoordinator.radioStation;
+
+        if (station == undefined) {
+            return this.trackImageUrl;
+        }
+
+        // Same rule as app-radio-station-logo
+        return /^https?:\/\//i.test(station.imageUrl ?? '') ? station.imageUrl : '';
+    }
+
+    private async loadCoverAsync(): Promise<void> {
+        const imageUrl: string = this.coverUrl;
+
+        if (imageUrl === this.imageUrl) {
+            return;
+        }
+
+        this.imageUrl = imageUrl;
         this.cover = undefined;
         this.colors = [];
         this.isCoverMissing = false;
         this.quietSeconds = 0;
-
-        const imageUrl: string = information.imageUrl;
 
         if (imageUrl === '' || imageUrl === Constants.emptyImage) {
             this.isCoverMissing = true;
@@ -109,6 +155,8 @@ export class NowPlayingVisualizationComponent implements OnInit, AfterViewInit, 
         const image: HTMLImageElement = new Image();
         image.onload = () => {
             if (this.imageUrl === imageUrl) {
+                // Some SVG images have no size of their own and can't be drawn
+                this.isCoverMissing = image.naturalWidth === 0 || image.naturalHeight === 0;
                 this.cover = image;
                 this.quietSeconds = 0;
             }
@@ -119,6 +167,7 @@ export class NowPlayingVisualizationComponent implements OnInit, AfterViewInit, 
                 this.quietSeconds = 0;
             }
         };
+        image.referrerPolicy = 'no-referrer';
         image.src = imageUrl;
 
         const colors: string[] = await this.albumAccentColorService.getPaletteAsync(imageUrl);
@@ -130,9 +179,9 @@ export class NowPlayingVisualizationComponent implements OnInit, AfterViewInit, 
         }
     }
 
-    // The audio player, and with it the analyser, can be replaced while this page is open
+    // The audio player or the source (tracks or radio), and with it the analyser, can be replaced while this page is open
     private connectAnalyser(): void {
-        const source: AnalyserNode | undefined = this.playbackService.audioPlayer?.analyser;
+        const source: AnalyserNode | undefined = this.playbackCoordinator.analyser;
 
         if (source === this.source) {
             return;
@@ -179,8 +228,13 @@ export class NowPlayingVisualizationComponent implements OnInit, AfterViewInit, 
 
     private renderFrame(elapsed: number): void {
         this.connectAnalyser();
+        // The station can change without any information about tracks changing
+        void this.loadCoverAsync();
 
-        const isPaused: boolean = !this.playbackService.isPlaying || this.playbackService.audioPlayer.isPaused;
+        const isPaused: boolean =
+            this.playbackCoordinator.activeSource === 'radio'
+                ? this.playbackCoordinator.isPaused
+                : !this.playbackService.isPlaying || this.playbackService.audioPlayer.isPaused;
         this.quietSeconds = isPaused ? this.quietSeconds + elapsed : 0;
 
         const canvas: HTMLCanvasElement = this.canvas.nativeElement;

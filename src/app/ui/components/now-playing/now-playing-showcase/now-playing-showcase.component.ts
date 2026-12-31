@@ -1,3 +1,4 @@
+import { PlaybackCoordinator } from '../../../../services/playback/playback-coordinator';
 import { Component, HostListener, OnDestroy, OnInit, ViewEncapsulation } from '@angular/core';
 import { animate, animateChild, group, query, style, transition, trigger } from '@angular/animations';
 import { Subscription } from 'rxjs';
@@ -38,12 +39,13 @@ import { Constants } from '../../../../common/application/constants';
             transition(':leave', [animate('250ms ease-in', style({ transform: 'scale(0.15)', opacity: 0 }))]),
         ]),
     ],
-    standalone: false
+    standalone: false,
 })
 export class NowPlayingShowcaseComponent implements OnInit, OnDestroy {
     private subscription: Subscription = new Subscription();
 
     public constructor(
+        private playbackCoordinator: PlaybackCoordinator,
         public settings: SettingsBase,
         private application: ApplicationBase,
         private playbackInformationService: PlaybackInformationService,
@@ -106,7 +108,7 @@ export class NowPlayingShowcaseComponent implements OnInit, OnDestroy {
     }
 
     public openCoverArtOverlay(): void {
-        if (this.hasCoverArt) {
+        if (this.hasCoverArt && this.playbackCoordinator.radioStation == undefined) {
             this.coverArtOverlayVisible = true;
         }
     }

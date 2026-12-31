@@ -19,7 +19,8 @@
     background-color: var(--theme-side-pane-background) !important;
 }
 
-.mat-mdc-select-panel {
+.mat-mdc-select-panel,
+div.mat-mdc-autocomplete-panel {
     background-color: var(--theme-dialog-background) !important;
 }
 
@@ -168,6 +169,11 @@
     padding-top: 20px !important;
     padding-bottom: 6px !important;
     min-height: 48px !important;
+}
+
+// Material moves the arrow of a select with a label up, to fit its own padding. With the padding above, that misaligns it.
+.mat-mdc-form-field {
+    --mat-select-arrow-transform: none;
 }
 
 .mat-pseudo-checkbox-minimal.mat-pseudo-checkbox-checked::after {

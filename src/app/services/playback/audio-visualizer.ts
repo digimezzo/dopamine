@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { AppearanceServiceBase } from '../appearance/appearance.service.base';
 import { SettingsBase } from '../../common/settings/settings.base';
 import { RgbColor } from '../../common/rgb-color';
-import { PlaybackService } from './playback.service';
+import { PlaybackCoordinator } from './playback-coordinator';
 
 @Injectable()
 export class AudioVisualizer {
@@ -15,13 +15,13 @@ export class AudioVisualizer {
     private cssHeight: number;
 
     public constructor(
-        private playbackService: PlaybackService,
+        private playbackCoordinator: PlaybackCoordinator,
         private appearanceService: AppearanceServiceBase,
         private settings: SettingsBase,
     ) {}
 
     public initialize(): void {
-        this.dataArray = new Uint8Array(this.playbackService.audioPlayer.analyser.frequencyBinCount);
+        this.dataArray = new Uint8Array(this.playbackCoordinator.analyser.frequencyBinCount);
         this.analyze();
     }
 
@@ -41,7 +41,7 @@ export class AudioVisualizer {
     }
 
     private shouldStopDelayed(): boolean {
-        return this.playbackService.audioPlayer.isPaused;
+        return this.playbackCoordinator.isPaused;
     }
 
     private shouldStopNow(): boolean {
@@ -51,7 +51,7 @@ export class AudioVisualizer {
     private analyze(): void {
         setTimeout(
             () => {
-                this.playbackService.audioPlayer.analyser.getByteFrequencyData(this.dataArray);
+                this.playbackCoordinator.analyser.getByteFrequencyData(this.dataArray);
                 this.draw();
 
                 requestAnimationFrame(() => this.analyze());

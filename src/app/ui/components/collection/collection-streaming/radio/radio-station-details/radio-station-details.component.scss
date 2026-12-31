@@ -1,0 +1,56 @@
+// Only the recent titles scroll. The whole pane scrolls only when the window is too low for that.
+.streaming-details {
+    height: 100%;
+    overflow-y: auto;
+
+    > * {
+        flex-shrink: 0;
+    }
+
+    > .streaming-details__titles {
+        flex: 1 1 0;
+        min-height: 52px;
+        overflow-y: auto;
+    }
+}
+
+// Sized like a row of the track list
+.streaming-details__title {
+    height: 46px;
+}
+
+.streaming-details__line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 23px;
+
+    .ellipsis {
+        min-width: 0;
+    }
+}
+
+.streaming-details__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+// Shaped like the buttons, but filled, without border, shadow or hover: these are not clickable
+.streaming-details__tag {
+    max-width: 100%;
+    padding: 4px 12px;
+    border-radius: 30px;
+    background: var(--theme-selected-item-background);
+    font-size: calc(var(--fontsize) * 0.8);
+}
+
+.streaming-details__logo {
+    flex-shrink: 0;
+    width: 88px;
+    height: 88px;
+}
+
+.streaming-details__info {
+    min-width: 0;
+}

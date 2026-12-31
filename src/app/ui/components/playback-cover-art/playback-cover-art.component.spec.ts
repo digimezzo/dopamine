@@ -1,3 +1,4 @@
+import { PlaybackCoordinator } from '../../../services/playback/playback-coordinator';
 import { Observable, Subject } from 'rxjs';
 import { IMock, It, Mock } from 'typemoq';
 import { PlaybackCoverArtComponent } from './playback-cover-art.component';
@@ -71,7 +72,13 @@ describe('PlaybackCoverArtComponent', () => {
     });
 
     function createComponent(): PlaybackCoverArtComponent {
-        return new PlaybackCoverArtComponent(playbackInformationServiceMock.object, schedulerMock.object, indexingServiceMock.object, playbackServiceMock.object);
+        return new PlaybackCoverArtComponent(
+            playbackInformationServiceMock.object,
+            schedulerMock.object,
+            indexingServiceMock.object,
+            playbackServiceMock.object,
+            Mock.ofType<PlaybackCoordinator>().object,
+        );
     }
 
     describe('constructor', () => {
