@@ -248,6 +248,7 @@ describe('AlbumBrowserComponent', () => {
             expect(component.albumOrders).toEqual([
                 AlbumOrder.byAlbumTitleAscending,
                 AlbumOrder.byAlbumTitleDescending,
+                AlbumOrder.byRecentActivity,
                 AlbumOrder.byDateAdded,
                 AlbumOrder.byDateCreated,
                 AlbumOrder.byAlbumArtist,

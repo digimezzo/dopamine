@@ -81,7 +81,10 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
         };
     }
 
-    public readonly albumOrders: AlbumOrder[] = Object.values(AlbumOrder).filter((x): x is AlbumOrder => typeof x === 'number');
+    // The menu follows the numeric values of AlbumOrder, except for "recent activity", which comes right after "Z-A".
+    public readonly albumOrders: AlbumOrder[] = Object.values(AlbumOrder)
+        .filter((x): x is AlbumOrder => typeof x === 'number' && x !== AlbumOrder.byRecentActivity)
+        .flatMap((x) => (x === AlbumOrder.byAlbumTitleDescending ? [x, AlbumOrder.byRecentActivity] : [x]));
     public readonly albumOrderKey = albumOrderKey;
 
     public albumOrderEnum: typeof AlbumOrder = AlbumOrder;

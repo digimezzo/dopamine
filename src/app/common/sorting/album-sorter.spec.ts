@@ -437,6 +437,27 @@ describe('AlbumSorter', () => {
         });
     });
 
+    describe('sortByRecentActivity', () => {
+        it('should return an empty collection when undefined is provided', () => {
+            expect(albumSorter.sortByRecentActivity(undefined)).toEqual([]);
+        });
+
+        it('should sort by the most recent of date added and date last played', () => {
+            // Arrange
+            const activity = (dateAddedInTicks: number, dateLastPlayedInTicks: number): AlbumModel =>
+                ({ dateAddedInTicks, dateLastPlayedInTicks }) as AlbumModel;
+            const addedLongAgo = activity(1, 0);
+            const playedRecently = activity(2, 40);
+            const addedRecently = activity(30, 0);
+
+            // Act
+            const sortedAlbums: AlbumModel[] = albumSorter.sortByRecentActivity([addedLongAgo, addedRecently, playedRecently]);
+
+            // Assert
+            expect(sortedAlbums).toEqual([playedRecently, addedRecently, addedLongAgo]);
+        });
+    });
+
     describe('sortByDateLastPlayed', () => {
         it('should return an empty collection when undefined is provided', () => {
             // Arrange

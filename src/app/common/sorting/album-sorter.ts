@@ -246,4 +246,25 @@ export class AlbumSorter {
 
         return sorted;
     }
+
+    public sortByRecentActivity(albums: AlbumModel[] | undefined): AlbumModel[] {
+        if (albums == undefined) {
+            return [];
+        }
+
+        const timer = new Timer();
+        timer.start();
+
+        const sorted: AlbumModel[] = sort(albums).desc((a) => Math.max(a.dateAddedInTicks, a.dateLastPlayedInTicks));
+
+        timer.stop();
+
+        this.logger.info(
+            `Finished sorting albums by recent activity. Time required: ${timer.elapsedMilliseconds} ms`,
+            'AlbumSorter',
+            'sortByRecentActivity',
+        );
+
+        return sorted;
+    }
 }
