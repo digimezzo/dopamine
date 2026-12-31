@@ -93,7 +93,7 @@ describe('MetadataPatcher', () => {
 
             const joinedMetadata: string[] = metadataPatcher.joinUnsplittableMetadata(possiblySplittedMetadata);
 
-            expect(joinedMetadata).toEqual(['DC', 'Love', 'AC/DC', 'Love/Hate']);
+            expect(joinedMetadata).toEqual(['DC', 'AC/DC', 'Love/Hate', 'Love']);
         });
     });
 });

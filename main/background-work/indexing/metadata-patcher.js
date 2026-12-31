@@ -113,41 +113,22 @@ class MetadataPatcher {
             return possiblySplitMetadata;
         }
 
-        const cumulativeMetaData = []; // For ["a", "b", "c", "d"], contains ["a/b", "a/b/c", "a/b/c/d"]
+        const unsplittableLower = new Set(this.#unsplittableMetadata.map((x) => x.toLowerCase()));
+        const joinedMetadata = [];
 
-        for (let start = 0; start < possiblySplitMetadata.length; start++) {
-            const current = [];
-
-            for (let end = start; end < possiblySplitMetadata.length; end++) {
-                current.push(possiblySplitMetadata[end]);
-
-                // Only push combinations of length >= 2
-                if (current.length > 1) {
-                    cumulativeMetaData.push(current.join('/'));
-                }
+        let start = 0;
+        while (start < possiblySplitMetadata.length) {
+            // Prefer the longest match. A value which isn't part of an unsplittable value stays as it is.
+            let end = possiblySplitMetadata.length;
+            while (end > start + 1 && !unsplittableLower.has(possiblySplitMetadata.slice(start, end).join('/').toLowerCase())) {
+                end--;
             }
+
+            joinedMetadata.push(possiblySplitMetadata.slice(start, end).join('/'));
+            start = end;
         }
 
-        // Keep only those found in the unsplittableMetadata
-        const filteredCumulativeMetaData = cumulativeMetaData.filter((item) =>
-            this.#unsplittableMetadata.map((x) => x.toLowerCase()).includes(item.toLowerCase()),
-        );
-
-        // Collect all items to remove from possiblySplitMetadata
-        const itemsToRemove = new Set();
-
-        for (const item of filteredCumulativeMetaData) {
-            const segments = item.split('/');
-            for (const segment of segments) {
-                itemsToRemove.add(segment);
-            }
-        }
-
-        // Create new array without those items
-        const cleanedPossiblySplitMetadata = possiblySplitMetadata.filter((item) => !itemsToRemove.has(item));
-
-        // Join them
-        return [...cleanedPossiblySplitMetadata, ...filteredCumulativeMetaData];
+        return joinedMetadata;
     }
 }
 

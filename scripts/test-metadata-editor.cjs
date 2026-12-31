@@ -192,6 +192,22 @@ for (const [name, tags] of [
     });
 }
 
+test('artists with a slash in their name stay in one piece when an ID3v2.3 tag is upgraded', async (t) => {
+    for (const [artist, artists] of [
+        ['AC/DC', ['AC/DC']],
+        ['AC/DC/Guest', ['AC/DC', 'Guest']],
+        ['One/Two', ['One', 'Two']],
+    ]) {
+        const tag = id3Tag(3, { TPE1: artist, TCOM: artist });
+        const file = await fixture(t, Buffer.concat([tag, mp3Audio()]), 'track.mp3');
+        await updateFile(file, {}, 8);
+        const { common } = await (await import('music-metadata')).parseFile(file);
+        assert.equal(common.artist, artists[0]);
+        assert.deepEqual(common.artists, artists);
+        assert.deepEqual(common.composers, artists);
+    }
+});
+
 require('ts-node').register({ transpileOnly: true, compilerOptions: { module: 'commonjs', moduleResolution: 'node' } });
 const { MusicFileMetadata } = require('../src/app/common/metadata/music-file-metadata');
 

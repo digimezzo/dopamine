@@ -47,13 +47,27 @@ exports.updateFile = async (path, patch, rating) => {
     }
     // Replacement needs the full parsed common tags. Ordinary edits can patch just the changed fields.
     if (replaceId3) {
-        Object.assign(file.metadata.common, patch);
+        // Slashes separate names in ID3v2.3, so an artist like AC/DC was parsed as 2 artists
+        const { common } = file.metadata;
+        if (common.artists) {
+            const artists = metadataPatcher.joinUnsplittableMetadata(common.artists);
+            if (common.artist === common.artists[0]) {
+                common.artist = artists[0];
+            }
+            common.artists = artists;
+        }
+        if (common.composers) {
+            common.composers = metadataPatcher.joinUnsplittableMetadata(common.composers);
+        }
+        Object.assign(common, patch);
         return file.save({ replaceId3: true });
     }
     return updateFile(path, patch);
 };
 
 const { RatingConverter } = require('../background-work/indexing/rating-converter');
+const { MetadataPatcher } = require('../background-work/indexing/metadata-patcher');
+const metadataPatcher = new MetadataPatcher();
 const owner = 'Windows Media Player 9 Series';
 
 // An ID3v2 tag starts with 'ID3', 2 bytes for the version, 1 byte for the flags and 4 bytes for the size.
