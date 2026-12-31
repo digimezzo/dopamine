@@ -277,6 +277,7 @@ describe('validate i18n', () => {
         'playlist-folder-name',
         'playlist-folders',
         'playlist-name',
+        'playlist-exists',
         'playlists',
         'plays',
         'please-consider-donating',

@@ -230,6 +230,7 @@
     "edit-playlist": "Wiedergabeliste bearbeiten",
     "create-playlist": "Wiedergabeliste erstellen",
     "playlist-name": "Wiedergabeliste benennen",
+    "playlist-exists": "Es gibt bereits eine Wiedergabeliste mit diesem Namen.",
     "change-image": "Bild ändern",
     "remove-image": "Bild löschen",
     "choose-image": "Bild auswählen",

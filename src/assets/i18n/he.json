@@ -230,6 +230,7 @@
     "edit-playlist": "עריכת רשימת השמעה",
     "create-playlist": "יצירת רשימת השמעה",
     "playlist-name": "שם רשימת השמעה",
+    "playlist-exists": "כבר קיימת רשימת השמעה בשם זה.",
     "change-image": "החלפת תמונה",
     "remove-image": "הסרת תמונה",
     "choose-image": "בחירת תמונה",

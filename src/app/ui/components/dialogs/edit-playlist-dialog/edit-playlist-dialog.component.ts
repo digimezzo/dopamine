@@ -8,12 +8,14 @@ import { PlaylistServiceBase } from '../../../../services/playlist/playlist.serv
 import { TranslatorServiceBase } from '../../../../services/translator/translator.service.base';
 import { DesktopBase } from '../../../../common/io/desktop.base';
 import { SettingsBase } from '../../../../common/settings/settings.base';
+import { DialogServiceBase } from '../../../../services/dialog/dialog.service.base';
+import { PlaylistExistsError } from '../../../../services/playlist/playlist-exists-error';
 
 @Component({
     selector: 'app-edit-playlist-dialog',
     templateUrl: './edit-playlist-dialog.component.html',
     styleUrls: ['./edit-playlist-dialog.component.scss'],
-    standalone: false
+    standalone: false,
 })
 export class EditPlaylistDialogComponent implements OnInit {
     public constructor(
@@ -22,6 +24,7 @@ export class EditPlaylistDialogComponent implements OnInit {
         private playlistService: PlaylistServiceBase,
         private translatorService: TranslatorServiceBase,
         private desktop: DesktopBase,
+        private dialogService: DialogServiceBase,
         public settings: SettingsBase,
     ) {
         dialogRef.disableClose = true;
@@ -82,7 +85,10 @@ export class EditPlaylistDialogComponent implements OnInit {
         try {
             await this.playlistService.updatePlaylistDetailsAsync(this.data.playlist, this.playlistName, this.playlistImagePath);
         } catch (e: unknown) {
-            // TODO
+            if (e instanceof PlaylistExistsError) {
+                const message: string = await this.translatorService.getAsync('playlist-exists');
+                this.dialogService.showErrorDialog(message);
+            }
         }
     }
 }

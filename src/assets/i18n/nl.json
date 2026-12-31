@@ -230,6 +230,7 @@
     "edit-playlist": "Playlist bewerken",
     "create-playlist": "Playlist maken",
     "playlist-name": "Playlist naam",
+    "playlist-exists": "Er is al een afspeellijst met deze naam.",
     "change-image": "Afbeelding wijzigen",
     "remove-image": "Afbeelding verwijderen",
     "choose-image": "Kies een afbeelding",

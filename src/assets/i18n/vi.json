@@ -230,6 +230,7 @@
     "edit-playlist": "Chỉnh sửa danh sách phát",
     "create-playlist": "Tạo danh sách phát",
     "playlist-name": "Tên danh sách phát",
+    "playlist-exists": "Đã có danh sách phát với tên này.",
     "change-image": "Đổi hình ảnh",
     "remove-image": "Xóa hình ảnh",
     "choose-image": "Chọn một hình ảnh",

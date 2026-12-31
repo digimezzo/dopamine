@@ -6,6 +6,7 @@ import { GuidFactory } from '../../common/guid.factory';
 import { Logger } from '../../common/logger';
 import { PlaylistFolderModel } from '../playlist-folder/playlist-folder-model';
 import { PlaylistModel } from './playlist-model';
+import { PlaylistExistsError } from './playlist-exists-error';
 import { PlaylistModelFactory } from './playlist-model-factory';
 import { FileAccessBase } from '../../common/io/file-access.base';
 import { FileValidator } from '../../common/validation/file-validator';
@@ -103,6 +104,11 @@ export class PlaylistFileManager {
     public createPlaylist(playlistFolder: PlaylistFolderModel, playlistName: string): PlaylistModel {
         const playlistPath: string = this.fileAccess.combinePath([playlistFolder.path, `${playlistName}${FileFormats.m3u}`]);
         const newPlaylist: PlaylistModel = this.playlistModelFactory.create(this._playlistsParentFolderPath, playlistPath, '', false);
+
+        if (this.fileAccess.pathExists(playlistPath)) {
+            throw new PlaylistExistsError(playlistPath);
+        }
+
         this.fileAccess.createFile(playlistPath);
 
         return newPlaylist;
@@ -120,7 +126,7 @@ export class PlaylistFileManager {
         let playlistPath: string = playlist.path;
 
         if (newName !== playlist.name) {
-            playlistPath = this.updatePlaylistPath(playlist, newName);
+            playlistPath = await this.updatePlaylistPathAsync(playlist, newName);
         }
 
         await this.updatePlaylistImageAsync(playlist.path, playlistPath, newImagePath);
@@ -149,11 +155,28 @@ export class PlaylistFileManager {
         return this.getPlaylistImagePaths(playlistPath, filePaths);
     }
 
-    private updatePlaylistPath(playlist: PlaylistModel, newName: string): string {
+    private async updatePlaylistPathAsync(playlist: PlaylistModel, newName: string): Promise<string> {
         const newPlaylistPath: string = this.fileAccess.changeFileName(playlist.path, newName);
+
+        // Renaming replaces an existing file, so the tracks of the other playlist would be lost.
+        if (await this.isOtherPlaylistPathAsync(playlist.path, newPlaylistPath)) {
+            throw new PlaylistExistsError(newPlaylistPath);
+        }
+
         this.fileAccess.renameFileOrDirectory(playlist.path, newPlaylistPath);
 
         return newPlaylistPath;
+    }
+
+    private async isOtherPlaylistPathAsync(playlistPath: string, newPlaylistPath: string): Promise<boolean> {
+        if (newPlaylistPath.toLowerCase() !== playlistPath.toLowerCase()) {
+            return this.fileAccess.pathExists(newPlaylistPath);
+        }
+
+        // Only the case changes. If the file system ignores case, pathExists() would find the playlist itself.
+        const filePaths: string[] = await this.fileAccess.getFilesInDirectoryAsync(this.fileAccess.getDirectoryPath(playlistPath));
+
+        return filePaths.includes(newPlaylistPath);
     }
 
     private createPlaylistImage(playlistPath: string, selectedImagePath: string): void {
