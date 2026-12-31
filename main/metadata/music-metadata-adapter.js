@@ -4,8 +4,10 @@ const { promises: fs } = require('fs');
 exports.updateFile = async (path, patch, rating) => {
     const { MediaFile, updateFile } = await loadEsm('music-metadata');
     const id3 = /\.(mp3|wav|aac)$/i.test(path);
-    const metadata = await parseFirstOfSeveralId3Tags(path);
-    const file = metadata ? new MediaFile(path, metadata) : id3 ? await MediaFile.open(path) : undefined;
+    // ID3v2.3 separates names with slashes, which are also part of names like AC/DC. So, keep each text whole and split it below.
+    const options = { id3v23Separator: '' };
+    const metadata = await parseFirstOfSeveralId3Tags(path, options);
+    const file = metadata ? new MediaFile(path, metadata) : id3 ? await MediaFile.open(path, options) : undefined;
     const replaceId3 = metadata || file?.metadata.format.tagTypes.some((type) => ['ID3v2.2', 'ID3v2.3'].includes(type));
     if (patch.picture) {
         const { fileTypeFromBuffer } = await loadEsm('file-type');
@@ -47,18 +49,8 @@ exports.updateFile = async (path, patch, rating) => {
     }
     // Replacement needs the full parsed common tags. Ordinary edits can patch just the changed fields.
     if (replaceId3) {
-        // Slashes separate names in ID3v2.3, so an artist like AC/DC was parsed as 2 artists
         const { common } = file.metadata;
-        if (common.artists) {
-            const artists = metadataPatcher.joinUnsplittableMetadata(common.artists);
-            if (common.artist === common.artists[0]) {
-                common.artist = artists[0];
-            }
-            common.artists = artists;
-        }
-        if (common.composers) {
-            common.composers = metadataPatcher.joinUnsplittableMetadata(common.composers);
-        }
+        splitId3v23Values(common);
         Object.assign(common, patch);
         return file.save({ replaceId3: true });
     }
@@ -66,9 +58,34 @@ exports.updateFile = async (path, patch, rating) => {
 };
 
 const { RatingConverter } = require('../background-work/indexing/rating-converter');
-const { MetadataPatcher } = require('../background-work/indexing/metadata-patcher');
-const metadataPatcher = new MetadataPatcher();
+const { splitNames } = require('./unsplittable-names');
 const owner = 'Windows Media Player 9 Series';
+
+// Fields which can contain several values. Single value fields, such as the original artist, are written back as they are.
+const ID3_NAME_FIELDS = ['composers', 'lyricists'];
+const ID3_OTHER_LIST_FIELDS = ['isrcs', 'mbArtistId', 'mbComposerId', 'mbOriginalArtistId', 'mbAlbumArtistId', 'releaseType'];
+
+function splitId3v23Values(common) {
+    // Without a separate list of artists (TXXX:ARTISTS), the artists come from the artist text
+    const artists = common.artists ?? (common.artist ? [common.artist] : []);
+    if (artists.length > 0) {
+        const isArtistText = artists[0] === common.artist;
+        common.artists = artists.flatMap(splitNames);
+        if (isArtistText) {
+            common.artist = common.artists[0];
+        }
+    }
+    for (const field of ID3_NAME_FIELDS) {
+        if (common[field]) {
+            common[field] = common[field].flatMap(splitNames);
+        }
+    }
+    for (const field of ID3_OTHER_LIST_FIELDS) {
+        if (common[field]) {
+            common[field] = common[field].flatMap((value) => value.split('/'));
+        }
+    }
+}
 
 // An ID3v2 tag starts with 'ID3', 2 bytes for the version, 1 byte for the flags and 4 bytes for the size.
 // See https://id3.org/id3v2.4.0-structure

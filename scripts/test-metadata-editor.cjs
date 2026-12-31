@@ -4,6 +4,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
 const { readMetadata, updateFile } = require('../main/metadata/music-metadata-adapter');
+const { UNSPLITTABLE_METADATA } = require('../main/metadata/unsplittable-names');
 const { FileMetadataFactory } = require('../main/background-work/indexing/file-metadata.factory');
 
 function chunk(id, data) {
@@ -205,6 +206,34 @@ test('artists with a slash in their name stay in one piece when an ID3v2.3 tag i
         assert.equal(common.artist, artists[0]);
         assert.deepEqual(common.artists, artists);
         assert.deepEqual(common.composers, artists);
+    }
+});
+
+// Unlike id3Tag, this supports long texts and characters outside Latin-1
+function unicodeId3v23Tag(texts) {
+    const frames = Buffer.concat(
+        Object.entries(texts).map(([id, text]) => {
+            const data = Buffer.concat([Buffer.from([1, 0xff, 0xfe]), Buffer.from(text, 'utf16le')]);
+            const header = Buffer.alloc(10);
+            header.write(id);
+            header.writeUInt32BE(data.length, 4);
+            return Buffer.concat([header, data]);
+        }),
+    );
+    const size = [21, 14, 7, 0].map((shift) => (frames.length >> shift) & 127);
+    return Buffer.concat([Buffer.from([0x49, 0x44, 0x33, 3, 0, 0, ...size]), frames]);
+}
+
+test('every unsplittable name survives an ID3v2.3 upgrade', async (t) => {
+    for (const name of new Set(UNSPLITTABLE_METADATA)) {
+        const tag = unicodeId3v23Tag({ TPE1: `${name}/Guest`, TCOM: name, TEXT: name, TOPE: name });
+        const file = await fixture(t, Buffer.concat([tag, mp3Audio()]), 'track.mp3');
+        await updateFile(file, {}, 8);
+        const { common } = await (await import('music-metadata')).parseFile(file);
+        assert.deepEqual(common.artists, [name, 'Guest']);
+        assert.deepEqual(common.composers, [name]);
+        assert.deepEqual(common.lyricists, [name]);
+        assert.equal(common.originalArtist, name);
     }
 });
 
