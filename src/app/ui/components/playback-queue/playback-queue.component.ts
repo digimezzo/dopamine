@@ -1,4 +1,4 @@
-import { Component, ElementRef, Input, OnDestroy, OnInit, Optional, ViewChild, ViewEncapsulation } from '@angular/core';
+import { Component, ElementRef, HostListener, Input, OnDestroy, OnInit, Optional, ViewChild, ViewEncapsulation } from '@angular/core';
 import { MatMenuTrigger } from '@angular/material/menu';
 import { Subscription } from 'rxjs';
 import { PlaybackStarted } from '../../../services/playback/playback-started';
@@ -238,6 +238,34 @@ export class PlaybackQueueComponent implements OnInit, OnDestroy {
 
     public onRemoveFromQueue(): void {
         this.playbackService.removeFromQueue(this.selectionWatcher.selectedItems);
+    }
+
+    @HostListener('document:keydown', ['$event'])
+    public onDeleteKeyDown(event: KeyboardEvent): void {
+        // Mac keyboards send Backspace for their delete key
+        const isDelete: boolean = event.key === 'Delete' || (event.key === 'Backspace' && navigator.platform.startsWith('Mac'));
+
+        // A global shortcut which uses this key has already handled the event
+        if (!isDelete || event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) {
+            return;
+        }
+
+        // The key must keep its normal meaning in text boxes, dialogs and menus
+        const target: HTMLElement | null = event.target as HTMLElement | null;
+
+        if (target?.closest?.('input, textarea, select, [contenteditable], .cdk-overlay-container') != undefined) {
+            return;
+        }
+
+        // A closed drawer still exists, but its queue is not visible
+        const isHidden: boolean = !this.isDocked && this.drawer != undefined && !this.drawer.opened;
+
+        if (isHidden || !this.selectionWatcher.isActive || this.selectionWatcher.selectedItems.length === 0) {
+            return;
+        }
+
+        event.preventDefault();
+        this.onRemoveFromQueue();
     }
 
     public async onShowInformationAsync(): Promise<void> {

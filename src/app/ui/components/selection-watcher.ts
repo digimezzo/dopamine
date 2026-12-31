@@ -22,6 +22,11 @@ export class SelectionWatcher<T extends ISelectable = ISelectable> implements On
         }
     }
 
+    // True when this list is the one the user clicked in last
+    public get isActive(): boolean {
+        return (SelectionWatcher.activeWatcher as unknown) === this;
+    }
+
     public get selectedItems(): T[] {
         return this.items.filter((x) => x.isSelected);
     }
