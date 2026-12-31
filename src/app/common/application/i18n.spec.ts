@@ -513,7 +513,6 @@ describe('validate i18n', () => {
         'copy-all-lyrics',
         'show-cover-art',
         'show-lyrics',
-        'hide-lyrics',
         'lyrics-view',
         'lyrics-background',
         'blurred-cover',

@@ -147,7 +147,6 @@ export abstract class SettingsBase {
     public abstract playOnSingleClick: boolean;
     public abstract preservePitch: boolean;
     public abstract albumBrowserViewType: number;
-    public abstract albumBrowserShowLyrics: boolean;
     public abstract albumBrowserLyricsBackgroundType: string;
     public abstract albumBrowserLyricsBlurAmount: number;
     public abstract miniPlayerShowLyrics: boolean;

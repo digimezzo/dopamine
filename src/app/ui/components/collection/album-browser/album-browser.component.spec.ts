@@ -1054,22 +1054,6 @@ describe('AlbumBrowserComponent', () => {
             albumsComponent.ngOnDestroy();
         });
 
-        it('should hide and show the lyrics in the smart view', () => {
-            const component = createComponent();
-            component.currentLyrics = LyricsModel.plain(undefined, '', LyricsSourceType.embedded, 'Hello world');
-            settingsMock.albumBrowserShowLyrics = true;
-
-            component.toggleLyrics();
-
-            expect(settingsMock.albumBrowserShowLyrics).toBe(false);
-            expect(component.isLyricsViewVisible).toBe(false);
-            expect(component.canToggleLyrics).toBe(true);
-
-            component.toggleLyrics();
-
-            expect(component.isLyricsViewVisible).toBe(true);
-        });
-
         it('should ignore stale lyrics responses when tracks change rapidly', async () => {
             let resolveFirst!: (value: LyricsModel) => void;
             const firstPromise = new Promise<LyricsModel>((resolve) => {

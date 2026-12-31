@@ -32,11 +32,6 @@
     transition-duration: 250ms;
 }
 
-// The global "*" color rule keeps the icon from inheriting the accent color of the button.
-.album-browser__lyrics-toggle.accent-color ::ng-deep .app-icon-button-icon {
-    color: var(--theme-accent-color);
-}
-
 .album-browser__lyrics-cover,
 .album-browser__lyrics-backdrop {
     position: absolute;

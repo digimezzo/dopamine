@@ -142,7 +142,6 @@ export const DEFAULT_SETTINGS = {
     playOnSingleClick: false,
     preservePitch: false,
     albumBrowserViewType: 2,
-    albumBrowserShowLyrics: true,
     albumBrowserLyricsBackgroundType: 'blurred',
     albumBrowserLyricsBlurAmount: 50,
     miniPlayerShowLyrics: true,

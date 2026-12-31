@@ -151,7 +151,6 @@ export class SettingsMock implements SettingsBase {
     public playOnSingleClick: boolean;
     public preservePitch: boolean = false;
     public albumBrowserViewType: number = 2;
-    public albumBrowserShowLyrics: boolean = true;
     public albumBrowserLyricsBackgroundType: string = 'blurred';
     public albumBrowserLyricsBlurAmount: number = 50;
     public miniPlayerShowLyrics: boolean = false;

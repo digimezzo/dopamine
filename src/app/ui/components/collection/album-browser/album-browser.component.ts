@@ -133,14 +133,8 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
         return (
             this.selectedViewType === AlbumBrowserViewType.Lyrics ||
             (this.selectedViewType === AlbumBrowserViewType.Smart &&
-                (this.hasLyrics || this.keepLyricsPaneOpen) &&
-                this.settings.albumBrowserShowLyrics)
+                (this.hasLyrics || this.keepLyricsPaneOpen))
         );
-    }
-
-    // Only the smart view can do without lyrics. The lyrics view would be left empty.
-    public get canToggleLyrics(): boolean {
-        return this.selectedViewType === AlbumBrowserViewType.Smart && (this.hasLyrics || this.keepLyricsPaneOpen);
     }
 
     public get showCoverBackground(): boolean {
@@ -225,11 +219,6 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
 
         // The synced lyrics could not center the current line while the pane was still growing.
         this.richLyrics?.scrollToCurrentLyric(true);
-        this.refreshAlbumsViewport();
-    }
-
-    public toggleLyrics(): void {
-        this.settings.albumBrowserShowLyrics = !this.settings.albumBrowserShowLyrics;
         this.refreshAlbumsViewport();
     }
 
