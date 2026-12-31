@@ -9,7 +9,12 @@ import { PlaybackService } from '../../../services/playback/playback.service';
 
 @Component({
     selector: 'app-playback-progress',
-    host: { style: 'display: block' },
+    host: {
+        style: 'display: block',
+        role: 'slider',
+        tabindex: '0',
+        '[attr.aria-valuenow]': 'progressPercent',
+    },
     templateUrl: './playback-progress.component.html',
     styleUrls: ['./playback-progress.component.scss'],
     encapsulation: ViewEncapsulation.None,
@@ -242,6 +247,25 @@ export class PlaybackProgressComponent implements OnInit, OnDestroy, AfterViewIn
         if (this.waveAnimationFrameId != undefined) {
             cancelAnimationFrame(this.waveAnimationFrameId);
             this.waveAnimationFrameId = undefined;
+        }
+    }
+
+    public get progressPercent(): number {
+        return this.playbackService.progress?.progressPercent ?? 0;
+    }
+
+    @HostListener('keydown', ['$event'])
+    public async seekWithKeyboard(event: KeyboardEvent): Promise<void> {
+        if (!this.playbackService.isPlaying || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) {
+            return;
+        }
+
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+            event.preventDefault();
+            await this.playbackService.skipBySecondsAsync(event.key === 'ArrowLeft' ? -5 : 5);
+        } else if (event.key === 'Home' || event.key === 'End') {
+            event.preventDefault();
+            await this.playbackService.skipByFractionOfTotalSecondsAsync(event.key === 'Home' ? 0 : 1);
         }
     }
 

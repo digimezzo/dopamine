@@ -54,7 +54,6 @@ export class EditSmartPlaylistDialogComponent implements OnInit {
         private playlistFileManager: PlaylistFileManager,
         public settings: SettingsBase,
     ) {
-        dialogRef.disableClose = true;
     }
 
     public playlistName: string = '';

@@ -1,4 +1,4 @@
-<div class="window-button" mat-icon-button [matMenuTriggerFor]="menu" matTooltip="{{ 'open-menu' | translate }}">
+<div class="window-button" tabindex="0" role="button" mat-icon-button [matMenuTriggerFor]="menu" matTooltip="{{ 'open-menu' | translate }}">
   <div class="main-menu__button">
     <div class="main-menu__icon las la-bars"></div>
     @if (this.updateService.isUpdateAvailable) {

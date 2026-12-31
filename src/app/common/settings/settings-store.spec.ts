@@ -21,11 +21,17 @@ describe('SettingsStore artist image preferences', () => {
     });
 
     describe('SettingsStore keyboard shortcuts', () => {
+        it('moves the old search binding to Ctrl+S', () => {
+            jest.mocked(fs.existsSync).mockReturnValue(true);
+            jest.mocked(fs.readFileSync).mockReturnValue('{"searchShortcut":"Ctrl+KeyF"}');
+            expect(new SettingsStore(new FileAccess()).get('searchShortcut')).toBe('Ctrl+KeyS');
+        });
+
         it('adds defaults to existing settings and preserves configured shortcuts on reload', () => {
             jest.mocked(fs.existsSync).mockReturnValue(true);
             jest.mocked(fs.readFileSync).mockReturnValue('{}');
             const store = new SettingsStore(new FileAccess());
-            expect(store.get('searchShortcut')).toBe('Ctrl+KeyF');
+            expect(store.get('searchShortcut')).toBe('Ctrl+KeyS');
             expect(store.get('refreshCollectionShortcut')).toBe('F5');
             expect(store.get('skipBackwardShortcut')).toBe('ArrowLeft');
             expect(store.get('skipForwardShortcut')).toBe('ArrowRight');

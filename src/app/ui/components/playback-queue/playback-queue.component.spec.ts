@@ -1,3 +1,4 @@
+import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { DialogServiceBase } from '../../../services/dialog/dialog.service.base';
 import { FileServiceBase } from '../../../services/file/file.service.base';
 import { MatDrawer } from '@angular/material/sidenav';
@@ -162,6 +163,29 @@ describe('PlaybackQueueComponent', () => {
             // Assert
             expect(component.shouldShowList).toBeFalsy();
         });
+    });
+
+    it('defers keyboard focus until the queue viewport is available', () => {
+        const component = createComponent();
+        const container = document.createElement('div');
+        container.innerHTML = '<button appKeyboardItem>Song</button>';
+        document.body.append(container);
+        const frame = jest.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+            callback(0);
+            return 1;
+        });
+        try {
+            component.focusPlayingTrack();
+            component.viewPort = {
+                checkViewportSize: jest.fn(),
+                getRenderedRange: () => ({ start: 0, end: 1 }),
+                elementRef: { nativeElement: container },
+            } as unknown as CdkVirtualScrollViewport;
+            expect(document.activeElement).toBe(container.firstElementChild);
+        } finally {
+            frame.mockRestore();
+            container.remove();
+        }
     });
 
     describe('ngOnInit', () => {

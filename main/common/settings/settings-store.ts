@@ -32,6 +32,10 @@ export class SettingsStore {
 
     private applyDefaults() {
         let changed = false;
+        if (this.data.searchShortcut === 'Ctrl+KeyF') {
+            this.data.searchShortcut = DEFAULT_SETTINGS.searchShortcut;
+            changed = true;
+        }
         if (!('downloadArtistImages' in this.data) && typeof this.data.showArtistImages === 'boolean') {
             this.data.downloadArtistImages = this.data.showArtistImages;
             changed = true;

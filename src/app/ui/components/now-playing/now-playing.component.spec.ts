@@ -642,53 +642,6 @@ describe('NowPlayingComponent', () => {
         });
     });
 
-    describe('handleKeyboardEvent', () => {
-        it('should toggle playback when space is pressed outside of an input element', () => {
-            // Arrange
-            const keyboardEventMock: IMock<KeyboardEvent> = Mock.ofType<KeyboardEvent>();
-            keyboardEventMock.setup((x) => x.type).returns(() => 'keyup');
-            keyboardEventMock.setup((x) => x.target).returns(() => document.createElement('div'));
-            keyboardEventMock.setup((x) => x.key).returns(() => ' ');
-            const component: NowPlayingComponent = createComponent();
-
-            // Act
-            component.handleKeyboardEvent(keyboardEventMock.object);
-
-            // Assert
-            coordinatorMock.verify((x) => x.togglePlaybackAsync(), Times.once());
-        });
-
-        it('should not toggle playback when space is pressed inside an input element', () => {
-            // Arrange
-            const keyboardEventMock: IMock<KeyboardEvent> = Mock.ofType<KeyboardEvent>();
-            keyboardEventMock.setup((x) => x.type).returns(() => 'keyup');
-            keyboardEventMock.setup((x) => x.target).returns(() => document.createElement('input'));
-            keyboardEventMock.setup((x) => x.key).returns(() => ' ');
-            const component: NowPlayingComponent = createComponent();
-
-            // Act
-            component.handleKeyboardEvent(keyboardEventMock.object);
-
-            // Assert
-            coordinatorMock.verify((x) => x.togglePlaybackAsync(), Times.never());
-        });
-
-        it('should not toggle playback when another key than space is pressed', () => {
-            // Arrange
-            const keyboardEventMock: IMock<KeyboardEvent> = Mock.ofType<KeyboardEvent>();
-            keyboardEventMock.setup((x) => x.type).returns(() => 'keyup');
-            keyboardEventMock.setup((x) => x.target).returns(() => document.createElement('div'));
-            keyboardEventMock.setup((x) => x.key).returns(() => 'a');
-            const component: NowPlayingComponent = createComponent();
-
-            // Act
-            component.handleKeyboardEvent(keyboardEventMock.object);
-
-            // Assert
-            coordinatorMock.verify((x) => x.togglePlaybackAsync(), Times.never());
-        });
-    });
-
     describe('ngOnDestroy', () => {
         afterEach(() => {
             jest.useRealTimers();

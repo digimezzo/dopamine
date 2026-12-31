@@ -1,8 +1,9 @@
+import { CollectionTracksTableComponent } from './collection-tracks-table/collection-tracks-table.component';
 import { SplitGutterInteractionEvent } from 'angular-split';
 import { SettingsBase } from '../../../../common/settings/settings.base';
 import { PlaybackQueueDockService } from '../../../../services/playback-queue-dock/playback-queue-dock.service';
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Subscription, take } from 'rxjs';
 import { Constants } from '../../../../common/application/constants';
 import { Logger } from '../../../../common/logger';
 import { PromiseUtils } from '../../../../common/utils/promise-utils';
@@ -35,6 +36,25 @@ export class CollectionTracksComponent implements OnInit, OnDestroy {
         public dockService: PlaybackQueueDockService,
         private settings: SettingsBase,
     ) {}
+
+    @ViewChild(CollectionTracksTableComponent) public table: CollectionTracksTableComponent;
+    private focusAfterLoad: boolean = false;
+
+    public focusPlayingTrack(): void {
+        if (this.searchService.hasSearchText || this.searchService.delayedSearchText) {
+            this.subscription.add(this.searchService.delayedSearchTextChanged$.pipe(take(1)).subscribe(() => {
+                this.focusPlayingTrack();
+            }));
+            this.searchService.searchText = '';
+            return;
+        }
+        if (this.tracks.tracks.length === 0) {
+            this.focusAfterLoad = true;
+            return;
+        }
+
+        requestAnimationFrame(() => this.table?.focusPlayingTrack());
+    }
 
     public tracks: TrackModels = new TrackModels();
 
@@ -85,5 +105,9 @@ export class CollectionTracksComponent implements OnInit, OnDestroy {
 
     private getTracks(): void {
         this.tracks = this.trackService.getVisibleTracks();
+        if (this.focusAfterLoad) {
+            this.focusAfterLoad = false;
+            requestAnimationFrame(() => this.table?.focusPlayingTrack());
+        }
     }
 }

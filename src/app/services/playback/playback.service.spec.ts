@@ -735,6 +735,16 @@ describe('PlaybackService', () => {
         });
     });
 
+    it('toggles repeat one directly and persists the playback setting', () => {
+        const service = createService();
+        service.toggleRepeatOne();
+        expect(service.loopMode).toBe(LoopMode.One);
+        expect(settingsStub.playbackControlsLoop).toBe(1);
+        service.toggleRepeatOne();
+        expect(service.loopMode).toBe(LoopMode.None);
+        expect(settingsStub.playbackControlsLoop).toBe(0);
+    });
+
     describe('toggleLoopMode', () => {
         it('should set loopMode to All when loopMode is None', () => {
             // Arrange

@@ -15,6 +15,5 @@ export class InfoDialogComponent {
         @Inject(MAT_DIALOG_DATA) public data: InfoData,
         private dialogRef: MatDialogRef<InfoDialogComponent>,
     ) {
-        this.dialogRef.disableClose = true;
     }
 }

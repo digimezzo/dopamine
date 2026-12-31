@@ -18,7 +18,7 @@ export const DEFAULT_SETTINGS = {
     showArtistImagesAsBackground: false,
     showAllFoldersInCollection: true,
     refreshCollectionAutomatically: true,
-    searchShortcut: 'Ctrl+KeyF',
+    searchShortcut: 'Ctrl+KeyS',
     refreshCollectionShortcut: 'F5',
     skipBackwardShortcut: 'ArrowLeft',
     skipForwardShortcut: 'ArrowRight',

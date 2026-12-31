@@ -1,3 +1,9 @@
+import { PlaybackCoordinator } from './services/playback/playback-coordinator';
+import { RouterOutlet } from '@angular/router';
+import { CollectionComponent } from './ui/components/collection/collection.component';
+import { TrackModel } from './services/track/track-model';
+import { PlaybackQueueComponent } from './ui/components/playback-queue/playback-queue.component';
+import { MatDialog } from '@angular/material/dialog';
 import { MatDrawer } from '@angular/material/sidenav';
 import { Observable, Subject } from 'rxjs';
 import { IMock, It, Mock, Times } from 'typemoq';
@@ -45,6 +51,7 @@ describe('AppComponent', () => {
     let desktopMock: IMock<DesktopBase>;
     let fileAccessMock: IMock<FileAccessBase>;
     let loggerMock: IMock<Logger>;
+    let dialogMock: IMock<MatDialog>;
     let matDrawerMock: IMock<MatDrawer>;
 
     let integrationTestRunnerMock: IMock<IntegrationTestRunner>;
@@ -52,6 +59,7 @@ describe('AppComponent', () => {
     let trackRepositoryMock: IMock<TrackRepositoryBase>;
     let indexingServiceMock: IMock<IndexingService>;
     let folderServiceMock: IMock<FolderServiceBase>;
+    let coordinatorMock: IMock<PlaybackCoordinator>;
     let playbackServiceMock: IMock<PlaybackService>;
     let settings: SettingsMock;
 
@@ -62,7 +70,7 @@ describe('AppComponent', () => {
     let foldersChangedMock: Subject<void>;
     let foldersChangedMock$: Observable<void>;
 
-    function createComponent(): AppComponent {
+    function createComponent(playback: PlaybackService = playbackServiceMock.object): AppComponent {
         return new AppComponent(
             databaseMigratorMock.object,
             navigationServiceMock.object,
@@ -86,7 +94,9 @@ describe('AppComponent', () => {
             folderServiceMock.object,
             fileAccessMock.object,
             settings,
-            playbackServiceMock.object,
+            playback,
+            dialogMock.object,
+            coordinatorMock.object,
         );
     }
 
@@ -106,6 +116,7 @@ describe('AppComponent', () => {
         desktopMock = Mock.ofType<DesktopBase>();
         fileAccessMock = Mock.ofType<FileAccessBase>();
         loggerMock = Mock.ofType<Logger>();
+        dialogMock = Mock.ofType<MatDialog>();
         matDrawerMock = Mock.ofType<MatDrawer>();
         integrationTestRunnerMock = Mock.ofType<IntegrationTestRunner>();
         audioVisualizerMock = Mock.ofType<AudioVisualizer>();
@@ -113,6 +124,9 @@ describe('AppComponent', () => {
         trackRepositoryMock = Mock.ofType<TrackRepositoryBase>();
         indexingServiceMock = Mock.ofType<IndexingService>();
         folderServiceMock = Mock.ofType<FolderServiceBase>();
+        coordinatorMock = Mock.ofType<PlaybackCoordinator>();
+        coordinatorMock.setup((x) => x.playPreviousAsync()).returns(async () => {});
+        coordinatorMock.setup((x) => x.playNextAsync()).returns(async () => {});
         playbackServiceMock = Mock.ofType<PlaybackService>();
         playbackServiceMock.setup((x) => x.isPlaying).returns(() => false);
         playbackServiceMock.setup((x) => x.skipBySecondsAsync(It.isAny())).returns(() => Promise.resolve());
@@ -332,6 +346,149 @@ describe('AppComponent', () => {
     });
 
     describe('handleKeyboardEvent', () => {
+        it('handles Ctrl+Space on a focused control once even when Ctrl is released first', () => {
+            const app = createComponent();
+            const button = document.createElement('button');
+            button.addEventListener('keydown', (event) => app.handleKeyboardEvent(event));
+            for (const repeat of [false, true]) {
+                const event = new KeyboardEvent('keydown', { code: 'Space', key: 'Unidentified', ctrlKey: true, repeat, cancelable: true });
+                button.dispatchEvent(event);
+                expect(event.defaultPrevented).toBe(true);
+            }
+            button.dispatchEvent(new KeyboardEvent('keyup', { key: 'Control' }));
+            button.dispatchEvent(new KeyboardEvent('keyup', { key: ' ', code: 'Space' }));
+            coordinatorMock.verify((service) => service.togglePlaybackAsync(), Times.once());
+        });
+
+        it('plays on plain Space in the collection and leaves Shift+Space and typing alone', () => {
+            const app = createComponent();
+            const collection = document.createElement('app-collection');
+            document.body.append(collection);
+            try {
+                app.handleKeyboardEvent(new KeyboardEvent('keydown', { key: ' ', shiftKey: true }));
+                const input = document.createElement('input');
+                input.addEventListener('keydown', (event) => app.handleKeyboardEvent(event));
+                const typing = new KeyboardEvent('keydown', { key: ' ', cancelable: true });
+                input.dispatchEvent(typing);
+                expect(typing.defaultPrevented).toBe(false);
+                coordinatorMock.verify((service) => service.togglePlaybackAsync(), Times.never());
+                app.handleKeyboardEvent(new KeyboardEvent('keydown', { key: ' ' }));
+                coordinatorMock.verify((service) => service.togglePlaybackAsync(), Times.once());
+            } finally {
+                collection.remove();
+            }
+        });
+
+        it('toggles mute once and changes volume by five percentage points', () => {
+            const playback = { volume: 0.5, toggleMute: jest.fn() };
+            const app = createComponent(playback as unknown as PlaybackService);
+            for (const repeat of [false, true]) {
+                app.handleKeyboardEvent(new KeyboardEvent('keydown', { key: 'm', ctrlKey: true, repeat }));
+            }
+            expect(playback.toggleMute).toHaveBeenCalledTimes(1);
+            app.handleKeyboardEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', ctrlKey: true, shiftKey: true }));
+            expect(playback.volume).toBe(0.55);
+            app.handleKeyboardEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', ctrlKey: true, shiftKey: true }));
+            expect(playback.volume).toBe(0.5);
+        });
+
+        it('opens and focuses the queue on Ctrl+Q and closes it on the next press', async () => {
+            const app = createComponent();
+            const focusPlayingTrack = jest.fn();
+            app.queue = { focusPlayingTrack } as unknown as PlaybackQueueComponent;
+            app.playbackQueueDrawer = matDrawerMock.object;
+            let opened = false;
+            matDrawerMock.setup((drawer) => drawer.opened).returns(() => opened);
+            matDrawerMock.setup((drawer) => drawer.open()).returns(async () => {
+                opened = true;
+                return 'open';
+            });
+            matDrawerMock.setup((drawer) => drawer.close()).returns(async () => {
+                opened = false;
+                return 'close';
+            });
+            const press = (): void => app.handleKeyboardEvent(new KeyboardEvent('keydown', { key: 'q', ctrlKey: true }));
+            press();
+            await Promise.resolve();
+            expect(opened).toBe(true);
+            expect(focusPlayingTrack).toHaveBeenCalledTimes(1);
+            press();
+            await Promise.resolve();
+            expect(opened).toBe(false);
+            expect(focusPlayingTrack).toHaveBeenCalledTimes(1);
+        });
+
+        it('jumps to the current song in the collection on Ctrl+J', () => {
+            const app = createComponent({ currentTrack: {} as TrackModel } as PlaybackService);
+            settings.showTracksPage = true;
+            const collection = Object.create(CollectionComponent.prototype) as CollectionComponent;
+            collection.showPlayingTrack = jest.fn();
+            app.outlet = { isActivated: true, component: collection } as unknown as RouterOutlet;
+            app.handleKeyboardEvent(new KeyboardEvent('keydown', { key: 'j', ctrlKey: true }));
+            expect(collection.showPlayingTrack).toHaveBeenCalledTimes(1);
+        });
+
+        it('opens shortcut help outside text fields only', () => {
+            const app = createComponent();
+            const input = document.createElement('input');
+            input.addEventListener('keydown', (event) => app.handleKeyboardEvent(event));
+            input.dispatchEvent(new KeyboardEvent('keydown', { key: '?', shiftKey: true }));
+            dialogMock.verify((dialog) => dialog.open(It.isAny(), It.isAny()), Times.never());
+            app.handleKeyboardEvent(new KeyboardEvent('keydown', { key: '?', shiftKey: true }));
+            dialogMock.verify((dialog) => dialog.open(It.isAny(), It.isAny()), Times.once());
+        });
+
+        it('handles playback shortcuts once per press', () => {
+            const app = createComponent();
+            for (const key of ['l', 'r', ' ', 'ArrowLeft', 'ArrowRight']) {
+                const shiftKey = key.startsWith('Arrow');
+                for (const repeat of [false, true]) {
+                    const event = new KeyboardEvent('keydown', { key, shiftKey, ctrlKey: !shiftKey, repeat, cancelable: true });
+                    app.handleKeyboardEvent(event);
+                    expect(event.defaultPrevented).toBe(true);
+                }
+            }
+            playbackServiceMock.verify((service) => service.toggleRepeatOne(), Times.once());
+            playbackServiceMock.verify((service) => service.toggleIsShuffled(), Times.once());
+            coordinatorMock.verify((service) => service.togglePlaybackAsync(), Times.once());
+            coordinatorMock.verify((service) => service.playPreviousAsync(), Times.once());
+            coordinatorMock.verify((service) => service.playNextAsync(), Times.once());
+        });
+
+        it('cycles visible headers and focuses the next collection pane and player', () => {
+            const app = createComponent();
+            const collection = document.createElement('app-collection');
+            collection.innerHTML = `
+                <app-sub-menu-item tabindex="0"><div class="sub-menu__selected-item"></div></app-sub-menu-item>
+                <app-sub-menu-item tabindex="0"></app-sub-menu-item>
+                <as-split-area><button>Artists</button></as-split-area>
+                <as-split-area><button>Albums</button></as-split-area>
+                <app-collection-playback-pane><button>Play</button></app-collection-playback-pane>
+            `;
+            document.body.append(collection);
+            const rects = jest.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([new DOMRect()] as unknown as DOMRectList);
+            try {
+                const press = (key: string, shiftKey = false): void => {
+                    app.handleKeyboardEvent(new KeyboardEvent('keydown', { key, ctrlKey: true, shiftKey }));
+                };
+                const buttons = collection.querySelectorAll('button');
+                press('ArrowRight', true);
+                expect(document.activeElement).toBe(collection.querySelectorAll('app-sub-menu-item')[1]);
+                press('ArrowRight');
+                expect(document.activeElement).toBe(buttons[0]);
+                press('ArrowRight');
+                expect(document.activeElement).toBe(buttons[1]);
+                press('ArrowDown');
+                expect(document.activeElement).toBe(buttons[2]);
+                press('ArrowUp');
+                expect(document.activeElement).toBe(buttons[1]);
+            } finally {
+                rects.mockRestore();
+                collection.remove();
+            }
+        });
+
+
         it('refreshes the collection on F5 by default', () => {
             indexingServiceMock.setup((x) => x.indexCollectionAlwaysAsync()).returns(async () => {});
             const event = new KeyboardEvent('keydown', { code: 'F5', key: 'F5', cancelable: true });
@@ -376,7 +533,7 @@ describe('AppComponent', () => {
             { key: 'ArrowRight', method: 'playNextAsync' as const },
         ])('uses Ctrl+$key to call $method, also when a button has focus', ({ key, method }) => {
             playbackServiceMock.reset();
-            playbackServiceMock.setup((x) => x[method]()).returns(() => Promise.resolve());
+            coordinatorMock.setup((x) => x[method]()).returns(() => Promise.resolve());
             const button = document.createElement('button');
             const event = new KeyboardEvent('keydown', { code: key, key, ctrlKey: true, cancelable: true });
             const app = createComponent();
@@ -384,7 +541,19 @@ describe('AppComponent', () => {
             button.dispatchEvent(event);
 
             expect(event.defaultPrevented).toBe(true);
-            playbackServiceMock.verify((x) => x[method](), Times.once());
+            coordinatorMock.verify((x) => x[method](), Times.once());
+        });
+
+        it('honors the configured next track shortcut in the collection', () => {
+            settings.nextTrackShortcut = 'Ctrl+KeyN';
+            const collection = document.createElement('app-collection');
+            document.body.append(collection);
+            try {
+                createComponent().handleKeyboardEvent(new KeyboardEvent('keydown', { key: 'n', ctrlKey: true }));
+                coordinatorMock.verify((service) => service.playNextAsync(), Times.once());
+            } finally {
+                collection.remove();
+            }
         });
 
         it('does not change track from a text field', () => {
@@ -396,7 +565,7 @@ describe('AppComponent', () => {
             input.dispatchEvent(event);
 
             expect(event.defaultPrevented).toBe(false);
-            playbackServiceMock.verify((x) => x.playNextAsync(), Times.never());
+            coordinatorMock.verify((x) => x.playNextAsync(), Times.never());
         });
 
         it('does not capture arrow keys when there is no current track', () => {
@@ -420,19 +589,25 @@ describe('AppComponent', () => {
             playbackServiceMock.verify((x) => x.skipBySecondsAsync(It.isAny()), Times.never());
         });
 
+        it('toggles between the collection and Now Playing with Ctrl+F', () => {
+            const app = createComponent();
+            for (const tag of ['app-collection', 'app-now-playing']) {
+                const page = document.createElement(tag);
+                document.body.append(page);
+                try {
+                    app.handleKeyboardEvent(new KeyboardEvent('keydown', { key: 'f', ctrlKey: true }));
+                } finally {
+                    page.remove();
+                }
+            }
+            navigationServiceMock.verify((service) => service.navigateToNowPlayingAsync(), Times.once());
+            navigationServiceMock.verify((service) => service.navigateToCollectionAsync(), Times.once());
+        });
+
         it('should prevent the default action when space is pressed outside of an input element', () => {
-            // Arrange
-            const keyboardEventMock: IMock<KeyboardEvent> = Mock.ofType<KeyboardEvent>();
-            keyboardEventMock.setup((x) => x.type).returns(() => 'keydown');
-            keyboardEventMock.setup((x) => x.target).returns(() => document.createElement('div'));
-            keyboardEventMock.setup((x) => x.key).returns(() => ' ');
-            const app: AppComponent = createComponent();
-
-            // Act
-            app.handleKeyboardEvent(keyboardEventMock.object);
-
-            // Assert
-            keyboardEventMock.verify((x) => x.preventDefault(), Times.once());
+            const event = new KeyboardEvent('keydown', { key: ' ', cancelable: true });
+            createComponent().handleKeyboardEvent(event);
+            expect(event.defaultPrevented).toBe(true);
         });
 
         it('should not prevent the default action when space is pressed inside an input element', () => {

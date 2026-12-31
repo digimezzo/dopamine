@@ -42,7 +42,7 @@
   }
   @if (!this.shouldZoomOut) {
     <cdk-virtual-scroll-viewport class="flex-grow mt-3" [itemSize]="this.itemSize">
-      <div *cdkVirtualFor="let artist of this.orderedArtists" (mousedown)="setSelectedArtists($event, artist)">
+      <div *cdkVirtualFor="let artist of this.orderedArtists" appKeyboardItem (mousedown)="setSelectedArtists($event, artist)">
         <app-artist
           [artist]="artist"
           (dblclick)="this.enqueueAndPlayArtistAsync(artist)"

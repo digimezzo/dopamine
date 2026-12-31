@@ -1,3 +1,4 @@
+import { focusTrack } from '../../../focus-track';
 import { Component, Input, OnDestroy, OnInit, ViewEncapsulation, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Logger } from '../../../../../common/logger';
@@ -203,6 +204,13 @@ export class CollectionTracksTableComponent extends TrackBrowserBase implements 
 
     public setSelectedTracks(event: MouseEvent, trackToSelect: TrackModel): void {
         this.selectionWatcher.setSelectedItems(event, trackToSelect);
+    }
+
+    public focusPlayingTrack(): void {
+        const index = this.orderedTracks.findIndex((track) => track.isPlaying);
+        if (index >= 0) {
+            focusTrack(this.viewPort, index);
+        }
     }
 
     public scrollToPlayingTrack(): void {
