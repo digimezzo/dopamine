@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Refreshing the collection is faster when many songs need updating (Thank you @Jasco4)
 - Updated the Russian translation (Thank you @MedicalJewel105)
+- Updated the Swedish translation (Thank you Max)
 - Updated the Vietnamese translation (Thank you @honhatduy)
 - The notification bar is now a toast
 - Playback queue can be pinned and allows dropping files from the operating system
