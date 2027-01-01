@@ -12,6 +12,7 @@ describe('AlbumOrder', () => {
             [AlbumOrder.byYearDescending, 'by-year-descending'],
             [AlbumOrder.byLastPlayed, 'by-last-played'],
             [AlbumOrder.byFolder, 'folder'],
+            [AlbumOrder.byDuration, 'duration'],
             [AlbumOrder.random, 'random'],
             [AlbumOrder.byDiscography, 'by-discography'],
         ].forEach((pair) => {

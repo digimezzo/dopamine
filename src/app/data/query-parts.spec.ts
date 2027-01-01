@@ -19,3 +19,24 @@ describe.each([
         expect(query).toContain(`AND TRIM(t.AlbumKey${albumKeyIndex}) <> ''`);
     });
 });
+
+it('should sum indexed track durations per album and use zero for missing durations', () => {
+    const { DatabaseSync } = require('node:sqlite');
+    const db = new DatabaseSync(':memory:');
+    try {
+        db.exec(`CREATE TABLE AlbumArtwork (AlbumKey, ArtworkID);
+                 CREATE TABLE Track (AlbumKey, AlbumTitle, AlbumArtists, Path, Artists, Year, Genres,
+                                     DateFileCreated, DateAdded, DateLastPlayed, PlayCount, Duration);
+                 INSERT INTO Track (AlbumKey, Duration) VALUES
+                     ('double', 90000), ('double', 90000), ('single', 120000), ('missing', NULL)`);
+
+        const rows = db.prepare(QueryParts.selectAlbumDataQueryPart('', false) + ' GROUP BY t.AlbumKey ORDER BY t.AlbumKey').all();
+        expect(rows).toMatchObject([
+            { albumKey: 'double', totalDuration: 180000 },
+            { albumKey: 'missing', totalDuration: 0 },
+            { albumKey: 'single', totalDuration: 120000 },
+        ]);
+    } finally {
+        db.close();
+    }
+});

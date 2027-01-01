@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - "Preserve pitch" option in the playback speed menu. It is off by default, so the pitch now changes with the playback speed unless you turn it on. It is not available with gapless playback.
 - Back-up and restore of playcount and skipcount
 - Exclude subfolders from your collection
+- Sort albums by total duration, shortest first
 - Sort Albums by Folder (Thank you @Miles401)
 - Save ratings to OGG, OPUS and FLAC files
 - Remember scroll positions after a restart

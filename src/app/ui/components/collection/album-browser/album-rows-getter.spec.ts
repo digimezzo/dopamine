@@ -164,6 +164,14 @@ describe('AlbumRowsGetter', () => {
             albumSorterMock.verify((x) => x.sortByDateCreated(albums), Times.once());
         });
 
+        it('should preserve duration order across rows', () => {
+            albumSorterMock.setup((x) => x.sortByDuration(albums)).returns(() => [album6, album4, album2, album5, album1, album3]);
+
+            const rows = albumRowsGetter.getAlbumRows(280, albums, AlbumOrder.byDuration, false);
+
+            expect(rows.map((row) => row.albums)).toEqual([[album6, album4], [album2, album5], [album1, album3]]);
+        });
+
         it('should sort by folder when provided AlbumOrder.byFolder', () => {
             albumSorterMock.setup((x) => x.sortByFolder(albums)).returns(() => albums);
 

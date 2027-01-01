@@ -102,6 +102,10 @@ export class AlbumModel implements ISelectable {
         return this.albumData.dateLastPlayed ?? 0;
     }
 
+    public get totalDuration(): number {
+        return this.albumData.totalDuration ?? 0;
+    }
+
     public get playCount(): number {
         return this.albumData.playCount ?? 0;
     }

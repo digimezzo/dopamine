@@ -70,7 +70,7 @@ describe('TrackRepository', () => {
                 // Arrange
                 database.exec(`CREATE TABLE AlbumArtwork (AlbumKey TEXT, ArtworkID TEXT);
                 DROP TABLE Track;
-                CREATE TABLE Track (AlbumTitle, AlbumArtists, AlbumKey, Path, Artists, Year, Genres, DateFileCreated, DateAdded, DateLastPlayed, PlayCount);`);
+                CREATE TABLE Track (AlbumTitle, AlbumArtists, AlbumKey, Path, Artists, Year, Genres, DateFileCreated, DateAdded, DateLastPlayed, PlayCount, Duration);`);
                 database.prepare('INSERT INTO Track (AlbumKey) VALUES (?), (?);').run(albumKey, ';Other;');
                 database.prepare('INSERT INTO AlbumArtwork VALUES (?, ?);').run(albumKey, 'artwork-id');
 
