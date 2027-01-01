@@ -57,4 +57,14 @@ describe('PaneWidthLimitsDirective', () => {
             }
         }
     });
+
+    it('should only lower the minimum of the list pane', () => {
+        const sut = createSut(1008, kinds);
+        sut.listMinimumWidthPixels = 170;
+
+        expect(sut.minSize(0)).toBeCloseTo(17);
+        expect(sut.minSize(1)).toBeCloseTo(22);
+        expect(sut.minSize(2)).toBeCloseTo(22);
+        expect(sut.sizes(5, 70, 25)[0]).toBeCloseTo(17);
+    });
 });

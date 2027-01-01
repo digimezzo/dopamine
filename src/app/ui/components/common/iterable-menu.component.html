@@ -2,21 +2,26 @@
   class="iterable-menu-button"
   [ngClass]="{ 'secondary-text': !highContrast }"
   [matMenuTriggerFor]="itemMenu"
-  matTooltip="{{ tooltipKey | translate }}"
+  [class.has-icon]="iconClassFn"
+  matTooltip="{{ tooltipKey | translate }}: {{ itemKeyFn(currentItem) | translate }}"
   >
+  @if (iconClassFn) {
+    <i class="iterable-menu-icon {{ iconClassFn(currentItem) }}"></i>
+  }
   <span class="iterable-menu-label">{{ itemKeyFn(currentItem) | translate }}</span>
   @if (highContrast) {
-    <i class="ml-1 las la-angle-down"></i>
+    <i class="iterable-menu-arrow ml-1 las la-angle-down"></i>
   }
   @if (!highContrast) {
-    <i class="ml-1 las la-angle-down secondary-text"></i>
+    <i class="iterable-menu-arrow ml-1 las la-angle-down secondary-text"></i>
   }
 </div>
 
 <mat-menu #itemMenu="matMenu">
   @for (item of items; track item; let last = $last) {
     <button mat-menu-item (click)="applyItemFn(item)">
-      {{ itemKeyFn(item) | translate }}
+      <i class="las la-check accent-color mr-2" [style.visibility]="item === currentItem ? 'visible' : 'hidden'"></i>
+      <span>{{ itemKeyFn(item) | translate }}</span>
     </button>
   }
 </mat-menu>

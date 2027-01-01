@@ -33,16 +33,19 @@ import { BaseVirtualScrollBrowser } from '../../base-virtual-scroll-browser';
     templateUrl: './artist-browser.component.html',
     styleUrls: ['./artist-browser.component.scss'],
     providers: [SelectionWatcher],
-    standalone: false
+    standalone: false,
 })
 export class ArtistBrowserComponent extends BaseVirtualScrollBrowser implements OnInit, AfterViewInit, OnDestroy {
     @ViewChild(CdkVirtualScrollViewport) public viewPort: CdkVirtualScrollViewport;
 
     public readonly artistTypes: ArtistType[] = Object.values(ArtistType).filter((x): x is ArtistType => typeof x === 'number');
     public readonly artistTypeKey = artistTypeKey;
+    public readonly artistTypeIconClass = (): string => 'las la-users';
 
     public readonly artistOrders: ArtistOrder[] = Object.values(ArtistOrder).filter((x): x is ArtistOrder => typeof x === 'number');
     public readonly artistOrderKey = artistOrderKey;
+    public readonly artistOrderIconClass = (order: ArtistOrder): string =>
+        order === ArtistOrder.byArtistAscending ? 'las la-sort-alpha-down' : 'las la-sort-alpha-up';
 
     private _artists: ArtistModel[] = [];
     private _artistsPersister: ArtistsPersister;

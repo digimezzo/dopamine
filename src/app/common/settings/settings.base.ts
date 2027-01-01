@@ -136,6 +136,7 @@ export abstract class SettingsBase {
     public abstract showSquareImages: boolean;
     public abstract useCompactYearView: boolean;
     public abstract albumCoverSize: number;
+    public abstract albumSpacing: number;
     public abstract playlistCoverSize: number;
     public abstract useCompactTrackListView: boolean;
     public abstract useCompactTotalDuration: boolean;

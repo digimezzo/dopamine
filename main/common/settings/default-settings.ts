@@ -130,6 +130,7 @@ export const DEFAULT_SETTINGS = {
     showSquareImages: false,
     useCompactYearView: false,
     albumCoverSize: 130,
+    albumSpacing: 20,
     playlistCoverSize: 130,
     useCompactTrackListView: false,
     useCompactTotalDuration: false,

@@ -1,6 +1,6 @@
 <div class="collection-viewport">
     <as-split [appPaneWidthLimits]="['list', 'content', 'tracks']" #paneLimits="appPaneWidthLimits" gutterSize="4" unit="percent" direction="horizontal" (dragEnd)="this.splitDragEnd($event)">
-        <as-split-area [size]="paneLimits.sizes(leftPaneSize, centerPaneSize, rightPaneSize)[0]" [minSize]="paneLimits.minSize()" [maxSize]="paneLimits.maxSize(0)">
+        <as-split-area [size]="paneLimits.sizes(leftPaneSize, centerPaneSize, rightPaneSize)[0]" [minSize]="paneLimits.minSize(0)" [maxSize]="paneLimits.maxSize(0)">
             <div class="left-side-pane">
                 <div class="p-3">
                     <div class="pane-header h-24px d-flex align-items-center m-1 mb-3"><i class="las la-podcast accent-color font-18px mr-2"></i><div>{{ 'radio' | translate }}</div></div>
@@ -13,10 +13,10 @@
                 </div>
             </div>
         </as-split-area>
-        <as-split-area [size]="paneLimits.sizes(leftPaneSize, centerPaneSize, rightPaneSize)[1]" [minSize]="paneLimits.minSize()" [maxSize]="paneLimits.maxSize(1)">
+        <as-split-area [size]="paneLimits.sizes(leftPaneSize, centerPaneSize, rightPaneSize)[1]" [minSize]="paneLimits.minSize(1)" [maxSize]="paneLimits.maxSize(1)">
             <app-radio-station-list></app-radio-station-list>
         </as-split-area>
-        <as-split-area [size]="paneLimits.sizes(leftPaneSize, centerPaneSize, rightPaneSize)[2]" [minSize]="paneLimits.minSize()" [maxSize]="paneLimits.maxSize(2)">
+        <as-split-area [size]="paneLimits.sizes(leftPaneSize, centerPaneSize, rightPaneSize)[2]" [minSize]="paneLimits.minSize(2)" [maxSize]="paneLimits.maxSize(2)">
             <div class="right-side-pane">
                 <app-radio-station-details></app-radio-station-details>
             </div>

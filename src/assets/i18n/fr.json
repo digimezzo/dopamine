@@ -519,6 +519,7 @@
     "audio-output-device": "Périphérique de sortie audio",
     "audio-output-device-system-default": "Par défaut du système",
     "album-size": "Taille des albums",
+    "album-spacing": "Espacement des albums",
     "playlist-size": "Taille des listes de lecture",
     "sort-prefixes": "Préfixes à ignorer lors du tri des artistes",
     "add-prefix": "Ajouter un préfixe",

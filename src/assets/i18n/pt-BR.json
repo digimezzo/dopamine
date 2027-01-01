@@ -519,6 +519,7 @@
     "audio-output-device": "Dispositivo de saída de áudio",
     "audio-output-device-system-default": "Padrão do sistema",
     "album-size": "Tamanho da capa do álbum",
+    "album-spacing": "Espaçamento dos álbuns",
     "playlist-size": "Tamanho da capa da playlist",
     "sort-prefixes": "Prefixos ignorados na ordenação de artistas",
     "add-prefix": "Adicionar prefixo",

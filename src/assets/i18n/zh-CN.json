@@ -519,6 +519,7 @@
     "audio-output-device": "音频输出设备",
     "audio-output-device-system-default": "系统默认音频设备",
     "album-size": "专辑封面显示尺寸",
+    "album-spacing": "专辑间距",
     "playlist-size": "播放列表条目尺寸",
     "sort-prefixes": "艺人排序时需忽略的前缀",
     "add-prefix": "添加排序前缀",

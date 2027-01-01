@@ -2,6 +2,8 @@
 .pane-header {
     white-space: nowrap;
     overflow: hidden;
+    // Lets the menus below scale with the width of the header
+    container-type: inline-size;
 
     > div {
         min-width: 0;
@@ -26,9 +28,12 @@
     .iterable-menu-button {
         max-width: 100%;
         box-sizing: border-box;
+        padding-left: clamp(1px, 2cqi, 5px);
+        padding-right: clamp(1px, 2cqi, 5px);
 
         > i {
             flex-shrink: 0;
+            font-size: clamp(8px, 5.5cqi, 1em);
         }
     }
 
@@ -36,5 +41,43 @@
         min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
+    }
+}
+
+// Two classes, so that the display rule of the icon font cannot override this
+.iterable-menu-button .iterable-menu-icon,
+.pane-header .pane-header__count-icon {
+    display: none;
+}
+
+// Too narrow for text: show icons instead
+@container (max-width: 220px) {
+    .pane-header .iterable-menu-button.has-icon {
+        .iterable-menu-label,
+        .iterable-menu-arrow {
+            display: none;
+        }
+
+        .iterable-menu-icon {
+            display: inline-block;
+            flex-shrink: 0;
+            font-size: 16px;
+        }
+    }
+
+    .pane-header .pane-header__count-label {
+        display: none;
+    }
+
+    .pane-header .pane-header__count-icon {
+        display: inline-block;
+        align-self: center;
+        font-size: 16px;
+    }
+
+    .pane-header .mr-2,
+    .pane-header .ml-2 {
+        margin-left: 0 !important;
+        margin-right: 4px !important;
     }
 }

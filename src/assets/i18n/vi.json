@@ -519,6 +519,7 @@
     "audio-output-device": "Thiết bị đầu ra âm thanh",
     "audio-output-device-system-default": "Theo hệ điều hành",
     "album-size": "Kích cỡ album",
+    "album-spacing": "Khoảng cách giữa các album",
     "playlist-size": "Kích cỡ danh sách phát",
     "sort-prefixes": "Các tiền tố bỏ qua khi sắp xếp nghệ sĩ",
     "add-prefix": "Thêm một tiền tố",

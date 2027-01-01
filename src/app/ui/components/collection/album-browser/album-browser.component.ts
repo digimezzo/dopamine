@@ -114,6 +114,9 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
 
     public albumCoverSize: number = 130;
 
+    // The space between two covers, in pixels
+    public albumSpacing: number = 20;
+
     public readonly viewTypeKey = (type: AlbumBrowserViewType): string => {
         switch (type) {
             case AlbumBrowserViewType.Albums:
@@ -132,8 +135,7 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
     public get isLyricsViewVisible(): boolean {
         return (
             this.selectedViewType === AlbumBrowserViewType.Lyrics ||
-            (this.selectedViewType === AlbumBrowserViewType.Smart &&
-                (this.hasLyrics || this.keepLyricsPaneOpen))
+            (this.selectedViewType === AlbumBrowserViewType.Smart && (this.hasLyrics || this.keepLyricsPaneOpen))
         );
     }
 
@@ -319,9 +321,28 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
         this.orderAlbums();
     }
 
-    // Cover + 4px padding + 46px title/artist + 16px vertical margin (m-2)
+    public setAlbumSpacing(spacing: number): void {
+        this.albumSpacing = spacing;
+        this.settings.albumSpacing = spacing;
+        this.orderAlbums();
+    }
+
+    // The spacing minus the 2px padding on both sides of a cover
+    private get albumMarginTotal(): number {
+        return this.albumSpacing - 4;
+    }
+
+    // Split in whole pixels, to keep the covers sharp
+    public get albumMargin(): string {
+        const start: number = Math.floor(this.albumMarginTotal / 2);
+        const end: number = this.albumMarginTotal - start;
+
+        return `${start}px ${end}px ${end}px ${start}px`;
+    }
+
+    // Cover + 4px padding + 46px title/artist + vertical margin
     public get albumRowHeight(): number {
-        return this.albumCoverSize + 66;
+        return this.albumCoverSize + 50 + this.albumMarginTotal;
     }
 
     public ngOnDestroy(): void {
@@ -388,6 +409,7 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
     public ngOnInit(): void {
         this.useCompactYearView = this.settings.useCompactYearView;
         this.albumCoverSize = this.settings.albumCoverSize;
+        this.albumSpacing = this.settings.albumSpacing;
         this.selectedViewType =
             this.settings.albumBrowserViewType === AlbumBrowserViewType.Albums
                 ? AlbumBrowserViewType.Albums
@@ -510,6 +532,7 @@ export class AlbumBrowserComponent extends BaseVirtualScrollBrowser implements O
                 this.selectedAlbumOrder,
                 this.useCompactYearView,
                 this.albumCoverSize + 4,
+                this.albumMarginTotal,
             );
             this.selectionWatcher.setDisplayedItems((this.albumRows ?? []).flatMap((row) => row.albums));
             this.applySelectedAlbums();

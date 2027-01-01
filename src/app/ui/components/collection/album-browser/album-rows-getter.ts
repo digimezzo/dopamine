@@ -22,6 +22,7 @@ export class AlbumRowsGetter {
         albumOrder: AlbumOrder,
         useCompactYearView: boolean,
         albumWidthInPixels: number = Constants.albumSizeInPixels,
+        albumSpacingInPixels?: number,
     ): AlbumRow[] {
         const albumRows: AlbumRow[] = [];
 
@@ -32,6 +33,7 @@ export class AlbumRowsGetter {
         const numberOfAlbumsPerRow: number = this.albumSpaceCalculator.calculateNumberOfItemsPerRow(
             albumWidthInPixels,
             availableWidthInPixels,
+            albumSpacingInPixels,
         );
 
         const sortedAlbums: AlbumModel[] = this.getSortedAlbums(albums, albumOrder);

@@ -1267,6 +1267,15 @@ export class Settings implements SettingsBase {
         this.set('albumCoverSize', v);
     }
 
+    // albumSpacing
+    public get albumSpacing(): number {
+        return this.get<number>('albumSpacing');
+    }
+
+    public set albumSpacing(v: number) {
+        this.set('albumSpacing', v);
+    }
+
     // playlistCoverSize
     public get playlistCoverSize(): number {
         return this.get<number>('playlistCoverSize');

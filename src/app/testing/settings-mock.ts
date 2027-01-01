@@ -140,6 +140,7 @@ export class SettingsMock implements SettingsBase {
     public showSquareImages: boolean;
     public useCompactYearView: boolean;
     public albumCoverSize: number = 130;
+    public albumSpacing: number = 20;
     public playlistCoverSize: number = 130;
     public useCompactTrackListView: boolean;
     public useCompactTotalDuration: boolean;

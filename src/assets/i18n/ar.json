@@ -519,6 +519,7 @@
     "audio-output-device": "Audio output device",
     "audio-output-device-system-default": "System default",
     "album-size": "Album size",
+    "album-spacing": "المسافة بين الألبومات",
     "playlist-size": "Playlist size",
     "sort-prefixes": "Prefixes to ignore when sorting artists",
     "add-prefix": "Add a prefix",

@@ -57,6 +57,9 @@
           titleKey="album-size"
           [size]="this.albumCoverSize"
           (sizeChange)="this.setAlbumCoverSize($event)"
+          spacingTitleKey="album-spacing"
+          [spacing]="this.albumSpacing"
+          (spacingChange)="this.setAlbumSpacing($event)"
         ></app-cover-size-control>
         <app-iterable-menu
           [tooltipKey]="'choose-order'"
@@ -81,7 +84,7 @@
       <div class="d-flex flex-row">
         @for (album of albumRow.albums; track album) {
           <app-album
-            class="m-2"
+            [style.margin]="this.albumMargin"
             [album]="album"
             [isSelected]="album.isSelected"
             [showYear]="isSortedByYear && this.useCompactYearView"
