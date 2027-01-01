@@ -230,6 +230,7 @@
     "edit-playlist": "재생 목록 편집",
     "create-playlist": "재생 목록을 만듭니다",
     "playlist-name": "재생 목록 이름",
+    "playlist-exists": "이 이름의 재생 목록이 이미 있습니다.",
     "change-image": "이미지 변경",
     "remove-image": "이미지 제거",
     "choose-image": "이미지 선택",

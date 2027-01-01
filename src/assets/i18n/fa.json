@@ -230,6 +230,7 @@
     "edit-playlist": "ویرایش لیست پخش",
     "create-playlist": "لیست پخش ایجاد کنید",
     "playlist-name": "نام لیست پخش",
+    "playlist-exists": "یک فهرست پخش با این نام از قبل وجود دارد.",
     "change-image": "تغییر تصویر",
     "remove-image": "حذف تصویر",
     "choose-image": "یک تصویر را انتخاب کنید",

@@ -230,6 +230,7 @@
     "edit-playlist": "تحرير قائمة التشغيل",
     "create-playlist": "إنشاء قائمة تشغيل",
     "playlist-name": "اسم قائمة التشغيل",
+    "playlist-exists": "توجد بالفعل قائمة تشغيل بهذا الاسم.",
     "change-image": "تغيير الصورة",
     "remove-image": "إزالة الصورة",
     "choose-image": "اختر صورة",

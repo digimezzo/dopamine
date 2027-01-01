@@ -14,6 +14,8 @@ import { TranslatorServiceBase } from '../translator/translator.service.base';
 import { PlaylistFileManager } from './playlist-file-manager';
 import { PlaylistModel } from './playlist-model';
 import { PlaylistModelFactory } from './playlist-model-factory';
+import { PlaylistExistsError } from './playlist-exists-error';
+import { PlaylistFolderModel } from '../playlist-folder/playlist-folder-model';
 
 // These tests use real files, because the order in which files are copied and deleted matters.
 describe('PlaylistFileManager', () => {
@@ -86,7 +88,52 @@ describe('PlaylistFileManager', () => {
         });
     });
 
+    describe('createPlaylist', () => {
+        const folder: PlaylistFolderModel = {
+            get path(): string {
+                return directory;
+            },
+        } as PlaylistFolderModel;
+
+        it('should not reuse a playlist which has the same name', () => {
+            createFile('Rock.m3u');
+
+            expect(() => manager.createPlaylist(folder, 'Rock')).toThrow(PlaylistExistsError);
+            expect(fs.readFileSync(path.join(directory, 'Rock.m3u'), 'utf8')).toEqual('Rock.m3u');
+        });
+
+        it('should create a playlist with a new name', () => {
+            createFile('Rock.m3u');
+
+            manager.createPlaylist(folder, 'Rock 2');
+
+            expect(fs.existsSync(path.join(directory, 'Rock 2.m3u'))).toBeTruthy();
+        });
+    });
+
     describe('updatePlaylistAsync', () => {
+        it.each(['m3u', 'dspl'])('should not replace another %s playlist when renaming', async (extension: string) => {
+            createFile(`Rock.${extension}`);
+            createFile(`Jazz.${extension}`);
+            const imagePath: string = createFile(`Rock-${guid1}-.png`);
+
+            await expect(manager.updatePlaylistAsync(await getPlaylistAsync('Rock'), 'Jazz', imagePath)).rejects.toThrow(
+                PlaylistExistsError,
+            );
+
+            expect(fs.readFileSync(path.join(directory, `Jazz.${extension}`), 'utf8')).toEqual(`Jazz.${extension}`);
+            expect(fs.readFileSync(path.join(directory, `Rock.${extension}`), 'utf8')).toEqual(`Rock.${extension}`);
+            expect(fs.existsSync(imagePath)).toBeTruthy();
+        });
+
+        it('should allow changing only the case of the name', async () => {
+            createFile('Rock.m3u');
+
+            await manager.updatePlaylistAsync(await getPlaylistAsync('Rock'), 'ROCK', Constants.emptyImage);
+
+            expect(fs.readdirSync(directory)).toEqual(['ROCK.m3u']);
+        });
+
         it('should not touch the image if nothing changed', async () => {
             createFile('Rock.m3u');
             const imagePath: string = createFile(`Rock-${guid1}-.png`);

@@ -230,6 +230,7 @@
     "edit-playlist": "Επεξεργασία playlist",
     "create-playlist": "Δημιουργία playlist",
     "playlist-name": "Όνομα playlist",
+    "playlist-exists": "Υπάρχει ήδη λίστα αναπαραγωγής με αυτό το όνομα.",
     "change-image": "Αλλαγή εικόνας",
     "remove-image": "Αφαίρεση εικόνας",
     "choose-image": "Επιλογή εικόνας",

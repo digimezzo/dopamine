@@ -230,6 +230,7 @@
     "edit-playlist": "Upravit seznam skladeb",
     "create-playlist": "Vytvořit seznam skladeb",
     "playlist-name": "Název seznamu skladeb",
+    "playlist-exists": "Playlist s tímto názvem již existuje.",
     "change-image": "Změnit obrázek",
     "remove-image": "Odebrat obrázek",
     "choose-image": "Vybrat obrázek",

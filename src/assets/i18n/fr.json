@@ -230,6 +230,7 @@
     "edit-playlist": "Éditer playlist",
     "create-playlist": "Créér playlist",
     "playlist-name": "Nom de la playlist",
+    "playlist-exists": "Une liste de lecture portant ce nom existe déjà.",
     "change-image": "Changer l'image",
     "remove-image": "Supprimer l'image",
     "choose-image": "Choisissez une image",

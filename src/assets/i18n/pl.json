@@ -230,6 +230,7 @@
     "edit-playlist": "Edytuj listę odtwarzania",
     "create-playlist": "Utwórz listę odtwarzania",
     "playlist-name": "Nazwa listy odtwarzania",
+    "playlist-exists": "Lista odtwarzania o tej nazwie już istnieje.",
     "change-image": "Zmień obraz",
     "remove-image": "Usuń obraz",
     "choose-image": "wybierz obraz",

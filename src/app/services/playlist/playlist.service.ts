@@ -14,6 +14,7 @@ import { PlaylistDecoder } from './playlist-decoder';
 import { PlaylistEntry } from './playlist-entry';
 import { PlaylistFileManager } from './playlist-file-manager';
 import { PlaylistModel } from './playlist-model';
+import { PlaylistExistsError } from './playlist-exists-error';
 import { PlaylistServiceBase } from './playlist.service.base';
 import { TrackServiceBase } from '../track/track.service.base';
 import { FileAccessBase } from '../../common/io/file-access.base';
@@ -298,6 +299,11 @@ export class PlaylistService implements PlaylistServiceBase {
             this.playlistsChanged.next();
         } catch (e: unknown) {
             this.logger.error(e, 'Could not update playlist details', 'PlaylistService', 'updatePlaylistDetailsAsync');
+
+            if (e instanceof PlaylistExistsError) {
+                throw e;
+            }
+
             throw new Error(e instanceof Error ? e.message : 'Unknown error');
         }
     }

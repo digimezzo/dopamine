@@ -230,6 +230,7 @@
     "edit-playlist": "Redigera spellista",
     "create-playlist": "Skapa spellista",
     "playlist-name": "Spellista namn",
+    "playlist-exists": "Det finns redan en spellista med det här namnet.",
     "change-image": "Byt bild",
     "remove-image": "Ta bort bild",
     "choose-image": "Välj en bild",

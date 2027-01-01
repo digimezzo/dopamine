@@ -230,6 +230,7 @@
     "edit-playlist": "Uredi popis",
     "create-playlist": "Stvori popis",
     "playlist-name": "Naziv popisa",
+    "playlist-exists": "Popis za reprodukciju s ovim nazivom već postoji.",
     "change-image": "Promijeni sliku",
     "remove-image": "Ukloni sliku",
     "choose-image": "Odaberi sliku",

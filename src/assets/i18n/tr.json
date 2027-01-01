@@ -230,6 +230,7 @@
     "edit-playlist": "Çalma listesini düzenle",
     "create-playlist": "Çalma listesi oluştur",
     "playlist-name": "Çalma listesi adı",
+    "playlist-exists": "Bu ada sahip bir çalma listesi zaten var.",
     "change-image": "Resmi değiştir",
     "remove-image": "Resmi kaldır",
     "choose-image": "Bir resim seçin",
