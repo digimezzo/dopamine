@@ -19,6 +19,8 @@ export class DjVisualization implements Visualization {
     private readonly beat: BeatTracker = new BeatTracker();
     private left: Point = [-4.2, -1.2];
     private right: Point = [4.2, -1.2];
+    // How far she is into the move in which a wave runs through her arms, from 0 to 1
+    private glide: number = 0;
     // Recent positions of the head, which makes the ends of the hair follow later than the roots
     private trail: number[] = new Array<number>(24).fill(0);
     private usualBass: number = 0;
@@ -71,7 +73,7 @@ export class DjVisualization implements Visualization {
         this.drawTorso(frame, hips, chest, head, sway);
         this.drawHead(frame, head, tilt);
         this.drawTable(frame);
-        this.drawArms(frame, chest, head, sway, dip, isDancing);
+        this.drawArms(frame, chest, sway, dip, isDancing);
 
         context.restore();
         fadeBehindTitle(frame);
@@ -143,12 +145,16 @@ export class DjVisualization implements Visualization {
 
     // An outline which hides what is behind it, without painting anything itself
     private solid(points: Point[], color: string, weight: number = 1, alpha: number = 1): void {
+        this.erase(points);
+        this.line(points, color, weight, alpha, true);
+    }
+
+    private erase(points: Point[]): void {
         this.trace(points, true);
         this.context.globalCompositeOperation = 'destination-out';
         this.context.fillStyle = '#000';
         this.context.fill();
         this.context.globalCompositeOperation = 'source-over';
-        this.line(points, color, weight, alpha, true);
     }
 
     private polygon(center: Point, radiusX: number, radiusY: number, sides: number, turn: number = 0): Point[] {
@@ -406,30 +412,29 @@ export class DjVisualization implements Visualization {
         }
     }
 
-    private drawArms(frame: VisualizationFrame, chest: Point, head: Point, sway: number, dip: number, isDancing: boolean): void {
+    private drawArms(frame: VisualizationFrame, chest: Point, sway: number, dip: number, isDancing: boolean): void {
         const position: number = this.beat.position;
         const wave: number = Math.sin(position * Math.PI);
         const slow: number = Math.cos(position * Math.PI * 0.5);
-        const move: number = isDancing ? Math.floor(position / eightBeats) % 5 : 0;
+        const move: number = isDancing ? Math.floor(position / eightBeats) % 6 : 0;
+        const waveMove: number = 1;
 
-        // Floating above the decks, as if she is shaping the sound with her hands
-        const float: [Point, Point] = [
-            [-4.6 + slow * 0.5, -1.7 + wave * 0.65],
-            [4.6 + slow * 0.5, -1.7 - wave * 0.65],
-        ];
+        // Her hands at work: on the left deck, on the right deck or on the mixer
+        const leftDeck: Point = [-3.3 + wave * 0.3, -0.4];
+        const rightDeck: Point = [3.3 + slow * 0.15, -0.4 - Math.max(0, wave) * 0.3];
+        const mixer: Point = [1.4 + slow * 0.25, -0.5 + wave * 0.15];
         const moves: [Point, Point][] = [
-            float,
+            [leftDeck, rightDeck],
+            // Flying: both arms stretched out, with a wave running from one hand to the other
+            [
+                [chest[0] - 5.7, chest[1] - 0.2],
+                [chest[0] + 5.7, chest[1] - 0.2],
+            ],
             // One hand in the air
-            [
-                [-3.4, 0.35 + dip * 0.15],
-                [3.1 + slow * 0.3, -7 + dip * 1.1],
-            ],
-            float,
-            // One hand on the headphones, one on the mixer
-            [
-                [head[0] - 1.05, head[1] + 0.35],
-                [1.1 + wave * 0.25, 0.4],
-            ],
+            [leftDeck, [3.1 + slow * 0.3, -7 + dip * 1.1]],
+            [leftDeck, mixer],
+            // The other hand in the air
+            [[-3.1 + slow * 0.3, -7 + dip * 1.1], rightDeck],
             // Both hands up
             [
                 [-2.9 - dip * 0.6, -6.6 + dip * 0.9],
@@ -447,57 +452,108 @@ export class DjVisualization implements Visualization {
             hand[1] += (target[1] - hand[1]) * blend;
         }
 
+        this.glide += ((move === waveMove ? 1 : 0) - this.glide) * (1 - Math.exp(-frame.elapsed / 0.25));
+
         const flick: number = isDancing ? wave * 0.35 : 0;
-        this.drawArm(frame, [chest[0] - 1.65, chest[1] - 0.4 + sway * 0.35], this.left, -1, flick);
-        this.drawArm(frame, [chest[0] + 1.65, chest[1] - 0.4 - sway * 0.35], this.right, 1, -flick);
+        this.drawArm(frame, chest, sway, this.left, -1, flick);
+        this.drawArm(frame, chest, sway, this.right, 1, -flick);
     }
 
-    private drawArm({ colors }: VisualizationFrame, shoulder: Point, target: Point, side: number, flick: number): void {
+    private drawArm({ colors }: VisualizationFrame, chest: Point, sway: number, target: Point, side: number, flick: number): void {
+        // The arm starts at the corner of her shoulder and at her armpit, so that it grows out of her body
+        const corner: Point = [chest[0] + side * 1.75, chest[1] - 0.55 - side * sway * 0.4];
+        const armpit: Point = [chest[0] + side * 1.36, chest[1] + 0.3 - side * sway * 0.25];
+        const shoulder: Point = [chest[0] + side * 1.5, chest[1] - 0.2 - side * sway * 0.35];
         const bone: number = 2.15;
         const dx: number = target[0] - shoulder[0];
         const dy: number = target[1] - shoulder[1];
         const length: number = Math.max(0.001, Math.hypot(dx, dy));
         const reach: number = Math.min(length, bone * 2 - 0.01);
-        const wrist: Point = [shoulder[0] + (dx / length) * reach, shoulder[1] + (dy / length) * reach];
-        const bend: number = Math.sqrt(bone * bone - (reach / 2) * (reach / 2));
+        let wrist: Point = [shoulder[0] + (dx / length) * reach, shoulder[1] + (dy / length) * reach];
+        // When her hand is low, her elbow points backwards rather than sideways, so less of the bend can be seen
+        const low: number = Math.min(1, Math.max(0, (wrist[1] - shoulder[1]) / 2.5));
+        const bend: number = Math.sqrt(bone * bone - (reach / 2) * (reach / 2)) * (1 - low * 0.55);
         const sign: number = (-dy / length) * side >= 0 ? 1 : -1;
-        const elbow: Point = [
+        let elbow: Point = [
             (shoulder[0] + wrist[0]) / 2 + (-dy / length) * bend * sign,
             (shoulder[1] + wrist[1]) / 2 + (dx / length) * bend * sign,
         ];
 
-        // Each part of the arm is a tapering shape
-        const segment = (from: Point, to: Point, fromWidth: number, toWidth: number, color: string): void => {
-            const angle: number = Math.atan2(to[1] - from[1], to[0] - from[0]) + Math.PI / 2;
-            const offset = (point: Point, distance: number): Point => [
-                point[0] + Math.cos(angle) * distance,
-                point[1] + Math.sin(angle) * distance,
+        // Where the wave has got to: -3 is the tip of her left hand and 3 that of her right hand
+        const ripple = (place: number): number => Math.sin(this.beat.position * Math.PI - place * 0.9) * 0.6;
+        const rise = (step: number): number => ripple(side * step) - ripple(0);
+
+        if (this.glide > 0.001) {
+            const mix = (from: Point, to: Point): Point => [
+                from[0] + (to[0] - from[0]) * this.glide,
+                from[1] + (to[1] - from[1]) * this.glide,
             ];
+            const along = (from: Point, height: number): Point => [
+                from[0] + side * Math.sqrt(Math.max(0, bone * bone - (height - from[1]) ** 2)),
+                height,
+            ];
+            const flyingElbow: Point = along(shoulder, shoulder[1] + rise(1));
+            elbow = mix(elbow, flyingElbow);
+            wrist = mix(wrist, along(flyingElbow, shoulder[1] + rise(2)));
+        }
 
-            this.solid([offset(from, fromWidth), offset(to, toWidth), offset(to, -toWidth), offset(from, -fromWidth)], color, 1.1);
-            this.line([offset(from, fromWidth), offset(to, -toWidth)], color, 0.5, 0.45);
-        };
-
-        segment(shoulder, elbow, 0.34, 0.22, this.color(colors, 0));
-        segment(elbow, wrist, 0.22, 0.12, this.color(colors, 1));
-        this.solid(this.polygon(shoulder, 0.38, 0.38, 6), this.color(colors, 0), 1);
-        this.solid(this.polygon(elbow, 0.24, 0.24, 6), this.color(colors, 1), 1);
-
+        const upper: number = Math.atan2(elbow[1] - shoulder[1], elbow[0] - shoulder[0]);
+        const fore: number = Math.atan2(wrist[1] - elbow[1], wrist[0] - elbow[0]);
         // The hand follows the direction of the forearm
-        const direction: number = Math.atan2(wrist[1] - elbow[1], wrist[0] - elbow[0]) + flick;
+        const level: number = Math.atan2(rise(3) - rise(2), side);
+        const resting: number = fore + flick * (1 - low);
+        const direction: number = resting + Math.atan2(Math.sin(level - resting), Math.cos(level - resting)) * this.glide;
+
         const reachFrom = (point: Point, angle: number, distance: number): Point => [
             point[0] + Math.cos(angle) * distance,
             point[1] + Math.sin(angle) * distance,
         ];
-        const accent: string = this.color(colors, 2);
 
-        [-0.5, -0.18, 0.08, 0.34].forEach((spread: number, i: number) => {
-            const knuckle: Point = reachFrom(wrist, direction + spread * 0.7, 0.42);
-            const joint: Point = reachFrom(knuckle, direction + spread, i === 0 || i === 3 ? 0.24 : 0.32);
-            this.line([wrist, knuckle, joint, reachFrom(joint, direction + spread + flick * 0.6, 0.22)], accent, 0.9);
-        });
+        // A point on the hand: how far beyond the wrist, and how far to the side
+        const onHand = (along: number, across: number): Point =>
+            reachFrom(reachFrom(wrist, direction, along), direction + Math.PI / 2, across);
 
-        const thumb: Point = reachFrom(wrist, direction + side * 1.1, 0.28);
-        this.line([wrist, thumb, reachFrom(thumb, direction + side * 0.5, 0.26)], accent, 0.9);
+        // Halfway between the two parts, and far enough out that the arm doesn't get thinner when it bends
+        const turn: number = Math.atan2(Math.sin(fore - upper), Math.cos(fore - upper));
+        const crease: number = upper + turn / 2 + Math.PI / 2;
+        const girth: number = 0.19 / Math.max(0.6, Math.cos(turn / 2));
+
+        // +1 or -1, for the two sides of the arm
+        const outer: number = -Math.sin(upper) * (corner[0] - armpit[0]) + Math.cos(upper) * (corner[1] - armpit[1]) >= 0 ? 1 : -1;
+        const edge = (sign: number): Point[] => [
+            sign === outer ? corner : armpit,
+            reachFrom(elbow, crease, sign * girth),
+            reachFrom(wrist, fore + (sign * Math.PI) / 2, 0.11),
+        ];
+
+        // Her thumbs point inwards
+        // With her arms stretched out, they are on top
+        const thumb: number = this.glide > 0.5 ? -side : Math.sin(direction) * side >= 0 ? 1 : -1;
+        const hand: [number, number][] = [
+            [0.2, 0.18],
+            [0.46, 0.4],
+            [0.57, 0.34],
+            [0.43, 0.16],
+            [0.95, 0.14],
+            [1.04, 0],
+            [0.93, -0.15],
+            [0.42, -0.18],
+        ];
+        const outline: Point[] = hand.map(([along, across]) => onHand(along, across * thumb));
+
+        if (thumb < 0) {
+            outline.reverse();
+        }
+
+        // Arm and hand are one outline, so that there are no seams at the joints
+        // It stays open at the shoulder, where no line should cross it
+        const arm: Point[] = [...edge(1), ...outline, ...edge(-1).reverse()];
+        this.erase(arm);
+        this.line(arm, this.color(colors, 0), 1.2);
+
+        // Two lines are enough to suggest the fingers
+        for (const across of [0.045, -0.065]) {
+            this.line([onHand(0.5, across * thumb), onHand(0.9, across * thumb)], this.color(colors, 0), 0.6, 0.7);
+        }
     }
 }
