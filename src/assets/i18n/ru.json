@@ -317,6 +317,8 @@
     "log-file": "Файл журнала",
     "something-wrong-look-in-log-file": "Что-то пошло не так? Загляните в файл журнала.",
     "visualization": "Visualization",
+    "visualization-horizon": "Horizon",
+    "visualization-ring": "Ring",
     "showcase": "Витрина",
     "artist-information": "Сведения об исполнителе",
     "download-artist-information": "Загружать сведения об исполнителях",

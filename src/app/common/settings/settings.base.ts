@@ -100,6 +100,7 @@ export abstract class SettingsBase {
     public abstract useThickSliders: boolean;
     public abstract showAudioVisualizer: boolean;
     public abstract audioVisualizerStyle: string;
+    public abstract nowPlayingVisualization: string;
     public abstract audioVisualizerFrameRate: number;
     public abstract keepPlaybackControlsVisibleOnNowPlayingPage: boolean;
     public abstract showStopButton: boolean;

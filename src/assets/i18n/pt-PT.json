@@ -317,6 +317,8 @@
     "log-file": "Ficheiro de registo",
     "something-wrong-look-in-log-file": "Algo correu mal? Consulta o ficheiro de registo.",
     "visualization": "Visualization",
+    "visualization-horizon": "Horizon",
+    "visualization-ring": "Ring",
     "showcase": "Destaque",
     "artist-information": "Informação do artista",
     "download-artist-information": "Transferir informação do artista",

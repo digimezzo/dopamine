@@ -23,9 +23,9 @@ export class AlbumAccentColorService {
         return '';
     }
 
-    public async getPaletteAsync(imageUrl: string): Promise<string[]> {
+    public async getPaletteAsync(image: string | HTMLImageElement): Promise<string[]> {
         try {
-            const palette = await Vibrant.from(imageUrl).getPalette();
+            const palette = await Vibrant.from(image).getPalette();
 
             return [palette.Vibrant, palette.LightVibrant, palette.LightMuted]
                 .map((swatch) => swatch?.hex ?? '')

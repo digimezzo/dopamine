@@ -317,6 +317,8 @@
     "log-file": "Tệp log",
     "something-wrong-look-in-log-file": "Có lỗi xảy ra? Hãy xem vấn đề trong tệp log.",
     "visualization": "Visualization",
+    "visualization-horizon": "Horizon",
+    "visualization-ring": "Ring",
     "showcase": "Phô diễn",
     "artist-information": "Thông tin nghệ sĩ",
     "download-artist-information": "Tải thông tin nghệ sĩ",

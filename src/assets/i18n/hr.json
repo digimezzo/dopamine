@@ -317,6 +317,8 @@
     "log-file": "Datoteka zapisnika",
     "something-wrong-look-in-log-file": "Nešto je pošlo po zlu? Pogledaj zapisnik za više informacija.",
     "visualization": "Visualization",
+    "visualization-horizon": "Horizon",
+    "visualization-ring": "Ring",
     "showcase": "Izlog",
     "artist-information": "Informacije o izvođaču",
     "download-artist-information": "Preuzmi informacije o izvođaču",

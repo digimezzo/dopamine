@@ -317,6 +317,8 @@
     "log-file": "Fichier journal",
     "something-wrong-look-in-log-file": "Quelque chose s'est mal passé ? Jetez un oeil dans le fichier journal.",
     "visualization": "Visualisation",
+    "visualization-horizon": "Horizon",
+    "visualization-ring": "Anneau",
     "showcase": "Exposition",
     "artist-information": "Informations sur l'artiste",
     "download-artist-information": "Télécharger des informations sur l'artiste",

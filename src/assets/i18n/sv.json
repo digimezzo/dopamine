@@ -317,6 +317,8 @@
     "log-file": "Loggfil",
     "something-wrong-look-in-log-file": "Gick något fel? Ta en titt i loggfilen.",
     "visualization": "Visualization",
+    "visualization-horizon": "Horizon",
+    "visualization-ring": "Ring",
     "showcase": "Presentation",
     "artist-information": "Artistinformation",
     "download-artist-information": "Ladda ner artistinformation",

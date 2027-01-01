@@ -317,6 +317,8 @@
     "log-file": "日志文件",
     "something-wrong-look-in-log-file": "是否发生错误了？请在日志文件里查看。",
     "visualization": "Visualization",
+    "visualization-horizon": "Horizon",
+    "visualization-ring": "Ring",
     "showcase": "歌曲展示",
     "artist-information": "艺术家信息",
     "download-artist-information": "下载艺术家信息",

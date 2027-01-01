@@ -25,6 +25,7 @@ export class SettingsMock implements SettingsBase {
     public artistsTabSelectedTrackOrder: string;
     public audioVisualizerFrameRate: number;
     public audioVisualizerStyle: string;
+    public nowPlayingVisualization: string;
     public checkForUpdates: boolean;
     public checkForUpdatesIncludesPreReleases: boolean;
     public closeToNotificationArea: boolean;

@@ -3,5 +3,20 @@
     <div class="app-now-playing-visualization__info">
         <div class="app-now-playing-visualization__title">{{ title }}</div>
         <div class="app-now-playing-visualization__artists">{{ artists }}</div>
+        @if (visualizations.length > 1) {
+            <div class="app-now-playing-visualization__switcher">
+                @for (visualization of visualizations; track visualization.id) {
+                    <button
+                        type="button"
+                        class="app-now-playing-visualization__dot pointer"
+                        [class.app-now-playing-visualization__dot--selected]="visualization === selected"
+                        [attr.aria-label]="visualization.name | translate"
+                        [attr.aria-pressed]="visualization === selected"
+                        [matTooltip]="visualization.name | translate"
+                        (click)="select(visualization)"
+                    ></button>
+                }
+            </div>
+        }
     </div>
 </div>

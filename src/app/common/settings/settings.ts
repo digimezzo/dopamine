@@ -941,6 +941,15 @@ export class Settings implements SettingsBase {
         this.set('audioVisualizerStyle', v);
     }
 
+    // nowPlayingVisualization
+    public get nowPlayingVisualization(): string {
+        return this.get<string>('nowPlayingVisualization');
+    }
+
+    public set nowPlayingVisualization(v: string) {
+        this.set('nowPlayingVisualization', v);
+    }
+
     // audioVisualizerFrameRate
 
     public get audioVisualizerFrameRate(): number {

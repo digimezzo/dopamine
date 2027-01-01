@@ -354,6 +354,8 @@ describe('validate i18n', () => {
         'show-welcome-screen-on-next-restart',
         'showcase',
         'visualization',
+        'visualization-horizon',
+        'visualization-ring',
         'shuffle',
         'shuffle-all',
         'similar',

@@ -317,6 +317,8 @@
     "log-file": "Log file",
     "something-wrong-look-in-log-file": "Did something go wrong? Have a look in the log file.",
     "visualization": "Visualization",
+    "visualization-horizon": "Horizon",
+    "visualization-ring": "Ring",
     "showcase": "Showcase",
     "artist-information": "Artist information",
     "download-artist-information": "Download artist information",

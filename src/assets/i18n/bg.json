@@ -317,6 +317,8 @@
     "log-file": "Log file",
     "something-wrong-look-in-log-file": "Нещо се обърка? Погледнете в лог файла.",
     "visualization": "Visualization",
+    "visualization-horizon": "Horizon",
+    "visualization-ring": "Ring",
     "showcase": "Showcase",
     "artist-information": "Информация за изпълнителя",
     "download-artist-information": "Download artist information",

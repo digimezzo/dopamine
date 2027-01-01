@@ -317,6 +317,8 @@
     "log-file": "Plik dziennika",
     "something-wrong-look-in-log-file": "Czy coś nie działa poprawnie? Zajrzyj do pliku dziennika.",
     "visualization": "Visualization",
+    "visualization-horizon": "Horizon",
+    "visualization-ring": "Ring",
     "showcase": "Prezentacja",
     "artist-information": "Informacje o wykonawcy",
     "download-artist-information": "Pobierz informacje o wykonawcy",
