@@ -85,6 +85,7 @@ eat
 - iTunes data and repeated texts are shown the comment field (Thank you @Claniel)
 - Artists with a slash in their name, such as AC/DC, are split when saving a song with an ID3v2.3 tag (Thank you @Claniel)
 - Rating or Loving on Single-Click Playback Plays Song
+- Renaming a playlist to the name of another playlist replaces that playlist without any warning, and its songs are gone. (Thank you @PidgeonLover69)
 
 ## [3.0.14] - 2026-12-23
 
