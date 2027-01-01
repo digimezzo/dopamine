@@ -1,3 +1,4 @@
+import { fadeBehindTitle } from './fade-behind-title';
 import { Visualization, VisualizationFrame } from './visualization';
 
 const rowCount: number = 24;
@@ -64,7 +65,7 @@ export class HorizonVisualization implements Visualization {
         this.drawSun(frame, horizon, top, skyline);
         this.drawRidges(frame, ridges);
         context.globalAlpha = 1;
-        this.fadeBehindTitle(frame);
+        fadeBehindTitle(frame);
     }
 
     private advance({ elapsed, isPaused, reduceMotion }: VisualizationFrame): void {
@@ -202,21 +203,5 @@ export class HorizonVisualization implements Visualization {
 
             context.stroke();
         }
-    }
-
-    // Keeps the title of the song readable. The soft edge avoids a visible shape in the landscape.
-    private fadeBehindTitle({ context, width, contentBottom }: VisualizationFrame): void {
-        context.save();
-        context.globalCompositeOperation = 'destination-out';
-        context.translate(width / 2, contentBottom + 36);
-        context.scale(3, 1);
-
-        const fade: CanvasGradient = context.createRadialGradient(0, 0, 0, 0, 0, 55);
-        fade.addColorStop(0, 'rgba(0, 0, 0, 0.7)');
-        fade.addColorStop(0.5, 'rgba(0, 0, 0, 0.45)');
-        fade.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        context.fillStyle = fade;
-        context.fillRect(-55, -55, 110, 110);
-        context.restore();
     }
 }

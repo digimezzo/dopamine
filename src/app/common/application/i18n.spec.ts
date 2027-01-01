@@ -356,6 +356,7 @@ describe('validate i18n', () => {
         'visualization',
         'visualization-horizon',
         'visualization-ring',
+        'visualization-tunnel',
         'shuffle',
         'shuffle-all',
         'similar',
