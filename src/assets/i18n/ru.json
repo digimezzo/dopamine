@@ -317,6 +317,7 @@
     "log-file": "Файл журнала",
     "something-wrong-look-in-log-file": "Что-то пошло не так? Загляните в файл журнала.",
     "visualization": "Visualization",
+    "visualization-dj": "Mina",
     "visualization-horizon": "Horizon",
     "visualization-ring": "Ring",
     "visualization-tunnel": "Tunnel",

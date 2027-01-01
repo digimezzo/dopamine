@@ -1,0 +1,503 @@
+import { VisualizationMath } from '../visualization-math';
+import { BeatTracker } from './beat-tracker';
+import { fadeBehindTitle } from './fade-behind-title';
+import { Visualization, VisualizationFrame } from './visualization';
+
+// In units, measured from the middle of the back edge of the table. Negative is up.
+type Point = [number, number];
+
+const eightBeats: number = 8;
+
+/**
+ * A DJ dancing behind her decks, drawn with straight neon lines only.
+ * Surfaces aren't filled, but they do hide the lines behind them.
+ */
+export class DjVisualization implements Visualization {
+    public readonly id: string = 'dj';
+    public readonly name: string = 'visualization-dj';
+
+    private readonly beat: BeatTracker = new BeatTracker();
+    private left: Point = [-4.2, -1.2];
+    private right: Point = [4.2, -1.2];
+    // Recent positions of the head, which makes the ends of the hair follow later than the roots
+    private trail: number[] = new Array<number>(24).fill(0);
+    private usualBass: number = 0;
+    // How lively the music is, which decides how big her movements are
+    private energy: number = 0;
+    private pulse: number = 0;
+    // Polygons which spread from behind her on every beat, each one a number between 0 and 1
+    private waves: number[] = [];
+    private sinceWave: number = 0;
+
+    private context: CanvasRenderingContext2D;
+    private unit: number = 1;
+    private centerX: number = 0;
+    private tableY: number = 0;
+
+    public draw(frame: VisualizationFrame): void {
+        const { context, width, contentBottom, isPaused, reduceMotion } = frame;
+        const isDancing: boolean = !isPaused && !reduceMotion;
+
+        this.listen(frame, isDancing);
+
+        this.context = context;
+        this.unit = Math.max(10, Math.min((contentBottom - 56) / 9.4, width / 15));
+        this.centerX = width / 2;
+        this.tableY = contentBottom - 10 - 1.5 * this.unit;
+
+        const position: number = this.beat.position;
+        // 1 on the beat, 0 half way to the next one
+        const onBeat: number = isDancing ? Math.pow(Math.abs(Math.cos(position * Math.PI)), 3) : 0;
+        const size: number = isDancing ? 0.45 + this.energy : 0;
+        // Bends her knees on every beat, and a bit more when it hits hard
+        const dip: number = (onBeat * 0.8 + this.pulse * 0.4) * size;
+        // From one side to the other every two beats
+        const sway: number = Math.sin(position * Math.PI * 0.5) * size;
+
+        const hips: Point = [sway * 0.6, 0.3 + dip * 0.2];
+        const chest: Point = [sway * 0.25, -3.5 + dip * 0.55];
+        const tilt: number = sway * 0.2;
+        const head: Point = [chest[0] + sway * 0.45, chest[1] - 2.35 + dip * 0.45];
+
+        this.trail.pop();
+        this.trail.unshift(head[0]);
+
+        context.save();
+        context.lineCap = 'round';
+        context.lineJoin = 'round';
+
+        this.drawBackdrop(frame, chest);
+        this.drawHair(frame, head, tilt);
+        this.drawTorso(frame, hips, chest, head, sway);
+        this.drawHead(frame, head, tilt);
+        this.drawTable(frame);
+        this.drawArms(frame, chest, head, sway, dip, isDancing);
+
+        context.restore();
+        fadeBehindTitle(frame);
+    }
+
+    private listen(frame: VisualizationFrame, isDancing: boolean): void {
+        const { bass, elapsed, isPaused } = frame;
+        if (isDancing) {
+            this.beat.update(bass, elapsed);
+        }
+
+        const level: number = isDancing ? Math.min(1, (bass + VisualizationMath.average(frame.bands, 14, 40)) * 1.2) : 0;
+        this.energy += (level - this.energy) * (1 - Math.exp(-elapsed / 0.8));
+
+        const hit: number = Math.min(1, Math.max(0, bass - this.usualBass) * 5);
+        this.usualBass += (bass - this.usualBass) * (1 - Math.exp(-elapsed / 0.6));
+        this.pulse = Math.max(hit, this.pulse * Math.exp(-elapsed / 0.2));
+
+        if (isPaused) {
+            return;
+        }
+
+        this.sinceWave += elapsed;
+
+        if (hit > 0.3 && this.sinceWave > 0.3) {
+            this.waves.push(0);
+            this.sinceWave = 0;
+        }
+
+        this.waves = this.waves.map((age: number) => age + elapsed * 0.7).filter((age: number) => age < 1);
+    }
+
+    private toScreen([x, y]: Point): [number, number] {
+        return [this.centerX + x * this.unit, this.tableY + y * this.unit];
+    }
+
+    private trace(points: Point[], isClosed: boolean): void {
+        this.context.beginPath();
+        points.forEach((point: Point, i: number) => {
+            const [x, y] = this.toScreen(point);
+
+            if (i === 0) {
+                this.context.moveTo(x, y);
+            } else {
+                this.context.lineTo(x, y);
+            }
+        });
+
+        if (isClosed) {
+            this.context.closePath();
+        }
+    }
+
+    // A wide faint stroke below a thin bright one looks like neon, and is much cheaper than a shadow
+    private line(points: Point[], color: string, weight: number = 1, alpha: number = 1, isClosed: boolean = false): void {
+        const context: CanvasRenderingContext2D = this.context;
+        const lineWidth: number = Math.max(1, this.unit * 0.035) * weight;
+
+        this.trace(points, isClosed);
+        context.strokeStyle = color;
+        context.globalAlpha = alpha * (0.1 + this.pulse * 0.16);
+        context.lineWidth = lineWidth * 5;
+        context.stroke();
+        context.globalAlpha = alpha;
+        context.lineWidth = lineWidth;
+        context.stroke();
+        context.globalAlpha = 1;
+    }
+
+    // An outline which hides what is behind it, without painting anything itself
+    private solid(points: Point[], color: string, weight: number = 1, alpha: number = 1): void {
+        this.trace(points, true);
+        this.context.globalCompositeOperation = 'destination-out';
+        this.context.fillStyle = '#000';
+        this.context.fill();
+        this.context.globalCompositeOperation = 'source-over';
+        this.line(points, color, weight, alpha, true);
+    }
+
+    private polygon(center: Point, radiusX: number, radiusY: number, sides: number, turn: number = 0): Point[] {
+        return Array.from({ length: sides }, (_, i: number): Point => {
+            const angle: number = (i / sides) * Math.PI * 2 + turn;
+
+            return [center[0] + Math.cos(angle) * radiusX, center[1] + Math.sin(angle) * radiusY];
+        });
+    }
+
+    private color(colors: string[], index: number): string {
+        return colors[index % colors.length];
+    }
+
+    private drawBackdrop({ colors, bands }: VisualizationFrame, chest: Point): void {
+        // Rays which grow with their own part of the sound, bass at the sides and highs on top
+        for (let i: number = 0; i <= 40; i++) {
+            const angle: number = Math.PI + (i / 40) * Math.PI;
+            const level: number = bands[Math.round((1 - Math.abs(i - 20) / 20) * 50)];
+            const from: number = 4.3;
+            const to: number = from + 0.4 + level * level * 7;
+            this.line(
+                [
+                    [Math.cos(angle) * from * 1.25, chest[1] + Math.sin(angle) * from],
+                    [Math.cos(angle) * to * 1.25, chest[1] + Math.sin(angle) * to],
+                ],
+                this.color(colors, 1),
+                0.7,
+                0.12 + level * 0.5,
+            );
+        }
+
+        for (const age of this.waves) {
+            this.line(
+                this.polygon([0, chest[1] - 0.8], 2.5 + age * 11, 2.5 + age * 8, 6),
+                this.color(colors, 2),
+                1.2,
+                (1 - age) * 0.6,
+                true,
+            );
+        }
+    }
+
+    // Long straight strands which fall from the crown of the head over her shoulders
+    private drawHair({ colors, highs }: VisualizationFrame, head: Point, tilt: number): void {
+        for (let side: number = -1; side <= 1; side += 2) {
+            for (let strand: number = 0; strand < 7; strand++) {
+                const spread: number = strand / 6;
+                const points: Point[] = [[head[0] + tilt * 1.2, head[1] - 1.15]];
+
+                for (let i: number = 0; i <= 4; i++) {
+                    const along: number = i / 4;
+                    // The ends follow later than the roots
+                    const lag: number = (this.trail[i * 5] - head[0]) * along * (1.4 + spread);
+                    const flare: number =
+                        Math.sin(this.beat.position * Math.PI - i * 0.9 + strand * 0.4) * (highs + this.pulse * 0.4) * along;
+
+                    points.push([
+                        head[0] + side * (0.72 + spread * 0.4 + along * (0.15 + spread * 0.75)) + lag + flare * 0.5,
+                        head[1] - 0.65 + along * (2.5 + spread * 0.5),
+                    ]);
+                }
+
+                this.line(points, this.color(colors, strand % 3 === 0 ? 2 : 0), 0.75, 0.9 - spread * 0.5);
+            }
+        }
+    }
+
+    private drawTorso({ colors }: VisualizationFrame, hips: Point, chest: Point, head: Point, sway: number): void {
+        const main: string = this.color(colors, 0);
+        const drop: number = sway * 0.4; // the shoulders tip while she moves
+
+        const neckLeft: Point = [chest[0] - 0.36, chest[1] - 1.0];
+        const neckRight: Point = [chest[0] + 0.36, chest[1] - 1.0];
+        const shoulderLeft: Point = [chest[0] - 1.75, chest[1] - 0.55 + drop];
+        const shoulderRight: Point = [chest[0] + 1.75, chest[1] - 0.55 - drop];
+        const ribLeft: Point = [chest[0] - 1.15, chest[1] + 0.9];
+        const ribRight: Point = [chest[0] + 1.15, chest[1] + 0.9];
+        const waistLeft: Point = [(chest[0] + hips[0]) / 2 - 0.82, chest[1] + 2.1];
+        const waistRight: Point = [(chest[0] + hips[0]) / 2 + 0.82, chest[1] + 2.1];
+        const hipLeft: Point = [hips[0] - 1.3, hips[1]];
+        const hipRight: Point = [hips[0] + 1.3, hips[1]];
+        const collar: Point = [chest[0], chest[1] - 0.45];
+        const heart: Point = [chest[0], chest[1] + 0.35];
+        const navel: Point = [(chest[0] + hips[0]) / 2, chest[1] + 2.35];
+
+        this.line([[head[0] - 0.3, head[1] + 0.75], neckLeft], main);
+        this.line([[head[0] + 0.3, head[1] + 0.75], neckRight], main);
+        this.solid(
+            [neckLeft, shoulderLeft, ribLeft, waistLeft, hipLeft, hipRight, waistRight, ribRight, shoulderRight, neckRight, collar],
+            main,
+            1.3,
+        );
+
+        // The facets
+        const facets: Point[][] = [
+            [shoulderLeft, collar, shoulderRight],
+            [shoulderLeft, heart, shoulderRight],
+            [collar, heart],
+            [ribLeft, heart, ribRight],
+            [ribLeft, navel, ribRight],
+            [heart, navel],
+            [waistLeft, navel, waistRight],
+            [hipLeft, navel, hipRight],
+        ];
+        facets.forEach((points: Point[]) => this.line(points, this.color(colors, 1), 0.6, 0.55));
+    }
+
+    private drawHead({ colors }: VisualizationFrame, head: Point, tilt: number): void {
+        const at = (x: number, y: number): Point => [
+            head[0] + x * Math.cos(tilt) - y * Math.sin(tilt),
+            head[1] + x * Math.sin(tilt) + y * Math.cos(tilt),
+        ];
+        const main: string = this.color(colors, 0);
+        const accent: string = this.color(colors, 2);
+
+        // Face
+        this.solid(
+            [
+                at(-0.3, -0.95),
+                at(0.3, -0.95),
+                at(0.68, -0.5),
+                at(0.72, 0.15),
+                at(0.45, 0.68),
+                at(0, 1),
+                at(-0.45, 0.68),
+                at(-0.72, 0.15),
+                at(-0.68, -0.5),
+            ],
+            main,
+            1.2,
+        );
+        this.line([at(-0.68, -0.4), at(-0.05, -0.92), at(0.68, -0.2)], main);
+
+        // Closed eyes, nose and mouth
+        for (const side of [-1, 1]) {
+            this.line([at(side * 0.13, -0.05), at(side * 0.3, 0.02), at(side * 0.5, -0.07)], accent);
+            this.line([at(side * 0.12, -0.25), at(side * 0.52, -0.3)], main, 0.6);
+        }
+
+        this.line([at(0.02, -0.05), at(0.08, 0.3), at(-0.02, 0.34)], main, 0.7);
+        this.line([at(-0.22, 0.55), at(0, 0.6), at(0.22, 0.53)], accent);
+
+        // Headphones
+        this.line([at(-0.82, -0.1), at(-0.72, -0.85), at(-0.3, -1.25), at(0.3, -1.25), at(0.72, -0.85), at(0.82, -0.1)], accent, 2);
+
+        for (const side of [-1, 1]) {
+            const cup: Point = at(side * 0.86, 0.1);
+            this.solid(this.polygon(cup, 0.24, 0.44, 6, Math.PI / 2 + tilt), accent, 1.4);
+            this.line(this.polygon(cup, 0.1 + this.pulse * 0.07, 0.2 + this.pulse * 0.12, 6, Math.PI / 2 + tilt), accent, 0.8, 1, true);
+        }
+    }
+
+    // The table is seen slightly from above: two jog wheels and a mixer, across the whole width of her reach
+    private drawTable({ colors, bands, width }: VisualizationFrame): void {
+        const edge: string = this.color(colors, 1);
+        const detail: string = this.color(colors, 0);
+        const accent: string = this.color(colors, 2);
+        const half: number = Math.min(7, width / this.unit / 2 - 0.3);
+        const scale: number = half / 7;
+
+        this.solid(
+            [
+                [-half * 0.94, 0],
+                [half * 0.94, 0],
+                [half, 1.5],
+                [-half, 1.5],
+            ],
+            edge,
+            1.4,
+        );
+        // The front of the table stays empty, so that the title of the song can be read
+        this.line(
+            [
+                [-half, 1.5],
+                [-half, 4],
+            ],
+            edge,
+            1,
+            0.5,
+        );
+        this.line(
+            [
+                [half, 1.5],
+                [half, 4],
+            ],
+            edge,
+            1,
+            0.5,
+        );
+
+        for (const side of [-1, 1]) {
+            const wheel: Point = [side * 4.5 * scale, 0.72];
+            const turn: number = this.beat.position * 0.9;
+
+            this.line(this.polygon(wheel, 1.6 * scale, 0.6, 16), detail, 1.2, 1, true);
+            this.line(this.polygon(wheel, (1.25 + this.pulse * 0.1) * scale, 0.47, 16), edge, 0.7, 0.8, true);
+            this.line(this.polygon(wheel, 0.45 * scale, 0.17, 8), accent, 1, 1, true);
+
+            // Marks which show that the platter turns
+            for (let i: number = 0; i < 12; i++) {
+                const angle: number = turn + (i / 12) * Math.PI * 2;
+                this.line(
+                    [
+                        [wheel[0] + Math.cos(angle) * 0.75 * scale, wheel[1] + Math.sin(angle) * 0.28],
+                        [wheel[0] + Math.cos(angle) * 1.15 * scale, wheel[1] + Math.sin(angle) * 0.43],
+                    ],
+                    detail,
+                    0.7,
+                    0.7,
+                );
+            }
+
+            this.line(this.polygon([side * 6.4 * scale, 0.35], 0.16 * scale, 0.09, 6), accent, 0.8, 1, true);
+            this.line(
+                [
+                    [side * 6.35 * scale, 0.65],
+                    [side * 6.65 * scale, 1.25],
+                ],
+                edge,
+                0.8,
+            );
+        }
+
+        // Four channels, each with knobs and a fader which rides on its part of the sound
+        for (let channel: number = 0; channel < 4; channel++) {
+            const x: number = (channel - 1.5) * 0.9 * scale;
+
+            for (let knob: number = 0; knob < 3; knob++) {
+                const center: Point = [x * (1 + knob * 0.03), 0.18 + knob * 0.24];
+                const angle: number = bands[channel * 14 + knob * 4] * 4 - 2.5;
+
+                this.line(this.polygon(center, 0.14 * scale, 0.08, 6), edge, 0.7, 0.9, true);
+                this.line([center, [center[0] + Math.cos(angle) * 0.14 * scale, center[1] + Math.sin(angle) * 0.08]], accent, 0.7);
+            }
+
+            this.line(
+                [
+                    [x * 1.1, 0.88],
+                    [x * 1.14, 1.4],
+                ],
+                detail,
+                0.7,
+                0.7,
+            );
+            const level: number = 1.36 - bands[channel * 14 + 2] * 0.44;
+            this.line(
+                [
+                    [x * 1.12 - 0.17 * scale, level],
+                    [x * 1.12 + 0.17 * scale, level],
+                ],
+                accent,
+                2,
+            );
+        }
+    }
+
+    private drawArms(frame: VisualizationFrame, chest: Point, head: Point, sway: number, dip: number, isDancing: boolean): void {
+        const position: number = this.beat.position;
+        const wave: number = Math.sin(position * Math.PI);
+        const slow: number = Math.cos(position * Math.PI * 0.5);
+        const move: number = isDancing ? Math.floor(position / eightBeats) % 5 : 0;
+
+        // Floating above the decks, as if she is shaping the sound with her hands
+        const float: [Point, Point] = [
+            [-4.6 + slow * 0.5, -1.7 + wave * 0.65],
+            [4.6 + slow * 0.5, -1.7 - wave * 0.65],
+        ];
+        const moves: [Point, Point][] = [
+            float,
+            // One hand in the air
+            [
+                [-3.4, 0.35 + dip * 0.15],
+                [3.1 + slow * 0.3, -7 + dip * 1.1],
+            ],
+            float,
+            // One hand on the headphones, one on the mixer
+            [
+                [head[0] - 1.05, head[1] + 0.35],
+                [1.1 + wave * 0.25, 0.4],
+            ],
+            // Both hands up
+            [
+                [-2.9 - dip * 0.6, -6.6 + dip * 0.9],
+                [2.9 + dip * 0.6, -6.6 + dip * 0.9],
+            ],
+        ];
+        const [leftTarget, rightTarget] = moves[move];
+        const blend: number = 1 - Math.exp(-frame.elapsed / 0.11);
+
+        for (const [hand, target] of [
+            [this.left, leftTarget],
+            [this.right, rightTarget],
+        ]) {
+            hand[0] += (target[0] - hand[0]) * blend;
+            hand[1] += (target[1] - hand[1]) * blend;
+        }
+
+        const flick: number = isDancing ? wave * 0.35 : 0;
+        this.drawArm(frame, [chest[0] - 1.65, chest[1] - 0.4 + sway * 0.35], this.left, -1, flick);
+        this.drawArm(frame, [chest[0] + 1.65, chest[1] - 0.4 - sway * 0.35], this.right, 1, -flick);
+    }
+
+    private drawArm({ colors }: VisualizationFrame, shoulder: Point, target: Point, side: number, flick: number): void {
+        const bone: number = 2.15;
+        const dx: number = target[0] - shoulder[0];
+        const dy: number = target[1] - shoulder[1];
+        const length: number = Math.max(0.001, Math.hypot(dx, dy));
+        const reach: number = Math.min(length, bone * 2 - 0.01);
+        const wrist: Point = [shoulder[0] + (dx / length) * reach, shoulder[1] + (dy / length) * reach];
+        const bend: number = Math.sqrt(bone * bone - (reach / 2) * (reach / 2));
+        const sign: number = (-dy / length) * side >= 0 ? 1 : -1;
+        const elbow: Point = [
+            (shoulder[0] + wrist[0]) / 2 + (-dy / length) * bend * sign,
+            (shoulder[1] + wrist[1]) / 2 + (dx / length) * bend * sign,
+        ];
+
+        // Each part of the arm is a tapering shape
+        const segment = (from: Point, to: Point, fromWidth: number, toWidth: number, color: string): void => {
+            const angle: number = Math.atan2(to[1] - from[1], to[0] - from[0]) + Math.PI / 2;
+            const offset = (point: Point, distance: number): Point => [
+                point[0] + Math.cos(angle) * distance,
+                point[1] + Math.sin(angle) * distance,
+            ];
+
+            this.solid([offset(from, fromWidth), offset(to, toWidth), offset(to, -toWidth), offset(from, -fromWidth)], color, 1.1);
+            this.line([offset(from, fromWidth), offset(to, -toWidth)], color, 0.5, 0.45);
+        };
+
+        segment(shoulder, elbow, 0.34, 0.22, this.color(colors, 0));
+        segment(elbow, wrist, 0.22, 0.12, this.color(colors, 1));
+        this.solid(this.polygon(shoulder, 0.38, 0.38, 6), this.color(colors, 0), 1);
+        this.solid(this.polygon(elbow, 0.24, 0.24, 6), this.color(colors, 1), 1);
+
+        // The hand follows the direction of the forearm
+        const direction: number = Math.atan2(wrist[1] - elbow[1], wrist[0] - elbow[0]) + flick;
+        const reachFrom = (point: Point, angle: number, distance: number): Point => [
+            point[0] + Math.cos(angle) * distance,
+            point[1] + Math.sin(angle) * distance,
+        ];
+        const accent: string = this.color(colors, 2);
+
+        [-0.5, -0.18, 0.08, 0.34].forEach((spread: number, i: number) => {
+            const knuckle: Point = reachFrom(wrist, direction + spread * 0.7, 0.42);
+            const joint: Point = reachFrom(knuckle, direction + spread, i === 0 || i === 3 ? 0.24 : 0.32);
+            this.line([wrist, knuckle, joint, reachFrom(joint, direction + spread + flick * 0.6, 0.22)], accent, 0.9);
+        });
+
+        const thumb: Point = reachFrom(wrist, direction + side * 1.1, 0.28);
+        this.line([wrist, thumb, reachFrom(thumb, direction + side * 0.5, 0.26)], accent, 0.9);
+    }
+}
