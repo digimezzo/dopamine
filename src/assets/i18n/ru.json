@@ -554,5 +554,7 @@
     "bit-depth": "Разрядность",
     "channels": "Каналы",
     "mono": "Моно",
-    "stereo": "Стерео"
+    "stereo": "Стерео",
+    "playlist-exists": "There is already a playlist with this name.",
+    "album-spacing": "Album spacing"
 }
