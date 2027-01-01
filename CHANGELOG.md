@@ -72,6 +72,7 @@ eat
 - Artist names are split incorrectly when one artist split exception is part of another (Thank you @vefose)
 - iTunes data and repeated texts are shown the comment field (Thank you @Claniel)
 - Artists with a slash in their name, such as AC/DC, are split when saving a song with an ID3v2.3 tag (Thank you @Claniel)
+- Rating or Loving on Single-Click Playback Plays Song
 
 ## [3.0.14] - 2026-12-23
 
