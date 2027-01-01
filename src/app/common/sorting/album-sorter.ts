@@ -128,6 +128,13 @@ export class AlbumSorter {
         return sorted;
     }
 
+    public sortByDuration(albums: AlbumModel[] | undefined): AlbumModel[] {
+        return sort(albums ?? []).by([
+            { asc: (album) => album.totalDuration },
+            { asc: (album) => album.albumTitle, comparer: new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare },
+        ]);
+    }
+
     public sortByFolder(albums: AlbumModel[] | undefined): AlbumModel[] {
         if (albums == undefined) {
             return [];

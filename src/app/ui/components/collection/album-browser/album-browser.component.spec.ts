@@ -261,6 +261,7 @@ describe('AlbumBrowserComponent', () => {
                 AlbumOrder.byLastPlayed,
                 AlbumOrder.random,
                 AlbumOrder.byFolder,
+                AlbumOrder.byDuration,
             ]);
         });
     });
@@ -640,17 +641,17 @@ describe('AlbumBrowserComponent', () => {
             expect(albums[1].isSelected).toBeTruthy();
         });
 
-        it('should restore folder order on reopening and allow switching back to title order', () => {
+        it.each([AlbumOrder.byFolder, AlbumOrder.byDuration])('should restore order %i on reopening and allow switching back to title order', (order) => {
             albumRowsGetterMock.setup((x) => x.getAlbumRows(It.isAny(), It.isAny(), It.isAny(), It.isAny(), It.isAny())).returns(() => []);
             const component = createComponent();
             component.albums = [];
             component.albumsPersister = new AlbumsAlbumsPersister(settingsMock, loggerMock.object);
-            component.applyAlbumOrder(AlbumOrder.byFolder);
+            component.applyAlbumOrder(order);
 
             const reopened = createComponent();
             reopened.albums = [];
             reopened.albumsPersister = new AlbumsAlbumsPersister(settingsMock, loggerMock.object);
-            expect(reopened.selectedAlbumOrder).toBe(AlbumOrder.byFolder);
+            expect(reopened.selectedAlbumOrder).toBe(order);
 
             reopened.applyAlbumOrder(AlbumOrder.byAlbumTitleAscending);
             expect(reopened.selectedAlbumOrder).toBe(AlbumOrder.byAlbumTitleAscending);

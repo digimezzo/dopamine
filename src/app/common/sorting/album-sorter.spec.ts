@@ -50,6 +50,18 @@ describe('AlbumSorter', () => {
         return new AlbumModel(albumData, translatorServiceMock.object, applicationPathsMock.object);
     }
 
+    it('should sort albums shortest first and break duration ties by title', () => {
+        function album(albumTitle: string, totalDuration: number): AlbumModel {
+            const data = Object.assign(new AlbumData(), { albumTitle, totalDuration });
+            return new AlbumModel(data, translatorServiceMock.object, applicationPathsMock.object);
+        }
+
+        const double = album('Double', 180000);
+        const single = album('Single', 120000);
+        const tied = album('Another single', 120000);
+        expect(albumSorter.sortByDuration([double, single, tied, albumModel1])).toEqual([albumModel1, tied, single, double]);
+    });
+
     beforeEach(() => {
         translatorServiceMock = Mock.ofType<TranslatorServiceBase>();
         applicationPathsMock = Mock.ofType<ApplicationPaths>();

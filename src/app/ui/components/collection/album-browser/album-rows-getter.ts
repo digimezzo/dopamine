@@ -121,6 +121,9 @@ export class AlbumRowsGetter {
             case AlbumOrder.byFolder:
                 sortedAlbums = this.albumSorter.sortByFolder(unsortedAlbums);
                 break;
+            case AlbumOrder.byDuration:
+                sortedAlbums = this.albumSorter.sortByDuration(unsortedAlbums);
+                break;
             case AlbumOrder.random:
                 sortedAlbums = this.shuffler.shuffle(unsortedAlbums);
                 break;

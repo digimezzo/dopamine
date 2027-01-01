@@ -41,6 +41,7 @@ export class QueryParts {
                                                        MAX(t.DateFileCreated) AS dateFileCreated,
                                                        MAX(t.DateAdded) AS dateAdded,
                                                        MAX(t.DateLastPlayed) AS dateLastPlayed,
+                                                       COALESCE(SUM(t.Duration), 0) AS totalDuration,
                                                        SUM(t.PlayCount) AS playCount FROM Track t
                                                        LEFT JOIN AlbumArtwork a ON t.AlbumKey${albumKeyIndex}=a.AlbumKey
                                                        AND TRIM(t.AlbumKey${albumKeyIndex}) <> ''`;

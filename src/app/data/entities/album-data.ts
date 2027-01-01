@@ -10,5 +10,6 @@ export class AlbumData {
     public dateFileCreated: number | undefined;
     public dateAdded: number | undefined;
     public dateLastPlayed: number | undefined;
+    public totalDuration: number;
     public playCount: number | undefined;
 }
