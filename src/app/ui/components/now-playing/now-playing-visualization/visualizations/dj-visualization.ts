@@ -27,6 +27,11 @@ export class DjVisualization implements Visualization {
     // How lively the music is, which decides how big her movements are
     private energy: number = 0;
     private pulse: number = 0;
+    // 0 while the music is soft, 1 when it is going strong
+    private intensity: number = 0;
+    // The loudest recent level, and how hard the recent beats were
+    private loudest: number = 0.6;
+    private punch: number = 0;
     // Polygons which spread from behind her on every beat, each one a number between 0 and 1
     private waves: number[] = [];
     private sinceWave: number = 0;
@@ -50,16 +55,20 @@ export class DjVisualization implements Visualization {
         const position: number = this.beat.position;
         // 1 on the beat, 0 half way to the next one
         const onBeat: number = isDancing ? Math.pow(Math.abs(Math.cos(position * Math.PI)), 3) : 0;
-        const size: number = isDancing ? 0.45 + this.energy : 0;
+        const full: number = isDancing ? (0.45 + this.energy) * this.intensity : 0;
+        const calm: number = isDancing ? 1 - this.intensity : 0;
         // Bends her knees on every beat, and a bit more when it hits hard
-        const dip: number = (onBeat * 0.8 + this.pulse * 0.4) * size;
+        const dip: number = (onBeat * 0.8 + this.pulse * 0.4) * full;
         // From one side to the other every two beats
-        const sway: number = Math.sin(position * Math.PI * 0.5) * size;
+        const sway: number = Math.sin(position * Math.PI * 0.5) * full;
+        // While the music is soft, her hips roll slowly and her torso follows a little later
+        const hipRoll: number = Math.sin(position * Math.PI * 0.25) * calm;
+        const chestRoll: number = Math.sin(position * Math.PI * 0.25 - 1.2) * calm;
 
-        const hips: Point = [sway * 0.6, 0.3 + dip * 0.2];
-        const chest: Point = [sway * 0.25, -3.5 + dip * 0.55];
-        const tilt: number = sway * 0.2;
-        const head: Point = [chest[0] + sway * 0.45, chest[1] - 2.35 + dip * 0.45];
+        const hips: Point = [sway * 0.6 + hipRoll * 0.5, 0.3 + dip * 0.2];
+        const chest: Point = [sway * 0.25 + chestRoll * 0.25, -3.5 + dip * 0.55];
+        const tilt: number = sway * 0.2 + chestRoll * 0.07;
+        const head: Point = [chest[0] + sway * 0.45 + chestRoll * 0.2, chest[1] - 2.35 + dip * 0.45];
 
         this.trail.pop();
         this.trail.unshift(head[0]);
@@ -70,10 +79,10 @@ export class DjVisualization implements Visualization {
 
         this.drawBackdrop(frame, chest);
         this.drawHair(frame, head, tilt);
-        this.drawTorso(frame, hips, chest, head, sway);
+        this.drawTorso(frame, hips, chest, head, sway + chestRoll * 0.5);
         this.drawHead(frame, head, tilt);
         this.drawTable(frame);
-        this.drawArms(frame, chest, sway, dip, isDancing);
+        this.drawArms(frame, chest, sway + chestRoll * 0.5, dip, isDancing);
 
         context.restore();
         fadeBehindTitle(frame);
@@ -92,6 +101,8 @@ export class DjVisualization implements Visualization {
         this.usualBass += (bass - this.usualBass) * (1 - Math.exp(-elapsed / 0.6));
         this.pulse = Math.max(hit, this.pulse * Math.exp(-elapsed / 0.2));
 
+        this.followIntensity(frame, isDancing);
+
         if (isPaused) {
             return;
         }
@@ -104,6 +115,21 @@ export class DjVisualization implements Visualization {
         }
 
         this.waves = this.waves.map((age: number) => age + elapsed * 0.7).filter((age: number) => age < 1);
+    }
+
+    // Loud compared to the rest of what was heard, and with a clear beat
+    private followIntensity({ bass, bands, elapsed }: VisualizationFrame, isDancing: boolean): void {
+        const loudness: number = VisualizationMath.average(bands, 0, 40);
+        const ramp = (value: number, from: number, to: number): number => Math.min(1, Math.max(0, (value - from) / (to - from)));
+
+        this.loudest = Math.max(loudness, 0.6, this.loudest * Math.exp(-elapsed / 60));
+        // usualBass has already moved towards this frame, which is small enough to ignore
+        this.punch = Math.max(bass - this.usualBass, this.punch * Math.exp(-elapsed / 1.5));
+
+        const target: number = isDancing ? ramp(loudness / this.loudest, 0.65, 0.9) * ramp(this.punch, 0.03, 0.12) : 0;
+        // She picks up quicker than she calms down
+        const time: number = target > this.intensity ? 0.8 : 2;
+        this.intensity += (target - this.intensity) * (1 - Math.exp(-elapsed / time));
     }
 
     private toScreen([x, y]: Point): [number, number] {
@@ -238,8 +264,7 @@ export class DjVisualization implements Visualization {
         const hipLeft: Point = [hips[0] - 1.3, hips[1]];
         const hipRight: Point = [hips[0] + 1.3, hips[1]];
         const collar: Point = [chest[0], chest[1] - 0.45];
-        const heart: Point = [chest[0], chest[1] + 0.35];
-        const navel: Point = [(chest[0] + hips[0]) / 2, chest[1] + 2.35];
+        const middle: number = (chest[0] + hips[0]) / 2;
 
         this.line([[head[0] - 0.3, head[1] + 0.75], neckLeft], main);
         this.line([[head[0] + 0.3, head[1] + 0.75], neckRight], main);
@@ -249,18 +274,71 @@ export class DjVisualization implements Visualization {
             1.3,
         );
 
-        // The facets
-        const facets: Point[][] = [
-            [shoulderLeft, collar, shoulderRight],
-            [shoulderLeft, heart, shoulderRight],
-            [collar, heart],
-            [ribLeft, heart, ribRight],
-            [ribLeft, navel, ribRight],
-            [heart, navel],
-            [waistLeft, navel, waistRight],
-            [hipLeft, navel, hipRight],
+        const clothes: string = this.color(colors, 2);
+
+        // Crop top, with a scooped neckline and a band along the bottom
+        const hemLeft: Point = [chest[0] - 1.03, chest[1] + 1.2];
+        const hemRight: Point = [chest[0] + 1.03, chest[1] + 1.2];
+        const neckline: Point[] = [
+            neckRight,
+            [chest[0] + 0.3, chest[1] - 0.6],
+            [chest[0], chest[1] - 0.47],
+            [chest[0] - 0.3, chest[1] - 0.6],
+            neckLeft,
         ];
-        facets.forEach((points: Point[]) => this.line(points, this.color(colors, 1), 0.6, 0.55));
+        this.solid([...neckline, shoulderLeft, ribLeft, hemLeft, hemRight, ribRight, shoulderRight], clothes);
+        this.line(
+            [
+                [hemLeft[0] - 0.02, hemLeft[1] - 0.2],
+                [hemRight[0] + 0.02, hemRight[1] - 0.2],
+            ],
+            clothes,
+            0.6,
+            0.7,
+        );
+
+        // Bare midriff
+        this.line(
+            [
+                [middle, chest[1] + 1.65],
+                [middle, chest[1] + 1.8],
+            ],
+            main,
+            0.6,
+            0.7,
+        );
+
+        // Skirt, which flares out from a waistband and disappears behind the decks
+        const beltLeft: Point = [middle - 0.86, chest[1] + 2.1];
+        const beltRight: Point = [middle + 0.86, chest[1] + 2.1];
+        const skirtLeft: Point = [hips[0] - 2, hips[1] + 0.4];
+        const skirtRight: Point = [hips[0] + 2, hips[1] + 0.4];
+        this.solid(
+            [beltLeft, beltRight, [hips[0] + 1.45, hips[1] - 0.6], skirtRight, skirtLeft, [hips[0] - 1.45, hips[1] - 0.6]],
+            clothes,
+            1.3,
+        );
+        this.line(
+            [
+                [beltLeft[0] - 0.08, beltLeft[1] + 0.24],
+                [beltRight[0] + 0.08, beltRight[1] + 0.24],
+            ],
+            clothes,
+            0.7,
+        );
+
+        // Pleats
+        for (const pleat of [-0.6, -0.2, 0.2, 0.6]) {
+            this.line(
+                [
+                    [middle + pleat * 0.9, beltLeft[1] + 0.24],
+                    [hips[0] + pleat * 2.2, skirtLeft[1]],
+                ],
+                clothes,
+                0.5,
+                0.55,
+            );
+        }
     }
 
     private drawHead({ colors }: VisualizationFrame, head: Point, tilt: number): void {
@@ -425,10 +503,10 @@ export class DjVisualization implements Visualization {
         const mixer: Point = [1.4 + slow * 0.25, -0.5 + wave * 0.15];
         const moves: [Point, Point][] = [
             [leftDeck, rightDeck],
-            // Flying: both arms stretched out, with a wave running from one hand to the other
+            // Arm wave: elbows low and hands held out flat, with a wave running from one arm to the other
             [
-                [chest[0] - 5.7, chest[1] - 0.2],
-                [chest[0] + 5.7, chest[1] - 0.2],
+                [chest[0] - 4.4, chest[1] + 0.5],
+                [chest[0] + 4.4, chest[1] + 0.5],
             ],
             // One hand in the air
             [leftDeck, [3.1 + slow * 0.3, -7 + dip * 1.1]],
@@ -441,7 +519,16 @@ export class DjVisualization implements Visualization {
                 [2.9 + dip * 0.6, -6.6 + dip * 0.9],
             ],
         ];
-        const [leftTarget, rightTarget] = moves[move];
+        // While the music is soft, her arms stay along her body and move only a little
+        const drift: number = Math.sin(position * Math.PI * 0.25 - 2);
+        const resting: Point[] = [
+            [-2.7 + drift * 0.3, -0.35],
+            [2.7 + drift * 0.3, -0.35],
+        ];
+        const [leftTarget, rightTarget] = moves[move].map(([x, y]: Point, i: number): Point => [
+            resting[i][0] + (x - resting[i][0]) * this.intensity,
+            resting[i][1] + (y - resting[i][1]) * this.intensity,
+        ]);
         const blend: number = 1 - Math.exp(-frame.elapsed / 0.11);
 
         for (const [hand, target] of [
@@ -452,9 +539,9 @@ export class DjVisualization implements Visualization {
             hand[1] += (target[1] - hand[1]) * blend;
         }
 
-        this.glide += ((move === waveMove ? 1 : 0) - this.glide) * (1 - Math.exp(-frame.elapsed / 0.25));
+        this.glide += ((move === waveMove ? this.intensity : 0) - this.glide) * (1 - Math.exp(-frame.elapsed / 0.25));
 
-        const flick: number = isDancing ? wave * 0.35 : 0;
+        const flick: number = isDancing ? wave * 0.35 * this.intensity : 0;
         this.drawArm(frame, chest, sway, this.left, -1, flick);
         this.drawArm(frame, chest, sway, this.right, 1, -flick);
     }
@@ -479,28 +566,29 @@ export class DjVisualization implements Visualization {
             (shoulder[1] + wrist[1]) / 2 + (dx / length) * bend * sign,
         ];
 
-        // Where the wave has got to: -3 is the tip of her left hand and 3 that of her right hand
-        const ripple = (place: number): number => Math.sin(this.beat.position * Math.PI - place * 0.9) * 0.6;
-        const rise = (step: number): number => ripple(side * step) - ripple(0);
+        // The wave starts in her left arm and reaches the elbow, wrist and fingers of each arm one after the other
+        const ripple = (place: number): number => Math.sin(this.beat.position * Math.PI - side * place * 0.8);
 
         if (this.glide > 0.001) {
             const mix = (from: Point, to: Point): Point => [
                 from[0] + (to[0] - from[0]) * this.glide,
                 from[1] + (to[1] - from[1]) * this.glide,
             ];
-            const along = (from: Point, height: number): Point => [
-                from[0] + side * Math.sqrt(Math.max(0, bone * bone - (height - from[1]) ** 2)),
-                height,
+            // Angles are measured from horizontal, pointing away from her body. Positive is down.
+            const along = (from: Point, angle: number): Point => [
+                from[0] + side * Math.cos(angle) * bone,
+                from[1] + Math.sin(angle) * bone,
             ];
-            const flyingElbow: Point = along(shoulder, shoulder[1] + rise(1));
-            elbow = mix(elbow, flyingElbow);
-            wrist = mix(wrist, along(flyingElbow, shoulder[1] + rise(2)));
+            // The upper arm always points down and the forearm up, so that her elbow stays bent in a V
+            const vElbow: Point = along(shoulder, 1 + ripple(1) * 0.18);
+            elbow = mix(elbow, vElbow);
+            wrist = mix(wrist, along(vElbow, -0.55 + ripple(2) * 0.3));
         }
 
         const upper: number = Math.atan2(elbow[1] - shoulder[1], elbow[0] - shoulder[0]);
         const fore: number = Math.atan2(wrist[1] - elbow[1], wrist[0] - elbow[0]);
         // The hand follows the direction of the forearm
-        const level: number = Math.atan2(rise(3) - rise(2), side);
+        const level: number = (side > 0 ? 0 : Math.PI) + side * ripple(3) * 0.2; // nearly horizontal
         const resting: number = fore + flick * (1 - low);
         const direction: number = resting + Math.atan2(Math.sin(level - resting), Math.cos(level - resting)) * this.glide;
 
@@ -527,8 +615,8 @@ export class DjVisualization implements Visualization {
         ];
 
         // Her thumbs point inwards
-        // With her arms stretched out, they are on top
-        const thumb: number = this.glide > 0.5 ? -side : Math.sin(direction) * side >= 0 ? 1 : -1;
+        // During the arm wave, her palms face down, so they are underneath
+        const thumb: number = this.glide > 0.5 ? side : Math.sin(direction) * side >= 0 ? 1 : -1;
         const hand: [number, number][] = [
             [0.2, 0.18],
             [0.46, 0.4],
