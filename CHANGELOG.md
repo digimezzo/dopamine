@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The artists and genres panes can be made narrower
 
-## [3.1.0] - 2026-12-31
+## [3.1.0] - 2027-01-01
 
 ### Added
 
@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pressing delete button on keyboard allows deleting from queue
 - Keyboard shortcuts for previous and next song (Ctrl/Cmd + Left and Ctrl/Cmd + Right by default)
 - Sort Albums by recent activity, which combines recently added and recently played albums
+- Margin between albums can be configured
 
 ### Changed
 
@@ -49,6 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Last.fm made its API a paid feature on December 1st, 2026, so downloading artist information and album covers from Last.fm now requires your own API key. If you have Last.fm Pro, you can add it under the online settings. Scrobbling still works without a key.
 - Improve the security and reliability of Last.fm and ListenBrainz scrobbling (Thank you @Jasco4)
 - Love is now enabled by default and a "Loved songs" playlists is created by default when loving the first song (this behaviour can be disabled in the settings)
+- Left panes have a narrower minimum width
 
 ### Fixed
 
