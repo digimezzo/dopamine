@@ -3,16 +3,6 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
-
-### Added
-
-- Album spacing can be reduced from the album size popup
-
-### Changed
-
-- The artists and genres panes can be made narrower
-
 ## [3.1.0] - 2027-01-01
 
 ### Added
@@ -39,18 +29,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pressing delete button on keyboard allows deleting from queue
 - Keyboard shortcuts for previous and next song (Ctrl/Cmd + Left and Ctrl/Cmd + Right by default)
 - Sort Albums by recent activity, which combines recently added and recently played albums
-- Margin between albums can be configured
+- Album spacing can be reduced from the album size popup
 
 ### Changed
 
 - Refreshing the collection is faster when many songs need updating (Thank you @Jasco4)
+- Updated the Russian translation (Thank you @MedicalJewel105)
 - Updated the Vietnamese translation (Thank you @honhatduy)
 - The notification bar is now a toast
 - Playback queue can be pinned and allows dropping files from the operating system
 - Last.fm made its API a paid feature on December 1st, 2026, so downloading artist information and album covers from Last.fm now requires your own API key. If you have Last.fm Pro, you can add it under the online settings. Scrobbling still works without a key.
 - Improve the security and reliability of Last.fm and ListenBrainz scrobbling (Thank you @Jasco4)
 - Love is now enabled by default and a "Loved songs" playlists is created by default when loving the first song (this behaviour can be disabled in the settings)
-- Left panes have a narrower minimum width
+- The artists, genres and playlist folders panes can be made narrower
 
 ### Fixed
 
