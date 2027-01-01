@@ -308,7 +308,7 @@ export class NowPlayingVisualizationComponent implements OnInit, AfterViewInit, 
         this.fade = this.reduceMotion ? 1 : Math.min(1, this.fade + elapsed / 0.4);
         canvas.style.opacity = `${this.fade}`;
 
-        const colors: string[] = this.getColors();
+        const colors: string[] = this.getVisualizationColors();
 
         this.selected.draw({
             context,
@@ -345,6 +345,17 @@ export class NowPlayingVisualizationComponent implements OnInit, AfterViewInit, 
         const accentColor: string = `rgb(${accent.red}, ${accent.green}, ${accent.blue})`;
 
         return [this.getThemeColor('--theme-primary-color', accentColor), this.getThemeColor('--theme-secondary-color', accentColor)];
+    }
+
+    // Mina needs three colors: one for herself, one for her decks and one for her clothes
+    private getVisualizationColors(): string[] {
+        const colors: string[] = this.getColors();
+
+        if (this.selected.id !== 'dj' || colors.length >= 3) {
+            return colors;
+        }
+
+        return [colors[0], colors[1] ?? colors[0], this.getThemeColor('--theme-primary-text', '#fff')];
     }
 
     private getThemeColor(name: string, fallback: string): string {
