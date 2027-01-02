@@ -107,6 +107,7 @@ import { PlaylistTrackBrowserComponent } from './ui/components/collection/collec
 import { PlaylistsPersister } from './ui/components/collection/collection-playlists/playlists-persister';
 import { PlaylistsTracksPersister } from './ui/components/collection/collection-playlists/playlists-tracks-persister';
 import { CollectionTracksTableHeaderComponent } from './ui/components/collection/collection-tracks/collection-tracks-table/collection-tracks-table-header/collection-tracks-table-header.component';
+import { TrackArtworkComponent } from './ui/components/collection/collection-tracks/collection-tracks-table/track-artwork.component';
 import { CollectionTracksTableComponent } from './ui/components/collection/collection-tracks/collection-tracks-table/collection-tracks-table.component';
 import { CollectionTracksComponent } from './ui/components/collection/collection-tracks/collection-tracks.component';
 import { CollectionComponent } from './ui/components/collection/collection.component';
@@ -561,6 +562,7 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         MatBottomSheetModule,
         DragDropModule,
         OverlayModule,
+        TrackArtworkComponent,
         HammerModule,
         FormsModule,
         ReactiveFormsModule,

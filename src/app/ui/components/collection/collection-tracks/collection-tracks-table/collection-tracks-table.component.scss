@@ -41,3 +41,9 @@ td:last-child {
     border-bottom-right-radius: 6px;
     border-top-right-radius: 6px;
 }
+
+.track-title-with-artwork {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}

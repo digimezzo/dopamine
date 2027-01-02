@@ -1,0 +1,21 @@
+:host {
+    display: grid;
+    place-items: center;
+    flex: 0 0 22px;
+    height: 22px;
+}
+
+img {
+    width: 22px;
+    height: 22px;
+    object-fit: cover;
+    border-radius: 3px;
+}
+
+.track-artwork-preview {
+    width: 180px;
+    height: 180px;
+    object-fit: contain;
+    pointer-events: none;
+    border-radius: 6px;
+}

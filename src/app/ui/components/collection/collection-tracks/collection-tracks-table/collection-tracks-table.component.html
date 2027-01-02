@@ -156,8 +156,9 @@
         (contextmenu)="onTrackContextMenu($event, track)"
         >
         <td>
-          <div class="ellipsis" [ngClass]="{ 'accent-color': track.isPlaying }">
-            {{ track.title }}
+          <div class="track-title-with-artwork">
+            <app-track-artwork [track]="track"></app-track-artwork>
+            <div class="ellipsis" [ngClass]="{ 'accent-color': track.isPlaying }">{{ track.title }}</div>
           </div>
         </td>
         <td class="w-48px">

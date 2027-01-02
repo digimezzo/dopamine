@@ -1,0 +1,27 @@
+@if (url()) {
+    <img
+        cdkOverlayOrigin
+        #origin="cdkOverlayOrigin"
+        [src]="url()"
+        alt=""
+        draggable="false"
+        (mouseenter)="preview.set(true)"
+        (mouseleave)="preview.set(false)"
+        (error)="preview.set(false); url.set('')"
+    />
+    @if (preview()) {
+        <ng-template
+            cdkConnectedOverlay
+            [cdkConnectedOverlayOrigin]="origin"
+            [cdkConnectedOverlayOpen]="true"
+            [cdkConnectedOverlayScrollStrategy]="closeOnScroll"
+            [cdkConnectedOverlayOffsetY]="4"
+            [cdkConnectedOverlayPush]="true"
+            (detach)="preview.set(false)"
+        >
+            <img class="track-artwork-preview" [src]="url()" alt="" />
+        </ng-template>
+    }
+} @else {
+    <i class="las la-music"></i>
+}

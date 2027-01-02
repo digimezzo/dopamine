@@ -1,4 +1,5 @@
 import { Component, Input, OnDestroy, OnInit, ViewEncapsulation, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
+import { TrackArtworkService } from './track-artwork.service';
 import { Subscription } from 'rxjs';
 import { Logger } from '../../../../../common/logger';
 import { PlaybackStarted } from '../../../../../services/playback/playback-started';
@@ -32,7 +33,7 @@ import { SettingsBase } from '../../../../../common/settings/settings.base';
     host: { style: 'display: block' },
     templateUrl: './collection-tracks-table.component.html',
     styleUrls: ['./collection-tracks-table.component.scss'],
-    providers: [SelectionWatcher],
+    providers: [SelectionWatcher, TrackArtworkService],
     encapsulation: ViewEncapsulation.None,
     standalone: false
 })
