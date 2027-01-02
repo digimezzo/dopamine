@@ -39,13 +39,13 @@ describe('ShortcutSettingsComponent', () => {
 
     it('rejects a conflicting shortcut and leaves the previous assignment intact', () => {
         press({ code: 'F5', key: 'F5' });
-        expect(settings.searchShortcut).toBe('Ctrl+KeyS');
+        expect(settings.searchShortcut).toBe('Ctrl+KeyF');
         expect(component.error).toBe('shortcut-conflict');
     });
 
     it('rejects a shortcut already assigned to a seek action', () => {
         press({ code: 'ArrowRight', key: 'ArrowRight' });
-        expect(settings.searchShortcut).toBe('Ctrl+KeyS');
+        expect(settings.searchShortcut).toBe('Ctrl+KeyF');
         expect(component.error).toBe('shortcut-conflict');
     });
 
@@ -65,10 +65,10 @@ describe('ShortcutSettingsComponent', () => {
 
     it('rejects unmodified typing keys and permits tab to leave the field', () => {
         press({ code: 'KeyA', key: 'A', shiftKey: true });
-        expect(settings.searchShortcut).toBe('Ctrl+KeyS');
+        expect(settings.searchShortcut).toBe('Ctrl+KeyF');
         expect(component.error).toBe('shortcut-invalid');
         press({ code: 'KeyQ', key: 'a', ctrlKey: true });
-        expect(settings.searchShortcut).toBe('Ctrl+KeyS');
+        expect(settings.searchShortcut).toBe('Ctrl+KeyF');
         expect(component.error).toBe('shortcut-invalid');
         expect(press({ code: 'Tab', key: 'Tab' }).defaultPrevented).toBe(false);
     });
@@ -76,6 +76,6 @@ describe('ShortcutSettingsComponent', () => {
     it('cancels recording on Escape', () => {
         press({ code: 'Escape', key: 'Escape' });
         expect(document.activeElement).not.toBe(input);
-        expect(settings.searchShortcut).toBe('Ctrl+KeyS');
+        expect(settings.searchShortcut).toBe('Ctrl+KeyF');
     });
 });

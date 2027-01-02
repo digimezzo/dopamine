@@ -74,7 +74,7 @@ describe('SearchBoxComponent', () => {
     describe('handleKeyboardEvent', () => {
         it('uses the configured shortcut instead of the default', () => {
             settings.searchShortcut = 'Alt+KeyS';
-            const oldShortcut = new KeyboardEvent('keydown', { code: 'KeyS', key: 's', ctrlKey: true });
+            const oldShortcut = new KeyboardEvent('keydown', { code: 'KeyF', key: 'f', ctrlKey: true });
             const newShortcut = new KeyboardEvent('keydown', { code: 'KeyS', key: 's', altKey: true, cancelable: true });
 
             component.handleKeyboardEvent(oldShortcut);
@@ -131,7 +131,24 @@ describe('SearchBoxComponent', () => {
             appSearchBoxMock.verify((x) => x.focus(), Times.never());
         });
 
-        it('should not blur appSearchBox on non-Escape', () => {
+        it('leaves search on Enter without clearing the query', () => {
+            documentProxyMock.setup((x) => x.getActiveElement()).returns(() => appSearchBoxMock.object);
+            const event = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true });
+
+            component.handleKeyboardEvent(event);
+
+            expect(event.defaultPrevented).toBe(true);
+            appSearchBoxMock.verify((x) => x.blur(), Times.once());
+            searchServiceMock.verify((x) => (x.searchText = ''), Times.never());
+        });
+
+        it('keeps focus when Enter confirms text composition', () => {
+            documentProxyMock.setup((x) => x.getActiveElement()).returns(() => appSearchBoxMock.object);
+            component.handleKeyboardEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true }));
+            appSearchBoxMock.verify((x) => x.blur(), Times.never());
+        });
+
+        it('keeps focus while typing', () => {
             // Arrange
             documentProxyMock.setup((x) => x.getActiveElement()).returns(() => appSearchBoxMock.object);
 
@@ -167,12 +184,12 @@ describe('SearchBoxComponent', () => {
             appSearchBoxMock.verify((x) => x.focus(), Times.never());
         });
 
-        it('should focus appSearchBox on Ctrl+KeyS', () => {
+        it('should focus appSearchBox on Ctrl+KeyF', () => {
             // Arrange
             documentProxyMock.setup((x) => x.getActiveElement()).returns(() => null);
 
             const event = new KeyboardEvent('keydown', {
-                code: 'KeyS', key: 's',
+                code: 'KeyF', key: 'f',
                 ctrlKey: true,
                 metaKey: false,
                 shiftKey: false,
@@ -190,12 +207,12 @@ describe('SearchBoxComponent', () => {
             appSearchBoxMock.verify((x) => x.select(), Times.once());
         });
 
-        it('should focus appSearchBox on Meta+KeyS (macOS)', () => {
+        it('should focus appSearchBox on Meta+KeyF (macOS)', () => {
             // Arrange
             documentProxyMock.setup((x) => x.getActiveElement()).returns(() => null);
 
             const event = new KeyboardEvent('keydown', {
-                code: 'KeyS', key: 's',
+                code: 'KeyF', key: 'f',
                 ctrlKey: false,
                 metaKey: true,
                 shiftKey: false,
@@ -213,12 +230,12 @@ describe('SearchBoxComponent', () => {
             appSearchBoxMock.verify((x) => x.select(), Times.once());
         });
 
-        it('should select text in appSearchBox on Ctrl+KeyS if appSearchBox is active', () => {
+        it('should select text in appSearchBox on Ctrl+KeyF if appSearchBox is active', () => {
             // Arrange
             documentProxyMock.setup((x) => x.getActiveElement()).returns(() => appSearchBoxMock.object);
 
             const event = new KeyboardEvent('keydown', {
-                code: 'KeyS', key: 's',
+                code: 'KeyF', key: 'f',
                 ctrlKey: true,
                 metaKey: false,
                 shiftKey: false,
@@ -236,12 +253,12 @@ describe('SearchBoxComponent', () => {
             appSearchBoxMock.verify((x) => x.select(), Times.once());
         });
 
-        it('should select text in appSearchBox on Meta+KeyS (macOS) if appSearchBox is active', () => {
+        it('should select text in appSearchBox on Meta+KeyF (macOS) if appSearchBox is active', () => {
             // Arrange
             documentProxyMock.setup((x) => x.getActiveElement()).returns(() => appSearchBoxMock.object);
 
             const event = new KeyboardEvent('keydown', {
-                code: 'KeyS', key: 's',
+                code: 'KeyF', key: 'f',
                 ctrlKey: false,
                 metaKey: true,
                 shiftKey: false,
@@ -264,7 +281,7 @@ describe('SearchBoxComponent', () => {
             documentProxyMock.setup((x) => x.getActiveElement()).returns(() => null);
 
             const event = new KeyboardEvent('keydown', {
-                code: 'KeyS', key: 's',
+                code: 'KeyF', key: 'f',
                 ctrlKey: true,
                 metaKey: false,
                 shiftKey: true,
@@ -286,7 +303,7 @@ describe('SearchBoxComponent', () => {
             documentProxyMock.setup((x) => x.getActiveElement()).returns(() => null);
 
             const event = new KeyboardEvent('keydown', {
-                code: 'KeyS', key: 's',
+                code: 'KeyF', key: 'f',
                 ctrlKey: false,
                 metaKey: true,
                 shiftKey: true,
@@ -308,7 +325,7 @@ describe('SearchBoxComponent', () => {
             documentProxyMock.setup((x) => x.getActiveElement()).returns(() => null);
 
             const event = new KeyboardEvent('keydown', {
-                code: 'KeyS', key: 's',
+                code: 'KeyF', key: 'f',
                 ctrlKey: true,
                 metaKey: false,
                 shiftKey: false,
@@ -330,7 +347,7 @@ describe('SearchBoxComponent', () => {
             documentProxyMock.setup((x) => x.getActiveElement()).returns(() => null);
 
             const event = new KeyboardEvent('keydown', {
-                code: 'KeyS', key: 's',
+                code: 'KeyF', key: 'f',
                 ctrlKey: false,
                 metaKey: true,
                 shiftKey: false,
@@ -352,7 +369,7 @@ describe('SearchBoxComponent', () => {
             documentProxyMock.setup((x) => x.getActiveElement()).returns(() => null);
 
             const event = new KeyboardEvent('keydown', {
-                code: 'KeyS', key: 's',
+                code: 'KeyF', key: 'f',
                 ctrlKey: true,
                 metaKey: false,
                 shiftKey: true,
@@ -374,7 +391,7 @@ describe('SearchBoxComponent', () => {
             documentProxyMock.setup((x) => x.getActiveElement()).returns(() => null);
 
             const event = new KeyboardEvent('keydown', {
-                code: 'KeyS', key: 's',
+                code: 'KeyF', key: 'f',
                 ctrlKey: false,
                 metaKey: true,
                 shiftKey: true,
@@ -440,7 +457,7 @@ describe('SearchBoxComponent', () => {
             documentProxyMock.setup((x) => x.getActiveElement()).returns(() => null);
 
             const event = new KeyboardEvent('keydown', {
-                code: 'KeyS', key: 's',
+                code: 'KeyF', key: 'f',
                 ctrlKey: false,
                 metaKey: false,
                 shiftKey: false,

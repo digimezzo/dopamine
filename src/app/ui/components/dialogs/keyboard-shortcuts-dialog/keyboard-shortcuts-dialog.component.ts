@@ -14,23 +14,19 @@ export class KeyboardShortcutsDialogComponent {
 
     public constructor(settings: SettingsBase, translator: TranslatorServiceBase) {
         const bindings = [
-            ['Ctrl+Shift+← / →', 'shortcut-headers'],
-            ['Ctrl+← / →', 'shortcut-sections'],
-            ['Ctrl+↓ / ↑', 'shortcut-player-focus'],
-            ['Ctrl+Q', 'playback-queue'],
-            ['Ctrl+J', 'jump-to-playing-song'],
+            ['Ctrl/Cmd+Shift+← / →', 'shortcut-headers'],
+            ['Ctrl/Cmd+← / →', 'shortcut-sections'],
+            ['Ctrl/Cmd+↓ / ↑', 'shortcut-player-focus'],
+            ['Ctrl/Cmd+Q', 'playback-queue'],
+            ['Ctrl/Cmd+J', 'jump-to-playing-song'],
             [KeyboardShortcut.format(settings.searchShortcut), 'shortcut-search'],
-            ['Ctrl+F', 'now-playing'],
-            ['Ctrl+Space', 'play', 'pause'],
+            ['Alt+F / F11', 'now-playing'],
+            ['Ctrl/Cmd+Space', 'play', 'pause'],
             ['Shift+← / →', 'previous', 'next'],
-            [KeyboardShortcut.format(settings.previousTrackShortcut), 'shortcut-previous-song'],
-            [KeyboardShortcut.format(settings.nextTrackShortcut), 'shortcut-next-song'],
-            ['Ctrl+L', 'shortcut-repeat-one'],
-            ['Ctrl+R', 'shuffle'],
-            ['Ctrl+M', 'mute', 'unmute'],
-            ['Ctrl+Shift+↑ / ↓', 'volume'],
-            [KeyboardShortcut.format(settings.skipBackwardShortcut), 'shortcut-skip-back-10-seconds'],
-            [KeyboardShortcut.format(settings.skipForwardShortcut), 'shortcut-skip-forward-10-seconds'],
+            ['Ctrl/Cmd+L', 'shortcut-repeat-one'],
+            ['Ctrl/Cmd+R', 'shuffle'],
+            ['Ctrl/Cmd+M', 'mute', 'unmute'],
+            ['Ctrl/Cmd+Shift+↑ / ↓', 'volume'],
             [KeyboardShortcut.format(settings.refreshCollectionShortcut), 'refresh'],
             ['Shift+F10', 'shortcut-context-menu'],
             ['Esc', 'close'],
@@ -43,7 +39,7 @@ export class KeyboardShortcutsDialogComponent {
     }
 
     public get matches(): { keys: string; action: string }[] {
-        const query = this.query.toLowerCase().replace(/\s/g, '');
+        const query = this.query.toLowerCase().replace(/\s/g, '').replace('ctrl+', 'ctrl/cmd+');
         return this.shortcuts.filter(({ keys, action }) => (keys + action).toLowerCase().replace(/\s/g, '').includes(query));
     }
 }

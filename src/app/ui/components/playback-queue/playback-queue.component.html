@@ -93,7 +93,7 @@
       >
         <app-track
           [track]="track"
-          (dblclick)="this.playbackService.playQueuedTrackAsync(track)"
+          (dblclick)="playQueuedTrackAsync(track, $event)"
           (contextmenu)="onTrackContextMenu($event, track)"
         ></app-track>
       </div>

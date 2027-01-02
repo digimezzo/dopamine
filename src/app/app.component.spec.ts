@@ -379,6 +379,27 @@ describe('AppComponent', () => {
             }
         });
 
+        it('supports Command on macOS and leaves the Windows key alone', () => {
+            const platform = jest.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel');
+            const playback = { volume: 0.5, toggleMute: jest.fn() };
+            const app = createComponent(playback as unknown as PlaybackService);
+            const press = (key: string, shiftKey = false): void => {
+                app.handleKeyboardEvent(new KeyboardEvent('keydown', { key, metaKey: true, shiftKey }));
+            };
+            try {
+                press('m');
+                press('ArrowUp', true);
+                press(' ');
+                expect(playback.volume).toBe(0.55);
+                coordinatorMock.verify((service) => service.togglePlaybackAsync(), Times.once());
+                platform.mockReturnValue('Win32');
+                press('m');
+                expect(playback.toggleMute).toHaveBeenCalledTimes(1);
+            } finally {
+                platform.mockRestore();
+            }
+        });
+
         it('toggles mute once and changes volume by five percentage points', () => {
             const playback = { volume: 0.5, toggleMute: jest.fn() };
             const app = createComponent(playback as unknown as PlaybackService);
@@ -455,6 +476,29 @@ describe('AppComponent', () => {
             coordinatorMock.verify((service) => service.playNextAsync(), Times.once());
         });
 
+        it.each(['app-collection-playback-pane', 'app-now-playing-playback-pane'])('controls volume and playback on %s', (tag) => {
+            const playback = { volume: 0.5 };
+            const app = createComponent(playback as unknown as PlaybackService);
+            const page = document.createElement(tag === 'app-collection-playback-pane' ? 'app-collection' : 'app-now-playing');
+            const player = document.createElement(tag);
+            page.append(player);
+            document.body.append(page);
+            page.addEventListener('keydown', (event) => app.handleKeyboardEvent(event));
+            try {
+                page.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', ctrlKey: true }));
+                expect(document.activeElement).toBe(player);
+                const press = (key: string): boolean => player.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+                expect(press('ArrowUp')).toBe(false);
+                expect(playback.volume).toBe(0.55);
+                expect(press('ArrowDown')).toBe(false);
+                expect(playback.volume).toBe(0.5);
+                expect(press(' ')).toBe(false);
+                coordinatorMock.verify((service) => service.togglePlaybackAsync(), Times.once());
+            } finally {
+                page.remove();
+            }
+        });
+
         it('cycles visible headers and focuses the next collection pane and player', () => {
             const app = createComponent();
             const collection = document.createElement('app-collection');
@@ -479,7 +523,7 @@ describe('AppComponent', () => {
                 press('ArrowRight');
                 expect(document.activeElement).toBe(buttons[1]);
                 press('ArrowDown');
-                expect(document.activeElement).toBe(buttons[2]);
+                expect(document.activeElement).toBe(collection.querySelector('app-collection-playback-pane'));
                 press('ArrowUp');
                 expect(document.activeElement).toBe(buttons[1]);
             } finally {
@@ -589,13 +633,17 @@ describe('AppComponent', () => {
             playbackServiceMock.verify((x) => x.skipBySecondsAsync(It.isAny()), Times.never());
         });
 
-        it('toggles between the collection and Now Playing with Ctrl+F', () => {
+        it.each([
+            { key: 'f', altKey: true },
+            { key: 'F11', altKey: false },
+        ])('toggles between the collection and Now Playing once per press of $key with altKey=$altKey', ({ key, altKey }) => {
             const app = createComponent();
             for (const tag of ['app-collection', 'app-now-playing']) {
                 const page = document.createElement(tag);
                 document.body.append(page);
                 try {
-                    app.handleKeyboardEvent(new KeyboardEvent('keydown', { key: 'f', ctrlKey: true }));
+                    app.handleKeyboardEvent(new KeyboardEvent('keydown', { key, altKey }));
+                    app.handleKeyboardEvent(new KeyboardEvent('keydown', { key, altKey, repeat: true }));
                 } finally {
                     page.remove();
                 }

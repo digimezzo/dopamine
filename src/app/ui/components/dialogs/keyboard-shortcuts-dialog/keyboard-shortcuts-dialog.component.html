@@ -1,5 +1,5 @@
 <app-dialog-header icon="las la-keyboard" title="{{ 'keyboard-shortcuts' | translate }}"></app-dialog-header>
-<mat-dialog-content>
+<mat-dialog-content (keydown)="$event.key === 'Enter' && !$event.isComposing && closeButton.click()">
     <mat-form-field class="w-100">
         <mat-label>{{ 'shortcut-search' | translate }}</mat-label>
         <input matInput cdkFocusInitial [(ngModel)]="query" />
@@ -14,5 +14,5 @@
     }
 </mat-dialog-content>
 <mat-dialog-actions>
-    <button type="button" mat-dialog-close class="accent-color">{{ 'close' | translate }}</button>
+    <button #closeButton type="button" mat-dialog-close class="accent-color px-3 py-1" style="background: transparent; border: 1px solid var(--theme-button-border); border-radius: 30px; cursor: pointer">{{ 'close' | translate }}</button>
 </mat-dialog-actions>

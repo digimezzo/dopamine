@@ -91,6 +91,13 @@ export class PlaybackQueueComponent implements OnInit, OnDestroy {
         return !this.isDocked && (this.router.url.startsWith('/collection') || this.router.url.startsWith('/nowplaying'));
     }
 
+    public async playQueuedTrackAsync(track: TrackModel, event: MouseEvent): Promise<void> {
+        await this.playbackService.playQueuedTrackAsync(track);
+        if (!event.isTrusted && !this.isDocked) {
+            await this.drawer?.close();
+        }
+    }
+
     public pin(): void {
         this.dockService.pin();
         void this.drawer?.close();

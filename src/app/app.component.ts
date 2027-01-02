@@ -44,6 +44,7 @@ import { PlaybackService } from './services/playback/playback.service';
     standalone: false
 })
 export class AppComponent implements OnInit {
+    private readonly playerSelector = 'app-collection-playback-pane, app-now-playing-playback-pane';
     private lastPageFocus?: HTMLElement;
     private subscription: Subscription = new Subscription();
 
@@ -90,16 +91,17 @@ export class AppComponent implements OnInit {
         }
 
         if (event.key === ' ' || event.code === 'Space') {
-            if (event.shiftKey || event.altKey || event.metaKey || document.querySelector('mat-dialog-container, [role="menu"]')) {
+            const modified = this.hasControlModifier(event);
+            if (event.shiftKey || event.altKey || (event.metaKey && !modified) || document.querySelector('mat-dialog-container, [role="menu"]')) {
                 return;
             }
 
-            if (!event.ctrlKey && this.isInteractiveTarget(event.target)) {
+            if (!modified && this.isInteractiveTarget(event.target)) {
                 return;
             }
 
             event.preventDefault();
-            if (!event.repeat && (event.ctrlKey || document.querySelector('app-collection, app-now-playing'))) {
+            if (!event.repeat && (modified || document.querySelector('app-collection, app-now-playing'))) {
                 void this.playbackCoordinator.togglePlaybackAsync();
             }
             return;
@@ -160,7 +162,7 @@ export class AppComponent implements OnInit {
             return false;
         }
 
-        if (event.ctrlKey && (shortcut === 'Ctrl+ArrowLeft' || shortcut === 'Ctrl+ArrowRight') && this.handlePlayerShortcut(event)) {
+        if (this.hasControlModifier(event) && (shortcut === 'Ctrl+ArrowLeft' || shortcut === 'Ctrl+ArrowRight') && this.handlePlayerShortcut(event)) {
             event.preventDefault();
             return true;
         }
@@ -271,12 +273,37 @@ export class AppComponent implements OnInit {
         );
     }
 
+    private hasControlModifier(event: KeyboardEvent): boolean {
+        return event.metaKey ? !event.ctrlKey && navigator.platform.startsWith('Mac') : event.ctrlKey;
+    }
+
     private handlePlayerShortcut(event: KeyboardEvent): boolean {
-        if (event.altKey || event.metaKey || document.querySelector('mat-dialog-container, [role="menu"]')) {
+        const modified = this.hasControlModifier(event);
+        if ((event.metaKey && !modified) || document.querySelector('mat-dialog-container, [role="menu"]')) {
             return false;
         }
 
-        if (document.querySelector('app-now-playing') && KeyboardShortcut.matches(event, this.settings.searchShortcut)) {
+        const shortcut = KeyboardShortcut.fromEvent(event);
+        if ((shortcut === 'Alt+KeyF' || shortcut === 'F11') && shortcut !== this.settings.searchShortcut) {
+            if (this.isTextEntryTarget(event.target)) {
+                return false;
+            }
+            if (document.querySelector('app-now-playing')) {
+                if (!event.repeat) {
+                    void this.navigationService.navigateToCollectionAsync();
+                }
+                return true;
+            }
+            if (document.querySelector('app-collection')) {
+                if (!event.repeat) {
+                    void this.navigationService.navigateToNowPlayingAsync();
+                }
+                return true;
+            }
+            return false;
+        }
+
+        if (document.querySelector('app-now-playing') && shortcut !== undefined && shortcut === this.settings.searchShortcut) {
             if (!event.repeat) {
                 void this.navigationService.navigateToCollectionAsync().then(() => {
                     requestAnimationFrame(() => {
@@ -289,29 +316,36 @@ export class AppComponent implements OnInit {
             return true;
         }
 
+        if (event.altKey) {
+            return false;
+        }
+
         const editing = this.isTextEntryTarget(event.target);
-        if (event.key === '?' && !event.ctrlKey && !editing) {
+        if (event.key === '?' && !modified && !editing) {
             if (!event.repeat) {
                 this.dialog.open(KeyboardShortcutsDialogComponent, { width: '480px', ariaLabel: this.translatorService.get('keyboard-shortcuts') });
             }
             return true;
         }
 
-        if (event.shiftKey && !event.ctrlKey && !editing && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+        if (event.shiftKey && !modified && !editing && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
             if (!event.repeat) {
                 void (event.key === 'ArrowRight' ? this.playbackCoordinator.playNextAsync() : this.playbackCoordinator.playPreviousAsync());
             }
             return true;
         }
 
-        if (!event.ctrlKey) {
-            return false;
-        }
-
-        if (event.shiftKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+        const playerFocused = event.target instanceof HTMLElement && event.target.matches(this.playerSelector);
+        const volumeShortcut = modified && event.shiftKey;
+        const plainArrow = playerFocused && !modified && !event.shiftKey;
+        if ((volumeShortcut || plainArrow) && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
             const step = event.key === 'ArrowUp' ? 5 : -5;
             this.playbackService.volume = (Math.round(this.playbackService.volume * 100) + step) / 100;
             return true;
+        }
+
+        if (!modified) {
+            return false;
         }
 
         if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -326,7 +360,7 @@ export class AppComponent implements OnInit {
         }
 
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-            const player = document.querySelector('app-collection-playback-pane, app-now-playing-playback-pane');
+            const player = document.querySelector<HTMLElement>(this.playerSelector);
             const page = document.querySelector('app-collection, app-now-playing');
             if (!player || !page) {
                 return false;
@@ -335,7 +369,8 @@ export class AppComponent implements OnInit {
                 if (document.activeElement instanceof HTMLElement && page.contains(document.activeElement) && !player.contains(document.activeElement)) {
                     this.lastPageFocus = document.activeElement;
                 }
-                this.focusSection(player);
+                player.tabIndex = -1;
+                player.focus();
             } else {
                 if (this.lastPageFocus && page.contains(this.lastPageFocus) && this.lastPageFocus.getClientRects().length) {
                     this.lastPageFocus.focus();
@@ -348,7 +383,7 @@ export class AppComponent implements OnInit {
 
         const key = event.key?.toLowerCase();
         if (event.repeat) {
-            return ['l', 'r', 'f', 'q', 'm', 'j'].includes(key);
+            return ['l', 'r', 'q', 'm', 'j'].includes(key);
         }
 
         switch (key) {
@@ -371,15 +406,6 @@ export class AppComponent implements OnInit {
             case 'r':
                 this.playbackService.toggleIsShuffled();
                 return true;
-            case 'f':
-                if (document.querySelector('app-now-playing')) {
-                    void this.navigationService.navigateToCollectionAsync();
-                    return true;
-                }
-                if (document.querySelector('app-collection')) {
-                    void this.navigationService.navigateToNowPlayingAsync();
-                    return true;
-                }
         }
         return false;
     }

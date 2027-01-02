@@ -485,6 +485,22 @@ describe('PlaybackQueueComponent', () => {
             expect(component.canPin).toBeFalsy();
         });
 
+        it.each([
+            { isDocked: false, isTrusted: false, closes: 1 },
+            { isDocked: true, isTrusted: false, closes: 0 },
+            { isDocked: false, isTrusted: true, closes: 0 },
+        ])('plays the selected song and closes only the keyboard-activated drawer ($isDocked, $isTrusted)', async ({ isDocked, isTrusted, closes }) => {
+            const component = createComponent();
+            component.isDocked = isDocked;
+            const track = playbackQueue.tracks[0];
+            playbackServiceMock.setup((service) => service.playQueuedTrackAsync(track)).returns(async () => {});
+
+            await component.playQueuedTrackAsync(track, { isTrusted } as MouseEvent);
+
+            playbackServiceMock.verify((service) => service.playQueuedTrackAsync(track), Times.once());
+            drawerMock.verify((drawer) => drawer.close(), Times.exactly(closes));
+        });
+
         it('should pin the queue and close the drawer', () => {
             createComponent().pin();
 
