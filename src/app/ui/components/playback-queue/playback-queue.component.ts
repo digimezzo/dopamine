@@ -1,3 +1,4 @@
+import { focusTrack } from '../focus-track';
 import { Component, ElementRef, HostListener, Input, OnDestroy, OnInit, Optional, ViewChild, ViewEncapsulation } from '@angular/core';
 import { MatMenuTrigger } from '@angular/material/menu';
 import { Subscription } from 'rxjs';
@@ -59,8 +60,21 @@ export class PlaybackQueueComponent implements OnInit, OnDestroy {
     @ViewChild('trackContextMenuAnchor', { read: MatMenuTrigger, static: false })
     public trackContextMenu: MatMenuTrigger;
 
+    private viewport?: CdkVirtualScrollViewport;
+    private focusAfterRefresh: boolean = false;
+
     @ViewChild(CdkVirtualScrollViewport)
-    public viewPort: CdkVirtualScrollViewport;
+    public set viewPort(value: CdkVirtualScrollViewport | undefined) {
+        this.viewport = value;
+        if (value && this.focusAfterRefresh) {
+            this.focusAfterRefresh = false;
+            requestAnimationFrame(() => this.focusPlayingTrack());
+        }
+    }
+
+    public get viewPort(): CdkVirtualScrollViewport | undefined {
+        return this.viewport;
+    }
 
     // Focuses the search box as soon as it appears
     @ViewChild('searchInput')
@@ -75,6 +89,13 @@ export class PlaybackQueueComponent implements OnInit, OnDestroy {
     public get canPin(): boolean {
         // Only the collection and now playing have a place to pin the queue to
         return !this.isDocked && (this.router.url.startsWith('/collection') || this.router.url.startsWith('/nowplaying'));
+    }
+
+    public async playQueuedTrackAsync(track: TrackModel, event: MouseEvent): Promise<void> {
+        await this.playbackService.playQueuedTrackAsync(track);
+        if (!event.isTrusted && !this.isDocked) {
+            await this.drawer?.close();
+        }
     }
 
     public pin(): void {
@@ -284,6 +305,23 @@ export class PlaybackQueueComponent implements OnInit, OnDestroy {
         this.searchText = '';
     }
 
+    public focusPlayingTrack(): void {
+        this.closeSearch();
+        if (!this.viewPort) {
+            this.focusAfterRefresh = true;
+            return;
+        }
+
+        this.viewPort.checkViewportSize();
+        const tracks = this.filteredTracks;
+        const index = tracks.findIndex((track) => track.isPlaying);
+        if (tracks.length > 0) {
+            focusTrack(this.viewPort, Math.max(index, 0));
+        } else {
+            this.viewPort.elementRef.nativeElement.focus();
+        }
+    }
+
     public scrollToPlayingTrack(): void {
         const tracks: TrackModel[] = this.filteredTracks;
         const playingTrackIndex: number = tracks.findIndex((t) => t.isPlaying);
@@ -292,7 +330,7 @@ export class PlaybackQueueComponent implements OnInit, OnDestroy {
             return;
         }
 
-        setTimeout(() => this.viewPort.scrollToIndex(Math.max(playingTrackIndex - 1, 0), 'smooth'));
+        setTimeout(() => this.viewPort?.scrollToIndex(Math.max(playingTrackIndex - 1, 0), 'smooth'));
     }
 
     public get canReorderQueue(): boolean {

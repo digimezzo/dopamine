@@ -21,6 +21,14 @@ describe('SettingsStore artist image preferences', () => {
     });
 
     describe('SettingsStore keyboard shortcuts', () => {
+        it.each([
+            { saved: { searchShortcut: 'Ctrl+KeyS' }, expected: 'Ctrl+KeyF' },
+            { saved: { searchShortcut: 'Ctrl+KeyS', nextTrackShortcut: 'Ctrl+KeyF' }, expected: 'Ctrl+KeyS' },
+        ])('restores search without overwriting another binding in $saved', ({ saved, expected }) => {
+            jest.mocked(fs.readFileSync).mockReturnValue(JSON.stringify(saved));
+            expect(new SettingsStore(new FileAccess()).get('searchShortcut')).toBe(expected);
+        });
+
         it('adds defaults to existing settings and preserves configured shortcuts on reload', () => {
             jest.mocked(fs.existsSync).mockReturnValue(true);
             jest.mocked(fs.readFileSync).mockReturnValue('{}');

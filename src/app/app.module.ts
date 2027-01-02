@@ -1,3 +1,5 @@
+import { KeyboardShortcutsDialogComponent } from './ui/components/dialogs/keyboard-shortcuts-dialog/keyboard-shortcuts-dialog.component';
+import { KeyboardNavigationDirective } from './ui/components/keyboard-navigation.directive';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { ScrollingModule } from '@angular/cdk/scrolling';
@@ -391,6 +393,7 @@ export function settingsInitializerFactory(settings: SettingsBase) {
 
 @NgModule({
     declarations: [
+        KeyboardNavigationDirective,
         AppComponent,
         WebviewDirective,
         WindowDraggableDirective,
@@ -417,6 +420,7 @@ export function settingsInitializerFactory(settings: SettingsBase) {
         InfoDialogComponent,
         TrackInformationDialogComponent,
         LicenseDialogComponent,
+        KeyboardShortcutsDialogComponent,
         EditColumnsDialogComponent,
         EqualizerDialogComponent,
         ManageCollectionComponent,

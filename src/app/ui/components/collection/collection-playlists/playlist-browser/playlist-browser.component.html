@@ -86,7 +86,7 @@
               class="m-2"
               [playlist]="playlist"
               [isSelected]="playlist.isSelected"
-              (mousedown)="setSelectedPlaylists($event, playlist)"
+              appKeyboardItem (mousedown)="setSelectedPlaylists($event, playlist)"
               (dblclick)="this.playlistSessionService.enqueueAndPlayPlaylistAsync(playlist)"
               (contextmenu)="onPlaylistContextMenu($event, playlist)"
             ></app-playlist>

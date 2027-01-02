@@ -1,6 +1,6 @@
 import { PlaybackCoordinator } from '../../../services/playback/playback-coordinator';
 import { animate, state, style, transition, trigger } from '@angular/animations';
-import { AfterViewInit, Component, HostListener, OnDestroy, OnInit, ViewEncapsulation } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, OnInit, ViewEncapsulation } from '@angular/core';
 import { fromEvent, merge, Subscription } from 'rxjs';
 import { PromiseUtils } from '../../../common/utils/promise-utils';
 import { NowPlayingPage } from '../../../services/now-playing-navigation/now-playing-page';
@@ -127,13 +127,6 @@ export class NowPlayingComponent extends AnimatedPage implements OnInit, AfterVi
     public splitDragEnd(event: SplitGutterInteractionEvent): void {
         this.queuePaneSize = <number>event.sizes[1];
         this.settings.playbackQueuePaneWidthPercent = this.queuePaneSize;
-    }
-
-    @HostListener('document:keyup', ['$event'])
-    public handleKeyboardEvent(event: KeyboardEvent): void {
-        if (event.key === ' ' && !(event.target instanceof HTMLInputElement)) {
-            void this.playbackCoordinator.togglePlaybackAsync();
-        }
     }
 
     public ngOnInit(): void {

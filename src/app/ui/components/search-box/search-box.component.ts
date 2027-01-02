@@ -48,6 +48,9 @@ export class SearchBoxComponent {
     private handleSearchBoxKeys(event: KeyboardEvent, input: HTMLInputElement): void {
         if (event.key === 'Escape') {
             this.clearSearchText();
+        }
+
+        if (event.key === 'Escape' || (event.key === 'Enter' && !event.isComposing)) {
             event.preventDefault();
             input.blur();
             return;

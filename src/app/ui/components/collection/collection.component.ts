@@ -1,5 +1,5 @@
-import { PlaybackCoordinator } from '../../../services/playback/playback-coordinator';
-import { AfterViewInit, Component, HostListener, ViewEncapsulation } from '@angular/core';
+import { CollectionTracksComponent } from './collection-tracks/collection-tracks.component';
+import { AfterViewInit, Component, HostListener, ViewChild, ViewEncapsulation } from '@angular/core';
 import { AppearanceServiceBase } from '../../../services/appearance/appearance.service.base';
 import { SettingsBase } from '../../../common/settings/settings.base';
 import { AudioVisualizer } from '../../../services/playback/audio-visualizer';
@@ -28,7 +28,6 @@ export class CollectionComponent extends AnimatedPage implements AfterViewInit {
         public appearanceService: AppearanceServiceBase,
         public collectionNavigationService: CollectionNavigationService,
         public settings: SettingsBase,
-        private playbackCoordinator: PlaybackCoordinator,
         private semanticZoomService: SemanticZoomServiceBase,
         public audioVisualizerService: AudioVisualizerServiceBase,
         private audioVisualizer: AudioVisualizer,
@@ -41,11 +40,6 @@ export class CollectionComponent extends AnimatedPage implements AfterViewInit {
     @HostListener('document:keyup', ['$event'])
     public handleKeyboardEvent(event: KeyboardEvent): void {
         if (!this.shouldHandleCollectionKeyboardEvent(event)) {
-            return;
-        }
-
-        if (event.key === ' ') {
-            void this.playbackCoordinator.togglePlaybackAsync();
             return;
         }
 
@@ -71,6 +65,15 @@ export class CollectionComponent extends AnimatedPage implements AfterViewInit {
     private setAudioVisualizer(): void {
         const canvas: HTMLCanvasElement = this.documentProxy.getCanvasById('collectionAudioVisualizer');
         this.audioVisualizer.connectCanvas(canvas);
+    }
+
+    @ViewChild(CollectionTracksComponent) public tracksPage?: CollectionTracksComponent;
+
+    public showPlayingTrack(): void {
+        if (this.page !== 3) {
+            this.setPage(3);
+        }
+        requestAnimationFrame(() => this.tracksPage?.focusPlayingTrack());
     }
 
     public override setPage(page: number): void {

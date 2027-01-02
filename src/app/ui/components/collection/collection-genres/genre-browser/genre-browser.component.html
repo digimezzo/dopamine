@@ -40,7 +40,7 @@
   }
   @if (!this.shouldZoomOut) {
     <cdk-virtual-scroll-viewport class="flex-grow mt-3" itemSize="30">
-      <div *cdkVirtualFor="let genre of this.orderedGenres" (mousedown)="setSelectedGenres($event, genre)">
+      <div *cdkVirtualFor="let genre of this.orderedGenres" appKeyboardItem (mousedown)="setSelectedGenres($event, genre)">
         <app-genre
           [genre]="genre"
           (dblclick)="this.playbackService.enqueueAndPlayGenreAsync(genre)"

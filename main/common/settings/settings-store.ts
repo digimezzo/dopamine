@@ -32,6 +32,12 @@ export class SettingsStore {
 
     private applyDefaults() {
         let changed = false;
+        if (this.data.searchShortcut === 'Ctrl+KeyS' && !Object.entries(this.data).some(
+            ([key, value]) => key.endsWith('Shortcut') && value === DEFAULT_SETTINGS.searchShortcut,
+        )) {
+            this.data.searchShortcut = DEFAULT_SETTINGS.searchShortcut;
+            changed = true;
+        }
         if (!('downloadArtistImages' in this.data) && typeof this.data.showArtistImages === 'boolean') {
             this.data.downloadArtistImages = this.data.showArtistImages;
             changed = true;

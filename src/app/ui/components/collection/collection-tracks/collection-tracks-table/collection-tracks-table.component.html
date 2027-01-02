@@ -150,7 +150,7 @@
         *cdkVirtualFor="let track of this.orderedTracks"
         class="tracks-table-row"
         [ngClass]="{ 'selected-item-background-important': track.isSelected }"
-        (mousedown)="setSelectedTracks($event, track)"
+        appKeyboardItem (mousedown)="setSelectedTracks($event, track)"
         (click)="this.settings.playOnSingleClick && playbackService.enqueueAndPlayTracksStartingFromGivenTrackAsync(this.orderedTracks, track)"
         (dblclick)="!this.settings.playOnSingleClick && playbackService.enqueueAndPlayTracksStartingFromGivenTrackAsync(this.orderedTracks, track)"
         (contextmenu)="onTrackContextMenu($event, track)"

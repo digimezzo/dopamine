@@ -22,7 +22,7 @@
     cdkDropList
     [cdkDropListDisabled]="!this.canReorder"
     >
-    <div *cdkVirtualFor="let track of this.orderedTracks" (mousedown)="setSelectedTracks($event, track)" cdkDrag [cdkDragData]="track">
+    <div *cdkVirtualFor="let track of this.orderedTracks" appKeyboardItem (mousedown)="setSelectedTracks($event, track)" cdkDrag [cdkDragData]="track">
       <app-track
         [track]="track"
         [canShowHeader]="true"

@@ -16,7 +16,13 @@ import { SettingsBase } from '../../../common/settings/settings.base';
 
 @Component({
     selector: 'app-slider',
-    host: { style: 'display: block' },
+    host: {
+        style: 'display: block',
+        tabindex: '0',
+        role: 'slider',
+        '[attr.aria-valuenow]': 'value',
+        '[attr.aria-valuemax]': 'maximum',
+    },
     templateUrl: './slider.component.html',
     styleUrls: ['./slider.component.scss'],
     encapsulation: ViewEncapsulation.None,
@@ -67,6 +73,23 @@ export class SliderComponent implements AfterViewInit {
 
     public sliderBarPosition: number = 0;
     public sliderThumbPosition: number = 0;
+
+    @HostListener('keydown', ['$event'])
+    public onKeyDown(event: KeyboardEvent): void {
+        const values: Record<string, number> = {
+            ArrowUp: this.value + this.stepSize,
+            ArrowRight: this.value + this.stepSize,
+            ArrowDown: this.value - this.stepSize,
+            ArrowLeft: this.value - this.stepSize,
+            Home: 0,
+            End: this.maximum,
+        };
+        if (values[event.key] != undefined && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
+            event.preventDefault();
+            this.value = this.mathExtensions.clamp(values[event.key], 0, this.maximum);
+            this.valueChange.emit(this.value);
+        }
+    }
 
     public ngAfterViewInit(): void {
         // Prevent ExpressionChangedAfterItHasBeenCheckedError in DEV mode

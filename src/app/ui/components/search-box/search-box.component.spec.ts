@@ -131,7 +131,24 @@ describe('SearchBoxComponent', () => {
             appSearchBoxMock.verify((x) => x.focus(), Times.never());
         });
 
-        it('should not blur appSearchBox on non-Escape', () => {
+        it('leaves search on Enter without clearing the query', () => {
+            documentProxyMock.setup((x) => x.getActiveElement()).returns(() => appSearchBoxMock.object);
+            const event = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true });
+
+            component.handleKeyboardEvent(event);
+
+            expect(event.defaultPrevented).toBe(true);
+            appSearchBoxMock.verify((x) => x.blur(), Times.once());
+            searchServiceMock.verify((x) => (x.searchText = ''), Times.never());
+        });
+
+        it('keeps focus when Enter confirms text composition', () => {
+            documentProxyMock.setup((x) => x.getActiveElement()).returns(() => appSearchBoxMock.object);
+            component.handleKeyboardEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true }));
+            appSearchBoxMock.verify((x) => x.blur(), Times.never());
+        });
+
+        it('keeps focus while typing', () => {
             // Arrange
             documentProxyMock.setup((x) => x.getActiveElement()).returns(() => appSearchBoxMock.object);
 

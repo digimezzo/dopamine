@@ -21,3 +21,8 @@
 @import 'back-button';
 @import 'search-box';
 @import 'pane-header';
+
+:focus-visible {
+    outline: 2px solid var(--theme-accent-color) !important;
+    outline-offset: -2px;
+}

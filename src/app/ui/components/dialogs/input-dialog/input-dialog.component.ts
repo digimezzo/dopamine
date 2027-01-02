@@ -15,7 +15,6 @@ export class InputDialogComponent {
         @Inject(MAT_DIALOG_DATA) public data: InputData,
         private dialogRef: MatDialogRef<InputDialogComponent>,
     ) {
-        dialogRef.disableClose = true;
     }
 
     public get hasInputText(): boolean {

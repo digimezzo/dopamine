@@ -346,19 +346,20 @@ export class PlaybackService {
         await this.stopAndPlayAsync(trackToPlay, false);
     }
 
+    public toggleRepeatOne(): void {
+        this.setLoopMode(this._loopMode === LoopMode.One ? LoopMode.None : LoopMode.One);
+    }
+
     public toggleLoopMode(): void {
+        const next = this._loopMode === LoopMode.None ? LoopMode.All : this._loopMode === LoopMode.All ? LoopMode.One : LoopMode.None;
+        this.setLoopMode(next);
+    }
+
+    private setLoopMode(mode: LoopMode): void {
         const oldLoopMode: LoopMode = this._loopMode;
 
-        if (this._loopMode === LoopMode.None) {
-            this._loopMode = LoopMode.All;
-            this.settings.playbackControlsLoop = 2;
-        } else if (this._loopMode === LoopMode.All) {
-            this._loopMode = LoopMode.One;
-            this.settings.playbackControlsLoop = 1;
-        } else {
-            this._loopMode = LoopMode.None;
-            this.settings.playbackControlsLoop = 0;
-        }
+        this._loopMode = mode;
+        this.settings.playbackControlsLoop = mode === LoopMode.One ? 1 : mode === LoopMode.All ? 2 : 0;
 
         this.updatePreloadedTrack();
 

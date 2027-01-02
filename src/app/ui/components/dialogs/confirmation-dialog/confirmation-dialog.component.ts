@@ -14,6 +14,5 @@ export class ConfirmationDialogComponent {
         @Inject(MAT_DIALOG_DATA) public data: ConfirmationData,
         dialogRef: MatDialogRef<ConfirmationDialogComponent>,
     ) {
-        dialogRef.disableClose = true;
     }
 }

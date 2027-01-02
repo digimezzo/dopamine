@@ -76,6 +76,7 @@
   </div>
   @if (this.shouldShowList) {
     <cdk-virtual-scroll-viewport
+      tabindex="-1"
       class="flex-grow mt-3"
       [itemSize]="this.trackItemSize"
       (cdkDropListDropped)="this.dropTrack($event)"
@@ -86,13 +87,13 @@
       <div
         *cdkVirtualFor="let track of this.filteredTracks"
         [class.playback-queue__track--added]="isHighlighted(track)"
-        (mousedown)="setSelectedTracks($event, track)"
+        appKeyboardItem (mousedown)="setSelectedTracks($event, track)"
         cdkDrag
         [cdkDragData]="track"
       >
         <app-track
           [track]="track"
-          (dblclick)="this.playbackService.playQueuedTrackAsync(track)"
+          (dblclick)="playQueuedTrackAsync(track, $event)"
           (contextmenu)="onTrackContextMenu($event, track)"
         ></app-track>
       </div>

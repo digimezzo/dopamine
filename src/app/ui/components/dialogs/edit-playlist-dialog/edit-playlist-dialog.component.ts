@@ -27,7 +27,6 @@ export class EditPlaylistDialogComponent implements OnInit {
         private dialogService: DialogServiceBase,
         public settings: SettingsBase,
     ) {
-        dialogRef.disableClose = true;
     }
 
     public playlistName: string = '';

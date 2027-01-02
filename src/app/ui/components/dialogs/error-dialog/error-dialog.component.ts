@@ -16,7 +16,6 @@ export class ErrorDialogComponent {
         private dialogRef: MatDialogRef<ErrorDialogComponent>,
         private logViewer: LogViewer,
     ) {
-        this.dialogRef.disableClose = true;
     }
 
     public viewLog(): void {

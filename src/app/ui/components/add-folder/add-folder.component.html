@@ -29,7 +29,7 @@
             class="folder list-row-gap d-flex flex-grow align-items-center"
             matRipple
             [ngClass]="{ 'selected-item-background-important': folder === selectedFolder }"
-            (mousedown)="setSelectedFolder(folder)"
+            appKeyboardItem (mousedown)="setSelectedFolder(folder)"
             >
             <div class="d-flex flex-row flex-grow" [ngClass]="{ inactive: showCheckBoxes && !folder.showInCollection }">
               <i class="folder__icon m-1 lar la-folder"></i>
