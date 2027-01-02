@@ -4,21 +4,29 @@ import { MathExtensions } from '../../../common/math-extensions';
 import { SettingsMock } from '../../../testing/settings-mock';
 import { EqualizerServiceBase } from '../../equalizer/equalizer.service.base';
 import { TrackModel } from '../../track/track-model';
+import { DecodedAudioSource } from '../decoded-audio-source';
 import { GaplessAudioPlayer } from './gapless-audio-player';
 
 jest.mock('./audio-equalizer', () => ({ AudioEqualizer: jest.fn(() => ({ input: {}, output: { connect: jest.fn() } })) }));
 
 describe('GaplessAudioPlayer', () => {
-    const originalGlobals = { AudioContext: globalThis.AudioContext, Audio: globalThis.Audio, fetch: globalThis.fetch };
+    const originalGlobals = {
+        AudioContext: globalThis.AudioContext,
+        Audio: globalThis.Audio,
+        FileReader: globalThis.FileReader,
+        fetch: globalThis.fetch,
+    };
 
     let sourceNodes: any[];
     let audioContext: any;
     let player: GaplessAudioPlayer;
 
     const createTrack = (number: number): TrackModel => ({ path: `/${number}.flac`, number, durationInMilliseconds: 61000 }) as TrackModel;
-    const flushAsync = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 50));
+    const flushAsync = (): Promise<void> => jest.advanceTimersByTimeAsync(0);
 
     beforeEach(async () => {
+        jest.useFakeTimers();
+        jest.spyOn(DecodedAudioSource, 'resolveAsync').mockImplementation((path) => Promise.resolve(path));
         sourceNodes = [];
         audioContext = {
             currentTime: 100,
@@ -46,6 +54,23 @@ describe('GaplessAudioPlayer', () => {
         Object.assign(globalThis, {
             AudioContext: jest.fn(() => audioContext),
             Audio: jest.fn(() => ({ play: jest.fn().mockResolvedValue(undefined), pause: jest.fn(), setSinkId: jest.fn() })),
+            FileReader: jest.fn(() => {
+                const reader: {
+                    result: ArrayBuffer | null;
+                    onloadend: (() => void) | null;
+                    readAsArrayBuffer: (blob: Blob) => void;
+                } = {
+                    result: null,
+                    onloadend: null,
+                    readAsArrayBuffer: (blob) => {
+                        void Promise.resolve().then(() => {
+                            reader.result = new ArrayBuffer(blob.size);
+                            reader.onloadend?.();
+                        });
+                    },
+                };
+                return reader;
+            }),
             fetch: jest.fn().mockResolvedValue({ ok: true, blob: () => Promise.resolve(new Blob(['audio'])) }),
         });
 
@@ -61,6 +86,9 @@ describe('GaplessAudioPlayer', () => {
     });
 
     afterEach(() => {
+        player.stop();
+        jest.useRealTimers();
+        jest.restoreAllMocks();
         Object.assign(globalThis, originalGlobals);
     });
 
@@ -142,8 +170,15 @@ describe('GaplessAudioPlayer', () => {
     });
 
     it('should ignore a track which is no longer preloaded when its decoding finishes', async () => {
+        let finishDecoding!: (buffer: object) => void;
+        audioContext.decodeAudioData.mockReturnValueOnce(new Promise((resolve) => (finishDecoding = resolve)));
+        audioContext.currentTime = startTime(0) + 35;
         player.preloadNext(createTrack(2));
+        await flushAsync();
+        expect(audioContext.decodeAudioData).toHaveBeenCalledTimes(2);
+
         player.preloadNext(undefined);
+        finishDecoding({ duration: 60 });
         await flushAsync();
 
         expect(sourceNodes.length).toEqual(1);
@@ -178,15 +213,12 @@ describe('GaplessAudioPlayer', () => {
     });
 
     it('should only load the next track 30 seconds before the current track ends', async () => {
-        jest.useFakeTimers();
         player.preloadNext(createTrack(2));
 
-        jest.advanceTimersByTime(29000);
+        await jest.advanceTimersByTimeAsync(29000);
         expect(globalThis.fetch).toHaveBeenCalledTimes(1);
 
-        jest.advanceTimersByTime(2000);
-        jest.useRealTimers();
-        await flushAsync();
+        await jest.advanceTimersByTimeAsync(2000);
         expect(globalThis.fetch).toHaveBeenCalledTimes(2);
     });
 
