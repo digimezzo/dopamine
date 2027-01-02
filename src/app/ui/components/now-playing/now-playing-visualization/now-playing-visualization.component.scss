@@ -19,7 +19,8 @@
     text-align: center;
     white-space: nowrap;
 
-    > div {
+    > .app-now-playing-visualization__title,
+    > .app-now-playing-visualization__artists {
         overflow: hidden;
         text-overflow: ellipsis;
         // Leaves room for letters like g and y, which would otherwise be cut off
@@ -31,7 +32,59 @@
     bottom: 16px;
 }
 
+.app-now-playing-visualization__switcher {
+    display: flex;
+    justify-content: center;
+    height: 22px;
+    overflow: hidden;
+    transition:
+        height 0.6s ease-in-out,
+        opacity 0.4s,
+        visibility 0.6s;
+}
+
+/* Fades away together with the playback controls */
+.app-now-playing-visualization--controls-hidden .app-now-playing-visualization__switcher {
+    height: 0;
+    opacity: 0;
+    visibility: hidden;
+}
+
+/* A large enough target around a small dot */
+.app-now-playing-visualization__dot {
+    display: flex;
+    align-items: center;
+    padding: 0 4px;
+    height: 22px;
+    border: none;
+    background: transparent;
+    color: inherit;
+
+    &::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 3px;
+        background: currentColor;
+        opacity: 0.35;
+        transition:
+            width 0.25s,
+            opacity 0.25s;
+    }
+
+    &:hover::before {
+        opacity: 0.7;
+    }
+
+    &--selected::before {
+        width: 18px;
+        opacity: 0.85;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    .app-now-playing-visualization__switcher,
+    .app-now-playing-visualization__dot::before,
     .app-now-playing-visualization__info {
         transition: none;
     }

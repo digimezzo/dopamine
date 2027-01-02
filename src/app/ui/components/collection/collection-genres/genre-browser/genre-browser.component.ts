@@ -30,13 +30,15 @@ import { BaseVirtualScrollBrowser } from '../../base-virtual-scroll-browser';
     templateUrl: './genre-browser.component.html',
     styleUrls: ['./genre-browser.component.scss'],
     providers: [SelectionWatcher],
-    standalone: false
+    standalone: false,
 })
 export class GenreBrowserComponent extends BaseVirtualScrollBrowser implements OnInit, AfterViewInit, OnDestroy {
     @ViewChild(CdkVirtualScrollViewport) public viewPort: CdkVirtualScrollViewport;
 
     public readonly genreOrders: GenreOrder[] = Object.values(GenreOrder).filter((x): x is GenreOrder => typeof x === 'number');
     public readonly genreOrderKey = genreOrderKey;
+    public readonly genreOrderIconClass = (order: GenreOrder): string =>
+        order === GenreOrder.byGenreAscending ? 'las la-sort-alpha-down' : 'las la-sort-alpha-up';
 
     private _genres: GenreModel[] = [];
     private _genresPersister: GenresPersister;

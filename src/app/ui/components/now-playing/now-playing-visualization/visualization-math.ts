@@ -26,7 +26,7 @@ export class VisualizationMath {
 
     /** Rises quickly and falls slowly, independently of the frame rate. */
     public static smooth(current: number, target: number, elapsedSeconds: number): number {
-        const timeConstant: number = target > current ? 0.03 : 0.22;
+        const timeConstant: number = target > current ? 0.008 : 0.14;
 
         return current + (target - current) * (1 - Math.exp(-elapsedSeconds / timeConstant));
     }

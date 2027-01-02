@@ -9,7 +9,12 @@ import { PlaylistServiceBase } from '../../../services/playlist/playlist.service
 
 @Component({
     selector: 'app-love',
-    host: { style: 'display: flex; align-items: center' },
+    host: {
+        style: 'display: flex; align-items: center',
+        // Prevent clicks from reaching the track row, which would start playback
+        '(click)': '$event.stopPropagation()',
+        '(dblclick)': '$event.stopPropagation()',
+    },
     templateUrl: './love.component.html',
     styleUrls: ['./love.component.scss'],
     standalone: false,

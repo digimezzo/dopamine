@@ -28,5 +28,18 @@
             [mouseStepSize]="this.sizeStep"
             [(value)]="this.sliderValue"
         ></app-slider>
+        @if (this.spacing !== undefined) {
+            <div class="cover-size-popup__header mt-3">
+                <span>{{ this.spacingTitleKey | translate }}</span>
+                <span class="accent-color">{{ this.spacing }} px</span>
+            </div>
+            <app-slider
+                class="mt-3"
+                [maximum]="this.maximumSpacing - this.minimumSpacing"
+                [stepSize]="this.spacingStep"
+                [mouseStepSize]="this.spacingStep"
+                [(value)]="this.spacingSliderValue"
+            ></app-slider>
+        }
     </div>
 </ng-template>

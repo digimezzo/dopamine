@@ -25,6 +25,7 @@ export class SettingsMock implements SettingsBase {
     public artistsTabSelectedTrackOrder: string;
     public audioVisualizerFrameRate: number;
     public audioVisualizerStyle: string;
+    public nowPlayingVisualization: string;
     public checkForUpdates: boolean;
     public checkForUpdatesIncludesPreReleases: boolean;
     public closeToNotificationArea: boolean;
@@ -139,6 +140,7 @@ export class SettingsMock implements SettingsBase {
     public showSquareImages: boolean;
     public useCompactYearView: boolean;
     public albumCoverSize: number = 130;
+    public albumSpacing: number = 20;
     public playlistCoverSize: number = 130;
     public useCompactTrackListView: boolean;
     public useCompactTotalDuration: boolean;
@@ -151,7 +153,6 @@ export class SettingsMock implements SettingsBase {
     public playOnSingleClick: boolean;
     public preservePitch: boolean = false;
     public albumBrowserViewType: number = 2;
-    public albumBrowserShowLyrics: boolean = true;
     public albumBrowserLyricsBackgroundType: string = 'blurred';
     public albumBrowserLyricsBlurAmount: number = 50;
     public miniPlayerShowLyrics: boolean = false;

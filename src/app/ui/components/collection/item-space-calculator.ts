@@ -3,7 +3,11 @@ import { Constants } from '../../../common/application/constants';
 
 @Injectable()
 export class ItemSpaceCalculator {
-    public calculateNumberOfItemsPerRow(itemWidth: number | undefined, availableWidth: number | undefined): number {
+    public calculateNumberOfItemsPerRow(
+        itemWidth: number | undefined,
+        availableWidth: number | undefined,
+        itemSpacing: number = Constants.itemMarginInPixels * 2,
+    ): number {
         if (itemWidth == undefined) {
             return 0;
         }
@@ -20,7 +24,7 @@ export class ItemSpaceCalculator {
             return 0;
         }
 
-        const numberOfItemsPerRow: number = Math.floor((availableWidth - 20) / (itemWidth + Constants.itemMarginInPixels * 2));
+        const numberOfItemsPerRow: number = Math.floor((availableWidth - 20) / (itemWidth + itemSpacing));
 
         return numberOfItemsPerRow;
     }

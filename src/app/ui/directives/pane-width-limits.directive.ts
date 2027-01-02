@@ -24,6 +24,9 @@ export class PaneWidthLimitsDirective implements OnDestroy {
 
     @Input('appPaneWidthLimits') public paneKinds: PaneKind[] = [];
 
+    /** The minimum width of the list pane. Lower than the other panes where the list only holds short names. */
+    @Input('appPaneListMinimumWidth') public listMinimumWidthPixels: number = PaneWidthLimitsDirective.minimumPaneWidthPixels;
+
     public constructor(elementRef: ElementRef<HTMLElement>) {
         this.resizeObserver = new ResizeObserver((entries) => this.width.set(entries[0].contentRect.width));
         this.resizeObserver.observe(elementRef.nativeElement);
@@ -33,14 +36,15 @@ export class PaneWidthLimitsDirective implements OnDestroy {
         this.resizeObserver.disconnect();
     }
 
-    public minSize(): number {
+    public minSize(paneIndex?: number): number {
         if (this.availableWidth() <= 0) {
             return PaneWidthLimitsDirective.fallbackMinimumPercent;
         }
 
-        const minimumPercent: number = this.toPercent(PaneWidthLimitsDirective.minimumPaneWidthPixels);
+        const isList: boolean = paneIndex != undefined && this.paneKinds[paneIndex] === 'list';
+        const minimumPixels: number = isList ? this.listMinimumWidthPixels : PaneWidthLimitsDirective.minimumPaneWidthPixels;
 
-        return Math.min(Math.max(minimumPercent, PaneWidthLimitsDirective.fallbackMinimumPercent), 100 / this.paneKinds.length);
+        return Math.min(this.toPercent(minimumPixels), 100 / this.paneKinds.length);
     }
 
     public maxSize(paneIndex: number): number {
@@ -56,7 +60,7 @@ export class PaneWidthLimitsDirective implements OnDestroy {
 
         const maximumPercent: number = this.toPercent(PaneWidthLimitsDirective.maximumListWidthPixels);
 
-        return Math.min(Math.max(maximumPercent, this.minSize()), PaneWidthLimitsDirective.fallbackMaximumPercent);
+        return Math.min(Math.max(maximumPercent, this.minSize(paneIndex)), PaneWidthLimitsDirective.fallbackMaximumPercent);
     }
 
     public sizes(...requestedSizes: number[]): number[] {
@@ -66,32 +70,32 @@ export class PaneWidthLimitsDirective implements OnDestroy {
             return requestedSizes;
         }
 
-        const minimum: number = this.minSize();
+        const minimums: number[] = requestedSizes.map((_, i) => this.minSize(i));
 
-        if (requestedSizes.every((size, i) => size >= minimum && size <= this.maxSize(i))) {
+        if (requestedSizes.every((size, i) => size >= minimums[i] && size <= this.maxSize(i))) {
             return requestedSizes;
         }
 
         // Clamp the side panes. The content pane gets whatever is left.
         const sizes: number[] = requestedSizes.map((size, i) =>
-            i === contentIndex ? 0 : Math.min(Math.max(size, minimum), this.maxSize(i)),
+            i === contentIndex ? 0 : Math.min(Math.max(size, minimums[i]), this.maxSize(i)),
         );
         const sideTotal: number = sizes.reduce((sum, size) => sum + size, 0);
-        const maximumSideTotal: number = 100 - minimum;
+        const maximumSideTotal: number = 100 - minimums[contentIndex];
 
         // If the content pane would become too narrow, shrink the side panes towards their minimum.
         if (sideTotal > maximumSideTotal) {
-            const sideMinimumTotal: number = minimum * (sizes.length - 1);
+            const sideMinimumTotal: number = minimums.reduce((sum, minimum, i) => (i === contentIndex ? sum : sum + minimum), 0);
             const factor: number = (maximumSideTotal - sideMinimumTotal) / (sideTotal - sideMinimumTotal);
 
             sizes.forEach((size, i) => {
                 if (i !== contentIndex) {
-                    sizes[i] = minimum + (size - minimum) * factor;
+                    sizes[i] = minimums[i] + (size - minimums[i]) * factor;
                 }
             });
         }
 
-        sizes[contentIndex] = Math.max(100 - Math.min(sideTotal, maximumSideTotal), minimum);
+        sizes[contentIndex] = Math.max(100 - Math.min(sideTotal, maximumSideTotal), minimums[contentIndex]);
 
         return sizes;
     }

@@ -7,7 +7,12 @@ import { AppearanceServiceBase } from '../../../services/appearance/appearance.s
 
 @Component({
     selector: 'app-rating',
-    host: { style: 'display: flex; align-items: center' },
+    host: {
+        style: 'display: flex; align-items: center',
+        // Prevent clicks from reaching the track row, which would start playback
+        '(click)': '$event.stopPropagation()',
+        '(dblclick)': '$event.stopPropagation()',
+    },
     templateUrl: './rating.component.html',
     styleUrls: ['./rating.component.scss'],
     standalone: false

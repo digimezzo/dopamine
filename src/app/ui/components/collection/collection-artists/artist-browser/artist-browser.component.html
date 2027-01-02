@@ -8,6 +8,7 @@
         [currentItem]="selectedArtistType"
         [items]="artistTypes"
         [itemKeyFn]="artistTypeKey"
+        [iconClassFn]="artistTypeIconClass"
         [applyItemFn]="applyArtistType"
         >
       </app-iterable-menu>
@@ -32,6 +33,7 @@
         [currentItem]="selectedArtistOrder"
         [items]="artistOrders"
         [itemKeyFn]="artistOrderKey"
+        [iconClassFn]="artistOrderIconClass"
         [applyItemFn]="applyArtistOrder"
         >
       </app-iterable-menu>

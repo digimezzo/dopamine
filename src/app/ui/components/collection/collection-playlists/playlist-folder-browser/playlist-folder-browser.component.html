@@ -2,11 +2,15 @@
   <div class="pane-header playlist-folder-browser__header m-1">
     <div class="playlist-folder-browser__count">
       <div class="playlist-folder-browser__number mr-2">{{ this.playlistFolders.length }}</div>
+      <i
+        class="pane-header__count-icon las la-folder"
+        matTooltip="{{ (this.playlistFolders.length === 1 ? 'playlist-folder' : 'playlist-folders') | translate }}"
+      ></i>
       @if (this.playlistFolders.length === 1) {
-        <div>{{ 'playlist-folder' | translate }}</div>
+        <div class="pane-header__count-label">{{ 'playlist-folder' | translate }}</div>
       }
       @if (this.playlistFolders.length !== 1) {
-        <div>{{ 'playlist-folders' | translate }}</div>
+        <div class="pane-header__count-label">{{ 'playlist-folders' | translate }}</div>
       }
     </div>
     <div class="d-flex flex-row align-items-center">

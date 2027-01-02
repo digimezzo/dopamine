@@ -1,6 +1,6 @@
 <div class="collection-viewport">
-    <as-split [appPaneWidthLimits]="['list', 'content', 'tracks']" #paneLimits="appPaneWidthLimits" gutterSize="4" unit="percent" direction="horizontal" (dragEnd)="splitDragEnd($event)">
-        <as-split-area [size]="paneLimits.sizes(leftPaneSize, centerPaneSize, rightPaneSize)[0]" [minSize]="paneLimits.minSize()" [maxSize]="paneLimits.maxSize(0)"
+    <as-split [appPaneWidthLimits]="['list', 'content', 'tracks']" #paneLimits="appPaneWidthLimits" [appPaneListMinimumWidth]="170" gutterSize="4" unit="percent" direction="horizontal" (dragEnd)="splitDragEnd($event)">
+        <as-split-area [size]="paneLimits.sizes(leftPaneSize, centerPaneSize, rightPaneSize)[0]" [minSize]="paneLimits.minSize(0)" [maxSize]="paneLimits.maxSize(0)"
             ><div class="left-side-pane">
                 <app-genre-browser
                     class="p-3 fill"
@@ -9,7 +9,7 @@
                     scrollPositionKey="genres-genres"
                 ></app-genre-browser></div
         ></as-split-area>
-        <as-split-area [size]="paneLimits.sizes(leftPaneSize, centerPaneSize, rightPaneSize)[1]" [minSize]="paneLimits.minSize()" [maxSize]="paneLimits.maxSize(1)"
+        <as-split-area [size]="paneLimits.sizes(leftPaneSize, centerPaneSize, rightPaneSize)[1]" [minSize]="paneLimits.minSize(1)" [maxSize]="paneLimits.maxSize(1)"
             ><app-album-browser
                 class="p-3 fill"
                 [albums]="this.albums | albumsFilter: this.searchService.delayedSearchText"
@@ -17,7 +17,7 @@
                 scrollPositionKey="genres-albums"
             ></app-album-browser
         ></as-split-area>
-        <as-split-area [size]="paneLimits.sizes(leftPaneSize, centerPaneSize, rightPaneSize)[2]" [minSize]="paneLimits.minSize()" [maxSize]="paneLimits.maxSize(2)"
+        <as-split-area [size]="paneLimits.sizes(leftPaneSize, centerPaneSize, rightPaneSize)[2]" [minSize]="paneLimits.minSize(2)" [maxSize]="paneLimits.maxSize(2)"
             ><div class="right-side-pane">
                 <app-dockable-pane><app-track-browser
                     class="p-3 fill"

@@ -3,7 +3,7 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [3.1.0] - 2026-12-31
+## [3.1.0] - 2027-01-01
 
 ### Added
 
@@ -28,16 +28,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Lyrics editing to "Edit song" dialog
 - Pressing delete button on keyboard allows deleting from queue
 - Keyboard shortcuts for previous and next song (Ctrl/Cmd + Left and Ctrl/Cmd + Right by default)
+- Sort Albums by recent activity, which combines recently added and recently played albums
+- Album spacing can be reduced from the album size popup
 
 ### Changed
 
 - Refreshing the collection is faster when many songs need updating (Thank you @Jasco4)
+- Updated the Russian translation (Thank you @MedicalJewel105)
+- Updated the Swedish translation (Thank you Max)
 - Updated the Vietnamese translation (Thank you @honhatduy)
 - The notification bar is now a toast
 - Playback queue can be pinned and allows dropping files from the operating system
 - Last.fm made its API a paid feature on December 1st, 2026, so downloading artist information and album covers from Last.fm now requires your own API key. If you have Last.fm Pro, you can add it under the online settings. Scrobbling still works without a key.
 - Improve the security and reliability of Last.fm and ListenBrainz scrobbling (Thank you @Jasco4)
 - Love is now enabled by default and a "Loved songs" playlists is created by default when loving the first song (this behaviour can be disabled in the settings)
+- The artists, genres and playlist folders panes can be made narrower
 
 ### Fixed
 
@@ -71,6 +76,8 @@ eat
 - Artist names are split incorrectly when one artist split exception is part of another (Thank you @vefose)
 - iTunes data and repeated texts are shown the comment field (Thank you @Claniel)
 - Artists with a slash in their name, such as AC/DC, are split when saving a song with an ID3v2.3 tag (Thank you @Claniel)
+- Rating or Loving on Single-Click Playback Plays Song
+- Renaming a playlist to the name of another playlist replaces that playlist without any warning, and its songs are gone. (Thank you @PidgeonLover69)
 
 ## [3.0.14] - 2026-12-23
 

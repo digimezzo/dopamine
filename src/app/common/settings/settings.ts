@@ -941,6 +941,15 @@ export class Settings implements SettingsBase {
         this.set('audioVisualizerStyle', v);
     }
 
+    // nowPlayingVisualization
+    public get nowPlayingVisualization(): string {
+        return this.get<string>('nowPlayingVisualization');
+    }
+
+    public set nowPlayingVisualization(v: string) {
+        this.set('nowPlayingVisualization', v);
+    }
+
     // audioVisualizerFrameRate
 
     public get audioVisualizerFrameRate(): number {
@@ -1258,6 +1267,15 @@ export class Settings implements SettingsBase {
         this.set('albumCoverSize', v);
     }
 
+    // albumSpacing
+    public get albumSpacing(): number {
+        return this.get<number>('albumSpacing');
+    }
+
+    public set albumSpacing(v: number) {
+        this.set('albumSpacing', v);
+    }
+
     // playlistCoverSize
     public get playlistCoverSize(): number {
         return this.get<number>('playlistCoverSize');
@@ -1364,15 +1382,6 @@ export class Settings implements SettingsBase {
 
     public set albumBrowserViewType(v: number) {
         this.set('albumBrowserViewType', v);
-    }
-
-    // albumBrowserShowLyrics
-    public get albumBrowserShowLyrics(): boolean {
-        return this.get<boolean>('albumBrowserShowLyrics') ?? true;
-    }
-
-    public set albumBrowserShowLyrics(v: boolean) {
-        this.set('albumBrowserShowLyrics', v);
     }
 
     // albumBrowserLyricsBackgroundType

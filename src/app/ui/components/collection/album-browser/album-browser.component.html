@@ -19,15 +19,6 @@
       </i>
     </div>
     <div class="d-flex flex-row align-items-center">
-      @if (this.canToggleLyrics) {
-        <app-icon-button
-          class="album-browser__lyrics-toggle mr-2"
-          [ngClass]="this.settings.albumBrowserShowLyrics ? 'accent-color' : 'secondary-text'"
-          icon="las la-microphone"
-          matTooltip="{{ (this.settings.albumBrowserShowLyrics ? 'hide-lyrics' : 'show-lyrics') | translate }}"
-          (click)="this.toggleLyrics()"
-        ></app-icon-button>
-      }
       @if (this.isAlbumsViewVisible) {
         @if (this.hasSelectedAlbums) {
           <app-icon-button
@@ -66,6 +57,9 @@
           titleKey="album-size"
           [size]="this.albumCoverSize"
           (sizeChange)="this.setAlbumCoverSize($event)"
+          spacingTitleKey="album-spacing"
+          [spacing]="this.albumSpacing"
+          (spacingChange)="this.setAlbumSpacing($event)"
         ></app-cover-size-control>
         <app-iterable-menu
           [tooltipKey]="'choose-order'"
@@ -90,7 +84,7 @@
       <div class="d-flex flex-row">
         @for (album of albumRow.albums; track album) {
           <app-album
-            class="m-2"
+            [style.margin]="this.albumMargin"
             [album]="album"
             [isSelected]="album.isSelected"
             [showYear]="isSortedByYear && this.useCompactYearView"

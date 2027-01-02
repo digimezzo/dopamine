@@ -10,6 +10,7 @@ export enum AlbumOrder {
     byLastPlayed = 8,
     random = 9,
     byFolder = 11,
+    byRecentActivity = 12,
 }
 
 export function albumOrderKey(albumOrder: AlbumOrder): string {
@@ -32,6 +33,8 @@ export function albumOrderKey(albumOrder: AlbumOrder): string {
             return 'by-year-descending';
         case AlbumOrder.byLastPlayed:
             return 'by-last-played';
+        case AlbumOrder.byRecentActivity:
+            return 'by-recent-activity';
         case AlbumOrder.byFolder:
             return 'folder';
         case AlbumOrder.random:

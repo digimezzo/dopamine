@@ -75,7 +75,7 @@ describe('AlbumRowsGetter', () => {
         albumSorterMock = Mock.ofType<AlbumSorter>();
         shufflerMock = Mock.ofType<Shuffler>();
 
-        itemSpaceCalculatorMock.setup((x) => x.calculateNumberOfItemsPerRow(It.isAny(), It.isAny())).returns(() => 2);
+        itemSpaceCalculatorMock.setup((x) => x.calculateNumberOfItemsPerRow(It.isAny(), It.isAny(), It.isAny())).returns(() => 2);
         translatorServiceMock.setup((x) => x.get('unknown-artist')).returns(() => 'Unknown artist');
         translatorServiceMock.setup((x) => x.get('unknown-title')).returns(() => 'Unknown title');
 
@@ -117,7 +117,7 @@ describe('AlbumRowsGetter', () => {
             albumRowsGetter.getAlbumRows(280, albums, AlbumOrder.byAlbumTitleAscending, false, 184);
 
             // Assert
-            itemSpaceCalculatorMock.verify((x) => x.calculateNumberOfItemsPerRow(184, 280), Times.once());
+            itemSpaceCalculatorMock.verify((x) => x.calculateNumberOfItemsPerRow(184, 280, undefined), Times.once());
         });
 
         it('should sort by album title ascending when provided AlbumOrder.byAlbumTitleAscending', () => {

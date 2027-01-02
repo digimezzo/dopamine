@@ -86,7 +86,7 @@
             @if (this.dockService.isPinned) {
               <as-split-area
                 [size]="paneLimits.sizes(100 - queuePaneSize, queuePaneSize)[1]"
-                [minSize]="paneLimits.minSize()"
+                [minSize]="paneLimits.minSize(1)"
                 [maxSize]="paneLimits.maxSize(1)"
               >
                 <div class="app-now-playing__queue">

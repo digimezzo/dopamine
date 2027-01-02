@@ -100,6 +100,7 @@ export abstract class SettingsBase {
     public abstract useThickSliders: boolean;
     public abstract showAudioVisualizer: boolean;
     public abstract audioVisualizerStyle: string;
+    public abstract nowPlayingVisualization: string;
     public abstract audioVisualizerFrameRate: number;
     public abstract keepPlaybackControlsVisibleOnNowPlayingPage: boolean;
     public abstract showStopButton: boolean;
@@ -135,6 +136,7 @@ export abstract class SettingsBase {
     public abstract showSquareImages: boolean;
     public abstract useCompactYearView: boolean;
     public abstract albumCoverSize: number;
+    public abstract albumSpacing: number;
     public abstract playlistCoverSize: number;
     public abstract useCompactTrackListView: boolean;
     public abstract useCompactTotalDuration: boolean;
@@ -147,7 +149,6 @@ export abstract class SettingsBase {
     public abstract playOnSingleClick: boolean;
     public abstract preservePitch: boolean;
     public abstract albumBrowserViewType: number;
-    public abstract albumBrowserShowLyrics: boolean;
     public abstract albumBrowserLyricsBackgroundType: string;
     public abstract albumBrowserLyricsBlurAmount: number;
     public abstract miniPlayerShowLyrics: boolean;
