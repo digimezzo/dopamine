@@ -11,6 +11,9 @@ const midiFile = new Uint8Array([
 const soundFontPath: string = path.join(__dirname, '../../../../assets/soundfonts/GeneralUser-GS.sf3');
 
 describe('midiToWavAsync', () => {
+    // Loading the SoundFont and synthesizing can take longer than the default timeout on slow build machines
+    jest.setTimeout(30000);
+
     beforeEach(() => {
         global.fetch = jest.fn().mockImplementation(async () => ({
             arrayBuffer: async () => new Uint8Array(fs.readFileSync(soundFontPath)).buffer,
